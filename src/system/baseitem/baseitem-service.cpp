@@ -29,7 +29,7 @@ void BaseitemService::initialize_baseitem_configs()
 {
     const auto &baseitems = BaseitemList::get_instance();
     auto &baseitem_configs = BaseitemConfigs::get_instance();
-    const auto range = std::ranges::views::iota(0) | std::ranges::views::take(baseitems.size());
+    const auto range = std::views::iota(short{ 0 }, static_cast<short>(baseitems.size()));
     std::ranges::for_each(range, [&baseitems, &baseitem_configs](short bi_id) {
         const auto &baseitem = baseitems.get_baseitem(bi_id);
         baseitem_configs.emplace_back(baseitem.get_symbol());
@@ -40,7 +40,7 @@ void BaseitemService::reset_all_visuals()
 {
     const auto &baseitems = BaseitemList::get_instance();
     auto &baseitem_configs = BaseitemConfigs::get_instance();
-    const auto range = std::ranges::views::iota(0) | std::ranges::views::take(baseitems.size());
+    const auto range = std::views::iota(short{ 0 }, static_cast<short>(baseitems.size()));
     std::ranges::for_each(range, [&baseitems, &baseitem_configs](short bi_id) {
         const auto &baseitem = baseitems.get_baseitem(bi_id);
         baseitem_configs.set_config(bi_id, baseitem.get_symbol());
