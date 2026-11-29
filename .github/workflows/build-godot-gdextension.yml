@@ -47,6 +47,17 @@ jobs:
       - name: Install SCons
         run: python3 -m pip install --user scons
 
+      # ゲームコアは C++23 (std::ranges::to 等) を使うため g++-14 が要る。
+      # ubuntu-24.04 の既定 g++ は 13 で std::ranges::to を欠くため、14 を既定にする。
+      - name: Use GCC 14
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y g++-14 gcc-14
+          sudo update-alternatives --install /usr/bin/gcc gcc /usr/bin/gcc-14 100
+          sudo update-alternatives --install /usr/bin/g++ g++ /usr/bin/g++-14 100
+          sudo update-alternatives --install /usr/bin/cc cc /usr/bin/gcc-14 100
+          sudo update-alternatives --install /usr/bin/c++ c++ /usr/bin/g++-14 100
+
       - name: Restore SCons cache
         uses: actions/cache@v5
         with:
@@ -91,6 +102,17 @@ jobs:
 
       - name: Install SCons
         run: python3 -m pip install --user scons
+
+      # ゲームコアは C++23 (std::ranges::to 等) を使うため g++-14 が要る。
+      # ubuntu-24.04 の既定 g++ は 13 で std::ranges::to を欠くため、14 を既定にする。
+      - name: Use GCC 14
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y g++-14 gcc-14
+          sudo update-alternatives --install /usr/bin/gcc gcc /usr/bin/gcc-14 100
+          sudo update-alternatives --install /usr/bin/g++ g++ /usr/bin/g++-14 100
+          sudo update-alternatives --install /usr/bin/cc cc /usr/bin/gcc-14 100
+          sudo update-alternatives --install /usr/bin/c++ c++ /usr/bin/g++-14 100
 
       - name: Restore SCons cache
         uses: actions/cache@v5
