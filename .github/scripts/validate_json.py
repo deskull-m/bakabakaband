@@ -78,7 +78,7 @@ def load_cpp_tokens(path: Path) -> set[str]:
 def validate_ego_semantics(data: dict, schema_path: Path) -> None:
     """Check unique IDs and strict integer types expected by EgoReader."""
     repository_root = schema_path.resolve().parent.parent
-    valid_flags = load_cpp_tokens(repository_root / "src/info-reader/baseitem-tokens-table.cpp")
+    valid_flags = load_cpp_tokens(repository_root / "src/definitions-reader/baseitem-tokens-table.cpp")
     valid_activations = load_cpp_tokens(repository_root / "src/object-enchant/activation-info-table.cpp")
     ids = set()
     integer_fields = ("id", "slot", "rating", "level", "rarity", "cost")

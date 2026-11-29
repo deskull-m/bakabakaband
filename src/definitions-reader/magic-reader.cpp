@@ -1,0 +1,208 @@
+#include "definitions-reader/magic-reader.h"
+#include "definitions-reader/json-reader-util.h"
+#include "definitions-reader/magic-info-tokens-table.h"
+#include "definitions-reader/parse-error-types.h"
+#include "player-info/class-info.h"
+#include "system/spell-info-list.h"
+#include "util/enum-converter.h"
+#include "view/display-messages.h"
+#include <limits>
+#include <nlohmann/json.hpp>
+
+namespace {
+//! 消費MP・初回経験値倍率・装備重量閾値の上限。
+constexpr auto MAX_CLASS_MAGIC_VALUE = std::numeric_limits<short>::max() / 16;
+}
+
+MagicReader::MagicReader(const nlohmann::json &class_data, int &previous_id)
+    : class_data(class_data)
+    , previous_id(previous_id)
+{
+}
+
+/*!
+ * @brief 職業魔法情報(ClassMagicDefinitions)のパース関数
+ * @return エラーコード
+ */
+ParseErrorType MagicReader::read() const
+{
+    if (!this->class_data.is_object()) {
+        return ParseErrorType::INVALID_TYPE;
+    }
+
+    int class_id = 0;
+    if (const auto err = this->set_class_id(class_id); err != ParseErrorType::NONE) {
+        msg_print(_("職業ID読込失敗。ID: '{}'。", "Failed to load class id. ID: '{}'."), this->previous_id);
+        return err;
+    }
+
+    if (class_id <= this->previous_id) {
+        return ParseErrorType::NON_SEQUENTIAL_RECORDS;
+    }
+    this->previous_id = class_id;
+    player_magic &magics_info = class_magics_info[class_id];
+
+    if (const auto err = this->set_spell_type(magics_info); err != ParseErrorType::NONE) {
+        msg_print(_("呪文タイプ読込失敗。ID: '{}'。", "Failed to load spell type. ID: '{}'."), this->previous_id);
+        return err;
+    }
+    if (const auto err = this->set_magic_status(magics_info); err != ParseErrorType::NONE) {
+        msg_print(_("呪文行使に使用する能力値読込失敗。ID: '{}'。", "Failed to load magic status. ID: '{}'."), this->previous_id);
+        return err;
+    }
+    if (const auto err = info_set_bool(get_json_value(this->class_data, "has_glove_mp_penalty"), magics_info.has_glove_mp_penalty, true); !err) {
+        msg_print(_("籠手によるMPペナルティ読込失敗。ID: '{}'。", "Failed to load glove_mp_penalty. ID: '{}'."), this->previous_id);
+        return err.error();
+    }
+    if (const auto err = info_set_bool(get_json_value(this->class_data, "has_magic_fail_rate_cap"), magics_info.has_magic_fail_rate_cap, true); !err) {
+        msg_print(_("最低呪文失率情報読込失敗。ID: '{}'。", "Failed to load magic_fail_rate_cap. ID: '{}'."), this->previous_id);
+        return err.error();
+    }
+    if (const auto err = info_set_bool(get_json_value(this->class_data, "is_spell_trainable"), magics_info.is_spell_trainable, true); !err) {
+        msg_print(_("呪文訓練可能性読込失敗。ID: '{}'。", "Failed to load spell_trainability. ID: '{}'."), this->previous_id);
+        return err.error();
+    }
+    if (const auto err = info_set_integer(get_json_value(this->class_data, "first_spell_level"), magics_info.spell_first, true, Range(0, 99)); !err) {
+        msg_print(_("呪文行使開始レベル読込失敗。ID: '{}'。", "Failed to load spell-first level. ID: '{}'."), this->previous_id);
+        return err.error();
+    }
+    if (const auto err = info_set_integer(get_json_value(this->class_data, "armour_weight_limit"), magics_info.spell_weight, true, Range(0, MAX_CLASS_MAGIC_VALUE)); !err) {
+        msg_print(_("MP重量制限値読込失敗。ID: '{}'。", "Failed to load spell-weight value. ID: '{}'."), this->previous_id);
+        return err.error();
+    }
+    if (const auto err = this->set_realm_data(magics_info); err != ParseErrorType::NONE) {
+        msg_print(_("呪文データ読込失敗。ID: '{}'。", "Failed to load spell data. ID: '{}'."), this->previous_id);
+        return err;
+    }
+
+    return ParseErrorType::NONE;
+}
+
+/*!
+ * @brief JSON Objectから職業IDを取得する
+ * @param class_id 職業ID
+ * @return エラーコード
+ */
+ParseErrorType MagicReader::set_class_id(int &class_id) const
+{
+    const auto player_class = info_read_token(get_json_value(this->class_data, "name"), magic_info_class_list);
+    if (!player_class) {
+        return player_class.error();
+    }
+    class_id = enum2i(*player_class);
+    return ParseErrorType::NONE;
+}
+
+/*!
+ * @brief JSON Objectから職業で使用する呪文タイプを取得する
+ * @param magics_info 保存先の魔法情報構造体
+ * @return エラーコード
+ */
+ParseErrorType MagicReader::set_spell_type(player_magic &magics_info) const
+{
+    const auto tval = info_read_token(get_json_value(this->class_data, "spell_type"), magic_info_spelltype_to_tval);
+    if (!tval) {
+        return tval.error();
+    }
+    magics_info.spell_book = *tval;
+    return ParseErrorType::NONE;
+}
+
+/*!
+ * @brief JSON Objectから職業で呪文行使に使用する能力値を取得する
+ * @param magics_info 保存先の魔法情報構造体
+ * @return エラーコード
+ */
+ParseErrorType MagicReader::set_magic_status(player_magic &magics_info) const
+{
+    const auto status = info_read_token(get_json_value(this->class_data, "magic_status"), magic_info_name_to_stat);
+    if (!status) {
+        return status.error();
+    }
+    magics_info.spell_stat = *status;
+    return ParseErrorType::NONE;
+}
+
+/*!
+ * @brief JSON Objectから各呪文の詳細を取得する
+ * @param spell_data 各呪文情報の格納されたJSON Object
+ * @param magics_info 保存先の魔法情報構造体
+ * @param realm 呪文の領域
+ * @return エラーコード
+ */
+ParseErrorType MagicReader::set_spell_data(const nlohmann::json &spell_data, player_magic &magics_info, RealmType realm) const
+{
+    const auto spell_id = info_read_token(get_json_value(spell_data, "spell_tag"), [realm](const std::string &name) { return SpellInfoList::get_instance().get_spell_id(realm, name); });
+    if (!spell_id) {
+        return spell_id.error();
+    }
+    auto &info = magics_info.info[enum2i(realm)][*spell_id];
+
+    if (const auto err = info_set_integer(get_json_value(spell_data, "learn_level"), info.slevel, true, Range(0, 99)); !err) {
+        msg_print(_("呪文学習レベル読込失敗。ID: '{}'。", "Failed to load spell learn_level. ID: '{}'."), this->previous_id);
+        return err.error();
+    }
+    if (const auto err = info_set_integer(get_json_value(spell_data, "mana_cost"), info.smana, true, Range(0, MAX_CLASS_MAGIC_VALUE)); !err) {
+        msg_print(_("呪文コスト読込失敗。ID: '{}'。", "Failed to load spell mana_cost. ID: '{}'."), this->previous_id);
+        return err.error();
+    }
+    if (const auto err = info_set_integer(get_json_value(spell_data, "difficulty"), info.sfail, true, Range(0, 100)); !err) {
+        msg_print(_("呪文難易度読込失敗。ID: '{}'。", "Failed to load spell difficulty. ID: '{}'."), this->previous_id);
+        return err.error();
+    }
+    if (const auto err = info_set_integer(get_json_value(spell_data, "first_cast_exp_rate"), info.sexp, true, Range(0, MAX_CLASS_MAGIC_VALUE)); !err) {
+        msg_print(_("呪文詠唱ボーナスEXP読込失敗。ID: '{}'。", "Failed to load spell first_cast_exp_rate. ID: '{}'."), this->previous_id);
+        return err.error();
+    }
+
+    return ParseErrorType::NONE;
+}
+
+/*!
+ * @brief JSON Objectから職業毎に定義された各呪文の詳細を取得する
+ * @param magics_info 保存先の魔法情報構造体
+ * @return エラーコード
+ */
+ParseErrorType MagicReader::set_realm_data(player_magic &magics_info) const
+{
+    const auto &realms_data = get_json_value(this->class_data, "realms");
+    if (realms_data.is_null()) {
+        return ParseErrorType::TOO_FEW_ARGUMENTS;
+    }
+    if (!realms_data.is_array()) {
+        return ParseErrorType::INVALID_TYPE;
+    }
+
+    for (const auto &realm : realms_data) {
+        if (!realm.is_object()) {
+            return realm.is_null() ? ParseErrorType::TOO_FEW_ARGUMENTS : ParseErrorType::INVALID_TYPE;
+        }
+
+        const auto realm_name = info_read_token(get_json_value(realm, "name"), realms_list);
+        if (!realm_name) {
+            return realm_name.error();
+        }
+
+        const auto realm_id = *realm_name;
+        const auto &spells_info_obj = get_json_value(realm, "spells_info");
+        if (spells_info_obj.is_null()) {
+            return ParseErrorType::TOO_FEW_ARGUMENTS;
+        }
+        if (!spells_info_obj.is_array()) {
+            return ParseErrorType::INVALID_TYPE;
+        }
+
+        for (const auto &spell : spells_info_obj) {
+            if (!spell.is_object()) {
+                return spell.is_null() ? ParseErrorType::TOO_FEW_ARGUMENTS : ParseErrorType::INVALID_TYPE;
+            }
+
+            if (const auto err = this->set_spell_data(spell, magics_info, realm_id); err != ParseErrorType::NONE) {
+                msg_print(_("呪文データ読込失敗。ID: '{}'。", "Failed to load spell data. ID: '{}'."), this->previous_id);
+                return err;
+            }
+        }
+    }
+
+    return ParseErrorType::NONE;
+}

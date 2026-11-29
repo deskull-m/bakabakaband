@@ -991,89 +991,89 @@
     <ClCompile Include="..\..\src\object-enchant\vorpal-weapon.cpp">
       <Filter>object-enchant</Filter>
     </ClCompile>
-    <ClCompile Include="..\..\src\info-reader\race-info-tokens-table.cpp">
-      <Filter>info-reader</Filter>
+    <ClCompile Include="..\..\src\definitions-reader\race-info-tokens-table.cpp">
+      <Filter>definitions-reader</Filter>
     </ClCompile>
-    <ClCompile Include="..\..\src\info-reader\baseitem-tokens-table.cpp">
-      <Filter>info-reader</Filter>
+    <ClCompile Include="..\..\src\definitions-reader\baseitem-tokens-table.cpp">
+      <Filter>definitions-reader</Filter>
     </ClCompile>
-    <ClCompile Include="..\..\src\info-reader\dungeon-info-tokens-table.cpp">
-      <Filter>info-reader</Filter>
+    <ClCompile Include="..\..\src\definitions-reader\dungeon-info-tokens-table.cpp">
+      <Filter>definitions-reader</Filter>
     </ClCompile>
-    <ClCompile Include="..\..\src\info-reader\info-reader-util.cpp">
-      <Filter>info-reader</Filter>
+    <ClCompile Include="..\..\src\definitions-reader\definitions-reader-util.cpp">
+      <Filter>definitions-reader</Filter>
     </ClCompile>
-    <ClCompile Include="..\..\src\info-reader\item-flag-reader.cpp">
-      <Filter>info-reader</Filter>
+    <ClCompile Include="..\..\src\definitions-reader\item-flag-reader.cpp">
+      <Filter>definitions-reader</Filter>
     </ClCompile>
-    <ClCompile Include="..\..\src\info-reader\json-reader-util.cpp">
-      <Filter>info-reader</Filter>
+    <ClCompile Include="..\..\src\definitions-reader\json-reader-util.cpp">
+      <Filter>definitions-reader</Filter>
     </ClCompile>
-    <ClCompile Include="..\..\src\info-reader\jsonc-document-loader.cpp">
-      <Filter>info-reader</Filter>
+    <ClCompile Include="..\..\src\definitions-reader\jsonc-document-loader.cpp">
+      <Filter>definitions-reader</Filter>
     </ClCompile>
-    <ClCompile Include="..\..\src\info-reader\feature-reader.cpp">
-      <Filter>info-reader</Filter>
+    <ClCompile Include="..\..\src\definitions-reader\feature-reader.cpp">
+      <Filter>definitions-reader</Filter>
     </ClCompile>
-    <ClCompile Include="..\..\src\info-reader\feature-info-tokens-table.cpp">
-      <Filter>info-reader</Filter>
+    <ClCompile Include="..\..\src\definitions-reader\feature-info-tokens-table.cpp">
+      <Filter>definitions-reader</Filter>
     </ClCompile>
-    <ClCompile Include="..\..\src\info-reader\vault-reader.cpp">
-      <Filter>info-reader</Filter>
+    <ClCompile Include="..\..\src\definitions-reader\vault-reader.cpp">
+      <Filter>definitions-reader</Filter>
     </ClCompile>
-    <ClCompile Include="..\..\src\info-reader\wilderness-reader.cpp">
-      <Filter>info-reader</Filter>
+    <ClCompile Include="..\..\src\definitions-reader\wilderness-reader.cpp">
+      <Filter>definitions-reader</Filter>
     </ClCompile>
-    <ClCompile Include="..\..\src\info-reader\baseitem-reader.cpp">
-      <Filter>info-reader</Filter>
+    <ClCompile Include="..\..\src\definitions-reader\baseitem-reader.cpp">
+      <Filter>definitions-reader</Filter>
     </ClCompile>
-    <ClCompile Include="..\..\src\info-reader\activation-reader.cpp">
-      <Filter>info-reader</Filter>
+    <ClCompile Include="..\..\src\definitions-reader\activation-reader.cpp">
+      <Filter>definitions-reader</Filter>
     </ClCompile>
-    <ClCompile Include="..\..\src\info-reader\artifact-reader.cpp">
-      <Filter>info-reader</Filter>
+    <ClCompile Include="..\..\src\definitions-reader\artifact-reader.cpp">
+      <Filter>definitions-reader</Filter>
     </ClCompile>
-    <ClCompile Include="..\..\src\info-reader\ego-reader.cpp">
-      <Filter>info-reader</Filter>
+    <ClCompile Include="..\..\src\definitions-reader\ego-reader.cpp">
+      <Filter>definitions-reader</Filter>
     </ClCompile>
-    <ClCompile Include="..\..\src\info-reader\dungeon-reader.cpp">
-      <Filter>info-reader</Filter>
+    <ClCompile Include="..\..\src\definitions-reader\dungeon-reader.cpp">
+      <Filter>definitions-reader</Filter>
     </ClCompile>
-    <ClCompile Include="..\..\src\info-reader\quest-reader.cpp">
-      <Filter>info-reader</Filter>
+    <ClCompile Include="..\..\src\definitions-reader\quest-reader.cpp">
+      <Filter>definitions-reader</Filter>
     </ClCompile>
-    <ClCompile Include="..\..\src\info-reader\skill-reader.cpp">
-      <Filter>info-reader</Filter>
+    <ClCompile Include="..\..\src\definitions-reader\skill-reader.cpp">
+      <Filter>definitions-reader</Filter>
     </ClCompile>
-    <ClCompile Include="..\..\src\info-reader\spell-reader.cpp">
-      <Filter>info-reader</Filter>
+    <ClCompile Include="..\..\src\definitions-reader\spell-reader.cpp">
+      <Filter>definitions-reader</Filter>
     </ClCompile>
-    <ClCompile Include="..\..\src\info-reader\terrain-reader.cpp">
-      <Filter>info-reader</Filter>
+    <ClCompile Include="..\..\src\definitions-reader\terrain-reader.cpp">
+      <Filter>definitions-reader</Filter>
     </ClCompile>
-    <ClCompile Include="..\..\src\info-reader\magic-info-tokens-table.cpp">
-      <Filter>info-reader</Filter>
+    <ClCompile Include="..\..\src\definitions-reader\magic-info-tokens-table.cpp">
+      <Filter>definitions-reader</Filter>
     </ClCompile>
-    <ClCompile Include="..\..\src\info-reader\magic-reader.cpp">
-      <Filter>info-reader</Filter>
+    <ClCompile Include="..\..\src\definitions-reader\magic-reader.cpp">
+      <Filter>definitions-reader</Filter>
     </ClCompile>
-    <ClCompile Include="..\..\src\info-reader\message-reader.cpp">
-      <Filter>info-reader</Filter>
+    <ClCompile Include="..\..\src\definitions-reader\message-reader.cpp">
+      <Filter>definitions-reader</Filter>
     </ClCompile>
-    <ClCompile Include="..\..\src\info-reader\monster-flag-reader.cpp">
-      <Filter>info-reader</Filter>
+    <ClCompile Include="..\..\src\definitions-reader\monster-flag-reader.cpp">
+      <Filter>definitions-reader</Filter>
     </ClCompile>
-    <ClCompile Include="..\..\src\info-reader\race-reader.cpp">
-      <Filter>info-reader</Filter>
+    <ClCompile Include="..\..\src\definitions-reader\race-reader.cpp">
+      <Filter>definitions-reader</Filter>
     </ClCompile>
-    <ClCompile Include="..\..\src\info-reader\general-parser.cpp">
-      <Filter>info-reader</Filter>
+    <ClCompile Include="..\..\src\definitions-reader\general-parser.cpp">
+      <Filter>definitions-reader</Filter>
     </ClCompile>
     <ClCompile Include="..\..\src\floor\fixed-map-generator.cpp">
       <Filter>floor</Filter>
     </ClCompile>
-    <ClCompile Include="..\..\src\info-reader\fixed-map-parser.cpp">
-      <Filter>info-reader</Filter>
+    <ClCompile Include="..\..\src\definitions-reader\fixed-map-parser.cpp">
+      <Filter>definitions-reader</Filter>
     </ClCompile>
     <ClCompile Include="..\..\src\perception\identification.cpp">
       <Filter>perception</Filter>
@@ -2053,8 +2053,8 @@
     <ClCompile Include="..\..\src\main\info-initializer.cpp">
       <Filter>main</Filter>
     </ClCompile>
-    <ClCompile Include="..\..\src\info-reader\definition-hash-data.cpp">
-      <Filter>info-reader</Filter>
+    <ClCompile Include="..\..\src\definitions-reader\definition-hash-data.cpp">
+      <Filter>definitions-reader</Filter>
     </ClCompile>
     <ClCompile Include="..\..\src\main\init-error-messages-table.cpp">
       <Filter>main</Filter>
@@ -2947,8 +2947,8 @@
     <ClCompile Include="..\..\src\system\creature-party\creature-party-list.cpp">
       <Filter>system\creature-party</Filter>
     </ClCompile>
-    <ClCompile Include="..\..\src\info-reader\party-reader.cpp">
-      <Filter>info-reader</Filter>
+    <ClCompile Include="..\..\src\definitions-reader\party-reader.cpp">
+      <Filter>definitions-reader</Filter>
     </ClCompile>
     <ClCompile Include="..\..\src\monster-floor\party-generator.cpp" />
     <ClCompile Include="..\..\src\system\creature-entity.cpp" />
@@ -4044,101 +4044,101 @@
     <ClInclude Include="..\..\src\object-enchant\vorpal-weapon.h">
       <Filter>object-enchant</Filter>
     </ClInclude>
-    <ClInclude Include="..\..\src\info-reader\race-info-tokens-table.h">
-      <Filter>info-reader</Filter>
+    <ClInclude Include="..\..\src\definitions-reader\race-info-tokens-table.h">
+      <Filter>definitions-reader</Filter>
     </ClInclude>
-    <ClInclude Include="..\..\src\info-reader\baseitem-tokens-table.h">
-      <Filter>info-reader</Filter>
+    <ClInclude Include="..\..\src\definitions-reader\baseitem-tokens-table.h">
+      <Filter>definitions-reader</Filter>
     </ClInclude>
-    <ClInclude Include="..\..\src\info-reader\dungeon-info-tokens-table.h">
-      <Filter>info-reader</Filter>
+    <ClInclude Include="..\..\src\definitions-reader\dungeon-info-tokens-table.h">
+      <Filter>definitions-reader</Filter>
     </ClInclude>
     <ClInclude Include="..\..\src\term\term-color-types.h">
       <Filter>term</Filter>
     </ClInclude>
-    <ClInclude Include="..\..\src\info-reader\info-reader-util.h">
-      <Filter>info-reader</Filter>
+    <ClInclude Include="..\..\src\definitions-reader\definitions-reader-util.h">
+      <Filter>definitions-reader</Filter>
     </ClInclude>
-    <ClInclude Include="..\..\src\info-reader\item-flag-reader.h">
-      <Filter>info-reader</Filter>
+    <ClInclude Include="..\..\src\definitions-reader\item-flag-reader.h">
+      <Filter>definitions-reader</Filter>
     </ClInclude>
-    <ClInclude Include="..\..\src\info-reader\json-reader-util.h">
-      <Filter>info-reader</Filter>
+    <ClInclude Include="..\..\src\definitions-reader\json-reader-util.h">
+      <Filter>definitions-reader</Filter>
     </ClInclude>
-    <ClInclude Include="..\..\src\info-reader\jsonc-document-loader.h">
-      <Filter>info-reader</Filter>
+    <ClInclude Include="..\..\src\definitions-reader\jsonc-document-loader.h">
+      <Filter>definitions-reader</Filter>
     </ClInclude>
-    <ClInclude Include="..\..\src\info-reader\parse-error-types.h">
-      <Filter>info-reader</Filter>
+    <ClInclude Include="..\..\src\definitions-reader\parse-error-types.h">
+      <Filter>definitions-reader</Filter>
     </ClInclude>
-    <ClInclude Include="..\..\src\info-reader\feature-reader.h">
-      <Filter>info-reader</Filter>
+    <ClInclude Include="..\..\src\definitions-reader\feature-reader.h">
+      <Filter>definitions-reader</Filter>
     </ClInclude>
-    <ClInclude Include="..\..\src\info-reader\feature-info-tokens-table.h">
-      <Filter>info-reader</Filter>
+    <ClInclude Include="..\..\src\definitions-reader\feature-info-tokens-table.h">
+      <Filter>definitions-reader</Filter>
     </ClInclude>
-    <ClInclude Include="..\..\src\info-reader\vault-reader.h">
-      <Filter>info-reader</Filter>
+    <ClInclude Include="..\..\src\definitions-reader\vault-reader.h">
+      <Filter>definitions-reader</Filter>
     </ClInclude>
-    <ClInclude Include="..\..\src\info-reader\wilderness-reader.h">
-      <Filter>info-reader</Filter>
+    <ClInclude Include="..\..\src\definitions-reader\wilderness-reader.h">
+      <Filter>definitions-reader</Filter>
     </ClInclude>
-    <ClInclude Include="..\..\src\info-reader\baseitem-reader.h">
-      <Filter>info-reader</Filter>
+    <ClInclude Include="..\..\src\definitions-reader\baseitem-reader.h">
+      <Filter>definitions-reader</Filter>
     </ClInclude>
-    <ClInclude Include="..\..\src\info-reader\activation-reader.h">
-      <Filter>info-reader</Filter>
+    <ClInclude Include="..\..\src\definitions-reader\activation-reader.h">
+      <Filter>definitions-reader</Filter>
     </ClInclude>
-    <ClInclude Include="..\..\src\info-reader\artifact-reader.h">
-      <Filter>info-reader</Filter>
+    <ClInclude Include="..\..\src\definitions-reader\artifact-reader.h">
+      <Filter>definitions-reader</Filter>
     </ClInclude>
-    <ClInclude Include="..\..\src\info-reader\ego-reader.h">
-      <Filter>info-reader</Filter>
+    <ClInclude Include="..\..\src\definitions-reader\ego-reader.h">
+      <Filter>definitions-reader</Filter>
     </ClInclude>
-    <ClInclude Include="..\..\src\info-reader\dungeon-reader.h">
-      <Filter>info-reader</Filter>
+    <ClInclude Include="..\..\src\definitions-reader\dungeon-reader.h">
+      <Filter>definitions-reader</Filter>
     </ClInclude>
-    <ClInclude Include="..\..\src\info-reader\quest-reader.h">
-      <Filter>info-reader</Filter>
+    <ClInclude Include="..\..\src\definitions-reader\quest-reader.h">
+      <Filter>definitions-reader</Filter>
     </ClInclude>
-    <ClInclude Include="..\..\src\info-reader\skill-reader.h">
-      <Filter>info-reader</Filter>
+    <ClInclude Include="..\..\src\definitions-reader\skill-reader.h">
+      <Filter>definitions-reader</Filter>
     </ClInclude>
-    <ClInclude Include="..\..\src\info-reader\terrain-reader.h">
-      <Filter>info-reader</Filter>
+    <ClInclude Include="..\..\src\definitions-reader\terrain-reader.h">
+      <Filter>definitions-reader</Filter>
     </ClInclude>
-    <ClInclude Include="..\..\src\info-reader\spell-reader.h">
-      <Filter>info-reader</Filter>
+    <ClInclude Include="..\..\src\definitions-reader\spell-reader.h">
+      <Filter>definitions-reader</Filter>
     </ClInclude>
-    <ClInclude Include="..\..\src\info-reader\symbol-reader-util.h">
-      <Filter>info-reader</Filter>
+    <ClInclude Include="..\..\src\definitions-reader\symbol-reader-util.h">
+      <Filter>definitions-reader</Filter>
     </ClInclude>
-    <ClInclude Include="..\..\src\info-reader\magic-info-tokens-table.h">
-      <Filter>info-reader</Filter>
+    <ClInclude Include="..\..\src\definitions-reader\magic-info-tokens-table.h">
+      <Filter>definitions-reader</Filter>
     </ClInclude>
-    <ClInclude Include="..\..\src\info-reader\magic-reader.h">
-      <Filter>info-reader</Filter>
+    <ClInclude Include="..\..\src\definitions-reader\magic-reader.h">
+      <Filter>definitions-reader</Filter>
     </ClInclude>
-    <ClInclude Include="..\..\src\info-reader\message-reader.h">
-      <Filter>info-reader</Filter>
+    <ClInclude Include="..\..\src\definitions-reader\message-reader.h">
+      <Filter>definitions-reader</Filter>
     </ClInclude>
-    <ClInclude Include="..\..\src\info-reader\monster-flag-reader.h">
-      <Filter>info-reader</Filter>
+    <ClInclude Include="..\..\src\definitions-reader\monster-flag-reader.h">
+      <Filter>definitions-reader</Filter>
     </ClInclude>
-    <ClInclude Include="..\..\src\info-reader\race-reader.h">
-      <Filter>info-reader</Filter>
+    <ClInclude Include="..\..\src\definitions-reader\race-reader.h">
+      <Filter>definitions-reader</Filter>
     </ClInclude>
-    <ClInclude Include="..\..\src\info-reader\general-parser.h">
-      <Filter>info-reader</Filter>
+    <ClInclude Include="..\..\src\definitions-reader\general-parser.h">
+      <Filter>definitions-reader</Filter>
     </ClInclude>
-    <ClInclude Include="..\..\src\info-reader\random-grid-effect-types.h">
-      <Filter>info-reader</Filter>
+    <ClInclude Include="..\..\src\definitions-reader\random-grid-effect-types.h">
+      <Filter>definitions-reader</Filter>
     </ClInclude>
     <ClInclude Include="..\..\src\floor\fixed-map-generator.h">
       <Filter>floor</Filter>
     </ClInclude>
-    <ClInclude Include="..\..\src\info-reader\fixed-map-parser.h">
-      <Filter>info-reader</Filter>
+    <ClInclude Include="..\..\src\definitions-reader\fixed-map-parser.h">
+      <Filter>definitions-reader</Filter>
     </ClInclude>
     <ClInclude Include="..\..\src\perception\identification.h">
       <Filter>perception</Filter>
@@ -5256,8 +5256,8 @@
     <ClInclude Include="..\..\src\main\info-initializer.h">
       <Filter>main</Filter>
     </ClInclude>
-    <ClInclude Include="..\..\src\info-reader\definition-hash-data.h">
-      <Filter>info-reader</Filter>
+    <ClInclude Include="..\..\src\definitions-reader\definition-hash-data.h">
+      <Filter>definitions-reader</Filter>
     </ClInclude>
     <ClInclude Include="..\..\src\main\init-error-messages-table.h">
       <Filter>main</Filter>
@@ -6359,8 +6359,8 @@
     <ClInclude Include="..\..\src\system\creature-party\creature-party-list.h">
       <Filter>system\creature-party</Filter>
     </ClInclude>
-    <ClInclude Include="..\..\src\info-reader\party-reader.h">
-      <Filter>info-reader</Filter>
+    <ClInclude Include="..\..\src\definitions-reader\party-reader.h">
+      <Filter>definitions-reader</Filter>
     </ClInclude>
     <ClInclude Include="..\..\src\monster-floor\party-generator.h" />
     <ClInclude Include="..\..\src\floor\party-monsters.h" />
@@ -6516,7 +6516,7 @@
     <Filter Include="game-option">
       <UniqueIdentifier>{14acbc0e-8760-48c6-860f-4c9fd993feef}</UniqueIdentifier>
     </Filter>
-    <Filter Include="info-reader">
+    <Filter Include="definitions-reader">
       <UniqueIdentifier>{149ff96c-b8c9-4df9-845d-d0618427d100}</UniqueIdentifier>
     </Filter>
     <Filter Include="cmd-visual">

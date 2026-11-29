@@ -22,7 +22,7 @@
     <Filter Include="game-option">
       <UniqueIdentifier>{ce56653b-fbe2-4e12-af06-489721a95644}</UniqueIdentifier>
     </Filter>
-    <Filter Include="info-reader">
+    <Filter Include="definitions-reader">
       <UniqueIdentifier>{0a4fac22-0e6b-422b-9f88-49ee79b2f2f1}</UniqueIdentifier>
     </Filter>
     <Filter Include="save">
@@ -148,41 +148,41 @@
     <ClCompile Include="..\..\src\test\core\test-score-util.cpp">
       <Filter>core</Filter>
     </ClCompile>
-    <ClCompile Include="..\..\src\test\info-reader\test-ego-reader.cpp">
-      <Filter>info-reader</Filter>
+    <ClCompile Include="..\..\src\test\definitions-reader\test-ego-reader.cpp">
+      <Filter>definitions-reader</Filter>
     </ClCompile>
-    <ClCompile Include="..\..\src\test\info-reader\test-general-parser.cpp">
-      <Filter>info-reader</Filter>
+    <ClCompile Include="..\..\src\test\definitions-reader\test-general-parser.cpp">
+      <Filter>definitions-reader</Filter>
     </ClCompile>
-    <ClCompile Include="..\..\src\test\info-reader\test-info-reader-util.cpp">
-      <Filter>info-reader</Filter>
+    <ClCompile Include="..\..\src\test\definitions-reader\test-definitions-reader-util.cpp">
+      <Filter>definitions-reader</Filter>
     </ClCompile>
-    <ClCompile Include="..\..\src\test\info-reader\test-item-flag-reader.cpp">
-      <Filter>info-reader</Filter>
+    <ClCompile Include="..\..\src\test\definitions-reader\test-item-flag-reader.cpp">
+      <Filter>definitions-reader</Filter>
     </ClCompile>
-    <ClCompile Include="..\..\src\test\info-reader\test-baseitem-reader.cpp">
-      <Filter>info-reader</Filter>
+    <ClCompile Include="..\..\src\test\definitions-reader\test-baseitem-reader.cpp">
+      <Filter>definitions-reader</Filter>
     </ClCompile>
-    <ClCompile Include="..\..\src\test\info-reader\test-json-reader-util.cpp">
-      <Filter>info-reader</Filter>
+    <ClCompile Include="..\..\src\test\definitions-reader\test-json-reader-util.cpp">
+      <Filter>definitions-reader</Filter>
     </ClCompile>
-    <ClCompile Include="..\..\src\test\info-reader\test-jsonc-document-loader.cpp">
-      <Filter>info-reader</Filter>
+    <ClCompile Include="..\..\src\test\definitions-reader\test-jsonc-document-loader.cpp">
+      <Filter>definitions-reader</Filter>
     </ClCompile>
-    <ClCompile Include="..\..\src\test\info-reader\test-monster-flag-reader.cpp">
-      <Filter>info-reader</Filter>
+    <ClCompile Include="..\..\src\test\definitions-reader\test-monster-flag-reader.cpp">
+      <Filter>definitions-reader</Filter>
     </ClCompile>
-    <ClCompile Include="..\..\src\test\info-reader\test-quest-reader.cpp">
-      <Filter>info-reader</Filter>
+    <ClCompile Include="..\..\src\test\definitions-reader\test-quest-reader.cpp">
+      <Filter>definitions-reader</Filter>
     </ClCompile>
-    <ClCompile Include="..\..\src\test\info-reader\test-skill-reader.cpp">
-      <Filter>info-reader</Filter>
+    <ClCompile Include="..\..\src\test\definitions-reader\test-skill-reader.cpp">
+      <Filter>definitions-reader</Filter>
     </ClCompile>
-    <ClCompile Include="..\..\src\test\info-reader\test-vault-reader.cpp">
-      <Filter>info-reader</Filter>
+    <ClCompile Include="..\..\src\test\definitions-reader\test-vault-reader.cpp">
+      <Filter>definitions-reader</Filter>
     </ClCompile>
-    <ClCompile Include="..\..\src\test\info-reader\test-wilderness-reader.cpp">
-      <Filter>info-reader</Filter>
+    <ClCompile Include="..\..\src\test\definitions-reader\test-wilderness-reader.cpp">
+      <Filter>definitions-reader</Filter>
     </ClCompile>
     <ClCompile Include="..\..\src\test\io\test-condition-expression.cpp">
       <Filter>io</Filter>
@@ -362,8 +362,8 @@
     <ClInclude Include="..\..\src\test\temporary-json-files.h" />
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="..\..\src\test\info-reader\scoped-reader-state.h">
-      <Filter>info-reader</Filter>
+    <ClInclude Include="..\..\src\test\definitions-reader\scoped-reader-state.h">
+      <Filter>definitions-reader</Filter>
     </ClInclude>
     <ClInclude Include="..\..\src\test\save\scoped-save-io.h">
       <Filter>save</Filter>

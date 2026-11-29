@@ -5,7 +5,7 @@
  * @brief 馬鹿馬鹿蛮怒のゲームデータ解析エラー名ヘッダ
  */
 
-#include "info-reader/parse-error-types.h"
+#include "definitions-reader/parse-error-types.h"
 #include "system/angband.h"
 #include <cstddef>
 #include <nlohmann/json_fwd.hpp>

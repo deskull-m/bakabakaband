@@ -20,7 +20,7 @@
 #include "core/window-redrawer.h"
 #include "dungeon/quest.h"
 #include "game-option/option-flags.h"
-#include "info-reader/fixed-map-parser.h"
+#include "definitions-reader/fixed-map-parser.h"
 #include "io/input-key-acceptor.h"
 #include "io/write-diary.h"
 #include "main/music-definitions-table.h"

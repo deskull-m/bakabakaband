@@ -16,7 +16,7 @@
 #include "autopick/autopick-menu-data-table.h"
 #include "core/score-file.h"
 #include "floor/wild.h"
-#include "info-reader/feature-reader.h"
+#include "definitions-reader/feature-reader.h"
 #include "io/files-util.h"
 #include "io/input-key-acceptor.h"
 #include "io/read-pref-file.h"
