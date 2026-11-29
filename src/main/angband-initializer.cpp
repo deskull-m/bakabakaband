@@ -169,11 +169,14 @@ void init_angband(CreatureEntity &creature, bool no_term)
     }
 
     if (!prepare_score_file()) {
+        // スコアファイルを準備できなくても、前の版 (scores.raw) が読めれば起動できたのと同じく、
+        // 記録はできないまま起動は続ける。スコアの記録時に prepare_score_file() を呼び直すので、
+        // 移行前に新しいスコアで scores.json を埋めて scores.raw を失うことはない。
         // 作れない理由はスコアファイルと前の版のスコアファイルのどちらのこともあるので、ディレクトリを示す
         std::string why = _("'", "Cannot prepare the score file in '");
         why.append(ANGBAND_DIR_APEX.string());
-        why.append(_("'のスコアファイルを準備できません!", "'!"));
-        init_angband_aux(why);
+        why.append(_("'のスコアファイルを準備できません。スコアは記録されません。", "'. Scores will not be recorded."));
+        plog(why.data());
     }
 
 #ifdef WINDOWS
