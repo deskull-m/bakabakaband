@@ -116,7 +116,7 @@ void forget_flow(FloorType &floor)
  */
 void wipe_o_list(FloorType &floor)
 {
-    for (const auto &[i_idx, item_ptr] : floor.o_list | std::ranges::views::enumerate) {
+    for (const auto &[i_idx, item_ptr] : std::views::zip(std::views::iota(0), floor.o_list)) {
         if (!item_ptr->is_valid()) {
             continue;
         }

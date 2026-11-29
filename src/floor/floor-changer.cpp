@@ -291,7 +291,7 @@ static void new_floor_allocation(CreatureEntity &creature, saved_floor_type *sf_
     GAME_TURN absence_ticks = (world.game_turn - tmp_last_visit) / TURNS_PER_TICK;
     reset_unique_by_floor_change(creature);
     std::vector<OBJECT_IDX> delete_i_idx_list;
-    for (const auto &[i_idx, item_ptr] : floor.o_list | std::ranges::views::enumerate) {
+    for (const auto &[i_idx, item_ptr] : std::views::zip(std::views::iota(0), floor.o_list)) {
         if (!item_ptr->is_valid() || !item_ptr->is_fixed_artifact()) {
             continue;
         }

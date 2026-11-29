@@ -113,11 +113,15 @@ static MonsterSpellResult spell_RF6_SPECIAL_UNIFICATION(CreatureEntity &creature
 
         using namespace std::string_view_literals;
         const auto monrace_id_to_name = [&monraces](auto id) { return monraces.get_monrace(id).name.string(); };
-        const auto separates_names =
-            separates |
-            std::ranges::views::transform(monrace_id_to_name) |
-            std::ranges::views::join_with(_("と"sv, " and "sv)) |
-            std::ranges::to<std::string>();
+        // std::views::join_with は libc++-18 に無いため手動で区切り結合する。
+        const auto separator = _("と"sv, " and "sv);
+        std::string separates_names;
+        for (const auto &separate_id : separates) {
+            if (!separates_names.empty()) {
+                separates_names += separator;
+            }
+            separates_names += monrace_id_to_name(separate_id);
+        }
         msg_print(_("{}が合体した！", "{} combine into one!"), separates_names);
         return MonsterSpellResult::make_valid();
     }

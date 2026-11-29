@@ -85,7 +85,7 @@ void compact_objects(CreatureEntity &creature, int size)
     for (auto deleted_num = 0, try_count = 1; deleted_num < size; try_count++) {
         const ItemCompactionChecker icc(creature, try_count);
         std::vector<OBJECT_IDX> delete_i_idx_list;
-        for (const auto &[i_idx, item_ptr] : floor.o_list | std::ranges::views::enumerate) {
+        for (const auto &[i_idx, item_ptr] : std::views::zip(std::views::iota(0), floor.o_list)) {
             if (icc.can_delete_for_compaction(*item_ptr)) {
                 delete_i_idx_list.push_back(static_cast<OBJECT_IDX>(i_idx));
             }

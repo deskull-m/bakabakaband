@@ -85,7 +85,7 @@ std::vector<short> BaseitemList::collect_valid_bi_ids() const
     }
 
     std::vector<short> bi_ids;
-    for (const auto &[bi_id, baseitem] : this->baseitems | std::ranges::views::enumerate) {
+    for (const auto &[bi_id, baseitem] : std::views::zip(std::views::iota(0), this->baseitems)) {
         if (baseitem.is_valid()) {
             bi_ids.push_back(static_cast<short>(bi_id));
         }

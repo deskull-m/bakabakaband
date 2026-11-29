@@ -341,7 +341,7 @@ bool earthquake(CreatureEntity &creature, const Pos2D &center, int radius, MONST
     process_hit_to_monsters(creature, pos_collapses);
 
     // プレイヤーが避けられなかった場合でも壁と重ならないようにする
-    std::ranges::remove(pos_collapses, creature.get_position());
+    std::erase(pos_collapses, creature.get_position());
 
     destruct_earthquake_area(creature, pos_collapses);
     glow_earthquake_area(floor, earthquake_area);
