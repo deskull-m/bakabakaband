@@ -7,14 +7,14 @@
  */
 
 #include "definitions-reader/fixed-map-parser.h"
-#include "dungeon/quest.h"
-#include "floor/fixed-map-generator.h"
-#include "game-option/birth-options.h"
-#include "game-option/runtime-arguments.h"
 #include "definitions-reader/general-parser.h"
 #include "definitions-reader/jsonc-document-loader.h"
 #include "definitions-reader/parse-error-types.h"
 #include "definitions-reader/quest-reader.h"
+#include "dungeon/quest.h"
+#include "floor/fixed-map-generator.h"
+#include "game-option/birth-options.h"
+#include "game-option/runtime-arguments.h"
 #include "io/condition-expression.h"
 #include "io/files-util.h"
 #include "io/pref-file-expressor.h"

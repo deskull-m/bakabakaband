@@ -4,14 +4,13 @@
  */
 
 #include "main/info-initializer.h"
-#include "floor/wild.h"
 #include "definitions-reader/artifact-reader.h"
 #include "definitions-reader/baseitem-reader.h"
 #include "definitions-reader/definition-hash-data.h"
+#include "definitions-reader/definitions-reader-util.h"
 #include "definitions-reader/dungeon-reader.h"
 #include "definitions-reader/ego-reader.h"
 #include "definitions-reader/general-parser.h"
-#include "definitions-reader/definitions-reader-util.h"
 #include "definitions-reader/jsonc-document-loader.h"
 #include "definitions-reader/magic-reader.h"
 #include "definitions-reader/message-reader.h"
@@ -22,6 +21,7 @@
 #include "definitions-reader/terrain-reader.h"
 #include "definitions-reader/vault-reader.h"
 #include "definitions-reader/wilderness-reader.h"
+#include "floor/wild.h"
 #include "io/files-util.h"
 #include "io/uid-checker.h"
 #include "main/init-error-messages-table.h"

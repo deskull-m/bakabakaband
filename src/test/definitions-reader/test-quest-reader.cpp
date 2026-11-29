@@ -6,9 +6,9 @@
  * 毎回新しい QuestFixedMap を用意してエラーコードと生成結果のみを検証する。
  */
 
-#include "floor/floor-base-definitions.h"
 #include "definitions-reader/parse-error-types.h"
 #include "definitions-reader/quest-reader.h"
+#include "floor/floor-base-definitions.h"
 #include "system/dungeon/quest-definition.h"
 #include "system/dungeon/quest-fixed-map.h"
 #include <doctest/doctest.h>

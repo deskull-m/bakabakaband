@@ -1,7 +1,7 @@
 #include "definitions-reader/dungeon-reader.h"
 #include "artifact/fixed-art-types.h"
-#include "definitions-reader/dungeon-info-tokens-table.h"
 #include "definitions-reader/definitions-reader-util.h"
+#include "definitions-reader/dungeon-info-tokens-table.h"
 #include "definitions-reader/monster-flag-reader.h"
 #include "definitions-reader/parse-error-types.h"
 #include "definitions-reader/race-info-tokens-table.h"
