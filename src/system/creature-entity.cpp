@@ -67,7 +67,6 @@
 #include "world/world.h"
 #include <algorithm>
 #include <fmt/format.h>
-#include <range/v3/algorithm.hpp>
 
 /*!
  * @brief CreatureEntity のデフォルトコンストラクタ
@@ -80,7 +79,7 @@
 CreatureEntity::CreatureEntity()
 {
     this->inventory.resize(INVEN_TOTAL);
-    ranges::generate(this->inventory, [] { return std::make_shared<ItemEntity>(); });
+    std::ranges::generate(this->inventory, [] { return std::make_shared<ItemEntity>(); });
 }
 
 bool CreatureEntity::try_set_position(const Pos2D &pos)
@@ -426,7 +425,7 @@ bool CreatureEntity::is_time_limit_stealth() const
  */
 bool CreatureEntity::is_wielding(FixedArtifactId fa_id) const
 {
-    return ranges::any_of(INVEN_WIELDING_SLOTS,
+    return std::ranges::any_of(INVEN_WIELDING_SLOTS,
         [&](auto slot) {
             const auto &item = this->inventory[slot];
             return item->is_valid() && item->is_specific_artifact(fa_id);

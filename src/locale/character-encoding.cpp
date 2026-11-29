@@ -4,7 +4,7 @@
  */
 
 #include "locale/character-encoding.h"
-#include <range/v3/algorithm.hpp>
+#include <algorithm>
 
 #ifdef JP
 #include "system/angband-exceptions.h"
@@ -70,7 +70,7 @@ int utf8_next_char_byte_length(std::string_view str)
     const auto trailing_bytes = str.substr(1, length - 1);
     const auto is_valid_trailing_byte = [](unsigned char c) { return (c & 0xc0) == 0x80; };
 
-    return ranges::all_of(trailing_bytes, is_valid_trailing_byte) ? length : 0;
+    return std::ranges::all_of(trailing_bytes, is_valid_trailing_byte) ? length : 0;
 }
 
 /*!
@@ -448,7 +448,7 @@ static bool utf8_to_sys(std::string_view str, char *sys_str_buffer, size_t sys_s
     }
 
     /* CP932 は U+301C を変換できず '?' になるため、波ダッシュを 0x8160 に対応する U+FF5E へ寄せる */
-    ranges::replace(utf16buf, L'\x301C', L'\xFF5E');
+    std::ranges::replace(utf16buf, L'\x301C', L'\xFF5E');
 
     /* UTF-8 -> SJIS(CP932) */
     if (WideCharToMultiByte(932, 0, utf16buf.data(), -1, sys_str_buffer, sys_str_buflen, nullptr, nullptr) == 0) {
@@ -571,7 +571,7 @@ std::string utf8_to_local(std::string_view str_utf8)
     MultiByteToWideChar(CP_UTF8, 0, str_utf8.data(), utf8_length, wide_str.data(), wide_length);
 
     // CP932 は U+301C を変換できず '?' になるため、波ダッシュを 0x8160 に対応する U+FF5E へ寄せる
-    ranges::replace(wide_str, L'\x301C', L'\xFF5E');
+    std::ranges::replace(wide_str, L'\x301C', L'\xFF5E');
 
     // UTF-16 -> Shift-JIS (CP932)
     const auto sjis_length = WideCharToMultiByte(932, 0, wide_str.data(), wide_length, NULL, 0, NULL, NULL);

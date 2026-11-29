@@ -61,21 +61,21 @@ jobs:
       - run: sh ./.github/scripts/check-test-registration.sh
 
   build_test_clang15_libcpp_without_pch:
-    name: Build Japanese version with clang 15 -stdlib=libc++ (without using pre-compiled headers)
+    name: Build Japanese version with clang 18 -stdlib=libc++ (without using pre-compiled headers)
     uses: ./.github/workflows/build-with-autotools.yml
     with:
-      runner: ubuntu-22.04
-      cxx: clang++-15
+      runner: ubuntu-24.04
+      cxx: clang++-18
       cxx-flags: "-pipe -O3 -Werror -Wall -Wextra -stdlib=libc++"
       configure-opts: "--disable-pch"
       use-ccache: true
 
   build_test_clang14_without_pch:
-    name: Build Japanese version with clang 14 (without using pre-compiled headers)
+    name: Build Japanese version with clang 18 (without using pre-compiled headers)
     uses: ./.github/workflows/build-with-autotools.yml
     with:
-      runner: ubuntu-22.04
-      cxx: clang++-14
+      runner: ubuntu-24.04
+      cxx: clang++-18
       cxx-flags: "-pipe -O3 -Werror -Wall -Wextra"
       configure-opts: "--disable-pch"
       use-ccache: true

@@ -35,7 +35,7 @@
 #include "system/creature-entity.h"
 #include "system/item-entity.h"
 #include "util/enum-converter.h"
-#include <range/v3/view.hpp>
+#include <ranges>
 #include <tuple>
 
 /*!
@@ -44,7 +44,7 @@
 void wield_all(CreatureEntity &creature)
 {
 
-    for (const auto i_idx : INVEN_PACK_SLOTS | ranges::views::reverse) {
+    for (const auto i_idx : INVEN_PACK_SLOTS | std::ranges::views::reverse) {
         const auto &item = *creature.inventory[i_idx];
         if (!item.is_valid()) {
             continue;
