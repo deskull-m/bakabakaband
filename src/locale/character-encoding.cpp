@@ -484,7 +484,9 @@ tl::optional<std::string> sys_to_utf8(std::string_view str)
     }
 
     /* UTF-16 -> UTF-8 */
-    std::vector<char> utf8buf(str.length() * 2 + 1);
+    // SJIS の半角カナ (1 バイト) は UTF-8 で 3 バイトに増えるため、str.length() * 2 + 1 では足りない。
+    // CP932 の文字はすべて BMP なので、1 バイトあたり最大 3 バイト確保すればよい。
+    std::vector<char> utf8buf(str.length() * 3 + 1);
     const auto utf8_len = WideCharToMultiByte(CP_UTF8, 0, utf16buf.data(), utf16_len, utf8buf.data(), utf8buf.size(), nullptr, nullptr);
     if (utf8_len == 0) {
         return tl::nullopt;
