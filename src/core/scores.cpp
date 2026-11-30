@@ -155,13 +155,14 @@ errr predict_score(CreatureEntity &creature)
  */
 void show_highclass(CreatureEntity &creature)
 {
-    screen_save();
     const auto scores = read_score_file();
     if (!scores) {
         msg_print(_("スコア・ファイルが使用できません。", "Score file unavailable."));
         msg_erase();
         return;
     }
+
+    screen_save();
 
     const auto count = std::min(static_cast<int>(scores->size()), 9);
     for (auto i = 0; i < count; i++) {

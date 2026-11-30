@@ -293,7 +293,9 @@ TEST_CASE("prepare_score_file migrates scores.raw and keeps it")
     // scores.json があれば、scores.raw を読み直さない
     files.write_raw("scores.raw", "");
     REQUIRE(prepare_score_file());
-    CHECK(read_score_file()->size() == 2);
+    const auto reread_scores = read_score_file();
+    REQUIRE(reread_scores.has_value());
+    CHECK(reread_scores->size() == 2);
 }
 
 TEST_CASE("prepare_score_file ignores the bytes after the last whole record of scores.raw")
@@ -348,7 +350,9 @@ TEST_CASE("prepare_score_file does not migrate an empty record set when scores.r
     // 読めるようになれば、空の scores.json に記録を移す
     std::filesystem::permissions(files.directory / "scores.raw", std::filesystem::perms::owner_read);
     CHECK(prepare_score_file());
-    CHECK(read_score_file()->size() == 1);
+    const auto scores = read_score_file();
+    REQUIRE(scores.has_value());
+    CHECK(scores->size() == 1);
 }
 
 TEST_CASE("prepare_score_file accepts a score file that can be read but not written")
@@ -364,7 +368,9 @@ TEST_CASE("prepare_score_file accepts a score file that can be read but not writ
     std::filesystem::permissions(files.directory / "scores.json", std::filesystem::perms::owner_read);
 
     CHECK(prepare_score_file());
-    CHECK(points_of(*read_score_file()) == std::vector<int64_t>{ 100 });
+    const auto scores = read_score_file();
+    REQUIRE(scores.has_value());
+    CHECK(points_of(*scores) == std::vector<int64_t>{ 100 });
     CHECK_FALSE(can_add_score_to_file());
     auto rank = -1;
     CHECK_FALSE(add_score_to_file(make_score(200), rank).has_value());
@@ -383,7 +389,9 @@ TEST_CASE("prepare_score_file accepts a blank score file that can be read but no
     std::filesystem::permissions(files.directory / "scores.json", std::filesystem::perms::owner_read);
 
     CHECK(prepare_score_file());
-    CHECK(read_score_file()->empty());
+    const auto scores = read_score_file();
+    REQUIRE(scores.has_value());
+    CHECK(scores->empty());
 }
 
 TEST_CASE("prepare_score_file shares the score file regardless of umask")
@@ -488,7 +496,9 @@ TEST_CASE("prepare_score_file keeps a score file that has records")
     files.write_raw("scores.json", scores_to_json({ make_score(300), make_score(100) }));
 
     REQUIRE(prepare_score_file());
-    CHECK(points_of(*read_score_file()) == std::vector<int64_t>{ 300, 100 });
+    const auto scores = read_score_file();
+    REQUIRE(scores.has_value());
+    CHECK(points_of(*scores) == std::vector<int64_t>{ 300, 100 });
 }
 
 TEST_CASE("add_score_to_file does not overwrite a score file that cannot be read")

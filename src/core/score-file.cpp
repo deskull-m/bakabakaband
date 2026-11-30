@@ -362,6 +362,13 @@ tl::optional<std::vector<HighScore>> scores_from_json(std::string_view text)
         return std::vector<HighScore>();
     }
 
+    // 同梱レキサは文字列の外のリテラル NUL を入力終端として扱うため、有効な記録の後ろに
+    // NUL と末尾データが続くとプレフィックスだけを受理してしまう (後続の投稿が不正なファイルを
+    // 拒否せず上書きする)。パース前にリテラル NUL を弾く (文字列内の JSON エスケープ \u0000 は許容)。
+    if (text.find('\0') != std::string_view::npos) {
+        return tl::nullopt;
+    }
+
     try {
         const auto json = nlohmann::json::parse(text);
         // 形式の版は、記録の欄と同じく整数で範囲内のものだけを読む (1.5 などを 1 に丸めて読まない)
