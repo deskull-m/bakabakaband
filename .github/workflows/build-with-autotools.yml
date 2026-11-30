@@ -63,6 +63,7 @@ jobs:
             libcurl4-openssl-dev \
             libx11-dev \
             libxext-dev \
+            libpng-dev \
             nkf \
             libc++-15-dev \
             libc++abi-15-dev \
