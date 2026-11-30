@@ -101,10 +101,10 @@ if env["platform"] == "windows":
     # /execution-charset は省略 → システムデフォルト (日本語 Windows = CP932) を使用
     #   → z-term の 1バイト/セル・SJIS モデルと一致させるため必須
     hengband_env.Append(CCFLAGS=["/source-charset:utf-8"])
-    # godot-cpp が /std:c++17 を追加するため除去してから /std:c++20 を設定する
-    hengband_env["CXXFLAGS"] = [f for f in hengband_env.get("CXXFLAGS", []) if f not in ("/std:c++17", "/std:c++20")]
+    # godot-cpp が /std:c++17 を追加するため除去してから /std:c++23 を設定する
+    hengband_env["CXXFLAGS"] = [f for f in hengband_env.get("CXXFLAGS", []) if f not in ("/std:c++17", "/std:c++20", "/std:c++23")]
     # C++ 例外ハンドラ有効化 (MSVC 既定では無効)
-    hengband_env.Append(CXXFLAGS=["/std:c++20", "/EHsc"])
+    hengband_env.Append(CXXFLAGS=["/std:c++23", "/EHsc"])
     # timeGetTime (record-play-movie.cpp) と DbgHelp (stack-trace) に必要
     # LIBS はリンクステップで使われるため、SharedLibrary を呼ぶ env に追加する
     env.Append(LIBS=["winmm", "DbgHelp"])
@@ -115,7 +115,7 @@ else:
     # (godot-cpp 自身は例外を投げないため env 側は無効のままで問題ない)
     hengband_env["CCFLAGS"] = [f for f in hengband_env.get("CCFLAGS", []) if f != "-fno-exceptions"]
     hengband_env["CXXFLAGS"] = [f for f in hengband_env.get("CXXFLAGS", []) if f != "-fno-exceptions"]
-    hengband_env.Append(CXXFLAGS=["-std=c++20", "-fexceptions"])
+    hengband_env.Append(CXXFLAGS=["-std=c++23", "-fexceptions"])
     # autotools の autoconf.h (configure 生成) が無いため、Linux で常に真となる
     # POSIX フィーチャマクロを明示的に定義する。HAVE_CONFIG_H は autoconf.h を
     # include させてしまうため定義しない。

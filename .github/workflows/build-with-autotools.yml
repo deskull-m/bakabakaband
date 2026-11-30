@@ -65,8 +65,8 @@ jobs:
             libxext-dev \
             libpng-dev \
             nkf \
-            libc++-15-dev \
-            libc++abi-15-dev \
+            libc++-18-dev \
+            libc++abi-18-dev \
 
       - name: Generate configure
         run: ./bootstrap

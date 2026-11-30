@@ -35,7 +35,7 @@
 #include "view/display-messages.h"
 #include "window/display-sub-windows.h"
 #include <fmt/format.h>
-#include <range/v3/view.hpp>
+#include <ranges>
 #include <sstream>
 
 /*!
@@ -67,7 +67,7 @@ static void autopick_delayed_alter_aux(CreatureEntity &creature, INVENTORY_IDX i
  */
 void autopick_delayed_alter(CreatureEntity &creature)
 {
-    for (const auto i_idx : INVEN_ALL_SLOTS | ranges::views::reverse) {
+    for (const auto i_idx : INVEN_ALL_SLOTS | std::ranges::views::reverse) {
         autopick_delayed_alter_aux(creature, i_idx);
     }
 

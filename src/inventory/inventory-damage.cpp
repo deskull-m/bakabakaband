@@ -13,7 +13,7 @@
 #include "system/floor/floor-info.h"
 #include "system/item-entity.h"
 #include "view/display-messages.h"
-#include <range/v3/view.hpp>
+#include <ranges>
 #include <vector>
 
 /*!
@@ -37,7 +37,7 @@ void inventory_damage(CreatureEntity &creature, const ObjectBreaker &breaker, in
     std::vector<short> smashed_potions;
 
     /* Scan through the slots backwards */
-    for (const auto i_idx : INVEN_PACK_SLOTS | ranges::views::reverse) {
+    for (const auto i_idx : INVEN_PACK_SLOTS | std::ranges::views::reverse) {
         auto &item = *creature.inventory[i_idx];
         if (!item.is_valid()) {
             continue;

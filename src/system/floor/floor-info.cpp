@@ -34,7 +34,6 @@
 #include <algorithm>
 #include <array>
 #include <fmt/format.h>
-#include <range/v3/algorithm.hpp>
 
 FloorType::FloorType()
     : grid_array(MAX_HGT, std::vector<Grid>(MAX_WID))
@@ -45,7 +44,7 @@ FloorType::FloorType()
     // 添字 0 はダミー (o_list と同じ規約)
     this->corpses.push_back(nullptr);
 
-    ranges::generate(this->o_list, [] { return std::make_shared<ItemEntity>(); });
+    std::ranges::generate(this->o_list, [] { return std::make_shared<ItemEntity>(); });
 
     for (auto &monster : this->m_list) {
         monster.init_monster_profile();

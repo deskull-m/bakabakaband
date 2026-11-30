@@ -52,7 +52,7 @@
 #include "target/target-getter.h"
 #include "util/enum-converter.h"
 #include "view/display-messages.h"
-#include <range/v3/algorithm.hpp>
+#include <algorithm>
 
 /*!
  * @brief 変わり身処理
@@ -420,7 +420,7 @@ bool cast_ninja_spell(CreatureEntity &creature, MindNinjaType spell)
         return rush_attack(creature, nullptr);
     case MindNinjaType::SYURIKEN_SPREADING: {
         for (int i = 0; i < 8; i++) {
-            const auto it = ranges::find_if(INVEN_PACK_SLOTS, [&](const auto s) {
+            const auto it = std::ranges::find_if(INVEN_PACK_SLOTS, [&](const auto s) {
                 return creature.inventory[s]->bi_key.tval() == ItemKindType::SPIKE;
             });
 

@@ -40,8 +40,9 @@
 #include "artifact/fixed-art-types.h"
 #include "flavor/flavor-util.h"
 #endif
+#include <algorithm>
 #include <fmt/format.h>
-#include <range/v3/all.hpp>
+#include <ranges>
 
 /*!
  * @brief 規定の処理にできるアイテムがプレイヤーの利用可能範囲内にあるかどうかを返す /
@@ -139,7 +140,7 @@ static void py_pickup_multiple_items(CreatureEntity &creature, bool pickup)
 
     const auto tester = FuncItemTester([&creature](const ItemEntity *o) { return creature.can_store_item(*o); });
     const auto can_pickup = [&](auto i_idx) { return tester.okay(floor.o_list.at(i_idx).get()); };
-    const auto count_of_pickable_items = ranges::count_if(grid.o_idx_list, can_pickup);
+    const auto count_of_pickable_items = std::ranges::count_if(grid.o_idx_list, can_pickup);
     if (count_of_pickable_items == 0) {
         msg_print(_("ザックには床にあるどのアイテムも入らない。", "You have no room for any of the objects on the floor."));
         return;
@@ -168,10 +169,10 @@ static void py_pickup_multiple_items(CreatureEntity &creature, bool pickup)
 static void py_pickup_floor(CreatureEntity &creature, bool pickup)
 {
     const auto &o_list = creature.get_floor()->o_list;
-    const auto exclude_marked_as_skip = ranges::views::remove_if([&](auto i_idx) { return o_list.at(i_idx)->marked.has(OmType::SUPRESS_MESSAGE); });
+    const auto exclude_marked_as_skip = std::ranges::views::filter([&](auto i_idx) { return o_list.at(i_idx)->marked.has_not(OmType::SUPRESS_MESSAGE); });
     const auto &grid = creature.get_floor()->get_grid(creature.get_position());
 
-    const auto i_idx_list = grid.o_idx_list | exclude_marked_as_skip | ranges::to_vector;
+    const auto i_idx_list = grid.o_idx_list | exclude_marked_as_skip | std::ranges::to<std::vector>();
     const auto count_of_items = i_idx_list.size();
 
     for (const auto i_idx : grid.o_idx_list) {

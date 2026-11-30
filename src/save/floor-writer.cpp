@@ -19,7 +19,7 @@
 #include "system/item-entity.h"
 #include "util/angband-files.h"
 #include <fmt/format.h>
-#include <range/v3/view.hpp>
+#include <ranges>
 
 namespace {
 /*
@@ -142,7 +142,7 @@ void wr_saved_floor(CreatureEntity &creature, saved_floor_type *sf_ptr)
 
     /*** Dump objects ***/
     wr_u16b(static_cast<uint16_t>(floor.o_list.size()));
-    for (const auto &item_ptr : floor.o_list | ranges::views::drop(1)) {
+    for (const auto &item_ptr : floor.o_list | std::ranges::views::drop(1)) {
         wr_item(*item_ptr);
     }
 

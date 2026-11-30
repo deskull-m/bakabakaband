@@ -120,51 +120,45 @@ tl::optional<MonraceId> select_pit_nest_monrace_id(CreatureEntity &creature, uin
 
 ### CI コンパイラ固有の注意事項
 
-CI (`.github/workflows/pull-request-status-check.yml`) は **clang++-15 (`-stdlib=libc++`) /
-clang++-14 / g++-14 / MSVC** の 4 系統を回す。いずれも `-Werror` 相当なので、
-手元のコンパイラで通っても CI だけで落ちるパターンがある。以下は実際に踏んだもの。
+CI (`.github/workflows/pull-request-status-check.yml`) は **clang++-18 (`-stdlib=libc++`) /
+clang++-18 (libstdc++) / g++-14 / MSVC** の 4 系統を回す。いずれも **C++23**
+(`-std=c++23` / MSVC `stdcpp23`) + `-Werror` 相当なので、手元のコンパイラで通っても
+CI だけで落ちるパターンがある。以下は実際に踏んだもの。
 
-#### `std::ranges` のアルゴリズム・イテレータ操作 (libc++-15)
+#### `std::ranges` の全面採用と range-v3 の撤去 (hengband#6217 相当)
 
-libc++-15 は `std::ranges` の大部分を `_LIBCPP_HAS_NO_INCOMPLETE_RANGES` で封じており、
-`-fexperimental-library` なしでは使えない。**range concepts と CPO は使えるが、
-アルゴリズムとイテレータ操作は使えない**という半半の状態なので注意。
+**同梱していた range-v3 ライブラリ (`src/external-lib/include/{range,concepts,meta,std}` /
+`module.modulemap`) を撤去し、全ての `ranges::` 使用を標準の `std::ranges` / `std::views`
+へ移行済み。** あわせて:
 
-| 分類 | 例 | libc++-15 |
-|---|---|---|
-| range concepts | `std::ranges::forward_range` / `sized_range` / `borrowed_range` / `random_access_range` | 利用可 |
-| CPO | `std::ranges::begin` / `end` / `size` | 利用可 |
-| イテレータ操作 | `std::ranges::next` / `prev` / `advance` / `distance` | **使用不可** |
-| アルゴリズム | `std::ranges::find` / `find_if` / `all_of` / `sort` 等 | **使用不可** |
+- **C++ 標準を C++20 → C++23 に引き上げた** (`configure.ac` の
+  `AX_CXX_COMPILE_STDCXX(23)` / MSVC props `stdcpp23`)。`std::ranges::to` /
+  `std::ranges::contains` / `std::views::join_with` は C++23 の機能。
+- **CI コンパイラを更新した**: 旧 clang++-15 (libc++) / clang++-14 は `std::ranges` の
+  アルゴリズム・`std::ranges::to` を欠く (libc++-15 は `_LIBCPP_HAS_NO_INCOMPLETE_RANGES`
+  で封印、libstdc++-13 も `std::ranges::to` 未収録) ため、両ジョブとも
+  **clang++-18 (ubuntu-24.04)** へ上げた (libc++-18 / libstdc++-14 とも C++23 ranges 完備)。
+  g++-14 (libstdc++-14) は据え置きで C++23 対応済み。
 
-- アルゴリズムは `std::find(first, last, value)` 等の従来形を使う。
-- イテレータを n 個進める処理では **`std::advance` / `std::next` も避けること**。
-  これらは `std::iterator_traits` に依存し、`EnumRange::iterator`
-  (`src/util/enum-range.h`) のように `iterator_category` を持たず `iterator_concept`
-  のみを持つ C++20 イテレータでは libc++ の制約を満たず、別のエラーに化ける。
-  `if constexpr (std::ranges::random_access_range<R>)` で分岐して `+= n` と `++` を
-  書き分ける (`src/term/z-rand.h` の `rand_choice()` が実例)。
-- clang++-14 ジョブは libstdc++ なので `std::ranges` は揃っている。**libc++ 固有の制約**。
+新規コードは `std::ranges::find` / `find_if` / `sort`、`std::views::filter` / `transform`、
+`rng | std::ranges::to<std::vector>()` 等をそのまま使ってよい (`#include <ranges>` /
+`<algorithm>` を明示)。**かつて libc++-15 制約で避けていた `std::ranges` アルゴリズム・
+`std::advance` / `std::ranges::next` 等の制限は全て解消済み** (`z-rand.h` の
+`random_access_range` 分岐も歴史的理由のまま残置で構わない)。
 
-#### 構造化束縛をラムダへ取り込まない (clang 14 / 15)
+**range-v3 固有で std に等価名が無いものの置換**:
 
-構造化束縛で導入した名前のラムダキャプチャは P1091 で許可されたが、実装は
-**clang 16 以降**。clang 14 / 15 ではエラーになる。doctest の `CAPTURE()` は内部で
-ラムダを展開するため、以下は MSVC では通るのに CI だけで落ちる。
+| range-v3 | std |
+|---|---|
+| `rng \| ranges::to_vector` | `rng \| std::ranges::to<std::vector>()` |
+| `ranges::to<T>` (括弧なしの CPO) | `std::ranges::to<T>()` (呼び出し括弧が必須) |
+| `ranges::views::cycle \| views::take(n)` | `std::views::iota(0, n) \| std::views::transform([](int i){ return i % size; })` |
+| `ranges::views::remove_if(pred)` | `std::views::filter(述語の否定)` (`has_not` 等) |
+| `ranges::views::join(delim)` (区切り結合) | `std::views::join_with(delim)` (C++23) |
+| `namespace ranges { enable_view<T> = true; }` | `namespace std::ranges { enable_view<T> = true; }` |
 
-```cpp
-// NG: "reference to local binding 'key' declared in enclosing function"
-for (const auto &[key, value] : map) {
-    CAPTURE(key);
-}
-
-// OK: 通常の変数で受けてから渡す
-for (const auto &entry : map) {
-    const auto key = entry.first;
-    const auto &value = entry.second;
-    CAPTURE(key);
-}
-```
+**上流マージ時**: 上流も range-v3 撤去済み (`std::ranges` / `std::views` に統一) なので、
+上流コードはそのまま取り込める。bakaba 側に残る `ranges::` (range-v3) 参照は無い。
 
 #### ヘッダでの `std::numeric_limits<T>::max()` (MSVC)
 
@@ -206,14 +200,6 @@ constexpr std::array<FloorEdge, 4> edges = { { FloorEdge::NORTH, FloorEdge::SOUT
 - 二重波括弧の既存例は `src/artifact/random-art-misc.cpp` / `src/floor/geometry.h` 等。
 - **テストプロジェクトも同じ `Bakabakaband.Common.props` を import している**ので、
   `src/test/` 側に同じ書き方があれば一緒に直すこと。
-
-#### `ranges::to_vector` は宣言ヘッダを直接 include する (MSVC IntelliSense)
-
-`rng | ranges::views::filter(...) | ranges::to_vector` の形は、`<range/v3/view.hpp>` だけだと
-`to_vector` の宣言 (`<range/v3/range/conversion.hpp>`) が推移的 include 頼みになり、
-**IntelliSense が `E0349` (`|` のオペランド不一致) を出す**。`auto` の型が壊れるため
-後続行に `E0304` (関数の引数不一致) が連鎖する。**実コンパイラは通る**が、
-使っている宣言は直接 include すること (`src/floor/floor-object.cpp` が明示 include の例)。
 
 ---
 
@@ -5380,13 +5366,13 @@ GitHub Actions の `build_test_japanese` ジョブと同等のビルドを行う
 sh .github/scripts/ci-build-test.sh
 
 # コンパイラ・フラグを変更する場合
-sh .github/scripts/ci-build-test.sh --cxx clang++-15 --cxxflags "-pipe -O3 -Werror -Wall -Wextra -stdlib=libc++"
+sh .github/scripts/ci-build-test.sh --cxx clang++-18 --cxxflags "-pipe -O3 -Werror -Wall -Wextra -stdlib=libc++"
 
 # 英語版ビルド
 sh .github/scripts/ci-build-test.sh --configure-opts "--disable-pch --disable-japanese"
 ```
 
-- 依存パッケージ: `sudo apt-get install libncursesw5-dev libcurl4-openssl-dev nkf libc++-15-dev libc++abi-15-dev`
+- 依存パッケージ: `sudo apt-get install libncursesw5-dev libcurl4-openssl-dev nkf libc++-18-dev libc++abi-18-dev`
 - 内部で `./bootstrap` → `./configure` → `make -j$(nproc)` を順に実行する
 
 #### Windows (MSVC) ビルド確認

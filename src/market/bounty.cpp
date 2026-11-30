@@ -34,7 +34,7 @@
 #include "world/world.h"
 #include <algorithm>
 #include <fmt/format.h>
-#include <range/v3/view.hpp>
+#include <ranges>
 
 /*!
  * @brief 賞金首の引き換え処理 / Get prize
@@ -162,7 +162,7 @@ bool exchange_cash(CreatureEntity &creature)
             continue;
         }
 
-        for (const auto i_idx : INVEN_PACK_SLOTS | ranges::views::reverse) {
+        for (const auto i_idx : INVEN_PACK_SLOTS | std::ranges::views::reverse) {
             auto &item = *creature.inventory[i_idx];
             if ((item.bi_key.tval() != ItemKindType::MONSTER_REMAINS) || (item.get_monrace().idx != monrace_id)) {
                 continue;
