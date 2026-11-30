@@ -64,6 +64,7 @@
 #include "util/bit-flags-calculator.h"
 #include "util/string-processor.h"
 #include "view/display-messages.h"
+#include "view/original-tiles.h"
 #include "window/display-sub-windows.h"
 #include "world/world-turn-processor.h"
 #include <fmt/format.h>
@@ -395,6 +396,7 @@ void process_player(CreatureEntity &creature)
             // 感知の印は下で行動ごとに外すので、途切れないよう外す前に感知し直すか、印を保つ
             check_emission(creature);
             keep_detection_song_marks(creature);
+            original_tiles::advance_liquid_animation(creature);
             for (MONSTER_IDX m_idx = 1; m_idx < creature.get_floor()->m_max; m_idx++) {
                 auto &monster = creature.get_floor()->m_list[m_idx];
                 if (!monster.is_valid()) {
