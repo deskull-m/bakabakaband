@@ -103,8 +103,10 @@ errr top_twenty(CreatureEntity &creature)
     score.date = date;
     score.died_from = HighScore::from_sys(creature.died_from);
 
+    // 起動時にスコアファイルを準備できていなくても、ここで準備し直して scores.raw の移行を先に済ませる。
+    // これにより、移行前に新しいスコアで scores.json を埋めて scores.raw の記録を失うことを防ぐ。
     auto j = -1;
-    const auto scores = add_score_to_file(score, j);
+    const auto scores = prepare_score_file() ? add_score_to_file(score, j) : tl::nullopt;
     if (!scores) {
         msg_print(_("スコア・ファイルに記録できません。", "Failed to record the score."));
         msg_erase();
