@@ -50,7 +50,7 @@
 - `src/system/monrace/monrace-definition.h` (body_structure + extended_slots_override)
 - `src/system/creature-entity.{h,cpp}` (can_equip_to, get_extended_slot_*, init_extended_inventory)
 - `src/object/object-info.cpp` (wield_slot 拡張)
-- `src/info-reader/race-reader.cpp` + race-info-tokens-table (JSON パーサー)
+- `src/definitions-reader/race-reader.cpp` + race-info-tokens-table (JSON パーサー)
 - `src/inventory/inventory-slot-types.h` (INVEN_EXTENDED_BASE)
 - `src/player/player-status-flags.{h,cpp}` (FLAG_CAUSE_INVEN_EXTENDED)
 - `src/save/monster-writer.cpp` + `src/load/old/monster-loader-savefile50.cpp` (save/load)
@@ -281,7 +281,7 @@ class MonraceDefinition {
 
 ### 1.4 JSON パーサー拡張
 
-`src/info-reader/race-reader.cpp` の `parse_monrace()` に `body_structure`
+`src/definitions-reader/race-reader.cpp` の `parse_monrace()` に `body_structure`
 キーを追加:
 
 ```cpp
@@ -299,7 +299,7 @@ if (mon_data.contains("body_structure")) {
 // 未指定の場合は HUMANOID のまま (デフォルト初期値)
 ```
 
-`info-reader/race-info-tokens-table.cpp` に文字列 → enum 変換表
+`definitions-reader/race-info-tokens-table.cpp` に文字列 → enum 変換表
 `body_structure_token_table` を追加。
 
 ### 1.5 CreatureEntity への問合せ API
@@ -539,8 +539,8 @@ ExtendedSlot 参照は `creature.get_extended_inventory(slot_id)`
 | `src/system/monrace/body-structure-types.h` | 新規 |
 | `src/system/monrace/body-structure-policy.{h,cpp}` | 新規 |
 | `src/system/monrace/monrace-definition.{h,cpp}` | フィールド追加 |
-| `src/info-reader/race-reader.cpp` | パーサー追加 |
-| `src/info-reader/race-info-tokens-table.{h,cpp}` | token table 追加 |
+| `src/definitions-reader/race-reader.cpp` | パーサー追加 |
+| `src/definitions-reader/race-info-tokens-table.{h,cpp}` | token table 追加 |
 | `src/system/creature-entity.{h,cpp}` | `can_equip_to()` virtual |
 | `src/object/object-info.cpp` | `wield_slot()` ガード |
 | `src/monster-floor/one-monster-placer.cpp` | 初期装備フィルタ |

@@ -167,7 +167,7 @@ ESP 系 BIT_FLAGS 等）が残存している。モンスターでも将来運�
 
 ### 設計判断: 残約 177 直接 access site は player 経路で残置
 
-`birth/` `wizard/` `cmd-action/cmd-spell` `info-reader` `save/` `load/`
+`birth/` `wizard/` `cmd-action/cmd-spell` `definitions-reader` `save/` `load/`
 等のプレイヤー専用 code path に残る `creature.prace` / `creature.pclass`
 等の直接 access (約 177 箇所) は意図的に残置する。これらは:
 

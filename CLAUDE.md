@@ -181,7 +181,7 @@ if (total > (std::numeric_limits<int>::max)()) {
 ```
 
 - `.cpp` は自身の include 順を制御できるので従来形のままでよい
-  (`src/info-reader/` 等の既存コードは素で書いている)。
+  (`src/definitions-reader/` 等の既存コードは素で書いている)。
 - vendor の `fmt` / `nlohmann` も同じ理由で括弧形を採っている。
   なお `src/external-lib/include/xoshiro.h` は素で書いているが、
   現行の include 経路では `windows.h` より先に読まれるため顕在化していない。
@@ -778,7 +778,7 @@ void teleport_creature_to(CreatureEntity &target, const Pos2D &pos, teleport_fla
 ```
 
 指定可能なトークンは `r_info_personality`
-(`src/info-reader/race-info-tokens-table.cpp`) を参照:
+(`src/definitions-reader/race-info-tokens-table.cpp`) を参照:
 `ORDINARY` / `MIGHTY` / `SHREWD` / `PIOUS` / `NIMBLE` / `FEARLESS` /
 `COMBAT` / `LAZY` / `SEXY` / `LUCKY` / `PATIENT` / `MUNCHKIN` /
 `CHARGEMAN` / `TOUGH` / `SUSHI_EATER` / `MESUGAKI`。
@@ -805,7 +805,7 @@ void teleport_creature_to(CreatureEntity &target, const Pos2D &pos, teleport_fla
 ```
 
 指定可能なトークンは `r_info_player_race` / `r_info_player_class`
-(`src/info-reader/race-info-tokens-table.cpp`) を参照（`PlayerRaceType` /
+(`src/definitions-reader/race-info-tokens-table.cpp`) を参照（`PlayerRaceType` /
 `PlayerClassType` の enum 名がそのままトークン。例: 種族 `HUMAN` / `HIGH_ELF` /
 `DRACONIAN`…、職業 `WARRIOR` / `MAGE` / `PRIEST`…）。
 
@@ -1065,7 +1065,7 @@ C トラック第 4 弾で、**JSON オプトイン方式**（既定=なし=バ�
 ```
 
 指定可能なトークンは `r_info_mutation`
-(`src/info-reader/race-info-tokens-table.cpp`、`PlayerMutationType` の enum 名) を参照。
+(`src/definitions-reader/race-info-tokens-table.cpp`、`PlayerMutationType` の enum 名) を参照。
 
 - 生成時に `CreatureEntity::assign_fixed_mutations()`（`place_monster_one`）が
   `monrace.mutations` を `add_mutation` で付与する。
@@ -1239,7 +1239,7 @@ per-turn で発火しない（切り傷・毒の inflict 経路が無い）」�
 `MonraceDefinition::body_structure` (`BodyStructureType`) が、その種族が
 **どの装備スロットを使えるか**を決める。JSON の `body_structure` キーで指定し、
 未指定なら `HUMANOID` (全スロット可)。トークンは `r_info_body_structure`
-(`src/info-reader/race-info-tokens-table.cpp`)、スロット可否は
+(`src/definitions-reader/race-info-tokens-table.cpp`)、スロット可否は
 `get_body_slot_policy()` (`src/system/monrace/body-structure-policy.cpp`) が返す。
 
 **通常装備スロットを持つのは人型系 3 種と竜体だけで、それ以外の体構造は
@@ -2154,7 +2154,7 @@ true は**人型系 3 種と `DRACONIC` のみ**で、武装度 (`armament_level
 - **enum 値の順序がそのまま文明の進み具合を表す**。中間への挿入はせず
   **末尾 (`MAX` の直前) に追加**すること。ベースアイテム定義は JSON 由来で
   セーブデータに載らないため、**セーブデータバージョンの更新は不要**。
-- トークンは `baseitem_civilizations` (`src/info-reader/baseitem-tokens-table.cpp`)、
+- トークンは `baseitem_civilizations` (`src/definitions-reader/baseitem-tokens-table.cpp`)、
   読込は `BaseitemReader::set_baseitem_civilization()`。**未知のトークンは
   読込時エラー**なので、起動できること自体がトークンとデータの検証になる。
   スキーマ `schema/BaseitemDefinitions.schema.json` に 8 トークンの `enum` を登録済。
@@ -2227,7 +2227,7 @@ true は**人型系 3 種と `DRACONIC` のみ**で、武装度 (`armament_level
 `MonraceDefinition::civilization` (`CivilizationLevel`) が、その種族が
 **どの文明段階に属する存在か**を表す。ベースアイテム側の
 `BaseitemDefinition::civilization` と**同一の列挙型・同一のトークン**を使う
-(トークン表は `r_info_civilization`、`src/info-reader/race-info-tokens-table.cpp`)。
+(トークン表は `r_info_civilization`、`src/definitions-reader/race-info-tokens-table.cpp`)。
 JSON `lib/edit/MonraceDefinitions.jsonc` の `civilization` キーで指定する。
 
 ```jsonc
@@ -3584,7 +3584,7 @@ $65000 / ランク 3 に達する (= 正業の店が盗品を買わなくなる)
 ```
 
 - `attribute` のトークンは `r_info_attribute`
-  (`src/info-reader/race-info-tokens-table.cpp`) を参照。`AttributeType` の
+  (`src/definitions-reader/race-info-tokens-table.cpp`) を参照。`AttributeType` の
   enum 名がそのままトークンで、`NONE` を除く全 112 種を登録済み。
 - **固定ダメージは `"Nd1"` と書く**。`Dice::roll` は `randint1(1)` を N 回呼ぶが、
   `rand_range(1, 1)` は `a >= b` で即 return し**乱数を消費しない**ため、
@@ -4753,7 +4753,7 @@ while (is_first_level_area || is_max_area) {   // ← true 初期化なので必
 | `members[].probability` | そのメンバーを生成する確率 [%] (`randint1(100) <= probability`)。範囲 `0〜100` |
 
 - スキーマは `schema/CreatureParty.schema.json`。読込は
-  `src/info-reader/party-reader.cpp` で、`id` は**非減少順**でなければ
+  `src/definitions-reader/party-reader.cpp` で、`id` は**非減少順**でなければ
   読込時エラー (`NON_SEQUENTIAL_RECORDS`)。
 - 実装は `src/system/creature-party/creature-party-{definition,list}.{h,cpp}` と
   `src/monster-floor/party-generator.cpp`。初期化は
@@ -4905,7 +4905,7 @@ WIZ-MONS:パーティ「オークの斥候隊」を生成しました (6体)
    「選択されたが 0 体配置」で終わっていた。`alloc_monster()` が使う
    `decide_monster_allocation_position()` と同じ要領で、配置可能な床を引くまで
    振り直す `decide_creature_party_center()` を追加して解消した。
-2. **パーティ名を UTF-8 のまま保持していた** (`src/info-reader/party-reader.cpp`)。
+2. **パーティ名を UTF-8 のまま保持していた** (`src/definitions-reader/party-reader.cpp`)。
    `set_party_name()` が JSON の文字列をそのまま `LocalizedString` に入れており、
    日本語版 (内部エンコーディング EUC-JP) では表示が `<encoding-error>` に化けた。
    `RaceReader::set_mon_name()` と同じく `utf8_to_sys()` を通すようにした。
@@ -5070,7 +5070,7 @@ JSON キー `alliance`)。宣言があるパーティは、生成したメンバ
 ```
 
 - タグは monrace の `alliance` と同じ文字列 (`alliance_list` の `tag`)。照合は
-  `set_party_alliance()` (`src/info-reader/party-reader.cpp`) が
+  `set_party_alliance()` (`src/definitions-reader/party-reader.cpp`) が
   `RaceReader::set_mon_alliance()` と同じく `alliance_list` の走査で行い、
   **未知のタグは読込時エラー** (`INVALID_FLAG`)。
 - 未指定 (キー省略) なら無所属のままで、同化処理は走らない (`belongs_to_alliance()` が false)。

@@ -710,39 +710,39 @@ libhengband_a_SOURCES = \
 	hpmp/hp-mp-processor.cpp hpmp/hp-mp-processor.h \
 	hpmp/hp-mp-regenerator.cpp hpmp/hp-mp-regenerator.h \
 	\
-	info-reader/activation-reader.cpp info-reader/activation-reader.h \
-	info-reader/artifact-reader.cpp info-reader/artifact-reader.h \
-	info-reader/baseitem-reader.cpp info-reader/baseitem-reader.h \
-	info-reader/baseitem-tokens-table.cpp info-reader/baseitem-tokens-table.h \
-	info-reader/dungeon-info-tokens-table.cpp info-reader/dungeon-info-tokens-table.h \
-	info-reader/dungeon-reader.cpp info-reader/dungeon-reader.h \
-	info-reader/ego-reader.cpp info-reader/ego-reader.h \
-	info-reader/feature-info-tokens-table.cpp info-reader/feature-info-tokens-table.h \
-	info-reader/feature-reader.cpp info-reader/feature-reader.h \
-	info-reader/definition-hash-data.cpp info-reader/definition-hash-data.h \
-	info-reader/fixed-map-parser.cpp info-reader/fixed-map-parser.h \
-	info-reader/general-parser.cpp info-reader/general-parser.h \
-	info-reader/info-reader-util.cpp info-reader/info-reader-util.h \
-	info-reader/item-flag-reader.cpp info-reader/item-flag-reader.h \
-	info-reader/json-reader-util.cpp info-reader/json-reader-util.h \
-	info-reader/jsonc-document-loader.cpp info-reader/jsonc-document-loader.h \
-	info-reader/magic-info-tokens-table.cpp info-reader/magic-info-tokens-table.h \
-	info-reader/magic-reader.cpp info-reader/magic-reader.h \
-	info-reader/message-reader.cpp info-reader/message-reader.h \
-	info-reader/monster-flag-reader.cpp info-reader/monster-flag-reader.h \
-	info-reader/parse-error-types.h \
-	info-reader/party-reader.cpp info-reader/party-reader.h \
-	info-reader/quest-reader.cpp info-reader/quest-reader.h \
-	info-reader/race-info-tokens-table.cpp info-reader/race-info-tokens-table.h \
-	info-reader/race-reader.cpp info-reader/race-reader.h \
-	info-reader/random-grid-effect-types.h \
-	info-reader/skill-reader.cpp info-reader/skill-reader.h \
-	info-reader/symbol-reader-util.h \
-	info-reader/spell-reader.cpp info-reader/spell-reader.h \
-	info-reader/terrain-reader.cpp info-reader/terrain-reader.h \
-	info-reader/vault-reader.cpp info-reader/vault-reader.h \
-	info-reader/vault-info-tokens-table.h \
-	info-reader/wilderness-reader.cpp info-reader/wilderness-reader.h \
+	definitions-reader/activation-reader.cpp definitions-reader/activation-reader.h \
+	definitions-reader/artifact-reader.cpp definitions-reader/artifact-reader.h \
+	definitions-reader/baseitem-reader.cpp definitions-reader/baseitem-reader.h \
+	definitions-reader/baseitem-tokens-table.cpp definitions-reader/baseitem-tokens-table.h \
+	definitions-reader/dungeon-info-tokens-table.cpp definitions-reader/dungeon-info-tokens-table.h \
+	definitions-reader/dungeon-reader.cpp definitions-reader/dungeon-reader.h \
+	definitions-reader/ego-reader.cpp definitions-reader/ego-reader.h \
+	definitions-reader/feature-info-tokens-table.cpp definitions-reader/feature-info-tokens-table.h \
+	definitions-reader/feature-reader.cpp definitions-reader/feature-reader.h \
+	definitions-reader/definition-hash-data.cpp definitions-reader/definition-hash-data.h \
+	definitions-reader/fixed-map-parser.cpp definitions-reader/fixed-map-parser.h \
+	definitions-reader/general-parser.cpp definitions-reader/general-parser.h \
+	definitions-reader/definitions-reader-util.cpp definitions-reader/definitions-reader-util.h \
+	definitions-reader/item-flag-reader.cpp definitions-reader/item-flag-reader.h \
+	definitions-reader/json-reader-util.cpp definitions-reader/json-reader-util.h \
+	definitions-reader/jsonc-document-loader.cpp definitions-reader/jsonc-document-loader.h \
+	definitions-reader/magic-info-tokens-table.cpp definitions-reader/magic-info-tokens-table.h \
+	definitions-reader/magic-reader.cpp definitions-reader/magic-reader.h \
+	definitions-reader/message-reader.cpp definitions-reader/message-reader.h \
+	definitions-reader/monster-flag-reader.cpp definitions-reader/monster-flag-reader.h \
+	definitions-reader/parse-error-types.h \
+	definitions-reader/party-reader.cpp definitions-reader/party-reader.h \
+	definitions-reader/quest-reader.cpp definitions-reader/quest-reader.h \
+	definitions-reader/race-info-tokens-table.cpp definitions-reader/race-info-tokens-table.h \
+	definitions-reader/race-reader.cpp definitions-reader/race-reader.h \
+	definitions-reader/random-grid-effect-types.h \
+	definitions-reader/skill-reader.cpp definitions-reader/skill-reader.h \
+	definitions-reader/symbol-reader-util.h \
+	definitions-reader/spell-reader.cpp definitions-reader/spell-reader.h \
+	definitions-reader/terrain-reader.cpp definitions-reader/terrain-reader.h \
+	definitions-reader/vault-reader.cpp definitions-reader/vault-reader.h \
+	definitions-reader/vault-info-tokens-table.h \
+	definitions-reader/wilderness-reader.cpp definitions-reader/wilderness-reader.h \
 	\
 	inventory/floor-item-getter.cpp inventory/floor-item-getter.h \
 	inventory/inventory-curse.cpp inventory/inventory-curse.h \
@@ -1647,7 +1647,7 @@ hengband_test_SOURCES = \
 	test/scoped-vector-wrapper.h \
 	test/string-helpers.h \
 	test/temporary-json-files.h \
-	test/info-reader/scoped-reader-state.h \
+	test/definitions-reader/scoped-reader-state.h \
 	test/save/scoped-save-io.h \
 	\
 	test/autopick/test-autopick-editor-util.cpp \
@@ -1669,18 +1669,18 @@ hengband_test_SOURCES = \
 	test/monster-floor/test-monster-corpse.cpp \
 	test/object/test-magic-device-shatter.cpp \
 	\
-	test/info-reader/test-ego-reader.cpp \
-	test/info-reader/test-general-parser.cpp \
-	test/info-reader/test-info-reader-util.cpp \
-	test/info-reader/test-item-flag-reader.cpp \
-	test/info-reader/test-baseitem-reader.cpp \
-	test/info-reader/test-json-reader-util.cpp \
-	test/info-reader/test-jsonc-document-loader.cpp \
-	test/info-reader/test-monster-flag-reader.cpp \
-	test/info-reader/test-quest-reader.cpp \
-	test/info-reader/test-skill-reader.cpp \
-	test/info-reader/test-vault-reader.cpp \
-	test/info-reader/test-wilderness-reader.cpp \
+	test/definitions-reader/test-ego-reader.cpp \
+	test/definitions-reader/test-general-parser.cpp \
+	test/definitions-reader/test-definitions-reader-util.cpp \
+	test/definitions-reader/test-item-flag-reader.cpp \
+	test/definitions-reader/test-baseitem-reader.cpp \
+	test/definitions-reader/test-json-reader-util.cpp \
+	test/definitions-reader/test-jsonc-document-loader.cpp \
+	test/definitions-reader/test-monster-flag-reader.cpp \
+	test/definitions-reader/test-quest-reader.cpp \
+	test/definitions-reader/test-skill-reader.cpp \
+	test/definitions-reader/test-vault-reader.cpp \
+	test/definitions-reader/test-wilderness-reader.cpp \
 	\
 	test/io-dump/test-dump-util.cpp \
 	\
