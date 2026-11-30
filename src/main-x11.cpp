@@ -1061,12 +1061,7 @@ static errr Infofnt_text_non(int x, int y, concptr str, int len)
     h = Infofnt->hgt;
     y = y * h + Infowin->oy;
 
-#ifdef USE_XFT
-    if (use_xft_runtime) {
-        XftDrawRect(Infowin->draw, &Infoclr->fg.xft, x, y, w, h);
-        return 0;
-    }
-#endif
+    // TrueType フォントのときも GC の前景は XftColor と同じ画素値なので、同じく GC で塗る
     XFillRectangle(Metadpy->dpy, Infowin->win, Infoclr->gc, x, y, w, h);
 
     return 0;
@@ -1295,36 +1290,6 @@ static void sort_co_ord(co_ord *min, co_ord *max, const co_ord *b, const co_ord 
 }
 
 #ifdef USE_XFT
-template <class T, class D>
-auto make_unique_ptr_with_deleter(T *p, D d) noexcept
-{
-    return std::unique_ptr<T, D>(p, std::move(d));
-}
-
-/*!
- * @brief 矩形領域の枠を描画する
- *
- * ドラッグ時の選択範囲の表示に使用する。
- *
- * @param x 矩形領域の左上のX座標(ピクセル単位)
- * @param y 矩形領域の左上のY座標(ピクセル単位)
- * @param widht 矩形領域の幅(ピクセル単位)
- * @param height 矩形領域の高さ(ピクセル単位)
- */
-static void draw_rectangle_frame(int x, int y, int width, int height)
-{
-    auto gc = make_unique_ptr_with_deleter(XCreateGC(Metadpy->dpy, Infowin->win, 0, NULL),
-        [dpy = Metadpy->dpy](GC gc) { XFreeGC(dpy, gc); });
-
-    XSetForeground(Metadpy->dpy, gc.get(), WhitePixel(Metadpy->dpy, DefaultScreen(Metadpy->dpy)));
-    XDrawLine(Metadpy->dpy, Infowin->win, gc.get(), x, y, x + width, y);
-    XDrawLine(Metadpy->dpy, Infowin->win, gc.get(), x, y, x, y + height);
-    XDrawLine(Metadpy->dpy, Infowin->win, gc.get(), x + width, y, x + width, y + height);
-    XDrawLine(Metadpy->dpy, Infowin->win, gc.get(), x, y + height, x + width, y + height);
-}
-#endif
-
-#ifdef USE_XFT
 static void draw_cursor_xft(int x, int y, int len)
 {
     // term_what() では中央寄せ時に座標がずれるので直接取得
@@ -1373,11 +1338,7 @@ static void mark_selection_mark(int x1, int y1, int x2, int y2)
 {
     square_to_pixel(&x1, &y1, x1, y1);
     square_to_pixel(&x2, &y2, x2, y2);
-#ifdef USE_XFT
-    draw_rectangle_frame(x1, y1, x2 - x1 + Infofnt->wid - 1, y2 - y1 + Infofnt->hgt - 1);
-#else
-    XDrawRectangle(Metadpy->dpy, Infowin->win, clr[2]->gc, x1, y1, x2 - x1 + Infofnt->wid - 1, y2 - y1 + Infofnt->hgt - 1);
-#endif
+    XDrawRectangle(Metadpy->dpy, Infowin->win, clr[TERM_SLATE]->gc, x1, y1, x2 - x1 + Infofnt->wid - 1, y2 - y1 + Infofnt->hgt - 1);
 }
 
 /*
