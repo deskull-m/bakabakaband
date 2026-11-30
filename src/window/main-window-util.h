@@ -25,3 +25,4 @@ void print_map(CreatureEntity &creature);
 void display_map(CreatureEntity &creature, int *cy, int *cx);
 DisplaySymbol set_term_color(CreatureEntity &creature, const Pos2D &pos, const DisplaySymbol &symbol_orig);
 int panel_col_of(int col);
+int panel_row_of(int row);
