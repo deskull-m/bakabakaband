@@ -437,6 +437,9 @@ void change_floor(CreatureEntity &creature)
     Target::clear_last_target();
     creature.reset_pet_riding_targets();
     update_floor(creature);
+
+    // 襲撃の予約は荒野を作るときにだけ使うので、作った階によらずここで消し、後の階に持ち越さない
+    init_wilderness_encounter();
     place_pet(creature);
     Travel::get_instance().reset_goal();
     auto &floor = *creature.get_floor();
