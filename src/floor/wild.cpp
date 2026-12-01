@@ -593,7 +593,6 @@ void wilderness_gen(CreatureEntity &creature)
         creature.set_ambush_flag(true);
     }
 
-    generate_encounter = false;
     auto &quests = QuestList::get_instance();
     for (auto &[quest_id, quest] : quests) {
         if (quest.status == QuestStatusType::REWARDED) {
