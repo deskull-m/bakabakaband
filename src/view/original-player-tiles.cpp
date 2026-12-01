@@ -38,6 +38,6 @@ DisplaySymbol player_symbol(const CreatureEntity &player, DisplaySymbol fallback
         return fallback;
     }
     const auto icon = player_tile_index(player.pclass, player.psex);
-    return icon < 0 ? monster_symbol(fallback) : player_tile_symbol(icon, fallback.color);
+    return icon < 0 ? fallback : player_tile_symbol(icon, fallback.color);
 }
 }

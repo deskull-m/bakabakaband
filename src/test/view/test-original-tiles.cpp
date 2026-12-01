@@ -901,6 +901,11 @@ TEST_CASE("Original tiles place complete expanded fractures without overlap")
                 const auto count = width * height;
                 const auto base = group_base + (tile - group_base) / count * count;
                 if (tile != base) {
+                    const auto offset = tile - base;
+                    const Pos2D origin{ static_cast<POSITION>(y - offset / width), static_cast<POSITION>(x - offset % width) };
+                    if (original_tiles::expanded_floor_tile(origin, seed) != base) {
+                        ++errors;
+                    }
                     continue;
                 }
                 ++centers;
@@ -1164,6 +1169,25 @@ TEST_CASE("Original tiles keep unseen pit neighbors private and preserve glyphs"
             }
         }
         CHECK(class_errors == 0);
+        // PNG に絵の無い職業・性別 (bakabakaband 独自の職業や SEX_BISEXUAL /
+        // SEX_ASEXUAL / SEX_NONE 等) は ASCII のアバター (@) にフォールバックすること。
+        auto fallback_errors = 0;
+        auto fallback_cases = 0;
+        for (auto job = 0; job < static_cast<int>(PlayerClassType::MAX); ++job) {
+            for (auto sex = 0; sex < MAX_SEXES; ++sex) {
+                if (job < original_tiles::PLAYER_CATALOG_CLASSES && sex < original_tiles::PLAYER_CATALOG_SEXES) {
+                    continue;
+                }
+                ++fallback_cases;
+                player->pclass = static_cast<PlayerClassType>(job);
+                player->psex = static_cast<player_sex>(sex);
+                const auto actual = map_info(*player, pos);
+                fallback_errors += actual.symbol_foreground != avatar.symbol_config;
+                fallback_errors += actual.symbol_background != underlying.symbol_background;
+            }
+        }
+        CHECK(fallback_cases > 0);
+        CHECK(fallback_errors == 0);
     }
 
     floor->get_grid(pos).feat = floor_id;
@@ -1191,6 +1215,11 @@ TEST_CASE("Original tiles keep unseen pit neighbors private and preserve glyphs"
             const DisplaySymbol original{ 1, character };
             const auto symbol = original_tiles::terrain_symbol(*player, pos, candidate, lighting, original);
             coverage_errors += symbol.is_ascii_graphics() == expects_tile;
+            // タイルを持たない地形は、供給した ASCII フォールバックをそのまま返すこと
+            // (別の空白等に差し替わっても ASCII 同士では上の検査を通ってしまうため)。
+            if (!expects_tile) {
+                coverage_errors += symbol != original;
+            }
             const auto index = original_tiles::supplemental_tile_index(tag);
             if (index >= 0) {
                 const auto payload = ((symbol.color & 0x7f) - original_tiles::SUPPLEMENT_ROW) * 128 + (symbol.character & 0x7f);

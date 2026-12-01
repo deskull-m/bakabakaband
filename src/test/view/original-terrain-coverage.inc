@@ -95,7 +95,7 @@
 { "MUSEUM", true }, // MUSEUM
 { "TREE", true }, // TREE
 { "MOUNTAIN", true }, // MOUNTAIN
-{ "MOUNTAIN", true }, // MOUNTAIN_WALL
+{ "MOUNTAIN_WALL", true }, // MOUNTAIN_WALL
 { "BUILDING_0", true }, // BUILDING_0
 { "BUILDING_1", true }, // BUILDING_1
 { "BUILDING_2", true }, // BUILDING_2
