@@ -2,6 +2,7 @@
 #include "floor/floor-mode-changer.h"
 #include "floor/floor-save-util.h"
 #include "floor/floor-save.h"
+#include "floor/floor-util.h"
 #include "floor/line-of-sight.h"
 #include "floor/party-monsters.h"
 #include "floor/wild.h"
@@ -453,6 +454,10 @@ static void exe_leave_floor(CreatureEntity &creature, saved_floor_type *sf_ptr)
     for (short m_idx = 1; m_idx < floor.m_max; m_idx++) {
         floor.m_list[m_idx].set_visible_on_map(false);
     }
+
+    // 匂いもこの階にいる間だけのもの。保存したフロアを読み込むと消えていたので、戻ったときに残らないよう消してから保存する
+    // (一緒に消える flow のコストと距離はセーブされない)
+    forget_flow(floor);
 
     if (save_floor(creature, sf_ptr, 0)) {
         return;

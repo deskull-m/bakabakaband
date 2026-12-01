@@ -76,6 +76,11 @@ constexpr std::string_view VARIANT_NAME("Bakabaka");
  *     FlagGroup で保存。(2) 次の行動に影響する一時状態 (dtrap / suppress_multi_reward /
  *     riding_pinch / warning_damage / wild_regen) を rd_extra の末尾に保存。
  *     どちらも older_than(64) なら読まず、起動時の値のままにする。
+ * 65: プレイヤーの匂い (scent) を保存する (hengband#6113 相当)。フロアの scent_when を
+ *     wr_dungeon で dungeon_id の直後に byte で、匂いの付いたグリッド (grid.when != 0) を
+ *     wr_saved_floor の末尾 (死体の後) に件数 (u16) + 各 (y,x,when) で保存。読込は
+ *     older_than(65) なら読まず、匂いなしとする。階を離れるときは forget_flow() で匂いを
+ *     消してから保存する。
  *
  * **採番の衝突に注意**: 作業ブランチごとに独立して番号を進めると、同じ番号で
  * 別フォーマットのセーブデータが 2 種類生まれ、どちらのビルドでも読めなくなる
@@ -83,7 +88,7 @@ constexpr std::string_view VARIANT_NAME("Bakabaka");
  * **バージョンを上げる前に必ず develop の最新を取り込み、この一覧の末尾に
  * 追記すること。**
  */
-constexpr uint32_t SAVEFILE_VERSION = 64;
+constexpr uint32_t SAVEFILE_VERSION = 65;
 
 /*!
  * @brief バージョンが開発版が安定版かを返す(廃止予定)
