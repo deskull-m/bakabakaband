@@ -79,6 +79,7 @@ void print_rel(CreatureEntity &creature, const DisplaySymbol &symbol, const Pos2
 void print_bolt_pict(CreatureEntity &creature, const Pos2D &pos_src, const Pos2D &pos_dst, AttributeType typ);
 void note_spot(CreatureEntity &creature, const Pos2D &pos);
 void lite_spot(CreatureEntity &creature, const Pos2D &pos);
+void erase_overlay_spot(CreatureEntity &creature, const Pos2D &pos);
 void update_flow(CreatureEntity &creature);
 void cave_alter_feat(CreatureEntity &creature, POSITION y, POSITION x, TerrainCharacteristics action);
 bool cave_monster_teleportable_bold(CreatureEntity &creature, MONSTER_IDX m_idx, POSITION y, POSITION x, teleport_flags mode);
