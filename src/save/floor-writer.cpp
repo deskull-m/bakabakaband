@@ -18,6 +18,7 @@
 #include "system/grid-type-definition.h"
 #include "system/item-entity.h"
 #include "util/angband-files.h"
+#include <algorithm>
 #include <fmt/format.h>
 #include <ranges>
 
@@ -169,6 +170,15 @@ void wr_saved_floor(CreatureEntity &creature, saved_floor_type *sf_ptr)
         MonsterWriter(corpse.body).write_to_savedata();
         wr_byte(static_cast<byte>(corpse.remains_sval));
     }
+
+    // 匂いの付いたグリッドは足跡のまわりだけなので、付いているものだけを書く (セーブファイルバージョン 65 以降)
+    const auto is_scented = [&floor](const Pos2D &pos) { return floor.get_grid(pos).when != 0; };
+    wr_u16b(static_cast<uint16_t>(std::ranges::count_if(floor.get_area(), is_scented)));
+    for (const auto &pos : floor.get_area() | std::ranges::views::filter(is_scented)) {
+        wr_byte(static_cast<uint8_t>(pos.y));
+        wr_byte(static_cast<uint8_t>(pos.x));
+        wr_byte(floor.get_grid(pos).when);
+    }
 }
 
 /*!
@@ -194,6 +204,7 @@ bool wr_dungeon(CreatureEntity &creature)
     DeferredUpdateRequests::get_instance().set_flags(flags);
     wr_s16b(max_floor_id);
     wr_byte(static_cast<uint8_t>(floor.dungeon_id));
+    wr_byte(static_cast<uint8_t>(floor.scent_when));
     if (creature.floor_id == 0) {
         /* No array elements */
         wr_byte(0);

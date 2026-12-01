@@ -29,6 +29,7 @@
 #include "util/angband-files.h"
 #include "util/enum-converter.h"
 #include "util/finalizer.h"
+#include <algorithm>
 #include <fmt/format.h>
 
 namespace {
@@ -53,6 +54,34 @@ void extract_remains_from_belongings(MonsterCorpse &corpse)
         item_ptr->wipe();
         return;
     }
+}
+
+/*!
+ * @brief 匂いの付いたグリッドを読み込む
+ * @param floor 読み込み先のフロア (大きさと scent_when は読み込み済み)
+ * @return エラーコード (数や位置がフロアに収まらなければ 171)
+ * @details 匂いは scent_when に周りの補正の 2 までを足して付くので、壊れたセーブでそれより新しい匂いがあれば、その範囲に収める
+ */
+errr rd_scented_grids(FloorType &floor)
+{
+    const auto num_scented_grids = rd_u16b();
+    if (num_scented_grids > floor.height * floor.width) {
+        return 171;
+    }
+
+    for (auto i = 0; i < num_scented_grids; i++) {
+        const auto y = rd_byte();
+        const auto x = rd_byte();
+        const auto when = rd_byte();
+        const Pos2D pos(y, x);
+        if (!floor.contains(pos, FloorBoundary::OUTER_WALL_INCLUSIVE)) {
+            return 171;
+        }
+
+        floor.get_grid(pos).when = static_cast<byte>(std::min<int>(when, floor.scent_when + 2));
+    }
+
+    return 0;
 }
 }
 
@@ -267,6 +296,12 @@ errr rd_saved_floor(CreatureEntity &creature, saved_floor_type *sf_ptr)
         auto &corpse_grid = floor.get_grid(pos);
         corpse.next_corpse_idx = corpse_grid.corpse_idx;
         corpse_grid.corpse_idx = corpse_idx;
+    }
+
+    if (!loading_savefile_version_is_older_than(65)) {
+        if (const auto err = rd_scented_grids(floor); err != 0) {
+            return err;
+        }
     }
 
     return 0;
