@@ -14,6 +14,7 @@
 #include "test/scoped-restore.h"
 #include "util/finalizer.h"
 #include "util/point-2d.h"
+#include <array>
 #include <cstdio>
 #include <doctest/doctest.h>
 #include <memory>
@@ -79,4 +80,69 @@ TEST_CASE("An empty monster slot in a saved floor is kept without a grid, a coun
     CHECK(floor.get_grid({ 0, 0 }).m_idx == 0);
     CHECK(monraces.get_monrace(MonraceId::FILTHY_URCHIN).cur_num == 2);
     CHECK(monraces.get_monrace(MonraceId::PLAYER).cur_num == 0);
+}
+
+TEST_CASE("Scent trails round-trip through a saved floor")
+{
+    auto &monraces = MonraceList::get_instance();
+    monraces.emplace(MonraceId::PLAYER);
+
+    auto floor_ptr = std::make_unique<FloorType>();
+    auto &floor = *floor_ptr;
+    PlayerType player;
+    player.set_floor(&floor);
+    floor.width = 8;
+    floor.height = 8;
+    floor.o_list.resize(1);
+    floor.m_max = 1;
+    floor.m_cnt = 0;
+    floor.scent_when = 42;
+
+    // 足跡のまわりに匂いを付ける。付いていないマスも混ぜる。
+    const std::array<std::pair<Pos2D, byte>, 3> scents = { {
+        { Pos2D{ 2, 3 }, static_cast<byte>(40) },
+        { Pos2D{ 2, 4 }, static_cast<byte>(41) },
+        { Pos2D{ 3, 4 }, static_cast<byte>(42) },
+    } };
+    for (const auto &[pos, when] : scents) {
+        floor.get_grid(pos).when = when;
+    }
+
+    auto *file = std::tmpfile();
+    REQUIRE(file != nullptr);
+    const auto close_file = util::make_finalizer([file] { std::fclose(file); });
+    const auto restore_io = test::preserve_save_io();
+    const auto restore_version = test::scoped_restore(loading_savefile_version);
+    auto &system = AngbandSystem::get_instance();
+    const auto restore_system_version = util::make_finalizer([&system, old_version = system.get_version()] { system.set_version(old_version); });
+
+    saving_savefile = file;
+    save_xor_byte = 0;
+    v_stamp = x_stamp = 0;
+    wr_saved_floor(player, nullptr);
+
+    // 読み込み先は匂いのない別のフロアにして、復元された値だけを確かめる
+    auto loaded_floor_ptr = std::make_unique<FloorType>();
+    auto &loaded_floor = *loaded_floor_ptr;
+    PlayerType loaded_player;
+    loaded_player.set_floor(&loaded_floor);
+    loaded_floor.width = 8;
+    loaded_floor.height = 8;
+    loaded_floor.o_list.resize(1);
+    loaded_floor.scent_when = 42;
+
+    std::rewind(file);
+    loading_savefile = file;
+    load_xor_byte = 0;
+    v_check = x_check = 0;
+    loading_savefile_version = SAVEFILE_VERSION;
+    system.set_version({ H_VER_MAJOR, H_VER_MINOR, H_VER_PATCH, H_VER_EXTRA });
+    REQUIRE(rd_saved_floor(loaded_player, nullptr) == 0);
+
+    for (const auto &[pos, when] : scents) {
+        CHECK(loaded_floor.get_grid(pos).when == when);
+    }
+    // 匂いを付けていないマスは 0 のまま
+    CHECK(loaded_floor.get_grid({ 0, 0 }).when == 0);
+    CHECK(loaded_floor.get_grid({ 5, 5 }).when == 0);
 }

@@ -18,7 +18,6 @@
 #include "system/grid-type-definition.h"
 #include "system/item-entity.h"
 #include "util/angband-files.h"
-#include <algorithm>
 #include <fmt/format.h>
 #include <ranges>
 
@@ -171,10 +170,17 @@ void wr_saved_floor(CreatureEntity &creature, saved_floor_type *sf_ptr)
         wr_byte(static_cast<byte>(corpse.remains_sval));
     }
 
-    // 匂いの付いたグリッドは足跡のまわりだけなので、付いているものだけを書く (セーブファイルバージョン 65 以降)
-    const auto is_scented = [&floor](const Pos2D &pos) { return floor.get_grid(pos).when != 0; };
-    wr_u16b(static_cast<uint16_t>(std::ranges::count_if(floor.get_area(), is_scented)));
-    for (const auto &pos : floor.get_area() | std::ranges::views::filter(is_scented)) {
+    // 匂いの付いたグリッドは足跡のまわりだけなので、付いているものだけを書く (セーブファイルバージョン 65 以降)。
+    // FloorType::get_area() のイテレータは単一パスの入力イテレータなので、件数とグリッドを
+    // 別々の走査で求めると処理系によって数が食い違いうる。1 回の走査で集めてから件数を書く。
+    std::vector<Pos2D> scented_positions;
+    for (const auto &pos : floor.get_area()) {
+        if (floor.get_grid(pos).when != 0) {
+            scented_positions.push_back(pos);
+        }
+    }
+    wr_u16b(static_cast<uint16_t>(scented_positions.size()));
+    for (const auto &pos : scented_positions) {
         wr_byte(static_cast<uint8_t>(pos.y));
         wr_byte(static_cast<uint8_t>(pos.x));
         wr_byte(floor.get_grid(pos).when);
