@@ -1538,6 +1538,11 @@ public:
     virtual void set_tval_ammo(ItemKindType value);
     virtual bool is_dtrap() const;
     virtual void set_dtrap(bool value);
+    // [hengband#6106] 閉じて再開しても失われないように保存する一時状態の virtual API。
+    virtual int get_riding_pinch() const;
+    virtual void set_riding_pinch(int value);
+    virtual int get_warning_damage() const;
+    virtual void set_warning_damage(int value);
     virtual bool is_autopick_autoregister() const;
     virtual void set_autopick_autoregister(bool value);
     virtual DungeonId get_recall_dungeon() const;
@@ -3359,6 +3364,9 @@ private:
 private:
     // [提案 48] private 化済。is_dtrap() / set_dtrap() 経由。
     bool dtrap{}; /* Whether you are on trap-safe grids */
+    // [hengband#6106] get/set_riding_pinch() / get/set_warning_damage() 経由。
+    int riding_pinch{}; /*!< 乗馬中のモンスターが痛みで逃げ出そうとした回数 (0-2) */
+    int warning_damage{}; /*!< 警告の過剰発動を抑えるための直近の警告ダメージ量 */
 
 public:
     FLOOR_IDX floor_id{}; /* Current floor location */
