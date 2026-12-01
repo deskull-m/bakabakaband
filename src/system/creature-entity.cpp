@@ -4914,6 +4914,26 @@ void CreatureEntity::set_dtrap(bool value)
     this->dtrap = value;
 }
 
+int CreatureEntity::get_riding_pinch() const
+{
+    return this->riding_pinch;
+}
+
+void CreatureEntity::set_riding_pinch(int value)
+{
+    this->riding_pinch = value;
+}
+
+int CreatureEntity::get_warning_damage() const
+{
+    return this->warning_damage;
+}
+
+void CreatureEntity::set_warning_damage(int value)
+{
+    this->warning_damage = value;
+}
+
 bool CreatureEntity::is_autopick_autoregister() const
 {
     return this->autopick_autoregister;

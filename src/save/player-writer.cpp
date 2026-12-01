@@ -4,6 +4,7 @@
 #include "floor/dungeon-feeling.h"
 #include "floor/geometry.h"
 #include "game-option/birth-options.h"
+#include "hpmp/hp-mp-regenerator.h"
 #include "io/input-key-requester.h"
 #include "market/arena-entry.h"
 #include "object/tval-types.h"
@@ -98,6 +99,21 @@ static void wr_continuous_actions(CreatureEntity &creature)
     wr_bool(command_dir.is_targetting());
     wr_s16b(static_cast<int16_t>(panel_row_min));
     wr_s16b(static_cast<int16_t>(panel_col_min));
+}
+
+/*!
+ * @brief 次の行動に影響する一時的な状態を書き込む (セーブファイルバージョン 64 以降)
+ * @param creature クリーチャーへの参照
+ * @details トラップ感知の範囲内にいるか、パトロンの報酬を受け取った直後か、乗っているモンスターが逃れようとした回数、
+ * 警告を抑える目安のダメージ、広域マップでの自然回復の間隔を書く
+ */
+static void wr_transient_states(CreatureEntity &creature)
+{
+    wr_bool(creature.is_dtrap());
+    wr_bool(creature.is_suppress_multi_reward());
+    wr_s32b(creature.get_riding_pinch());
+    wr_s32b(creature.get_warning_damage());
+    wr_s32b(wild_regen);
 }
 
 /*!
@@ -343,4 +359,5 @@ void wr_player(CreatureEntity &creature)
     wr_s16b(static_cast<int16_t>(creature.get_riding_t_m_idx()));
     wr_last_target();
     wr_continuous_actions(creature);
+    wr_transient_states(creature);
 }
