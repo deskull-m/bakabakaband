@@ -1,9 +1,11 @@
 #pragma once
 
+#include "util/flag-group.h"
 #include <functional>
 #include <nlohmann/json_fwd.hpp>
 #include <string>
 #include <string_view>
+#include <tl/expected.hpp>
 #include <tl/optional.hpp>
 #include <vector>
 
@@ -43,6 +45,27 @@ struct BotPowerListRow {
 
 inline constexpr auto BOT_JSON_PROTOCOL_VERSION = 3; //!< JSONスナップショットの互換性を壊す変更で更新する
 
+/*!
+ * @brief 制御サーバの state で選んで載せられる、スナップショットの最上位の項目
+ * @details type・protocol_version と画面の情報 (store など) は常に載せ、grid_map は map の指定で決める。
+ * 制御サーバが state の応答に足す input_context も常に載せる。
+ */
+enum class BotSnapshotField {
+    TURN,
+    PLAYER,
+    FLOOR,
+    PROGRESS,
+    VISIBLE_MONSTERS,
+    DETECTED_MONSTERS,
+    CORPSES,
+    MESSAGES,
+    INVENTORY,
+    EQUIPMENT,
+    MAX,
+};
+
+using BotSnapshotFields = EnumClassFlagGroup<BotSnapshotField>;
+
 enum class BotKnowledgeCategory {
     ARTIFACTS_KNOWN,
     ARTIFACTS_IDENTIFIED,
@@ -70,7 +93,11 @@ std::string to_json_utf8(std::string_view str);
 nlohmann::json make_message_history_json(int count);
 nlohmann::json make_bot_pet_row_json(int index, const CreatureEntity &monster, bool is_hallucinated);
 nlohmann::json make_bot_player_ability_sources_json(const PlayerKnownFlags &flags);
-nlohmann::json make_bot_json_snapshot(CreatureEntity &creature, bool include_map = true);
+BotSnapshotFields make_all_bot_snapshot_fields();
+tl::optional<BotSnapshotField> find_bot_snapshot_field(std::string_view name);
+tl::expected<BotSnapshotFields, std::string> parse_bot_snapshot_fields(const nlohmann::json &names);
+nlohmann::json make_bot_snapshot_field_names_json();
+nlohmann::json make_bot_json_snapshot(CreatureEntity &creature, bool include_map, const BotSnapshotFields &fields);
 void output_bot_json_snapshot(CreatureEntity &creature);
 void output_bot_json_store_snapshot(CreatureEntity &creature, const StoreScreen &screen);
 void output_bot_json_character_snapshot(CreatureEntity &creature);
