@@ -7,6 +7,7 @@
 #include "monster-race/monster-kind-mask.h"
 #include "monster-race/monster-race-hook.h"
 #include "monster-race/race-ability-mask.h"
+#include "monster-race/race-brightness-mask.h"
 #include "monster-race/race-flags-resistance.h"
 #include "monster-race/race-misc-flags.h"
 #include "monster/monster-info.h"
@@ -16,6 +17,7 @@
 #include "system/angband-exceptions.h"
 #include "system/angband-system.h"
 #include "system/creature-entity.h"
+#include "system/deferred-update-requests.h"
 #include "system/dungeon/dungeon-definition.h"
 #include "system/dungeon/quest-definition.h"
 #include "system/enums/monrace/monrace-id.h"
@@ -781,4 +783,7 @@ void move_monster_to(CreatureEntity &creature, CreatureEntity &monster, const Po
     update_monster(creature, grid_to.m_idx, true);
     lite_spot(creature, pos_from);
     lite_spot(creature, pos_to);
+    if (monster.get_monrace().brightness_flags.has_any_of(ld_mask)) {
+        DeferredUpdateRequests::get_instance().set_flag(StatusRecalculatingFlag::MONSTER_LITE);
+    }
 }
