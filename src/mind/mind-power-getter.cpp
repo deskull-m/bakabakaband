@@ -253,8 +253,6 @@ bool MindPowerGetter::display_minds_chance(const bool only_browse)
 
 void MindPowerGetter::display_each_mind_chance(bool only_browse)
 {
-    const auto has_weapon_main = has_melee_weapon(*this->creature_ptr, INVEN_MAIN_HAND);
-    const auto has_weapon_sub = has_melee_weapon(*this->creature_ptr, INVEN_SUB_HAND);
     std::vector<BotPowerListRow> bot_rows;
     for (this->index = 0; this->index < std::ssize(mind_ptr->info); this->index++) {
         this->spell = &mind_ptr->info[this->index];
@@ -262,7 +260,7 @@ void MindPowerGetter::display_each_mind_chance(bool only_browse)
             break;
         }
 
-        calculate_mind_chance(has_weapon_main, has_weapon_sub);
+        const auto [chance, mana_cost] = calc_mind_power_chance(*this->creature_ptr, this->use_mind, this->index);
         const auto comment = mindcraft_info(*this->creature_ptr, this->use_mind, this->index);
         std::string psi_desc;
         if (use_menu) {
@@ -281,82 +279,6 @@ void MindPowerGetter::display_each_mind_chance(bool only_browse)
     }
 
     output_bot_json_power_list_snapshot(&static_cast<PlayerType &>(*this->creature_ptr), "mind", bot_rows, 0, only_browse);
-}
-
-void MindPowerGetter::calculate_mind_chance(bool has_weapon_main, bool has_weapon_sub)
-{
-    this->chance = this->spell->fail;
-    this->mana_cost = this->spell->mana_cost;
-    if (this->chance == 0) {
-        return;
-    }
-
-    this->chance -= 3 * (this->creature_ptr->get_level() - this->spell->min_lev);
-    this->chance -= 3 * (adj_mag_stat[this->creature_ptr->get_stat_index(mp_ptr->spell_stat)] - 1);
-    calculate_ki_chance(has_weapon_main, has_weapon_sub);
-    if ((this->use_mind != MindKindType::BERSERKER) && (this->use_mind != MindKindType::NINJUTSU) && (this->mana_cost > this->creature_ptr->get_current_mp())) {
-        this->chance += 5 * (this->mana_cost - this->creature_ptr->get_current_mp());
-    }
-
-    this->chance += this->creature_ptr->get_to_m_chance();
-    PERCENTAGE minfail = adj_mag_fail[this->creature_ptr->get_stat_index(mp_ptr->spell_stat)];
-    if (this->chance < minfail) {
-        this->chance = minfail;
-    }
-
-    this->chance += this->creature_ptr->get_stun_magic_chance_penalty();
-    add_ki_chance();
-    if (this->chance > 95) {
-        this->chance = 95;
-    }
-}
-
-void MindPowerGetter::calculate_ki_chance(bool has_weapon_main, bool has_weapon_sub)
-{
-    if (this->use_mind != MindKindType::KI) {
-        return;
-    }
-
-    if (heavy_armor(*this->creature_ptr)) {
-        this->chance += 20;
-    }
-
-    if (this->creature_ptr->is_icky_wield(0)) {
-        this->chance += 20;
-    } else if (has_weapon_main) {
-        this->chance += 10;
-    }
-
-    if (this->creature_ptr->is_icky_wield(1)) {
-        chance += 20;
-    } else if (has_weapon_sub) {
-        this->chance += 10;
-    }
-
-    if (this->index == 5) {
-        for (auto j = 0; j < get_current_ki(*this->creature_ptr) / 50; j++) {
-            this->mana_cost += (j + 1) * 3 / 2;
-        }
-    }
-}
-
-void MindPowerGetter::add_ki_chance()
-{
-    if (this->use_mind != MindKindType::KI) {
-        return;
-    }
-
-    if (heavy_armor(*this->creature_ptr)) {
-        this->chance += 5;
-    }
-
-    if (this->creature_ptr->is_icky_wield(0)) {
-        this->chance += 5;
-    }
-
-    if (this->creature_ptr->is_icky_wield(1)) {
-        this->chance += 5;
-    }
 }
 
 void MindPowerGetter::make_choice_lower()
