@@ -61,15 +61,7 @@ static bool check_item_features(CreatureEntity &creature, const autopick_type &e
     }
 
     if (entry.has(FLG_JUNKS)) {
-        switch (tval) {
-        case ItemKindType::FLAVOR_SKELETON:
-        case ItemKindType::BOTTLE:
-        case ItemKindType::JUNK:
-        case ItemKindType::STATUE:
-            return true;
-        default:
-            return false;
-        }
+        return item.is_junk();
     }
 
     if (entry.has(FLG_CORPSES)) {
