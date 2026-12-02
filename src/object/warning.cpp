@@ -1,4 +1,5 @@
 #include "object/warning.h"
+#include "combat/ac-damage-reduction.h"
 #include "core/asking-player.h"
 #include "core/disturbance.h"
 #include "flavor/flavor-describer.h"
@@ -265,7 +266,7 @@ static int blow_damcalc(const CreatureEntity &monster, CreatureEntity &creature,
     bool check_wraith_form = true;
     switch (blow.effect) {
     case RaceBlowEffectType::SUPERHURT: {
-        int tmp_dam = dam - (dam * ((ac < 150) ? ac : 150) / 250);
+        const auto tmp_dam = reduce_damage_by_ac(dam, ac);
         dam = std::max(dam, tmp_dam * 2);
         break;
     }
@@ -273,7 +274,7 @@ static int blow_damcalc(const CreatureEntity &monster, CreatureEntity &creature,
     case RaceBlowEffectType::HURT:
     case RaceBlowEffectType::SHATTER:
     case RaceBlowEffectType::DEFECATE:
-        dam -= (dam * ((ac < 150) ? ac : 150) / 250);
+        dam = reduce_damage_by_ac(dam, ac);
         break;
 
     case RaceBlowEffectType::ACID:

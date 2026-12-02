@@ -245,6 +245,7 @@ libhengband_a_SOURCES = \
 	\
 	combat/attack-power-table.cpp combat/attack-power-table.h \
 	combat/aura-counterattack.cpp combat/aura-counterattack.h \
+	combat/ac-damage-reduction.h \
 	combat/hallucination-attacks-table.cpp combat/hallucination-attacks-table.h \
 	combat/martial-arts-table.cpp combat/martial-arts-table.h \
 	combat/martial-arts-style.cpp combat/martial-arts-style.h \
@@ -1337,6 +1338,8 @@ hengband_test_SOURCES = \
 	test/bot/test-bot-json-output.cpp \
 	\
 	test/cmd-io/test-cmd-autopick.cpp \
+	\
+	test/combat/test-ac-damage-reduction.cpp \
 	\
 	test/core/test-score-file.cpp \
 	test/core/test-score-util.cpp \

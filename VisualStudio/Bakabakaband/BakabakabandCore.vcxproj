@@ -1609,6 +1609,7 @@
     <ClInclude Include="..\..\src\object-enchant\trg-types.h" />
     <ClInclude Include="..\..\src\perception\identification.h" />
     <ClInclude Include="..\..\src\player-attack\attack-chaos-effect.h" />
+    <ClInclude Include="..\..\src\combat\ac-damage-reduction.h" />
     <ClInclude Include="..\..\src\combat\attack-criticality.h" />
     <ClInclude Include="..\..\src\combat\attack-power-table.h" />
     <ClInclude Include="..\..\src\player-attack\blood-sucking-processor.h" />

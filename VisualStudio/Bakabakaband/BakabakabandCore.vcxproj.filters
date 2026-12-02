@@ -3672,6 +3672,9 @@
     <ClInclude Include="..\..\src\combat\slaying.h">
       <Filter>combat</Filter>
     </ClInclude>
+    <ClInclude Include="..\..\src\combat\ac-damage-reduction.h">
+      <Filter>combat</Filter>
+    </ClInclude>
     <ClInclude Include="..\..\src\combat\attack-criticality.h">
       <Filter>combat</Filter>
     </ClInclude>
