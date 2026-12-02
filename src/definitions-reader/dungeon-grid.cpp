@@ -1,4 +1,4 @@
-#include "definitions-reader/general-parser.h"
+#include "definitions-reader/dungeon-grid.h"
 #include "artifact/fixed-art-types.h"
 #include "definitions-reader/parse-error-types.h"
 #include "definitions-reader/random-grid-effect-types.h"

@@ -1,10 +1,10 @@
 #include "definitions-reader/dungeon-reader.h"
 #include "artifact/fixed-art-types.h"
 #include "definitions-reader/definitions-reader-util.h"
-#include "definitions-reader/dungeon-info-tokens-table.h"
+#include "definitions-reader/dungeon-tokens-table.h"
+#include "definitions-reader/monrace-tokens-table.h"
 #include "definitions-reader/monster-flag-reader.h"
 #include "definitions-reader/parse-error-types.h"
-#include "definitions-reader/race-info-tokens-table.h"
 #include "io/tokenizer.h"
 #include "locale/character-encoding.h"
 #include "system/artifact-type-definition.h"
@@ -51,7 +51,7 @@ bool DungeonReader::grab_one_dungeon_flag(DungeonDefinition &dungeon, std::strin
 bool DungeonReader::grab_one_basic_monster_flag(DungeonDefinition &dungeon, std::string_view what)
 {
     // NONEは種族の性別未設定を表す値であり、出現条件のフラグにはしない。
-    if (what != "NONE" && info_grab_one_flag(dungeon.mon_sex, r_info_sex, what)) {
+    if (what != "NONE" && info_grab_one_flag(dungeon.mon_sex, monrace_sex, what)) {
         return true;
     }
 
@@ -357,7 +357,7 @@ ParseErrorType DungeonReader::parse_dungeons_info(std::string_view buf)
             }
 
             uint32_t sex;
-            if (!info_grab_one_const(sex, r_info_sex, tokens[2])) {
+            if (!info_grab_one_const(sex, monrace_sex, tokens[2])) {
                 return ParseErrorType::INVALID_FLAG;
             }
 
@@ -381,7 +381,7 @@ ParseErrorType DungeonReader::parse_dungeons_info(std::string_view buf)
             }
 
             uint32_t sex;
-            if (info_grab_one_const(sex, r_info_sex, f)) {
+            if (info_grab_one_const(sex, monrace_sex, f)) {
                 continue;
             }
 

@@ -84,7 +84,7 @@
     <ClCompile Include="..\..\src\test\core\test-score-util.cpp" />
     <ClCompile Include="..\..\src\test\flavor\test-flavor-util.cpp" />
     <ClCompile Include="..\..\src\test\definitions-reader\test-ego-reader.cpp" />
-    <ClCompile Include="..\..\src\test\definitions-reader\test-general-parser.cpp" />
+    <ClCompile Include="..\..\src\test\definitions-reader\test-dungeon-grid.cpp" />
     <ClCompile Include="..\..\src\test\definitions-reader\test-definitions-reader-util.cpp" />
     <ClCompile Include="..\..\src\test\definitions-reader\test-item-flag-reader.cpp" />
     <ClCompile Include="..\..\src\test\definitions-reader\test-baseitem-reader.cpp" />

@@ -11,5 +11,5 @@
 
 enum class TerrainCharacteristics;
 enum class TerrainTag;
-extern const std::unordered_map<std::string_view, TerrainCharacteristics> f_info_flags;
+extern const std::unordered_map<std::string_view, TerrainCharacteristics> terrain_flags;
 extern const std::unordered_map<std::string_view, TerrainTag> terrain_tags;

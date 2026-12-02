@@ -6,27 +6,23 @@
  * 2014 Deskull rearranged comment for Doxygen
  */
 
-#include "definitions-reader/fixed-map-parser.h"
-#include "definitions-reader/general-parser.h"
+#include "definitions-reader/town-map-loader.h"
+#include "definitions-reader/dungeon-grid.h"
 #include "definitions-reader/jsonc-document-loader.h"
 #include "definitions-reader/parse-error-types.h"
 #include "definitions-reader/quest-reader.h"
-#include "dungeon/quest.h"
+#include "definitions-reader/town-map-condition.h"
 #include "floor/fixed-map-generator.h"
 #include "game-option/birth-options.h"
 #include "game-option/runtime-arguments.h"
-#include "io/condition-expression.h"
 #include "io/files-util.h"
-#include "io/pref-file-expressor.h"
 #include "locale/character-encoding.h"
 #include "main/init-error-messages-table.h"
 #include "player-info/class-info.h"
 #include "player-info/race-info.h"
 #include "player/player-realm.h"
 #include "system/angband-exceptions.h"
-#include "system/angband-system.h"
 #include "system/creature-entity.h"
-#include "system/dungeon/quest-definition.h"
 #include "system/dungeon/quest-fixed-map.h"
 #include "system/floor/floor-info.h"
 #include "system/gamevalue.h"
@@ -34,7 +30,6 @@
 #include "util/enum-converter.h"
 #include "util/string-processor.h"
 #include "view/display-messages.h"
-#include "world/world-collapsion.h"
 #include <algorithm>
 #include <cstdint>
 #include <fmt/format.h>
@@ -48,8 +43,6 @@
 #include <type_traits>
 #include <utility>
 #include <vector>
-
-static concptr variant = "ZANGBAND";
 
 /*!
  * @brief 街の凡例セルの special 値が int16_t の範囲に収まる整数かを判定する
@@ -189,84 +182,6 @@ static tl::expected<std::string, ParseErrorType> load_town_definition_file(Creat
 }
 
 /*!
- * @brief 町のマップの条件式の変数の値を返す
- * @param creature クリーチャーへの参照
- * @param name 先頭の「$」を除いた変数名
- * @return 変数の値。知らない変数なら tl::nullopt
- */
-static tl::optional<std::string> resolve_town_map_variable(CreatureEntity &creature, std::string_view name)
-{
-    if (name == "TOWN") {
-        return std::to_string(creature.get_town_num());
-    }
-    if (name == "LEVEL") {
-        return std::to_string(creature.get_level());
-    }
-    if (name == "QUEST_NUMBER") {
-        return std::to_string(enum2i(creature.get_floor()->quest_number));
-    }
-    if (name == "LEAVING_QUEST") {
-        return std::to_string(enum2i(leaving_quest));
-    }
-    // 接頭辞の後ろの番号のクエストを返す。不正な番号・未定義のクエストは nullptr
-    const auto get_quest_after = [name](std::string_view prefix) -> const QuestType * {
-        const auto number = parse_condition_expression_integer(name.substr(prefix.length()));
-        if (!number || !std::in_range<std::underlying_type_t<QuestId>>(*number)) {
-            return nullptr;
-        }
-        const auto id = i2enum<QuestId>(*number);
-        const auto &quests = QuestList::get_instance();
-        return quests.contains(id) ? &quests.get_quest(id) : nullptr;
-    };
-    constexpr std::string_view quest_type_prefix = "QUEST_TYPE";
-    if (name.starts_with(quest_type_prefix)) {
-        const auto *quest = get_quest_after(quest_type_prefix);
-        if (quest == nullptr) {
-            return tl::nullopt;
-        }
-        return std::to_string(enum2i(quest->type));
-    }
-    constexpr std::string_view quest_prefix = "QUEST";
-    if (name.starts_with(quest_prefix)) {
-        const auto *quest = get_quest_after(quest_prefix);
-        if (quest == nullptr) {
-            return tl::nullopt;
-        }
-        return std::to_string(enum2i(quest->status));
-    }
-    constexpr std::string_view random_prefix = "RANDOM";
-    if (name.starts_with(random_prefix)) {
-        const auto divisor = parse_condition_expression_integer(name.substr(random_prefix.length()));
-        if (!divisor || (*divisor <= 0)) {
-            return tl::nullopt;
-        }
-        const auto &system = AngbandSystem::get_instance();
-        // 符号付きへ変換すると seed の最上位ビットが立つ場合に剰余が負になるため、符号なしのまま剰余を取る
-        return std::to_string(system.get_seed_town() % static_cast<uint32_t>(*divisor));
-    }
-    if (name == "VARIANT") {
-        return variant;
-    }
-    if (name == "WILDERNESS") {
-        if (vanilla_town) {
-            return "NONE";
-        }
-        if (lite_town) {
-            return "LITE";
-        }
-        return "NORMAL";
-    }
-    if (name == "WORLD_COLLAPSE") {
-        return std::to_string(wc_ptr->collapse_degree);
-    }
-    if (name == "IRONMAN_DOWNWARD") {
-        return ironman_downward ? "1" : "0";
-    }
-
-    return resolve_common_expression_variable(creature, name);
-}
-
-/*!
  * @brief 固定マップ (クエスト＆街＆広域マップ)をq_info、t_info、w_infoから読み込んでパースする
  * @param creature クリーチャーへの参照
  * @param name ファイル名
@@ -330,8 +245,7 @@ ParseErrorType parse_fixed_map(CreatureEntity &creature, std::string_view name, 
         }
 
         if (line_str->starts_with("?:")) {
-            const auto resolve = [&creature](std::string_view name) { return resolve_town_map_variable(creature, name); };
-            bypass = evaluate_condition_expression(std::string_view(*line_str).substr(2), resolve) == "0";
+            bypass = !is_town_map_condition_met(creature, std::string_view(*line_str).substr(2));
             continue;
         }
 

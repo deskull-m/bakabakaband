@@ -4,14 +4,14 @@
  * @date 2024/12/08
  */
 
-#include "definitions-reader/feature-info-tokens-table.h"
+#include "definitions-reader/terrain-tokens-table.h"
 #include "system/enums/terrain/terrain-characteristics.h"
 #include "system/enums/terrain/terrain-tag.h"
 
 /*!
  * @brief 地形属性トークンの定義 / Feature info flags
  */
-const std::unordered_map<std::string_view, TerrainCharacteristics> f_info_flags = {
+const std::unordered_map<std::string_view, TerrainCharacteristics> terrain_flags = {
     { "LOS", TerrainCharacteristics::LOS },
     { "PROJECTION", TerrainCharacteristics::PROJECTION },
     { "MOVE", TerrainCharacteristics::MOVE },

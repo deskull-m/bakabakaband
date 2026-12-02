@@ -3219,8 +3219,8 @@ savefile サイズ）。**低優先**。
 monrace を参照）が `prace`/`pclass` に付与する。**効果は未反映**（フィールド
 付与のみ、既定バランス完全不変）。`personality` の実装パターンを踏襲。
 
-- トークン表 `r_info_player_race`（132 種）/ `r_info_player_class`（41 職）を
-  `race-info-tokens-table` に追加（enum 名から機械生成）。
+- トークン表 `monrace_player_race`（132 種）/ `monrace_player_class`（41 職）を
+  `monrace-tokens-table` に追加（enum 名から機械生成）。
 - reader `set_mon_player_race` / `set_mon_player_class` を追加（`info_grab_one_const`
   経由、未指定=null は NONE のまま）。
 - スキーマ `schema/MonraceDefinitions.schema.json` に両キーを登録し CI JSON
@@ -3633,7 +3633,7 @@ per-turn 変異処理ループの新設（性能・正当性）、(b) 副作用�
 一切変更せず（挙動完全不変・ゼロリスク）、モンスター安全なプリミティブのみ使用する。
 
 - **C5-1（データ経路）**: `MonraceDefinition::mutations`
-  (`EnumClassFlagGroup<PlayerMutationType>`) を追加。トークン表 `r_info_mutation`
+  (`EnumClassFlagGroup<PlayerMutationType>`) を追加。トークン表 `monrace_mutation`
   (106 種) / reader `set_mon_mutations`（配列）/ schema を整備。生成時
   `assign_fixed_mutations()` が `add_mutation` で付与。この段では per-turn 処理が
   プレイヤー専用呼出のため未発火＝挙動不変。
@@ -3774,7 +3774,7 @@ JSON `"realm_abilities": "CHAOS"` を指定した個体は、詠唱時（`msa_ty
   `add_realm_granted_abilities()` に保守的な初期セットで実装（LIFE/SORCERY/NATURE/
   CHAOS/DEATH/TRUMP/ARCANE/CRAFT/DAEMON/CRUSADE の 10 realm。MUSIC/HISSATSU/HEX は
   技術領域のため現状未マッピング）。バランス調整・拡張はこの表で行う。
-- realm トークン表 `r_info_realm`（13 realm）/ reader `set_mon_realm_abilities` /
+- realm トークン表 `monrace_realm`（13 realm）/ reader `set_mon_realm_abilities` /
   schema を整備。
 - **既定 `NONE` のため実データ・既定バランスは不変。** 実際に撃たせるには当該
   monrace に `freq_spell > 0` が要る（メンテナのデータ設定）。

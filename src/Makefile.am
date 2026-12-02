@@ -395,26 +395,27 @@ libhengband_a_SOURCES = \
 	definitions-reader/artifact-reader.cpp definitions-reader/artifact-reader.h \
 	definitions-reader/baseitem-reader.cpp definitions-reader/baseitem-reader.h \
 	definitions-reader/baseitem-tokens-table.cpp definitions-reader/baseitem-tokens-table.h \
-	definitions-reader/dungeon-info-tokens-table.cpp definitions-reader/dungeon-info-tokens-table.h \
+	definitions-reader/dungeon-tokens-table.cpp definitions-reader/dungeon-tokens-table.h \
 	definitions-reader/dungeon-reader.cpp definitions-reader/dungeon-reader.h \
 	definitions-reader/ego-reader.cpp definitions-reader/ego-reader.h \
-	definitions-reader/feature-info-tokens-table.cpp definitions-reader/feature-info-tokens-table.h \
+	definitions-reader/terrain-tokens-table.cpp definitions-reader/terrain-tokens-table.h \
 	definitions-reader/feature-reader.cpp definitions-reader/feature-reader.h \
 	definitions-reader/definition-hash-data.cpp definitions-reader/definition-hash-data.h \
-	definitions-reader/fixed-map-parser.cpp definitions-reader/fixed-map-parser.h \
-	definitions-reader/general-parser.cpp definitions-reader/general-parser.h \
+	definitions-reader/town-map-condition.cpp definitions-reader/town-map-condition.h \
+	definitions-reader/town-map-loader.cpp definitions-reader/town-map-loader.h \
+	definitions-reader/dungeon-grid.cpp definitions-reader/dungeon-grid.h \
 	definitions-reader/definitions-reader-util.cpp definitions-reader/definitions-reader-util.h \
 	definitions-reader/item-flag-reader.cpp definitions-reader/item-flag-reader.h \
 	definitions-reader/json-reader-util.cpp definitions-reader/json-reader-util.h \
 	definitions-reader/jsonc-document-loader.cpp definitions-reader/jsonc-document-loader.h \
-	definitions-reader/magic-info-tokens-table.cpp definitions-reader/magic-info-tokens-table.h \
+	definitions-reader/magic-tokens-table.cpp definitions-reader/magic-tokens-table.h \
 	definitions-reader/magic-reader.cpp definitions-reader/magic-reader.h \
 	definitions-reader/message-reader.cpp definitions-reader/message-reader.h \
 	definitions-reader/monster-flag-reader.cpp definitions-reader/monster-flag-reader.h \
 	definitions-reader/parse-error-types.h \
 	definitions-reader/party-reader.cpp definitions-reader/party-reader.h \
 	definitions-reader/quest-reader.cpp definitions-reader/quest-reader.h \
-	definitions-reader/race-info-tokens-table.cpp definitions-reader/race-info-tokens-table.h \
+	definitions-reader/monrace-tokens-table.cpp definitions-reader/monrace-tokens-table.h \
 	definitions-reader/race-reader.cpp definitions-reader/race-reader.h \
 	definitions-reader/random-grid-effect-types.h \
 	definitions-reader/skill-reader.cpp definitions-reader/skill-reader.h \
@@ -1351,7 +1352,7 @@ hengband_test_SOURCES = \
 	test/object/test-magic-device-shatter.cpp \
 	\
 	test/definitions-reader/test-ego-reader.cpp \
-	test/definitions-reader/test-general-parser.cpp \
+	test/definitions-reader/test-dungeon-grid.cpp \
 	test/definitions-reader/test-definitions-reader-util.cpp \
 	test/definitions-reader/test-item-flag-reader.cpp \
 	test/definitions-reader/test-baseitem-reader.cpp \

@@ -5,7 +5,7 @@
  * 正常な行は建物の一覧 (グローバルな配列) を書き換えるため、ここでは扱わない。
  */
 
-#include "definitions-reader/general-parser.h"
+#include "definitions-reader/dungeon-grid.h"
 #include "definitions-reader/parse-error-types.h"
 
 #include <doctest/doctest.h>

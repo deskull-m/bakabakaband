@@ -25,7 +25,7 @@
 #include "core/stuff-handler.h"
 #include "core/visuals-reseter.h"
 #include "core/window-redrawer.h"
-#include "definitions-reader/fixed-map-parser.h"
+#include "definitions-reader/town-map-loader.h"
 #include "definitions-reader/wilderness-reader.h"
 #include "dungeon/dungeon-processor.h"
 #include "dungeon/quest.h"

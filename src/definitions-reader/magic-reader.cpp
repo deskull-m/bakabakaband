@@ -1,6 +1,6 @@
 #include "definitions-reader/magic-reader.h"
 #include "definitions-reader/json-reader-util.h"
-#include "definitions-reader/magic-info-tokens-table.h"
+#include "definitions-reader/magic-tokens-table.h"
 #include "definitions-reader/parse-error-types.h"
 #include "player-info/class-info.h"
 #include "system/spell-info-list.h"
@@ -85,7 +85,7 @@ ParseErrorType MagicReader::read() const
  */
 ParseErrorType MagicReader::set_class_id(int &class_id) const
 {
-    const auto player_class = info_read_token(get_json_value(this->class_data, "name"), magic_info_class_list);
+    const auto player_class = info_read_token(get_json_value(this->class_data, "name"), magic_class_list);
     if (!player_class) {
         return player_class.error();
     }
@@ -100,7 +100,7 @@ ParseErrorType MagicReader::set_class_id(int &class_id) const
  */
 ParseErrorType MagicReader::set_spell_type(player_magic &magics_info) const
 {
-    const auto tval = info_read_token(get_json_value(this->class_data, "spell_type"), magic_info_spelltype_to_tval);
+    const auto tval = info_read_token(get_json_value(this->class_data, "spell_type"), magic_spelltype_to_tval);
     if (!tval) {
         return tval.error();
     }
@@ -115,7 +115,7 @@ ParseErrorType MagicReader::set_spell_type(player_magic &magics_info) const
  */
 ParseErrorType MagicReader::set_magic_status(player_magic &magics_info) const
 {
-    const auto status = info_read_token(get_json_value(this->class_data, "magic_status"), magic_info_name_to_stat);
+    const auto status = info_read_token(get_json_value(this->class_data, "magic_status"), magic_name_to_stat);
     if (!status) {
         return status.error();
     }
