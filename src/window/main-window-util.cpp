@@ -101,9 +101,10 @@ void print_map(CreatureEntity &creature)
     }
 
     const auto monochrome_color = get_monochrome_display_color(creature);
+    const MapVisibilityContext context(creature);
     for (auto y = ymin; y <= ymax; y++) {
         for (auto x = xmin; x <= xmax; x++) {
-            auto symbol_pair = map_info(creature, { y, x });
+            auto symbol_pair = map_info(creature, context, { y, x });
             map_info_cache.store({ y, x }, symbol_pair);
             symbol_pair.symbol_foreground.color = monochrome_color.value_or(symbol_pair.symbol_foreground.color);
 

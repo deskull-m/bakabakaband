@@ -427,6 +427,7 @@ nlohmann::json make_grid_map_json(const PlayerType &player)
     const std::pair<const GridSignature, std::size_t> *previous_palette = nullptr;
 
     const auto is_hallucinated = player.is_hallucinated();
+    const MapVisibilityContext context(player);
     // Emit the player's entire memorised map (marked tiles) plus the current
     // view — not just a small window. The town is fully known from the start
     // (so the bot can see the dungeon entrance immediately, like the player),
@@ -435,7 +436,8 @@ nlohmann::json make_grid_map_json(const PlayerType &player)
     // their own observation history rather than treating omission as deletion.
     for (const auto &pos : floor.get_area()) {
         const auto &source_grid = floor.get_grid(pos);
-        const auto is_known = is_map_terrain_visible(player, pos);
+        const auto &terrain = source_grid.get_terrain(TerrainKind::MIMIC);
+        const auto is_known = is_map_terrain_visible(context, source_grid, terrain, pos);
         // 空の nlohmann::json::array() も確保を伴うので、品の無いマス (大半のマス) で
         // 確保しない std::vector に集め、行や cell を作るときに JSON にする
         auto found_item_count = 0;
@@ -484,7 +486,6 @@ nlohmann::json make_grid_map_json(const PlayerType &player)
             continue;
         }
 
-        const auto &terrain = source_grid.get_terrain(TerrainKind::MIMIC);
         const auto has_terrain = [&terrain](TerrainCharacteristics flag) { return terrain.flags.has(flag); };
         const auto signature = make_grid_signature(source_grid);
         // 隣り合うマスは同じ組のことが多いので、直前に見えたマスと同じならハッシュ表を引かない

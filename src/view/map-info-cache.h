@@ -17,6 +17,7 @@
 #include <vector>
 
 class CreatureEntity;
+class MapVisibilityContext;
 class MapInfoCache {
 public:
     MapInfoCache(const MapInfoCache &) = delete;
@@ -30,7 +31,7 @@ public:
     void invalidate_all();
     bool store(const Pos2D &pos, const DisplaySymbolPair &symbol_pair);
     void prepare(const CreatureEntity &creature);
-    DisplaySymbolPair get(CreatureEntity &creature, const Pos2D &pos);
+    DisplaySymbolPair get(CreatureEntity &creature, const MapVisibilityContext &context, const Pos2D &pos);
 
 private:
     MapInfoCache() = default;

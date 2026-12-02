@@ -143,13 +143,19 @@ namespace {
         return -1;
     }
 
-    bool is_known_pit(const CreatureEntity &player, const Pos2D &pos)
+    bool is_known_pit(const MapVisibilityContext &context, const Pos2D &pos)
     {
-        const auto &floor = *player.get_floor();
-        return floor.contains(pos, FloorBoundary::OUTER_WALL_INCLUSIVE) && is_map_terrain_visible(player, pos) && floor.get_grid(pos).get_terrain(TerrainKind::MIMIC).tag == "DARK_PIT";
+        const auto &floor = context.floor;
+        if (!floor.contains(pos, FloorBoundary::OUTER_WALL_INCLUSIVE)) {
+            return false;
+        }
+
+        const auto &grid = floor.get_grid(pos);
+        const auto &terrain = grid.get_terrain(TerrainKind::MIMIC);
+        return terrain.tag == "DARK_PIT" && is_map_terrain_visible(context, grid, terrain, pos);
     }
 
-    int pit_tile(const CreatureEntity &player, const Pos2D &pos)
+    int pit_tile(const MapVisibilityContext &context, const Pos2D &pos)
     {
         constexpr std::array<std::pair<Pos2DVec, int>, 8> neighbors = { {
             { { -1, 0 }, 1 },
@@ -163,7 +169,7 @@ namespace {
         } };
         auto mask = 0;
         for (const auto &[offset, bit] : neighbors) {
-            if (is_known_pit(player, pos + offset)) {
+            if (is_known_pit(context, pos + offset)) {
                 mask |= bit;
             }
         }
@@ -321,17 +327,22 @@ int liquid_variant(const Pos2D &pos, uint32_t frame)
     return static_cast<int>(coordinate_hash(pos.x, pos.y, frame) % 8);
 }
 
-bool is_liquid_animation_visible(const CreatureEntity &player, const Pos2D &pos)
+bool is_liquid_animation_visible(const MapVisibilityContext &context, const Pos2D &pos)
 {
-    const auto &floor = *player.get_floor();
-    if (!floor.contains(pos, FloorBoundary::OUTER_WALL_INCLUSIVE) || player.is_blind()) {
+    const auto &floor = context.floor;
+    if (!floor.contains(pos, FloorBoundary::OUTER_WALL_INCLUSIVE) || context.is_blind) {
         return false;
     }
     const auto &grid = floor.get_grid(pos);
-    if (!grid.is_view() || !is_map_terrain_visible(player, pos) || (!player.has_see_nocto() && grid.is_darkened())) {
+    if (!grid.is_view() || !is_map_terrain_visible(context, grid, grid.get_terrain(TerrainKind::MIMIC), pos) || (!context.has_nocto && grid.is_darkened())) {
         return false;
     }
-    return player.has_see_nocto() || (grid.info & (CAVE_LITE | CAVE_MNLT)) || (grid.info & (CAVE_GLOW | CAVE_MNDK)) == CAVE_GLOW;
+    return context.has_nocto || (grid.info & (CAVE_LITE | CAVE_MNLT)) || (grid.info & (CAVE_GLOW | CAVE_MNDK)) == CAVE_GLOW;
+}
+
+bool is_liquid_animation_visible(const CreatureEntity &player, const Pos2D &pos)
+{
+    return is_liquid_animation_visible(MapVisibilityContext(player), pos);
 }
 
 void advance_liquid_animation(CreatureEntity &player)
@@ -340,12 +351,13 @@ void advance_liquid_animation(CreatureEntity &player)
         return;
     }
     ++liquid_animation_frame;
-    const auto &floor = *player.get_floor();
+    const MapVisibilityContext context(player);
+    const auto &floor = context.floor;
     for (POSITION y = 0; y < floor.height; ++y) {
         for (POSITION x = 0; x < floor.width; ++x) {
             const Pos2D pos{ y, x };
             const auto &grid = floor.get_grid(pos);
-            if (grid.is_view() && is_animated_liquid(grid.get_terrain(TerrainKind::MIMIC).tag) && is_liquid_animation_visible(player, pos)) {
+            if (grid.is_view() && is_animated_liquid(grid.get_terrain(TerrainKind::MIMIC).tag) && is_liquid_animation_visible(context, pos)) {
                 lite_spot(player, pos);
             }
         }
@@ -519,13 +531,14 @@ DisplaySymbol tile_symbol(int index, int lighting)
     return { static_cast<uint8_t>(0x80 + index / COLUMNS + lighting * LIGHTING_ROWS), static_cast<char>(0x80 + index % COLUMNS) };
 }
 
-DisplaySymbol terrain_symbol(const CreatureEntity &player, const Pos2D &pos, const TerrainType &terrain, int lighting, DisplaySymbol fallback)
+DisplaySymbol terrain_symbol(const MapVisibilityContext &context, const Pos2D &pos, const TerrainType &terrain, int lighting, DisplaySymbol fallback)
 {
     if (!is_enabled()) {
         return fallback;
     }
+    const auto &player = context.creature;
     const auto hash = coordinate_hash(pos.x, pos.y, 0);
-    const auto variant = is_animated_liquid(terrain.tag) && is_liquid_animation_visible(player, pos)
+    const auto variant = is_animated_liquid(terrain.tag) && is_liquid_animation_visible(context, pos)
                              ? liquid_variant(pos, liquid_animation_frame)
                              : static_cast<int>(hash % 8);
     if (terrain.tag == "FLOOR") {
@@ -549,7 +562,7 @@ DisplaySymbol terrain_symbol(const CreatureEntity &player, const Pos2D &pos, con
         return tile_symbol(23 * 8 + 4 + variant % 4, lighting);
     }
     if (terrain.tag == "DARK_PIT") {
-        return tile_symbol(pit_tile(player, pos), lighting);
+        return tile_symbol(pit_tile(context, pos), lighting);
     }
     if (terrain.tag == "MAGMA_VEIN_ON_DEEP_WATER") {
         return tile_symbol(272 + variant, lighting);
@@ -568,6 +581,11 @@ DisplaySymbol terrain_symbol(const CreatureEntity &player, const Pos2D &pos, con
     }
     const auto selected = (row == 2 || row == 3 || row == 23) ? variant % 4 : variant;
     return tile_symbol(row * 8 + selected, lighting);
+}
+
+DisplaySymbol terrain_symbol(const CreatureEntity &player, const Pos2D &pos, const TerrainType &terrain, int lighting, DisplaySymbol fallback)
+{
+    return terrain_symbol(MapVisibilityContext(player), pos, terrain, lighting, fallback);
 }
 
 DisplaySymbolPair encode_foreground(const CreatureEntity &player, const Pos2D &pos, DisplaySymbolPair symbols)
