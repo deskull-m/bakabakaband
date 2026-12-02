@@ -151,14 +151,56 @@ static std::string mane_info(CreatureEntity &creature, MonsterAbilityType power,
  * when you run it. It's probably easy to fix but I haven't tried,
  * sorry.
  */
+/*!
+ * @brief ものまねの失敗率を計算する
+ * @param creature クリーチャーへの参照
+ * @param spell まねる能力
+ * @param mane_damage まねる能力のダメージ (倍返しなら 2 倍済みの値)
+ * @return 失敗率 [%]
+ */
+static PERCENTAGE calc_mane_chance(CreatureEntity &creature, const monster_power &spell, int mane_damage)
+{
+    PERCENTAGE chance = spell.manefail;
+
+    /* Reduce failure rate by "effective" level adjustment */
+    const auto plev = static_cast<PLAYER_LEVEL>(creature.get_level());
+    if (plev > spell.level) {
+        chance -= 3 * (plev - spell.level);
+    }
+
+    /* Reduce failure rate by INT/WIS adjustment */
+    chance -= 3 * (adj_mag_stat[creature.get_stat_index(spell.use_stat)] + adj_mag_stat[creature.get_stat_index(A_DEX)] - 2) / 2;
+
+    if (spell.manedam) {
+        chance = chance * mane_damage / spell.manedam;
+    }
+
+    chance += creature.get_to_m_chance();
+
+    if (creature.is_wielding(FixedArtifactId::GOGO_PENDANT)) {
+        chance -= 10;
+    }
+
+    /* Extract the minimum failure rate */
+    const PERCENTAGE minfail = adj_mag_fail[creature.get_stat_index(spell.use_stat)];
+    if (chance < minfail) {
+        chance = minfail;
+    }
+
+    chance += creature.get_stun_magic_chance_penalty();
+    if (chance > 95) {
+        chance = 95;
+    }
+
+    return chance;
+}
+
 static int get_mane_power(CreatureEntity &creature, int *sn, bool baigaesi)
 {
     int i = 0;
     int num = 0;
     TERM_LEN y = 1;
     TERM_LEN x = 18;
-    PERCENTAGE minfail = 0;
-    PLAYER_LEVEL plev = static_cast<PLAYER_LEVEL>(creature.get_level());
     PERCENTAGE chance = 0;
     char choice;
     concptr p = _("能力", "power");
@@ -213,38 +255,7 @@ static int get_mane_power(CreatureEntity &creature, int *sn, bool baigaesi)
                     /* Access the spell */
                     spell = monster_powers.at(mane.spell);
 
-                    chance = spell.manefail;
-
-                    /* Reduce failure rate by "effective" level adjustment */
-                    if (plev > spell.level) {
-                        chance -= 3 * (plev - spell.level);
-                    }
-
-                    /* Reduce failure rate by INT/WIS adjustment */
-                    chance -= 3 * (adj_mag_stat[creature.get_stat_index(spell.use_stat)] + adj_mag_stat[creature.get_stat_index(A_DEX)] - 2) / 2;
-
-                    if (spell.manedam) {
-                        chance = chance * (baigaesi ? mane.damage * 2 : mane.damage) / spell.manedam;
-                    }
-
-                    chance += creature.get_to_m_chance();
-
-                    if (creature.is_wielding(FixedArtifactId::GOGO_PENDANT)) {
-                        chance -= 10;
-                    }
-
-                    /* Extract the minimum failure rate */
-                    minfail = adj_mag_fail[creature.get_stat_index(spell.use_stat)];
-
-                    /* Minimum failure rate */
-                    if (chance < minfail) {
-                        chance = minfail;
-                    }
-
-                    chance += creature.get_stun_magic_chance_penalty();
-                    if (chance > 95) {
-                        chance = 95;
-                    }
+                    chance = calc_mane_chance(creature, spell, (baigaesi ? mane.damage * 2 : mane.damage));
 
                     /* Get info */
                     const auto comment = mane_info(creature, mane.spell, (baigaesi ? mane.damage * 2 : mane.damage));
@@ -909,8 +920,6 @@ bool do_cmd_mane(CreatureEntity &creature, bool baigaesi)
 {
     int n = 0;
     PERCENTAGE chance;
-    PERCENTAGE minfail = 0;
-    PLAYER_LEVEL plev = static_cast<PLAYER_LEVEL>(creature.get_level());
     monster_power spell;
     bool cast;
 
@@ -931,35 +940,7 @@ bool do_cmd_mane(CreatureEntity &creature, bool baigaesi)
 
     spell = monster_powers.at(mane_data->mane_list[n].spell);
 
-    /* Spell failure chance */
-    chance = spell.manefail;
-
-    /* Reduce failure rate by "effective" level adjustment */
-    if (plev > spell.level) {
-        chance -= 3 * (plev - spell.level);
-    }
-
-    /* Reduce failure rate by 1 stat and DEX adjustment */
-    chance -= 3 * (adj_mag_stat[creature.get_stat_index(spell.use_stat)] + adj_mag_stat[creature.get_stat_index(A_DEX)] - 2) / 2;
-
-    if (spell.manedam) {
-        chance = chance * damage / spell.manedam;
-    }
-
-    chance += creature.get_to_m_chance();
-
-    /* Extract the minimum failure rate */
-    minfail = adj_mag_fail[creature.get_stat_index(spell.use_stat)];
-
-    /* Minimum failure rate */
-    if (chance < minfail) {
-        chance = minfail;
-    }
-
-    chance += creature.get_stun_magic_chance_penalty();
-    if (chance > 95) {
-        chance = 95;
-    }
+    chance = calc_mane_chance(creature, spell, damage);
 
     /* Failed spell */
     if (evaluate_percent(chance)) {
