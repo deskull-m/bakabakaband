@@ -236,6 +236,7 @@
     <ClCompile Include="..\..\src\smith\smith-info.cpp" />
     <ClCompile Include="..\..\src\smith\smith-tables.cpp" />
     <ClCompile Include="..\..\src\object-use\item-use-checker.cpp" />
+    <ClCompile Include="..\..\src\object-use\magic-device-chance.cpp" />
     <ClCompile Include="..\..\src\object-use\use-execution.cpp" />
     <ClCompile Include="..\..\src\object-use\zaprod-execution.cpp" />
     <ClCompile Include="..\..\src\object-use\zapwand-execution.cpp" />
@@ -1122,6 +1123,7 @@
     <ClInclude Include="..\..\src\smith\smith-types.h" />
     <ClInclude Include="..\..\src\object-enchant\tr-flags.h" />
     <ClInclude Include="..\..\src\object-use\item-use-checker.h" />
+    <ClInclude Include="..\..\src\object-use\magic-device-chance.h" />
     <ClInclude Include="..\..\src\object-use\throw-execution.h" />
     <ClInclude Include="..\..\src\action\travel-execution.h" />
     <ClInclude Include="..\..\src\action\tunnel-execution.h" />

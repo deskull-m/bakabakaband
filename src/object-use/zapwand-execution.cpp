@@ -10,9 +10,9 @@
 #include "main/sound-of-music.h"
 #include "object-enchant/special-object-flags.h"
 #include "object-use/item-use-checker.h"
+#include "object-use/magic-device-chance.h"
 #include "object/object-info.h"
 #include "perception/object-perception.h"
-#include "player-base/player-class.h"
 #include "player-status/player-energy.h"
 #include "status/experience.h"
 #include "sv-definition/sv-wand-types.h"
@@ -60,22 +60,8 @@ void ObjectZapWandEntity::execute(INVENTORY_IDX i_idx)
         return;
     }
 
-    auto item_level = item->get_baseitem_level();
-    if (item_level > 50) {
-        item_level = 50 + (item_level - 50) / 2;
-    }
-
-    auto chance = this->creature.get_skill_device();
-    if (this->creature.is_confused()) {
-        chance = chance / 2;
-    }
-
-    chance = chance - item_level;
-    if ((chance < USE_DEVICE) && one_in_(USE_DEVICE - chance + 1)) {
-        chance = USE_DEVICE;
-    }
-
-    if ((chance < USE_DEVICE) || (randint1(chance) < USE_DEVICE) || CreatureClass(this->creature).equals(PlayerClassType::BERSERKER)) {
+    const auto item_level = calc_wand_staff_level(item->get_baseitem_level());
+    if (!try_use_wand_or_staff(this->creature, item_level)) {
         if (flush_failure) {
             flush();
         }
