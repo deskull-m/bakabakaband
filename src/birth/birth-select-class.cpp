@@ -71,11 +71,7 @@ static void enumerate_class_list(CreatureEntity &creature, char *sym, const std:
         cp_ptr = &class_info.at(i2enum<PlayerClassType>(raw));
         creature.pclass_ref = &class_info.at(i2enum<PlayerClassType>(raw));
         mp_ptr = &class_magics_info[raw];
-        if (display_index < 26) {
-            sym[display_index] = I2A(display_index);
-        } else {
-            sym[display_index] = ('A' + display_index - 26);
-        }
+        sym[display_index] = I2AU(display_index);
 
         auto cs = i2enum<PlayerClassType>(raw);
         c_put_str(InnerGameData::get_instance().get_birth_class_color(cs), birth_class_label(creature, display_index, sym, playables), 13 + (display_index / 4), 2 + 19 * (display_index % 4));
@@ -210,14 +206,8 @@ static bool select_class(CreatureEntity &creature, concptr sym, int *k, const st
             continue;
         }
 
-        int disp = (islower(c) ? A2I(c) : -1);
+        const auto disp = AU2I(c);
         if ((disp >= 0) && (disp < count)) {
-            cs = disp;
-            continue;
-        }
-
-        disp = (isupper(c) ? (26 + c - 'A') : -1);
-        if ((disp >= 26) && (disp < count)) {
             cs = disp;
             continue;
         }
