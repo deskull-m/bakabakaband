@@ -67,7 +67,7 @@ private:
     bool done = false;
     std::vector<Pos2D> pos_interests; // "interesting" な座標一覧を記録する配列
     tl::optional<int> interest_index = 0; // "interesting" な座標一覧のうち現在ターゲットしているもののインデックス
-    std::vector<Pos2D> path_grids; // 射線の*を描いたグリッド (次に射線を描くときに元に戻す)
+    std::vector<Pos2D> path_grids; // 射線の*を描いたグリッド (射線を描き直すときと、照準を終えるときに元に戻す)
     Target target = Target::none();
 };
 
@@ -326,10 +326,10 @@ Direction TargetSetter::switch_target_input()
         this->change_interest_index(-1);
         return Direction::none();
     case 'p': {
+        // 射線は次の print_path() で消えるので、ここでは地図全体を描き直さない (画面が動いたときは verify_panel() が描き直す)
         verify_panel(this->player);
         auto &dur = DeferredUpdateRequests::get_instance();
         dur.set_flag(StatusRecalculatingFlag::MONSTER_STATUSES);
-        dur.set_flag(MainWindowRedrawingFlag::MAP);
         dur.set_flag(SubWindowRedrawingFlag::OVERHEAD);
         handle_stuff(this->player);
         this->pos_interests = target_set_prepare(this->player, this->mode);
@@ -499,10 +499,10 @@ tl::optional<std::pair<Direction, bool>> TargetSetter::switch_next_grid_command(
         this->done = true;
         return tl::nullopt;
     case 'p': {
+        // 射線は次の print_path() で消えるので、ここでは地図全体を描き直さない (画面が動いたときは verify_panel() が描き直す)
         verify_panel(this->player);
         auto &dur = DeferredUpdateRequests::get_instance();
         dur.set_flag(StatusRecalculatingFlag::MONSTER_STATUSES);
-        dur.set_flag(MainWindowRedrawingFlag::MAP);
         dur.set_flag(SubWindowRedrawingFlag::OVERHEAD);
         handle_stuff(this->player);
         this->pos_interests = target_set_prepare(this->player, this->mode);
@@ -594,6 +594,8 @@ void TargetSetter::sweep_target_grids()
             this->decide_change_panel(dir, move_fast);
         }
     }
+
+    erase_path(this->player, this->path_grids);
 }
 
 /*
@@ -638,10 +640,10 @@ Target target_set(CreatureEntity &creature, target_type mode)
     TargetSetter ts(creature, mode);
     ts.sweep_target_grids();
     prt("", 0, 0);
+    // 射線は sweep_target_grids() で消してあるので、ここでは地図全体を描き直さない (画面が動いたときは verify_panel() が描き直す)
     verify_panel(creature);
     auto &dur = DeferredUpdateRequests::get_instance();
     dur.set_flag(StatusRecalculatingFlag::MONSTER_STATUSES);
-    dur.set_flag(MainWindowRedrawingFlag::MAP);
     static constexpr auto flags = {
         SubWindowRedrawingFlag::OVERHEAD,
         SubWindowRedrawingFlag::FLOOR_ITEMS,

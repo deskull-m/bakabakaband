@@ -177,10 +177,10 @@ void tgt_pt_info::move_to_symbol(CreatureEntity &creature)
     if (this->n == this->positions.size()) {
         this->n = 0;
         this->pos = creature.get_position();
+        // カーソルを動かすだけで地図には何も描いていないので、地図全体は描き直さない (画面が動いたときは verify_panel() が描き直す)
         verify_panel(creature);
         auto &dur = DeferredUpdateRequests::get_instance();
         dur.set_flag(StatusRecalculatingFlag::MONSTER_STATUSES);
-        dur.set_flag(MainWindowRedrawingFlag::MAP);
         dur.set_flag(SubWindowRedrawingFlag::OVERHEAD);
         handle_stuff(creature);
     } else {
@@ -334,10 +334,10 @@ tl::optional<Pos2D> point_target(CreatureEntity &creature)
     }
 
     prt("", 0, 0);
+    // 場所の指定ではカーソルを動かすだけで地図には何も描いていないので、地図全体は描き直さない (画面が動いたときは verify_panel() が描き直す)
     verify_panel(creature);
     auto &dur = DeferredUpdateRequests::get_instance();
     dur.set_flag(StatusRecalculatingFlag::MONSTER_STATUSES);
-    dur.set_flag(MainWindowRedrawingFlag::MAP);
     dur.set_flag(SubWindowRedrawingFlag::OVERHEAD);
     handle_stuff(creature);
     return pos_target;
