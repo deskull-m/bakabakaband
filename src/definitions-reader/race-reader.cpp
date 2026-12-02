@@ -3,9 +3,9 @@
 #include "artifact/fixed-art-types.h"
 #include "definitions-reader/definitions-reader-util.h"
 #include "definitions-reader/json-reader-util.h"
+#include "definitions-reader/monrace-tokens-table.h"
 #include "definitions-reader/monster-flag-reader.h"
 #include "definitions-reader/parse-error-types.h"
-#include "definitions-reader/race-info-tokens-table.h"
 #include "definitions-reader/symbol-reader-util.h"
 #include "floor/floor-base-definitions.h"
 #include "locale/character-encoding.h"
@@ -238,7 +238,7 @@ ParseErrorType RaceReader::set_mon_sex(const nlohmann::json &sex_data, MonraceDe
     if (sex_data.is_null()) {
         return ParseErrorType::NONE;
     }
-    const auto sex = info_read_token(sex_data, r_info_sex);
+    const auto sex = info_read_token(sex_data, monrace_sex);
     if (!sex) {
         return sex.error();
     }
@@ -264,7 +264,7 @@ ParseErrorType RaceReader::set_mon_personality(const nlohmann::json &personality
     }
 
     uint32_t personality;
-    if (!info_grab_one_const(personality, r_info_personality, personality_data.get<std::string>())) {
+    if (!info_grab_one_const(personality, monrace_personality, personality_data.get<std::string>())) {
         return ParseErrorType::INVALID_FLAG;
     }
     monrace.personality = static_cast<player_personality_type>(personality);
@@ -289,7 +289,7 @@ ParseErrorType RaceReader::set_mon_player_race(const nlohmann::json &race_data, 
     }
 
     uint32_t player_race;
-    if (!info_grab_one_const(player_race, r_info_player_race, race_data.get<std::string>())) {
+    if (!info_grab_one_const(player_race, monrace_player_race, race_data.get<std::string>())) {
         return ParseErrorType::INVALID_FLAG;
     }
     monrace.player_race = static_cast<PlayerRaceType>(player_race);
@@ -314,7 +314,7 @@ ParseErrorType RaceReader::set_mon_player_class(const nlohmann::json &class_data
     }
 
     uint32_t player_class;
-    if (!info_grab_one_const(player_class, r_info_player_class, class_data.get<std::string>())) {
+    if (!info_grab_one_const(player_class, monrace_player_class, class_data.get<std::string>())) {
         return ParseErrorType::INVALID_FLAG;
     }
     monrace.player_class = static_cast<PlayerClassType>(player_class);
@@ -352,7 +352,7 @@ ParseErrorType RaceReader::set_mon_armament_level(const nlohmann::json &armament
  * @return エラーコード
  * @details 未指定 (null) なら RealmType::NONE のまま。指定時は詠唱 (mspell) 実行時に
  *          その realm 由来の MonsterAbilityType 群が能力に追加される (効果反映)。
- *          トークンは r_info_realm を参照。set_mon_realm_abilities / *2 の両者が使う。
+ *          トークンは monrace_realm を参照。set_mon_realm_abilities / *2 の両者が使う。
  */
 static ParseErrorType parse_realm_ability_token(const nlohmann::json &realm_data, RealmType &target)
 {
@@ -364,7 +364,7 @@ static ParseErrorType parse_realm_ability_token(const nlohmann::json &realm_data
     }
 
     uint32_t realm;
-    if (!info_grab_one_const(realm, r_info_realm, realm_data.get<std::string>())) {
+    if (!info_grab_one_const(realm, monrace_realm, realm_data.get<std::string>())) {
         return ParseErrorType::INVALID_FLAG;
     }
     target = static_cast<RealmType>(realm);
@@ -384,7 +384,7 @@ ParseErrorType RaceReader::set_mon_realm_abilities2(const nlohmann::json &realm_
 /*!
  * @brief JSON Objectからモンスターの魔導書学習の魔法領域を設定する (提案C6-R)
  * @details 未指定 (null) なら RealmType::NONE のまま。指定時は spellbook_indices の書から
- *          その realm の呪文を生成時に学習する。トークンは r_info_realm を参照。
+ *          その realm の呪文を生成時に学習する。トークンは monrace_realm を参照。
  */
 ParseErrorType RaceReader::set_mon_spellbook_realm(const nlohmann::json &realm_data, MonraceDefinition &monrace)
 {
@@ -425,7 +425,7 @@ ParseErrorType RaceReader::set_mon_spellbook_indices(const nlohmann::json &indic
  * @param monrace 保管先のモンスター種族構造体
  * @return エラーコード
  * @details "mutations": [ "BERSERK", "REGEN" ] のように突然変異トークンの配列で指定。
- *          未指定 (null) なら空 (突然変異なし)。トークンは r_info_mutation を参照。
+ *          未指定 (null) なら空 (突然変異なし)。トークンは monrace_mutation を参照。
  */
 ParseErrorType RaceReader::set_mon_mutations(const nlohmann::json &mutations_data, MonraceDefinition &monrace)
 {
@@ -441,7 +441,7 @@ ParseErrorType RaceReader::set_mon_mutations(const nlohmann::json &mutations_dat
             return ParseErrorType::TOO_FEW_ARGUMENTS;
         }
         uint32_t mutation;
-        if (!info_grab_one_const(mutation, r_info_mutation, element.get<std::string>())) {
+        if (!info_grab_one_const(mutation, monrace_mutation, element.get<std::string>())) {
             return ParseErrorType::INVALID_FLAG;
         }
         monrace.mutations.set(static_cast<PlayerMutationType>(mutation));
@@ -471,7 +471,7 @@ ParseErrorType RaceReader::set_mon_materials(const nlohmann::json &materials_dat
             return ParseErrorType::TOO_FEW_ARGUMENTS;
         }
         uint32_t material;
-        if (!info_grab_one_const(material, r_info_materials, element.get<std::string>())) {
+        if (!info_grab_one_const(material, monrace_materials, element.get<std::string>())) {
             return ParseErrorType::INVALID_FLAG;
         }
         const auto material_type = static_cast<CreatureMaterialType>(material);
@@ -502,8 +502,8 @@ ParseErrorType RaceReader::set_mon_body_structure(const nlohmann::json &body_dat
     }
 
     const auto key = body_data.get<std::string>();
-    const auto it = r_info_body_structure.find(key);
-    if (it == r_info_body_structure.end()) {
+    const auto it = monrace_body_structure.find(key);
+    if (it == monrace_body_structure.end()) {
         return ParseErrorType::INVALID_FLAG;
     }
     monrace.body_structure = it->second;
@@ -530,8 +530,8 @@ ParseErrorType RaceReader::set_mon_civilization(const nlohmann::json &civilizati
     }
 
     const auto key = civilization_data.get<std::string>();
-    const auto it = r_info_civilization.find(key);
-    if (it == r_info_civilization.end()) {
+    const auto it = monrace_civilization.find(key);
+    if (it == monrace_civilization.end()) {
         return ParseErrorType::INVALID_FLAG;
     }
     monrace.civilization = it->second;
@@ -562,8 +562,8 @@ ParseErrorType RaceReader::set_mon_extended_slots(const nlohmann::json &slots_da
             return ParseErrorType::INVALID_FLAG;
         }
         const auto key = item.get<std::string>();
-        const auto it = r_info_extended_slot.find(key);
-        if (it == r_info_extended_slot.end()) {
+        const auto it = monrace_extended_slot.find(key);
+        if (it == monrace_extended_slot.end()) {
             return ParseErrorType::INVALID_FLAG;
         }
         monrace.extended_slots_override.push_back(it->second);
@@ -608,8 +608,8 @@ ParseErrorType RaceReader::set_mon_artifacts(nlohmann::json &artifact_data, Monr
                 return ParseErrorType::INVALID_FLAG;
             }
 
-            const auto attribute = r_info_attribute.find(attribute_str.get<std::string>());
-            if (attribute == r_info_attribute.end()) {
+            const auto attribute = monrace_attribute.find(attribute_str.get<std::string>());
+            if (attribute == monrace_attribute.end()) {
                 return ParseErrorType::INVALID_FLAG;
             }
 
@@ -643,8 +643,8 @@ ParseErrorType RaceReader::set_mon_death_explosion(const nlohmann::json &explosi
         return ParseErrorType::TOO_FEW_ARGUMENTS;
     }
 
-    const auto attribute = r_info_attribute.find(attribute_str.get<std::string>());
-    if (attribute == r_info_attribute.end()) {
+    const auto attribute = monrace_attribute.find(attribute_str.get<std::string>());
+    if (attribute == monrace_attribute.end()) {
         return ParseErrorType::INVALID_FLAG;
     }
 
@@ -758,11 +758,11 @@ ParseErrorType RaceReader::set_mon_blows(nlohmann::json &blow_data, MonraceDefin
             return ParseErrorType::INVALID_TYPE;
         }
 
-        const auto rbm = info_read_token(blow_method, r_info_blow_method);
+        const auto rbm = info_read_token(blow_method, monrace_blow_method);
         if (!rbm) {
             return rbm.error();
         }
-        const auto rbe = info_read_token(blow_effect, r_info_blow_effect);
+        const auto rbe = info_read_token(blow_effect, monrace_blow_effect);
         if (!rbe) {
             return rbe.error();
         }
@@ -983,7 +983,7 @@ ParseErrorType RaceReader::set_mon_flags(const nlohmann::json &flag_data, Monrac
                 }
 
                 uint32_t sex;
-                if (!info_grab_one_const(sex, r_info_sex, f)) {
+                if (!info_grab_one_const(sex, monrace_sex, f)) {
                     return ParseErrorType::INVALID_FLAG;
                 }
 
@@ -1036,7 +1036,7 @@ ParseErrorType RaceReader::set_mon_flags(const nlohmann::json &flag_data, Monrac
                 return ParseErrorType::TOO_FEW_ARGUMENTS;
             }
             uint32_t sex;
-            if (!info_grab_one_const(sex, r_info_sex, tokens[1])) {
+            if (!info_grab_one_const(sex, monrace_sex, tokens[1])) {
                 return ParseErrorType::INVALID_FLAG;
             }
             r_ptr->sex = static_cast<MonsterSex>(sex);
@@ -1207,7 +1207,7 @@ ParseErrorType RaceReader::set_mon_message(const nlohmann::json &message_data, M
             return message.is_null() ? ParseErrorType::TOO_FEW_ARGUMENTS : ParseErrorType::INVALID_TYPE;
         }
 
-        const auto action = info_read_token(message["action"], r_info_message_flags);
+        const auto action = info_read_token(message["action"], monrace_message_flags);
         if (!action) {
             return action.error();
         }
@@ -1625,8 +1625,8 @@ static ParseErrorType set_mon_drop_entries(const nlohmann::json &drop_data, std:
                 return ParseErrorType::INVALID_FLAG;
             }
 
-            const auto found = r_info_drop_category.find(category_str.get<std::string>());
-            if (found == r_info_drop_category.end()) {
+            const auto found = monrace_drop_category.find(category_str.get<std::string>());
+            if (found == monrace_drop_category.end()) {
                 return ParseErrorType::INVALID_FLAG;
             }
 

@@ -1,9 +1,9 @@
 #include "definitions-reader/terrain-reader.h"
 #include "definitions-reader/definitions-reader-util.h"
-#include "definitions-reader/feature-info-tokens-table.h"
 #include "definitions-reader/json-reader-util.h"
 #include "definitions-reader/parse-error-types.h"
 #include "definitions-reader/symbol-reader-util.h"
+#include "definitions-reader/terrain-tokens-table.h"
 #include "system/terrain/terrain-definition.h"
 #include "system/terrain/terrain-list.h"
 #include "view/display-messages.h"
@@ -25,7 +25,7 @@ constexpr int MAX_TERRAIN_MAP_PRIORITY = 125;
  */
 static bool grab_one_feat_flag(TerrainType &terrain, std::string_view what)
 {
-    if (info_grab_one_flag(terrain.flags, f_info_flags, what)) {
+    if (info_grab_one_flag(terrain.flags, terrain_flags, what)) {
         return true;
     }
 
@@ -38,7 +38,7 @@ static bool grab_one_feat_flag(TerrainType &terrain, std::string_view what)
  */
 static std::optional<TerrainCharacteristics> parse_terrain_action(std::string_view what)
 {
-    if (auto it = f_info_flags.find(what); it != f_info_flags.end()) {
+    if (auto it = terrain_flags.find(what); it != terrain_flags.end()) {
         return it->second;
     }
 

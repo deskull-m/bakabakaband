@@ -18,7 +18,7 @@
 #include "birth/monster-birth.h"
 #include "birth/quick-start.h"
 #include "core/window-redrawer.h"
-#include "definitions-reader/fixed-map-parser.h"
+#include "definitions-reader/town-map-loader.h"
 #include "dungeon/quest.h"
 #include "game-option/option-flags.h"
 #include "io/input-key-acceptor.h"

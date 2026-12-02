@@ -174,11 +174,11 @@
                     },
                     "player_race": {
                         "type": "string",
-                        "description": "プレイヤー種族固定指定 (提案C1)。トークンは r_info_player_race を参照。効果は未反映で prace フィールドのみ付与。"
+                        "description": "プレイヤー種族固定指定 (提案C1)。トークンは monrace_player_race を参照。効果は未反映で prace フィールドのみ付与。"
                     },
                     "player_class": {
                         "type": "string",
-                        "description": "プレイヤー職業固定指定 (提案C1)。トークンは r_info_player_class を参照。効果は未反映で pclass フィールドのみ付与。"
+                        "description": "プレイヤー職業固定指定 (提案C1)。トークンは monrace_player_class を参照。効果は未反映で pclass フィールドのみ付与。"
                     },
                     "civilization": {
                         "type": "string",
@@ -210,22 +210,22 @@
                     },
                     "mutations": {
                         "type": "array",
-                        "description": "生成時に付与する突然変異トークン配列 (提案C5)。トークンは r_info_mutation を参照。既定=なし=オプトイン。",
+                        "description": "生成時に付与する突然変異トークン配列 (提案C5)。トークンは monrace_mutation を参照。既定=なし=オプトイン。",
                         "items": {
                             "type": "string"
                         }
                     },
                     "realm_abilities": {
                         "type": "string",
-                        "description": "詠唱能力を付与する魔法領域 (提案C6)。トークンは r_info_realm を参照。指定するとその realm 由来の MonsterAbilityType が詠唱時に追加される。既定=なし=オプトイン。"
+                        "description": "詠唱能力を付与する魔法領域 (提案C6)。トークンは monrace_realm を参照。指定するとその realm 由来の MonsterAbilityType が詠唱時に追加される。既定=なし=オプトイン。"
                     },
                     "realm_abilities2": {
                         "type": "string",
-                        "description": "詠唱能力を付与する第2魔法領域 (提案C6第2弾)。realm_abilities と併用でき、二重詠唱者となる。トークンは r_info_realm を参照。既定=なし=オプトイン。"
+                        "description": "詠唱能力を付与する第2魔法領域 (提案C6第2弾)。realm_abilities と併用でき、二重詠唱者となる。トークンは monrace_realm を参照。既定=なし=オプトイン。"
                     },
                     "spellbook_realm": {
                         "type": "string",
-                        "description": "魔導書学習の魔法領域 (提案C6-R)。spellbook_indices の書からこの realm の呪文を生成時に学習し、学習した書のティアに応じて詠唱する。トークンは r_info_realm を参照。既定=なし=オプトイン。"
+                        "description": "魔導書学習の魔法領域 (提案C6-R)。spellbook_indices の書からこの realm の呪文を生成時に学習し、学習した書のティアに応じて詠唱する。トークンは monrace_realm を参照。既定=なし=オプトイン。"
                     },
                     "spellbook_indices": {
                         "type": "array",
@@ -305,7 +305,7 @@
                                 },
                                 "required_attribute": {
                                     "type": "string",
-                                    "description": "この属性で止めを刺したときだけ落とす。トークンは r_info_attribute (AttributeType の enum 名) を参照。省略時は属性を問わない"
+                                    "description": "この属性で止めを刺したときだけ落とす。トークンは monrace_attribute (AttributeType の enum 名) を参照。省略時は属性を問わない"
                                 }
                             }
                         }
@@ -861,7 +861,7 @@
                         "properties": {
                             "attribute": {
                                 "type": "string",
-                                "description": "爆発の属性。トークンは r_info_attribute (AttributeType の enum 名) を参照"
+                                "description": "爆発の属性。トークンは monrace_attribute (AttributeType の enum 名) を参照"
                             },
                             "radius": {
                                 "type": "integer",

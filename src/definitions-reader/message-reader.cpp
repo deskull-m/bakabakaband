@@ -1,8 +1,8 @@
 #include "definitions-reader/message-reader.h"
 #include "definitions-reader/definitions-reader-util.h"
 #include "definitions-reader/json-reader-util.h"
+#include "definitions-reader/monrace-tokens-table.h"
 #include "definitions-reader/parse-error-types.h"
-#include "definitions-reader/race-info-tokens-table.h"
 #include "locale/character-encoding.h"
 #include "system/monrace/monrace-message.h"
 #include "view/display-messages.h"
@@ -97,7 +97,7 @@ ParseErrorType MessageReader::set_mon_message() const
             return message.is_null() ? ParseErrorType::TOO_FEW_ARGUMENTS : ParseErrorType::INVALID_TYPE;
         }
 
-        const auto action = info_read_token(get_json_value(message, "action"), r_info_message_flags);
+        const auto action = info_read_token(get_json_value(message, "action"), monrace_message_flags);
         if (!action) {
             return action.error();
         }

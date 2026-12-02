@@ -1,4 +1,4 @@
-#include "definitions-reader/race-info-tokens-table.h"
+#include "definitions-reader/monrace-tokens-table.h"
 #include "effect/attribute-types.h"
 #include "monster-attack/monster-attack-effect.h"
 #include "monster-attack/monster-attack-table.h"
@@ -21,7 +21,7 @@
  * モンスター特性トークンの定義9 /
  * Monster race flags
  */
-const std::unordered_map<std::string_view, MonsterFeedType> r_info_meat_feed = {
+const std::unordered_map<std::string_view, MonsterFeedType> monrace_meat_feed = {
     { "EAT_BLIND", MonsterFeedType::BLIND },
     { "EAT_CONF", MonsterFeedType::CONF },
     { "EAT_MANA", MonsterFeedType::MANA },
@@ -59,7 +59,7 @@ const std::unordered_map<std::string_view, MonsterFeedType> r_info_meat_feed = {
  * モンスターの打撃手段トークンの定義 /
  * Monster Blow Methods
  */
-const std::unordered_map<std::string_view, RaceBlowMethodType> r_info_blow_method = {
+const std::unordered_map<std::string_view, RaceBlowMethodType> monrace_blow_method = {
     { "HIT", RaceBlowMethodType::HIT },
     { "TOUCH", RaceBlowMethodType::TOUCH },
     { "PUNCH", RaceBlowMethodType::PUNCH },
@@ -97,7 +97,7 @@ const std::unordered_map<std::string_view, RaceBlowMethodType> r_info_blow_metho
  * モンスターの打撃属性トークンの定義 /
  * Monster Blow Effects
  */
-const std::unordered_map<std::string_view, RaceBlowEffectType> r_info_blow_effect = {
+const std::unordered_map<std::string_view, RaceBlowEffectType> monrace_blow_effect = {
     { "HURT", RaceBlowEffectType::HURT },
     { "POISON", RaceBlowEffectType::POISON },
     { "UN_BONUS", RaceBlowEffectType::UN_BONUS },
@@ -147,7 +147,7 @@ const std::unordered_map<std::string_view, RaceBlowEffectType> r_info_blow_effec
  * Monster race flags
  */
 /* clang-format off */
-const std::unordered_map<std::string_view, MonsterAbilityType> r_info_ability_flags = {
+const std::unordered_map<std::string_view, MonsterAbilityType> monrace_ability_flags = {
 	{"SHRIEK", MonsterAbilityType::SHRIEK },
 	{"XXX1", MonsterAbilityType::XXX1 },
 	{"DISPEL", MonsterAbilityType::DISPEL },
@@ -273,7 +273,7 @@ const std::unordered_map<std::string_view, MonsterAbilityType> r_info_ability_fl
  * モンスター特性トークンの定義R(耐性) /
  * Monster race flags
  */
-const std::unordered_map<std::string_view, MonsterResistanceType> r_info_flagsr = {
+const std::unordered_map<std::string_view, MonsterResistanceType> monrace_flagsr = {
     { "RES_ALL", MonsterResistanceType::RESIST_ALL },
     { "HURT_ACID", MonsterResistanceType::HURT_ACID },
     { "RES_ACID", MonsterResistanceType::RESIST_ACID },
@@ -336,7 +336,7 @@ const std::unordered_map<std::string_view, MonsterResistanceType> r_info_flagsr 
     { "NO_VOMIT", MonsterResistanceType::NO_VOMIT }
 };
 
-const std::unordered_map<std::string_view, MonsterAuraType> r_info_aura_flags = {
+const std::unordered_map<std::string_view, MonsterAuraType> monrace_aura_flags = {
     { "AURA_FIRE", MonsterAuraType::FIRE },
     { "AURA_COLD", MonsterAuraType::COLD },
     { "AURA_ELEC", MonsterAuraType::ELEC },
@@ -364,7 +364,7 @@ const std::unordered_map<std::string_view, MonsterAuraType> r_info_aura_flags = 
     { "AURA_DIRT", MonsterAuraType::DIRT },
 };
 
-const std::unordered_map<std::string_view, MonsterBehaviorType> r_info_behavior_flags = {
+const std::unordered_map<std::string_view, MonsterBehaviorType> monrace_behavior_flags = {
     { "NEVER_MOVE", MonsterBehaviorType::NEVER_MOVE },
     { "NEVER_BLOW", MonsterBehaviorType::NEVER_BLOW },
     { "OPEN_DOOR", MonsterBehaviorType::OPEN_DOOR },
@@ -382,7 +382,7 @@ const std::unordered_map<std::string_view, MonsterBehaviorType> r_info_behavior_
     { "TIMID", MonsterBehaviorType::TIMID },
 };
 
-const std::unordered_map<std::string_view, MonsterVisualType> r_info_visual_flags = {
+const std::unordered_map<std::string_view, MonsterVisualType> monrace_visual_flags = {
     { "CHAR_CLEAR", MonsterVisualType::CLEAR },
     { "SHAPECHANGER", MonsterVisualType::SHAPECHANGER },
     { "ATTR_CLEAR", MonsterVisualType::CLEAR_COLOR },
@@ -391,7 +391,7 @@ const std::unordered_map<std::string_view, MonsterVisualType> r_info_visual_flag
     { "ATTR_ANY", MonsterVisualType::ANY_COLOR },
 };
 
-const std::unordered_map<std::string_view, MonsterKindType> r_info_kind_flags = {
+const std::unordered_map<std::string_view, MonsterKindType> monrace_kind_flags = {
     { "UNIQUE", MonsterKindType::UNIQUE },
     { "HUMAN", MonsterKindType::HUMAN },
     { "QUANTUM", MonsterKindType::QUANTUM },
@@ -550,7 +550,7 @@ const std::unordered_map<std::string_view, MonsterKindType> r_info_kind_flags = 
     { "GREAT_OLD_ONE", MonsterKindType::GREAT_OLD_ONE }, // 旧支配者
 };
 
-const std::unordered_map<std::string_view, MonsterEraType> r_info_era_flags = {
+const std::unordered_map<std::string_view, MonsterEraType> monrace_era_flags = {
     { "PREHISTORIC", MonsterEraType::PREHISTORIC }, // 先史時代級
     { "ANCIENT", MonsterEraType::ANCIENT }, // 古代級
     { "MEDIEVAL", MonsterEraType::MEDIEVAL }, // 中世級
@@ -560,7 +560,7 @@ const std::unordered_map<std::string_view, MonsterEraType> r_info_era_flags = {
     { "NANOTECH", MonsterEraType::NANOTECH }, // ナノテク級
 };
 
-const std::unordered_map<std::string_view, MonsterDropType> r_info_drop_flags = {
+const std::unordered_map<std::string_view, MonsterDropType> monrace_drop_flags = {
     { "ONLY_GOLD", MonsterDropType::ONLY_GOLD },
     { "ONLY_ITEM", MonsterDropType::ONLY_ITEM },
     { "DROP_GOOD", MonsterDropType::DROP_GOOD },
@@ -590,7 +590,7 @@ const std::unordered_map<std::string_view, MonsterDropType> r_info_drop_flags = 
     { "DROP_NASTY", MonsterDropType::DROP_NASTY },
 };
 
-const std::unordered_map<std::string_view, MonsterWildernessType> r_info_wilderness_flags = {
+const std::unordered_map<std::string_view, MonsterWildernessType> monrace_wilderness_flags = {
     { "WILD_ONLY", MonsterWildernessType::WILD_ONLY },
     { "WILD_TOWN", MonsterWildernessType::WILD_TOWN },
     { "WILD_SHORE", MonsterWildernessType::WILD_SHORE },
@@ -604,7 +604,7 @@ const std::unordered_map<std::string_view, MonsterWildernessType> r_info_wildern
     { "WILD_ALL", MonsterWildernessType::WILD_ALL },
 };
 
-const std::unordered_map<std::string_view, MonsterFeatureType> r_info_feature_flags = {
+const std::unordered_map<std::string_view, MonsterFeatureType> monrace_feature_flags = {
     { "PASS_WALL", MonsterFeatureType::PASS_WALL },
     { "KILL_WALL", MonsterFeatureType::KILL_WALL },
     { "AQUATIC", MonsterFeatureType::AQUATIC },
@@ -613,13 +613,13 @@ const std::unordered_map<std::string_view, MonsterFeatureType> r_info_feature_fl
     { "RAILWAY_ONLY", MonsterFeatureType::RAILWAY_ONLY },
 };
 
-const std::unordered_map<std::string_view, MonsterPopulationType> r_info_population_flags = {
+const std::unordered_map<std::string_view, MonsterPopulationType> monrace_population_flags = {
     { "NAZGUL", MonsterPopulationType::NAZGUL },
     { "ONLY_ONE", MonsterPopulationType::ONLY_ONE },
     { "BUNBUN_STRIKER", MonsterPopulationType::BUNBUN_STRIKER },
 };
 
-const std::unordered_map<std::string_view, MonsterSpeakType> r_info_speak_flags = {
+const std::unordered_map<std::string_view, MonsterSpeakType> monrace_speak_flags = {
     { "SPEAK_ALL", MonsterSpeakType::SPEAK_ALL },
     { "SPEAK_BATTLE", MonsterSpeakType::SPEAK_BATTLE },
     { "SPEAK_FEAR", MonsterSpeakType::SPEAK_FEAR },
@@ -628,7 +628,7 @@ const std::unordered_map<std::string_view, MonsterSpeakType> r_info_speak_flags 
     { "SPEAK_SPAWN", MonsterSpeakType::SPEAK_SPAWN },
 };
 
-const std::unordered_map<std::string_view, MonsterMessageType> r_info_message_flags = {
+const std::unordered_map<std::string_view, MonsterMessageType> monrace_message_flags = {
     { "SPEAK_ALL", MonsterMessageType::SPEAK_ALL },
     { "SPEAK_BATTLE", MonsterMessageType::SPEAK_BATTLE },
     { "SPEAK_FEAR", MonsterMessageType::SPEAK_FEAR },
@@ -648,7 +648,7 @@ const std::unordered_map<std::string_view, MonsterMessageType> r_info_message_fl
     { "MESSAGE_DETECT_UNIQUE", MonsterMessageType::MESSAGE_DETECT_UNIQUE },
 };
 
-const std::unordered_map<std::string_view, MonsterBrightnessType> r_info_brightness_flags = {
+const std::unordered_map<std::string_view, MonsterBrightnessType> monrace_brightness_flags = {
     { "HAS_LITE_1", MonsterBrightnessType::HAS_LITE_1 },
     { "SELF_LITE_1", MonsterBrightnessType::SELF_LITE_1 },
     { "HAS_LITE_2", MonsterBrightnessType::HAS_LITE_2 },
@@ -659,7 +659,7 @@ const std::unordered_map<std::string_view, MonsterBrightnessType> r_info_brightn
     { "SELF_DARK_2", MonsterBrightnessType::SELF_DARK_2 },
 };
 
-const std::unordered_map<std::string_view, MonsterMiscType> r_info_misc_flags = {
+const std::unordered_map<std::string_view, MonsterMiscType> monrace_misc_flags = {
     { "FORCE_DEPTH", MonsterMiscType::FORCE_DEPTH },
     { "FORCE_MAXHP", MonsterMiscType::FORCE_MAXHP },
     { "FRIENDS", MonsterMiscType::HAS_FRIENDS },
@@ -692,13 +692,13 @@ const std::unordered_map<std::string_view, MonsterMiscType> r_info_misc_flags = 
     { "NOCTURNAL", MonsterMiscType::NOCTURNAL },
 };
 
-const std::unordered_map<std::string_view, MonsterSex> r_info_sex = {
+const std::unordered_map<std::string_view, MonsterSex> monrace_sex = {
     { "NONE", MonsterSex::NONE },
     { "MALE", MonsterSex::MALE },
     { "FEMALE", MonsterSex::FEMALE },
 };
 
-const std::unordered_map<std::string_view, player_personality_type> r_info_personality = {
+const std::unordered_map<std::string_view, player_personality_type> monrace_personality = {
     { "ORDINARY", PERSONALITY_ORDINARY },
     { "MIGHTY", PERSONALITY_MIGHTY },
     { "SHREWD", PERSONALITY_SHREWD },
@@ -717,7 +717,7 @@ const std::unordered_map<std::string_view, player_personality_type> r_info_perso
     { "MESUGAKI", PERSONALITY_MESUGAKI },
 };
 
-const std::unordered_map<std::string_view, CreatureMaterialType> r_info_materials = {
+const std::unordered_map<std::string_view, CreatureMaterialType> monrace_materials = {
     { "FLESH", CreatureMaterialType::FLESH },
     { "WOODEN", CreatureMaterialType::WOODEN },
     { "PAPER", CreatureMaterialType::PAPER },
@@ -733,7 +733,7 @@ const std::unordered_map<std::string_view, CreatureMaterialType> r_info_material
     { "FECES", CreatureMaterialType::FECES },
 };
 
-const std::unordered_map<std::string_view, BodyStructureType> r_info_body_structure = {
+const std::unordered_map<std::string_view, BodyStructureType> monrace_body_structure = {
     { "HUMANOID", BodyStructureType::HUMANOID },
     { "BIPEDAL", BodyStructureType::BIPEDAL },
     { "QUADRUPED", BodyStructureType::QUADRUPED },
@@ -753,7 +753,7 @@ const std::unordered_map<std::string_view, BodyStructureType> r_info_body_struct
     { "SPHERE", BodyStructureType::SPHERE },
 };
 
-const std::unordered_map<std::string_view, CivilizationLevel> r_info_civilization = {
+const std::unordered_map<std::string_view, CivilizationLevel> monrace_civilization = {
     { "STONE", CivilizationLevel::STONE },
     { "BRONZE", CivilizationLevel::BRONZE },
     { "IRON", CivilizationLevel::IRON },
@@ -764,7 +764,7 @@ const std::unordered_map<std::string_view, CivilizationLevel> r_info_civilizatio
     { "GALACTIC", CivilizationLevel::GALACTIC },
 };
 
-const std::unordered_map<std::string_view, ExtendedSlotType> r_info_extended_slot = {
+const std::unordered_map<std::string_view, ExtendedSlotType> monrace_extended_slot = {
     { "TAIL_RING", ExtendedSlotType::TAIL_RING },
     { "SECOND_NECK", ExtendedSlotType::SECOND_NECK },
     { "THIRD_HEAD", ExtendedSlotType::THIRD_HEAD },
@@ -772,14 +772,14 @@ const std::unordered_map<std::string_view, ExtendedSlotType> r_info_extended_slo
     { "WING_RIGHT", ExtendedSlotType::WING_RIGHT },
 };
 
-const std::unordered_map<std::string_view, MonsterSpecialType> r_info_special_flags = {
+const std::unordered_map<std::string_view, MonsterSpecialType> monrace_special_flags = {
     { "DIMINISH_MAX_DAMAGE", MonsterSpecialType::DIMINISH_MAX_DAMAGE },
 };
 
 /*!
  * @brief プレイヤー種族トークン (提案 C1: モンスターへの種族付与用)
  */
-const std::unordered_map<std::string_view, PlayerRaceType> r_info_player_race = {
+const std::unordered_map<std::string_view, PlayerRaceType> monrace_player_race = {
     { "HUMAN", PlayerRaceType::HUMAN },
     { "HALF_ELF", PlayerRaceType::HALF_ELF },
     { "ELF", PlayerRaceType::ELF },
@@ -917,7 +917,7 @@ const std::unordered_map<std::string_view, PlayerRaceType> r_info_player_race = 
 /*!
  * @brief プレイヤー職業トークン (提案 C1: モンスターへの職業付与用)
  */
-const std::unordered_map<std::string_view, PlayerClassType> r_info_player_class = {
+const std::unordered_map<std::string_view, PlayerClassType> monrace_player_class = {
     { "WARRIOR", PlayerClassType::WARRIOR },
     { "MAGE", PlayerClassType::MAGE },
     { "PRIEST", PlayerClassType::PRIEST },
@@ -964,7 +964,7 @@ const std::unordered_map<std::string_view, PlayerClassType> r_info_player_class 
 /*!
  * @brief 突然変異トークン (提案 C5: モンスターへの突然変異付与用)
  */
-const std::unordered_map<std::string_view, PlayerMutationType> r_info_mutation = {
+const std::unordered_map<std::string_view, PlayerMutationType> monrace_mutation = {
     { "SPIT_ACID", PlayerMutationType::SPIT_ACID },
     { "BR_FIRE", PlayerMutationType::BR_FIRE },
     { "HYPN_GAZE", PlayerMutationType::HYPN_GAZE },
@@ -1076,7 +1076,7 @@ const std::unordered_map<std::string_view, PlayerMutationType> r_info_mutation =
 /*!
  * @brief 魔法領域トークン (提案 C6: モンスターへの realm 由来能力付与用)
  */
-const std::unordered_map<std::string_view, RealmType> r_info_realm = {
+const std::unordered_map<std::string_view, RealmType> monrace_realm = {
     { "LIFE", RealmType::LIFE },
     { "SORCERY", RealmType::SORCERY },
     { "NATURE", RealmType::NATURE },
@@ -1097,7 +1097,7 @@ const std::unordered_map<std::string_view, RealmType> r_info_realm = {
  * @details AttributeType の enum 名をそのままトークンにする。NONE は
  * 「属性なし」で爆発の指定として無意味なため除外する。
  */
-const std::unordered_map<std::string_view, AttributeType> r_info_attribute = {
+const std::unordered_map<std::string_view, AttributeType> monrace_attribute = {
     { "ELEC", AttributeType::ELEC },
     { "POIS", AttributeType::POIS },
     { "ACID", AttributeType::ACID },
@@ -1215,7 +1215,7 @@ const std::unordered_map<std::string_view, AttributeType> r_info_attribute = {
 /*!
  * @brief `*_tval` の分類指定トークン
  */
-const std::unordered_map<std::string_view, MonraceDropCategory> r_info_drop_category = {
+const std::unordered_map<std::string_view, MonraceDropCategory> monrace_drop_category = {
     { "SPELL_BOOK", MonraceDropCategory::SPELL_BOOK },
     { "HIGH_LEVEL_BOOK", MonraceDropCategory::HIGH_LEVEL_BOOK },
 };

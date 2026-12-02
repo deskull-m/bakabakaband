@@ -991,13 +991,13 @@
     <ClCompile Include="..\..\src\object-enchant\vorpal-weapon.cpp">
       <Filter>object-enchant</Filter>
     </ClCompile>
-    <ClCompile Include="..\..\src\definitions-reader\race-info-tokens-table.cpp">
+    <ClCompile Include="..\..\src\definitions-reader\monrace-tokens-table.cpp">
       <Filter>definitions-reader</Filter>
     </ClCompile>
     <ClCompile Include="..\..\src\definitions-reader\baseitem-tokens-table.cpp">
       <Filter>definitions-reader</Filter>
     </ClCompile>
-    <ClCompile Include="..\..\src\definitions-reader\dungeon-info-tokens-table.cpp">
+    <ClCompile Include="..\..\src\definitions-reader\dungeon-tokens-table.cpp">
       <Filter>definitions-reader</Filter>
     </ClCompile>
     <ClCompile Include="..\..\src\definitions-reader\definitions-reader-util.cpp">
@@ -1015,7 +1015,7 @@
     <ClCompile Include="..\..\src\definitions-reader\feature-reader.cpp">
       <Filter>definitions-reader</Filter>
     </ClCompile>
-    <ClCompile Include="..\..\src\definitions-reader\feature-info-tokens-table.cpp">
+    <ClCompile Include="..\..\src\definitions-reader\terrain-tokens-table.cpp">
       <Filter>definitions-reader</Filter>
     </ClCompile>
     <ClCompile Include="..\..\src\definitions-reader\vault-reader.cpp">
@@ -1051,7 +1051,7 @@
     <ClCompile Include="..\..\src\definitions-reader\terrain-reader.cpp">
       <Filter>definitions-reader</Filter>
     </ClCompile>
-    <ClCompile Include="..\..\src\definitions-reader\magic-info-tokens-table.cpp">
+    <ClCompile Include="..\..\src\definitions-reader\magic-tokens-table.cpp">
       <Filter>definitions-reader</Filter>
     </ClCompile>
     <ClCompile Include="..\..\src\definitions-reader\magic-reader.cpp">
@@ -1066,13 +1066,16 @@
     <ClCompile Include="..\..\src\definitions-reader\race-reader.cpp">
       <Filter>definitions-reader</Filter>
     </ClCompile>
-    <ClCompile Include="..\..\src\definitions-reader\general-parser.cpp">
+    <ClCompile Include="..\..\src\definitions-reader\dungeon-grid.cpp">
       <Filter>definitions-reader</Filter>
     </ClCompile>
     <ClCompile Include="..\..\src\floor\fixed-map-generator.cpp">
       <Filter>floor</Filter>
     </ClCompile>
-    <ClCompile Include="..\..\src\definitions-reader\fixed-map-parser.cpp">
+    <ClCompile Include="..\..\src\definitions-reader\town-map-condition.cpp">
+      <Filter>definitions-reader</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\definitions-reader\town-map-loader.cpp">
       <Filter>definitions-reader</Filter>
     </ClCompile>
     <ClCompile Include="..\..\src\perception\identification.cpp">
@@ -4056,13 +4059,13 @@
     <ClInclude Include="..\..\src\object-enchant\vorpal-weapon.h">
       <Filter>object-enchant</Filter>
     </ClInclude>
-    <ClInclude Include="..\..\src\definitions-reader\race-info-tokens-table.h">
+    <ClInclude Include="..\..\src\definitions-reader\monrace-tokens-table.h">
       <Filter>definitions-reader</Filter>
     </ClInclude>
     <ClInclude Include="..\..\src\definitions-reader\baseitem-tokens-table.h">
       <Filter>definitions-reader</Filter>
     </ClInclude>
-    <ClInclude Include="..\..\src\definitions-reader\dungeon-info-tokens-table.h">
+    <ClInclude Include="..\..\src\definitions-reader\dungeon-tokens-table.h">
       <Filter>definitions-reader</Filter>
     </ClInclude>
     <ClInclude Include="..\..\src\term\term-color-types.h">
@@ -4086,7 +4089,7 @@
     <ClInclude Include="..\..\src\definitions-reader\feature-reader.h">
       <Filter>definitions-reader</Filter>
     </ClInclude>
-    <ClInclude Include="..\..\src\definitions-reader\feature-info-tokens-table.h">
+    <ClInclude Include="..\..\src\definitions-reader\terrain-tokens-table.h">
       <Filter>definitions-reader</Filter>
     </ClInclude>
     <ClInclude Include="..\..\src\definitions-reader\vault-reader.h">
@@ -4125,7 +4128,7 @@
     <ClInclude Include="..\..\src\definitions-reader\symbol-reader-util.h">
       <Filter>definitions-reader</Filter>
     </ClInclude>
-    <ClInclude Include="..\..\src\definitions-reader\magic-info-tokens-table.h">
+    <ClInclude Include="..\..\src\definitions-reader\magic-tokens-table.h">
       <Filter>definitions-reader</Filter>
     </ClInclude>
     <ClInclude Include="..\..\src\definitions-reader\magic-reader.h">
@@ -4140,7 +4143,7 @@
     <ClInclude Include="..\..\src\definitions-reader\race-reader.h">
       <Filter>definitions-reader</Filter>
     </ClInclude>
-    <ClInclude Include="..\..\src\definitions-reader\general-parser.h">
+    <ClInclude Include="..\..\src\definitions-reader\dungeon-grid.h">
       <Filter>definitions-reader</Filter>
     </ClInclude>
     <ClInclude Include="..\..\src\definitions-reader\random-grid-effect-types.h">
@@ -4149,7 +4152,10 @@
     <ClInclude Include="..\..\src\floor\fixed-map-generator.h">
       <Filter>floor</Filter>
     </ClInclude>
-    <ClInclude Include="..\..\src\definitions-reader\fixed-map-parser.h">
+    <ClInclude Include="..\..\src\definitions-reader\town-map-condition.h">
+      <Filter>definitions-reader</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\definitions-reader\town-map-loader.h">
       <Filter>definitions-reader</Filter>
     </ClInclude>
     <ClInclude Include="..\..\src\perception\identification.h">

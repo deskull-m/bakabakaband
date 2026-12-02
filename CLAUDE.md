@@ -763,8 +763,8 @@ void teleport_creature_to(CreatureEntity &target, const Pos2D &pos, teleport_fla
 "personality": "LUCKY"
 ```
 
-指定可能なトークンは `r_info_personality`
-(`src/definitions-reader/race-info-tokens-table.cpp`) を参照:
+指定可能なトークンは `monrace_personality`
+(`src/definitions-reader/monrace-tokens-table.cpp`) を参照:
 `ORDINARY` / `MIGHTY` / `SHREWD` / `PIOUS` / `NIMBLE` / `FEARLESS` /
 `COMBAT` / `LAZY` / `SEXY` / `LUCKY` / `PATIENT` / `MUNCHKIN` /
 `CHARGEMAN` / `TOUGH` / `SUSHI_EATER` / `MESUGAKI`。
@@ -790,8 +790,8 @@ void teleport_creature_to(CreatureEntity &target, const Pos2D &pos, teleport_fla
 "player_class": "MAGE"
 ```
 
-指定可能なトークンは `r_info_player_race` / `r_info_player_class`
-(`src/definitions-reader/race-info-tokens-table.cpp`) を参照（`PlayerRaceType` /
+指定可能なトークンは `monrace_player_race` / `monrace_player_class`
+(`src/definitions-reader/monrace-tokens-table.cpp`) を参照（`PlayerRaceType` /
 `PlayerClassType` の enum 名がそのままトークン。例: 種族 `HUMAN` / `HIGH_ELF` /
 `DRACONIAN`…、職業 `WARRIOR` / `MAGE` / `PRIEST`…）。
 
@@ -1050,8 +1050,8 @@ C トラック第 4 弾で、**JSON オプトイン方式**（既定=なし=バ�
 "mutations": [ "BERSERK", "REGEN" ]
 ```
 
-指定可能なトークンは `r_info_mutation`
-(`src/definitions-reader/race-info-tokens-table.cpp`、`PlayerMutationType` の enum 名) を参照。
+指定可能なトークンは `monrace_mutation`
+(`src/definitions-reader/monrace-tokens-table.cpp`、`PlayerMutationType` の enum 名) を参照。
 
 - 生成時に `CreatureEntity::assign_fixed_mutations()`（`place_monster_one`）が
   `monrace.mutations` を `add_mutation` で付与する。
@@ -1126,7 +1126,7 @@ C トラック第 4 弾で、**JSON オプトイン方式**（既定=なし=バ�
 "realm_abilities": "CHAOS"
 ```
 
-指定可能なトークンは `r_info_realm`（`RealmType` の enum 名。LIFE / SORCERY /
+指定可能なトークンは `monrace_realm`（`RealmType` の enum 名。LIFE / SORCERY /
 NATURE / CHAOS / DEATH / TRUMP / ARCANE / CRAFT / DAEMON / CRUSADE / MUSIC /
 HISSATSU / HEX）を参照。
 
@@ -1224,8 +1224,8 @@ per-turn で発火しない（切り傷・毒の inflict 経路が無い）」�
 
 `MonraceDefinition::body_structure` (`BodyStructureType`) が、その種族が
 **どの装備スロットを使えるか**を決める。JSON の `body_structure` キーで指定し、
-未指定なら `HUMANOID` (全スロット可)。トークンは `r_info_body_structure`
-(`src/definitions-reader/race-info-tokens-table.cpp`)、スロット可否は
+未指定なら `HUMANOID` (全スロット可)。トークンは `monrace_body_structure`
+(`src/definitions-reader/monrace-tokens-table.cpp`)、スロット可否は
 `get_body_slot_policy()` (`src/system/monrace/body-structure-policy.cpp`) が返す。
 
 **通常装備スロットを持つのは人型系 3 種と竜体だけで、それ以外の体構造は
@@ -2213,7 +2213,7 @@ true は**人型系 3 種と `DRACONIC` のみ**で、武装度 (`armament_level
 `MonraceDefinition::civilization` (`CivilizationLevel`) が、その種族が
 **どの文明段階に属する存在か**を表す。ベースアイテム側の
 `BaseitemDefinition::civilization` と**同一の列挙型・同一のトークン**を使う
-(トークン表は `r_info_civilization`、`src/definitions-reader/race-info-tokens-table.cpp`)。
+(トークン表は `monrace_civilization`、`src/definitions-reader/monrace-tokens-table.cpp`)。
 JSON `lib/edit/MonraceDefinitions.jsonc` の `civilization` キーで指定する。
 
 ```jsonc
@@ -2601,7 +2601,7 @@ JSON の `flags` 配列に書く (`lib/edit/BaseitemDefinitions.jsonc`)。
   sval >= 2 かつ ARCANE_BOOK を除く**点に注意。
 - **`category` 指定時は必ず深度加重抽選**になる (`make_object` と同じ経路)。
   `tval` は省略でき、書いても無視される。`use_allocation_table` の指定も不要。
-- トークンは `r_info_drop_category` (`race-info-tokens-table.cpp`)。
+- トークンは `monrace_drop_category` (`monrace-tokens-table.cpp`)。
 - **移行済み**: ラアルの破壊集大成 (557)。旧実装の
   「10 階未満は無し / 50 階以上は 1/5 で高位書 / それ以外は通常書」を
   `min_dun_level` + `exclusive_group` の 2 エントリで表現している。
@@ -3569,8 +3569,8 @@ $65000 / ランク 3 に達する (= 正業の店が盗品を買わなくなる)
 },
 ```
 
-- `attribute` のトークンは `r_info_attribute`
-  (`src/definitions-reader/race-info-tokens-table.cpp`) を参照。`AttributeType` の
+- `attribute` のトークンは `monrace_attribute`
+  (`src/definitions-reader/monrace-tokens-table.cpp`) を参照。`AttributeType` の
   enum 名がそのままトークンで、`NONE` を除く全 112 種を登録済み。
 - **固定ダメージは `"Nd1"` と書く**。`Dice::roll` は `randint1(1)` を N 回呼ぶが、
   `rand_range(1, 1)` は `a >= b` で即 return し**乱数を消費しない**ため、
@@ -3617,7 +3617,7 @@ $65000 / ランク 3 に達する (= 正業の店が盗品を買わなくなる)
   グロンドと混沌の王冠を**同時に**落とす種族を表現できなかった。使用種族 0 だった
   ため互換性の問題なく変更している。
 - **`required_attribute`** (任意): その属性で止めを刺したときだけ落とす。
-  トークンは `r_info_attribute`。メカジキを冷気で倒したときだけ
+  トークンは `monrace_attribute`。メカジキを冷気で倒したときだけ
   『フローズン・ソードフィッシュ』が出る、といった条件用。**確率抽選より先に**
   判定するので、条件を満たさない場合は乱数を消費しない。
 - 既に生成済みのアーティファクトは `drop_single_artifact()` が弾く。
