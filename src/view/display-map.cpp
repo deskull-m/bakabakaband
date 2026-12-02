@@ -117,30 +117,45 @@ bool is_revealed_wall(const FloorType &floor, const Pos2D &pos)
         return true;
     }
 
-    // 周りに壁でないマス (フロアの外は壁とみなす) が 1 つでもあれば表示する。
+    // 周りに壁でないマス (外周とフロアの外は壁とみなす) が 1 つでもあれば表示する。
+    // 外周から 2 マス以上内側のマスは、周りのマスがすべて外周より内側にあるので、フロアの中にあるかを確かめない
+    const auto is_away_from_outer_wall = (pos.y >= 2) && (pos.x >= 2) && (pos.y < floor.height - 2) && (pos.x < floor.width - 2);
     const auto dirs = Direction::directions_8();
-    return std::any_of(dirs.begin(), dirs.end(), [&floor, &pos](const auto &d) {
+    return std::any_of(dirs.begin(), dirs.end(), [&floor, &pos, is_away_from_outer_wall](const auto &d) {
         const auto pos_neighbor = pos + d.vec();
-        return floor.contains(pos_neighbor, FloorBoundary::OUTER_WALL_EXCLUSIVE) && floor.get_grid(pos_neighbor).get_terrain().flags.has_not(TerrainCharacteristics::WALL);
+        return (is_away_from_outer_wall || floor.contains(pos_neighbor, FloorBoundary::OUTER_WALL_EXCLUSIVE)) && floor.get_grid(pos_neighbor).get_terrain().flags.has_not(TerrainCharacteristics::WALL);
     });
 }
 
 /*!
- * @brief 通常の地図描画で地形自体を表示するか判定する (色や重ね描きの前)
+ * @brief 地図のマスの地形を表示するかの判定に使う、マスによらない値の組を作る
  * @param creature クリーチャーへの参照
+ */
+MapVisibilityContext::MapVisibilityContext(const CreatureEntity &creature)
+    : creature(creature)
+    , floor(*creature.get_floor())
+    , is_blind(creature.is_blind())
+    , has_nocto(creature.has_see_nocto() != 0)
+    , is_wild_mode(AngbandWorld::get_instance().is_wild_mode())
+    , is_daytime(AngbandWorld::get_instance().is_daytime())
+{
+}
+
+/*!
+ * @brief 通常の地図描画で地形自体を表示するか判定する (色や重ね描きの前)
+ * @param context マスによらない判定材料
+ * @param grid 判定対象のマスのグリッド
+ * @param terrain グリッドの地形 (TerrainKind::MIMIC)
  * @param pos 階の中の座標
  * @return 不明地形や未調査マークに置き換えず地形を表示するならtrue
  */
-bool is_map_terrain_visible(const CreatureEntity &creature, const Pos2D &pos)
+bool is_map_terrain_visible(const MapVisibilityContext &context, const Grid &grid, const TerrainType &terrain, const Pos2D &pos)
 {
-    const auto &floor = *creature.get_floor();
-    const auto &grid = floor.get_grid(pos);
-    const auto &terrain = grid.get_terrain(TerrainKind::MIMIC);
-    const auto is_blind = creature.is_blind();
-    const auto has_nocto = creature.has_see_nocto() != 0;
-    const auto is_darkened = !AngbandWorld::get_instance().is_wild_mode() && !has_nocto && grid.is_darkened();
+    const auto is_blind = context.is_blind;
+    const auto has_nocto = context.has_nocto;
+    const auto is_darkened = !context.is_wild_mode && !has_nocto && grid.is_darkened();
     if (terrain.flags.has(TerrainCharacteristics::REMEMBER)) {
-        return grid.is_mark() && is_revealed_wall(floor, pos) && !(is_darkened && !is_blind && terrain.flags.has_all_of({ TerrainCharacteristics::LOS, TerrainCharacteristics::PROJECTION }));
+        return grid.is_mark() && is_revealed_wall(context.floor, pos) && !(is_darkened && !is_blind && terrain.flags.has_all_of({ TerrainCharacteristics::LOS, TerrainCharacteristics::PROJECTION }));
     }
 
     const auto is_visible = any_bits(grid.info, CAVE_MARK | CAVE_LITE | CAVE_MNLT);
@@ -149,31 +164,38 @@ bool is_map_terrain_visible(const CreatureEntity &creature, const Pos2D &pos)
 }
 
 /*!
- * @brief 通常の地図描画で地形をどの照明状態の記号で描くかを返す
+ * @brief 通常の地図描画で地形自体を表示するか判定する (色や重ね描きの前)
  * @param creature クリーチャーへの参照
  * @param pos 階の中の座標
- * @return 地形記号の照明状態 (F_LIT_STANDARD / F_LIT_LITE / F_LIT_DARK)。地形を表示しない座標は F_LIT_STANDARD
- * @details map_info() の照明判定と同じ規則を単独で取り出したもの。Original32 の背景タイルの照明を決めるのに使う。
+ * @return 不明地形や未調査マークに置き換えず地形を表示するならtrue
+ * @details 多くのマスを判定するときは、MapVisibilityContext を 1 回だけ作って渡す版を使う。
  */
-int decide_map_terrain_lighting(const CreatureEntity &creature, const Pos2D &pos)
+bool is_map_terrain_visible(const CreatureEntity &creature, const Pos2D &pos)
 {
-    if (!is_map_terrain_visible(creature, pos)) {
-        return F_LIT_STANDARD;
-    }
+    const auto &grid = creature.get_floor()->get_grid(pos);
+    return is_map_terrain_visible(MapVisibilityContext(creature), grid, grid.get_terrain(TerrainKind::MIMIC), pos);
+}
 
-    const auto &floor = *creature.get_floor();
-    const auto &grid = floor.get_grid(pos);
-    const auto &world = AngbandWorld::get_instance();
-    const auto is_wild_mode = world.is_wild_mode();
-    const auto is_blind = creature.is_blind();
-    const auto has_nocto = creature.has_see_nocto() != 0;
+/*!
+ * @brief 地形を表示すると判定済みのマスについて、通常の地図描画でどの照明状態の記号で描くかを返す
+ * @param context マスによらない判定材料
+ * @param grid 判定対象のマスのグリッド
+ * @param terrain_mimic グリッドの地形 (TerrainKind::MIMIC)
+ * @param pos 階の中の座標
+ * @return 地形記号の照明状態 (F_LIT_STANDARD / F_LIT_LITE / F_LIT_DARK)
+ * @details is_map_terrain_visible() が真のマスに使う。表示判定をやり直さないので、表示しないマスに使うと結果が食い違う。
+ */
+int decide_visible_map_terrain_lighting(const MapVisibilityContext &context, const Grid &grid, const TerrainType &terrain_mimic, const Pos2D &pos)
+{
+    const auto is_wild_mode = context.is_wild_mode;
+    const auto is_blind = context.is_blind;
+    const auto has_nocto = context.has_nocto;
     const auto is_darkened = !has_nocto && grid.is_darkened();
-    const auto &terrain_mimic = grid.get_terrain(TerrainKind::MIMIC);
 
     auto lighting = F_LIT_STANDARD;
     if (terrain_mimic.flags.has_not(TerrainCharacteristics::REMEMBER)) {
         if (is_wild_mode) {
-            if (view_special_lite && !world.is_daytime()) {
+            if (view_special_lite && !context.is_daytime) {
                 lighting = F_LIT_DARK;
             }
         } else if (view_special_lite) {
@@ -191,7 +213,7 @@ int decide_map_terrain_lighting(const CreatureEntity &creature, const Pos2D &pos
         }
     } else {
         if (is_wild_mode) {
-            if (view_granite_lite && (is_blind || !world.is_daytime())) {
+            if (view_granite_lite && (is_blind || !context.is_daytime)) {
                 lighting = F_LIT_DARK;
             }
         } else if (is_darkened && !is_blind) {
@@ -210,7 +232,7 @@ int decide_map_terrain_lighting(const CreatureEntity &creature, const Pos2D &pos
                     lighting = F_LIT_DARK;
                 } else if ((grid.info & (CAVE_GLOW | CAVE_MNDK)) != CAVE_GLOW) {
                     lighting = F_LIT_DARK;
-                } else if (terrain_mimic.flags.has_not(TerrainCharacteristics::LOS) && !floor.is_illuminated_at(creature.get_position(), pos)) {
+                } else if (terrain_mimic.flags.has_not(TerrainCharacteristics::LOS) && !context.floor.is_illuminated_at(context.creature.get_position(), pos)) {
                     lighting = F_LIT_DARK;
                 }
             }
@@ -221,29 +243,58 @@ int decide_map_terrain_lighting(const CreatureEntity &creature, const Pos2D &pos
 }
 
 /*!
+ * @brief 通常の地図描画で地形をどの照明状態の記号で描くかを返す
+ * @param context マスによらない判定材料
+ * @param pos 階の中の座標
+ * @return 地形記号の照明状態 (F_LIT_STANDARD / F_LIT_LITE / F_LIT_DARK)。地形を表示しない座標は F_LIT_STANDARD
+ * @details map_info() の照明判定と同じ規則を単独で取り出したもの。Original32 の背景タイルの照明を決めるのに使う。
+ */
+int decide_map_terrain_lighting(const MapVisibilityContext &context, const Pos2D &pos)
+{
+    const auto &grid = context.floor.get_grid(pos);
+    const auto &terrain = grid.get_terrain(TerrainKind::MIMIC);
+    if (!is_map_terrain_visible(context, grid, terrain, pos)) {
+        return F_LIT_STANDARD;
+    }
+
+    return decide_visible_map_terrain_lighting(context, grid, terrain, pos);
+}
+
+/*!
+ * @brief 通常の地図描画で地形をどの照明状態の記号で描くかを返す
+ * @param creature クリーチャーへの参照
+ * @param pos 階の中の座標
+ * @return 地形記号の照明状態 (F_LIT_STANDARD / F_LIT_LITE / F_LIT_DARK)。地形を表示しない座標は F_LIT_STANDARD
+ * @details 多くのマスを判定するときは、MapVisibilityContext を 1 回だけ作って渡す版を使う。
+ */
+int decide_map_terrain_lighting(const CreatureEntity &creature, const Pos2D &pos)
+{
+    return decide_map_terrain_lighting(MapVisibilityContext(creature), pos);
+}
+
+/*!
  * @brief 指定した座標の地形・物体・モンスターの表示属性を取得する
  * @param creature クリーチャーへの参照
+ * @param context マスによらない判定材料
  * @param pos 階の中の座標
  * @return 前景・背景のシンボルと色
  */
-DisplaySymbolPair map_info(CreatureEntity &creature, const Pos2D &pos)
+DisplaySymbolPair map_info(CreatureEntity &creature, const MapVisibilityContext &context, const Pos2D &pos)
 {
-    const auto &floor = *creature.get_floor();
+    const auto &floor = context.floor;
     const auto &grid = floor.get_grid(pos);
     const auto &terrains = TerrainList::get_instance();
     const auto tag_unsafe = (view_unsafe_grids && (grid.info & CAVE_UNSAFE)) ? TerrainTag::UNDETECTED : TerrainTag::NONE;
-    const auto *terrain_mimic_ptr = &grid.get_terrain(TerrainKind::MIMIC);
-    DisplaySymbol symbol_config;
+    const auto &terrain_mimic = grid.get_terrain(TerrainKind::MIMIC);
+    const auto is_visible = is_map_terrain_visible(context, grid, terrain_mimic, pos);
     // Original32 のタイルは照明状態ごとに別の絵を使うため、記号を選ぶ照明の添字を覚えておく
-    const auto map_terrain_lighting = decide_map_terrain_lighting(creature, pos);
-    if (!is_map_terrain_visible(creature, pos)) {
-        terrain_mimic_ptr = &terrains.get_terrain(tag_unsafe);
-    }
+    const auto map_terrain_lighting = is_visible ? decide_visible_map_terrain_lighting(context, grid, terrain_mimic, pos) : F_LIT_STANDARD;
+    const auto *terrain_shown_ptr = is_visible ? &terrain_mimic : &terrains.get_terrain(tag_unsafe);
 
-    symbol_config = terrain_mimic_ptr->symbol_configs.at(map_terrain_lighting);
-    symbol_config = original_tiles::terrain_symbol(creature, pos, *terrain_mimic_ptr, map_terrain_lighting, symbol_config);
+    auto symbol_config = terrain_shown_ptr->symbol_configs.at(map_terrain_lighting);
+    symbol_config = original_tiles::terrain_symbol(context, pos, *terrain_shown_ptr, map_terrain_lighting, symbol_config);
     if (feat_priority == -1) {
-        feat_priority = terrain_mimic_ptr->priority;
+        feat_priority = terrain_shown_ptr->priority;
     }
 
     DisplaySymbolPair symbol_pair(symbol_config, symbol_config);
@@ -398,6 +449,18 @@ DisplaySymbolPair map_info(CreatureEntity &creature, const Pos2D &pos)
 
     symbol_pair.symbol_foreground = set_term_color(creature, pos, monster_symbol({ symbol_pair.symbol_foreground.color, symbol_config.character }));
     return symbol_pair;
+}
+
+/*!
+ * @brief 指定した座標の地形・物体・モンスターの表示属性を取得する
+ * @param creature クリーチャーへの参照
+ * @param pos 階の中の座標
+ * @return 前景・背景のシンボルと色
+ * @details 多くのマスを描くときは、MapVisibilityContext を 1 回だけ作って渡す版を使う。
+ */
+DisplaySymbolPair map_info(CreatureEntity &creature, const Pos2D &pos)
+{
+    return map_info(creature, MapVisibilityContext(creature), pos);
 }
 
 /*!

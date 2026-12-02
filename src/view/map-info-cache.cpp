@@ -88,15 +88,15 @@ void MapInfoCache::prepare(const CreatureEntity &creature)
  * @details 先に prepare() を呼んで、覚えている結果が使えるか確かめておくこと。
  * 自動拾いの対象を表示している間は、覚えずに毎回求める。
  */
-DisplaySymbolPair MapInfoCache::get(CreatureEntity &creature, const Pos2D &pos)
+DisplaySymbolPair MapInfoCache::get(CreatureEntity &creature, const MapVisibilityContext &context, const Pos2D &pos)
 {
     if (display_autopick.any() || !this->contains(pos)) {
-        return map_info(creature, pos);
+        return map_info(creature, context, pos);
     }
 
     auto &entry = this->entries[this->index_of(pos)];
     if (entry.generation != this->generation) {
-        entry = { map_info(creature, pos), this->generation };
+        entry = { map_info(creature, context, pos), this->generation };
     }
 
     return entry.symbol_pair;
