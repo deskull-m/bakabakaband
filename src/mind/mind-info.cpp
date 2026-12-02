@@ -1,10 +1,15 @@
 #include "mind/mind-info.h"
 #include "cmd-action/cmd-spell.h"
+#include "inventory/inventory-slot-types.h"
 #include "locale/japanese.h"
+#include "mind/mind-explanations-table.h"
 #include "mind/mind-force-trainer.h"
 #include "mind/mind-types.h"
+#include "player-info/class-info.h"
 #include "player-info/equipment-info.h"
+#include "player/player-status-table.h"
 #include "system/creature-entity.h"
+#include "util/enum-converter.h"
 #include <fmt/format.h>
 
 static std::string switch_mind_mindcrafter(CreatureEntity &creature, const PLAYER_LEVEL plev, const int power)
@@ -160,4 +165,63 @@ std::string mindcraft_info(CreatureEntity &creature, MindKindType use_mind, int 
     default:
         return std::string();
     }
+}
+
+/*!
+ * @brief 特殊技能の失敗率と消費量を計算する
+ * @param creature クリーチャーへの参照
+ * @param use_mind 特殊技能の種類
+ * @param index 特殊技能の番号
+ * @return 失敗率と消費量
+ * @details 技能を選ぶ一覧、実際の成否の判定、サブウィンドウの一覧で共用し、値をそろえる。
+ */
+MindPowerChance calc_mind_power_chance(CreatureEntity &creature, MindKindType use_mind, int index)
+{
+    const auto &spell = mind_powers[enum2i(use_mind)].info[index];
+    PERCENTAGE chance = spell.fail;
+    auto mana_cost = spell.mana_cost;
+    if (chance == 0) {
+        return { chance, mana_cost };
+    }
+
+    chance -= 3 * (creature.get_level() - spell.min_lev);
+    chance -= 3 * (adj_mag_stat[creature.get_stat_index(mp_ptr->spell_stat)] - 1);
+    // 練気術師は重い鎧と扱いにくい武器で失敗率が上がり (最低失敗率の切り上げの前後の両方で足す)、
+    // ほかの武器でも少し上がる。衝波は溜めた気の量で消費が増える
+    auto ki_penalty_count = 0;
+    if (use_mind == MindKindType::KI) {
+        ki_penalty_count = (heavy_armor(creature) ? 1 : 0) + (creature.is_icky_wield(0) ? 1 : 0) + (creature.is_icky_wield(1) ? 1 : 0);
+        chance += 20 * ki_penalty_count;
+        if (!creature.is_icky_wield(0) && has_melee_weapon(creature, INVEN_MAIN_HAND)) {
+            chance += 10;
+        }
+
+        if (!creature.is_icky_wield(1) && has_melee_weapon(creature, INVEN_SUB_HAND)) {
+            chance += 10;
+        }
+
+        if (index == 5) {
+            for (auto j = 0; j < get_current_ki(creature) / 50; j++) {
+                mana_cost += (j + 1) * 3 / 2;
+            }
+        }
+    }
+
+    if ((use_mind != MindKindType::BERSERKER) && (use_mind != MindKindType::NINJUTSU) && (mana_cost > creature.get_current_mp())) {
+        chance += 5 * (mana_cost - creature.get_current_mp());
+    }
+
+    chance += creature.get_to_m_chance();
+    const PERCENTAGE minfail = adj_mag_fail[creature.get_stat_index(mp_ptr->spell_stat)];
+    if (chance < minfail) {
+        chance = minfail;
+    }
+
+    chance += creature.get_stun_magic_chance_penalty();
+    chance += 5 * ki_penalty_count;
+    if (chance > 95) {
+        chance = 95;
+    }
+
+    return { chance, mana_cost };
 }

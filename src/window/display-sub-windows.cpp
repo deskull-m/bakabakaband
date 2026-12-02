@@ -829,9 +829,7 @@ static void display_spell_list(CreatureEntity &creature)
     }
 
     if (pc.has_listed_magics()) {
-        PERCENTAGE minfail = 0;
         PLAYER_LEVEL plev = creature.get_level();
-        PERCENTAGE chance = 0;
         MindKindType use_mind;
         bool use_hp = false;
 
@@ -867,40 +865,24 @@ static void display_spell_list(CreatureEntity &creature)
 
         const auto &mind_power = mind_powers[enum2i(use_mind)];
         for (int i = 0; i < std::ssize(mind_power.info); i++) {
-            byte a = TERM_WHITE;
             const auto &spell = mind_power.info[i];
             if (spell.min_lev > plev) {
                 break;
             }
 
-            chance = spell.fail;
-            chance -= 3 * (creature.get_level() - spell.min_lev);
-            chance -= 3 * (adj_mag_stat[creature.get_stat_index(mp_ptr->spell_stat)] - 1);
+            const auto [chance, mana_cost] = calc_mind_power_chance(creature, use_mind, i);
+            byte a = TERM_WHITE;
             if (!use_hp) {
-                if (spell.mana_cost > creature.get_current_mp()) {
-                    chance += 5 * (spell.mana_cost - creature.get_current_mp());
+                if (mana_cost > creature.get_current_mp()) {
                     a = TERM_ORANGE;
                 }
-            } else {
-                if (spell.mana_cost > creature.hp) {
-                    chance += 100;
-                    a = TERM_RED;
-                }
-            }
-
-            minfail = adj_mag_fail[creature.get_stat_index(mp_ptr->spell_stat)];
-            if (chance < minfail) {
-                chance = minfail;
-            }
-
-            chance += creature.get_stun_magic_chance_penalty();
-            if (chance > 95) {
-                chance = 95;
+            } else if (mana_cost > creature.hp) {
+                a = TERM_RED;
             }
 
             const auto comment = mindcraft_info(creature, use_mind, i);
             constexpr auto fmt = "  {:c}) {:<30}{:2} {:4} {:3}%{}";
-            term_putstr(x, y + i + 1, -1, a, fmt::format(fmt, I2A(i), fmt::bytes(spell.name), spell.min_lev, spell.mana_cost, chance, comment));
+            term_putstr(x, y + i + 1, -1, a, fmt::format(fmt, I2A(i), fmt::bytes(spell.name), spell.min_lev, mana_cost, chance, comment));
         }
 
         return;
