@@ -18,7 +18,6 @@
 #include "io/input-key-requester.h"
 #include "mind/mind-ninja.h"
 #include "monster-race/monster-race-hook.h"
-#include "monster-race/race-brightness-mask.h"
 #include "monster/monster-describer.h"
 #include "monster/monster-info.h"
 #include "monster/monster-update.h"
@@ -270,9 +269,6 @@ tl::optional<std::string> do_hissatsu_spell(CreatureEntity &creature, SPELL_IDX 
                     msg_print(_("{}を吹き飛ばした！", "You blow {} away!"), m_name);
                     monster.set_target(creature.get_position());
                     move_monster_to(creature, monster, pos_target);
-                    if (monster.get_monrace().brightness_flags.has_any_of(ld_mask)) {
-                        DeferredUpdateRequests::get_instance().set_flag(StatusRecalculatingFlag::MONSTER_LITE);
-                    }
                 }
             }
         }
