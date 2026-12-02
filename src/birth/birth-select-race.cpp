@@ -46,11 +46,7 @@ static void enumerate_race_list(CreatureEntity &creature, char *sym, const std::
     for (int display_index = 0; display_index < static_cast<int>(playables.size()); display_index++) {
         const auto raw = playables[display_index];
         creature.race = &race_info[raw];
-        if (display_index < 26) {
-            sym[display_index] = I2A(display_index);
-        } else {
-            sym[display_index] = ('A' + display_index - 26);
-        }
+        sym[display_index] = I2AU(display_index);
 
         put_str(birth_race_label(display_index, sym, playables), 12 + (display_index / 5), 1 + 16 * (display_index % 5));
     }
@@ -179,14 +175,8 @@ static bool select_race(CreatureEntity &creature, char *sym, int *k, const std::
         }
 
         interpret_race_select_key_move(c, &cs, count);
-        int disp = (islower(c) ? A2I(c) : -1);
+        const auto disp = AU2I(c);
         if ((disp >= 0) && (disp < count)) {
-            cs = disp;
-            continue;
-        }
-
-        disp = (isupper(c) ? (26 + c - 'A') : -1);
-        if ((disp >= 26) && (disp < count)) {
             cs = disp;
             continue;
         }
