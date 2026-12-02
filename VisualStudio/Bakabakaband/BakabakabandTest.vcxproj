@@ -80,6 +80,7 @@
     <ClCompile Include="..\..\src\test\bot\test-bot-json-output.cpp" />
     <ClCompile Include="..\..\src\test\game-option\test-runtime-arguments.cpp" />
     <ClCompile Include="..\..\src\test\cmd-io\test-cmd-autopick.cpp" />
+    <ClCompile Include="..\..\src\test\combat\test-ac-damage-reduction.cpp" />
     <ClCompile Include="..\..\src\test\core\test-score-file.cpp" />
     <ClCompile Include="..\..\src\test\core\test-score-util.cpp" />
     <ClCompile Include="..\..\src\test\flavor\test-flavor-util.cpp" />

@@ -6,6 +6,7 @@
  */
 
 #include "monster-attack/monster-attack-switcher.h"
+#include "combat/ac-damage-reduction.h"
 #include "inventory/inventory-slot-types.h"
 #include "mind/drs-types.h"
 #include "mind/mind-mirror-master.h"
@@ -345,7 +346,7 @@ void switch_monster_blow_to_player(CreatureEntity &creature, MonsterAttackPlayer
         break;
     case RaceBlowEffectType::SUPERHURT: { /* AC軽減あり / Player armor reduces total damage */
         if (((randint1(monap_ptr->rlev * 2 + 300) > (monap_ptr->ac + 200)) || one_in_(13)) && !check_multishadow(creature)) {
-            monap_ptr->damage -= (monap_ptr->damage * ((monap_ptr->ac < 150) ? monap_ptr->ac : 150) / 250);
+            monap_ptr->damage = reduce_damage_by_ac(monap_ptr->damage, monap_ptr->ac);
             msg_print(_("痛恨の一撃！", "It was a critical hit!"));
             monap_ptr->damage = std::max(monap_ptr->damage, monap_ptr->damage * 2);
             monap_ptr->get_damage += take_hit(creature, DAMAGE_ATTACK, monap_ptr->damage, monap_ptr->ddesc, monap_ptr->m_ptr->get_r_idx());
@@ -355,7 +356,7 @@ void switch_monster_blow_to_player(CreatureEntity &creature, MonsterAttackPlayer
         [[fallthrough]];
     case RaceBlowEffectType::HURT: { /* AC軽減あり / Player armor reduces total damage */
         monap_ptr->obvious = true;
-        monap_ptr->damage -= (monap_ptr->damage * ((monap_ptr->ac < 150) ? monap_ptr->ac : 150) / 250);
+        monap_ptr->damage = reduce_damage_by_ac(monap_ptr->damage, monap_ptr->ac);
         monap_ptr->get_damage += take_hit(creature, DAMAGE_ATTACK, monap_ptr->damage, monap_ptr->ddesc, monap_ptr->m_ptr->get_r_idx());
         break;
     }
@@ -486,7 +487,7 @@ void switch_monster_blow_to_player(CreatureEntity &creature, MonsterAttackPlayer
         break;
     case RaceBlowEffectType::SHATTER: { /* AC軽減あり / Player armor reduces total damage */
         monap_ptr->obvious = true;
-        monap_ptr->damage -= (monap_ptr->damage * ((monap_ptr->ac < 150) ? monap_ptr->ac : 150) / 250);
+        monap_ptr->damage = reduce_damage_by_ac(monap_ptr->damage, monap_ptr->ac);
         monap_ptr->get_damage += take_hit(creature, DAMAGE_ATTACK, monap_ptr->damage, monap_ptr->ddesc, monap_ptr->m_ptr->get_r_idx());
         if (monap_ptr->damage > 23 || monap_ptr->explode) {
             earthquake(creature, monap_ptr->m_ptr->get_position(), 8, monap_ptr->m_idx);
@@ -606,7 +607,7 @@ void switch_monster_blow_to_player(CreatureEntity &creature, MonsterAttackPlayer
 
     case RaceBlowEffectType::DEFECATE: { /* AC軽減あり / Player armor reduces total damage */
         monap_ptr->obvious = true;
-        monap_ptr->damage -= (monap_ptr->damage * ((monap_ptr->ac < 150) ? monap_ptr->ac : 150) / 250);
+        monap_ptr->damage = reduce_damage_by_ac(monap_ptr->damage, monap_ptr->ac);
         monap_ptr->get_damage += take_hit(creature, DAMAGE_ATTACK, monap_ptr->damage, monap_ptr->ddesc, monap_ptr->m_ptr->get_r_idx());
         if (monap_ptr->damage * 2 > randint1(creature.hp)) {
             player_defecate(creature);
@@ -624,7 +625,7 @@ void switch_monster_blow_to_player(CreatureEntity &creature, MonsterAttackPlayer
     }
 
     case RaceBlowEffectType::GROIN_ATTACK: { /* AC軽減あり / Player armor reduces total damage */
-        monap_ptr->damage -= (monap_ptr->damage * ((monap_ptr->ac < 150) ? monap_ptr->ac : 150) / 250);
+        monap_ptr->damage = reduce_damage_by_ac(monap_ptr->damage, monap_ptr->ac);
         monap_ptr->get_damage += take_hit(creature, DAMAGE_ATTACK, monap_ptr->damage, monap_ptr->ddesc, monap_ptr->m_ptr->get_r_idx());
         if (creature.is_dead()) {
             break;
@@ -643,7 +644,7 @@ void switch_monster_blow_to_player(CreatureEntity &creature, MonsterAttackPlayer
 
     case RaceBlowEffectType::DESTROY_ASSHOLE: { /* AC軽減あり / Player armor reduces total damage */
         monap_ptr->obvious = true;
-        monap_ptr->damage -= (monap_ptr->damage * ((monap_ptr->ac < 150) ? monap_ptr->ac : 150) / 250);
+        monap_ptr->damage = reduce_damage_by_ac(monap_ptr->damage, monap_ptr->ac);
         monap_ptr->get_damage += take_hit(creature, DAMAGE_ATTACK, monap_ptr->damage, monap_ptr->ddesc, monap_ptr->m_ptr->get_r_idx());
 
         // ダメージ量の最大HPに対する比率を計算
