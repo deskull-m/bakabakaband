@@ -102,6 +102,7 @@ void process_dungeon(CreatureEntity &creature, bool load_game)
     world.is_loading_now = false;
     creature.set_leaving(false);
 
+    creature.set_ambush_flag(false);
     health_track(creature, 0);
 
     // セーブを読み込んで再開したとき (load_game) は、セーブしている行動 (探索モード・休憩・釣り) とコマンドの繰り返しを続け、

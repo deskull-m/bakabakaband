@@ -111,8 +111,9 @@ void update_map_flags(turn_flags *turn_flags_ptr)
         return;
     }
 
-    // モンスターの経路 (FLOW) は cave_alter_feat() 内の set_terrain_id_to_grid() で要求済み。
-    // ここでは地図サブウィンドウの再描画だけ要求する
+    // モンスターの経路 (FLOW) は地形 (通れるか・閉じた扉か) で決まるので計算し直し、
+    // あわせて地図サブウィンドウの再描画を要求する
+    dur.set_flag(StatusRecalculatingFlag::FLOW);
     static constexpr auto flags = {
         SubWindowRedrawingFlag::OVERHEAD,
         SubWindowRedrawingFlag::DUNGEON,

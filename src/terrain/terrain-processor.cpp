@@ -15,6 +15,7 @@
 #include "spell/spells-util.h"
 #include "system/angband-system.h"
 #include "system/creature-entity.h"
+#include "system/deferred-update-requests.h"
 #include "system/enums/terrain/terrain-tag.h"
 #include "system/floor/floor-info.h"
 #include "system/grid-type-definition.h"
@@ -114,6 +115,7 @@ static void process_random_terrain_change(CreatureEntity &creature, const Pos2D 
 
     // 地形を変化させる
     set_terrain_id_to_grid(creature, pos, terrain.random_change);
+    DeferredUpdateRequests::get_instance().set_flag(StatusRecalculatingFlag::FLOW);
 }
 
 /*!
