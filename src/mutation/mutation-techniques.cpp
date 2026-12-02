@@ -13,6 +13,7 @@
 #include "player/player-move.h"
 #include "player/player-status.h"
 #include "system/creature-entity.h"
+#include "system/deferred-update-requests.h"
 #include "system/floor/floor-info.h"
 #include "system/grid-type-definition.h"
 #include "system/terrain/terrain-definition.h"
@@ -63,6 +64,7 @@ bool eat_rock(CreatureEntity &creature)
     }
 
     cave_alter_feat(creature, pos.y, pos.x, TerrainCharacteristics::STONE);
+    DeferredUpdateRequests::get_instance().set_flag(StatusRecalculatingFlag::FLOW);
     (void)move_player_effect(creature, pos.y, pos.x, MPE_DONT_PICKUP);
     return true;
 }

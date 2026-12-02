@@ -72,8 +72,8 @@ void set_terrain_id_to_grid(CreatureEntity &creature, const Pos2D &pos, TerrainT
  * @param creature クリーチャーへの参照
  * @param pos グリッドの座標
  * @param terrain_id 新しい地形のID
- * @details ゲームの進行中 (フロアの生成中でない) なら、モンスターの経路 (FLOW) の計算し直しを要求する。
- * 視界を遮るかが変わったときは、視界・明るさ・モンスターの光と見え方の計算し直しも要求する。
+ * @details 視界を遮るかが変わったときは、視界・明るさ・モンスターの光と見え方の計算し直しを要求する。
+ * モンスターの経路 (FLOW) の計算し直しは、地形を変えた呼び出し側が別に要求する。
  */
 void set_terrain_id_to_grid(CreatureEntity &creature, const Pos2D &pos, short terrain_id)
 {
@@ -115,9 +115,6 @@ void set_terrain_id_to_grid(CreatureEntity &creature, const Pos2D &pos, short te
     if (terrain.flags.has_not(TerrainCharacteristics::REMEMBER)) {
         grid.info &= ~(CAVE_MARK);
     }
-
-    // モンスターの経路 (update_flow()) は地形 (通れるか・閉じた扉か) で決まるので、計算し直す
-    DeferredUpdateRequests::get_instance().set_flag(StatusRecalculatingFlag::FLOW);
 
     if (grid.has_monster()) {
         update_monster(creature, grid.m_idx, false);

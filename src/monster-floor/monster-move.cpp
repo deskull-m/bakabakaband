@@ -205,13 +205,15 @@ static bool process_door(CreatureEntity &creature, turn_flags *turn_flags_ptr, c
     if (turn_flags_ptr->did_bash_door && (one_in_(2) || is_open || terrain.flags.has(TerrainCharacteristics::GLASS))) {
         cave_alter_feat(creature, pos.y, pos.x, TerrainCharacteristics::BASH);
         if (!monster.is_valid()) {
-            // モンスターの経路 (FLOW) は cave_alter_feat() 内の set_terrain_id_to_grid() で要求済み。
-            // ここでは地図サブウィンドウの再描画だけ要求する
+            // 扉を壊したモンスターが死んだので do_view を立てる前に返る。
+            // 地形が変わったのでモンスターの経路 (FLOW) を計算し直し、地図サブウィンドウの再描画も要求する。
+            auto &dur = DeferredUpdateRequests::get_instance();
+            dur.set_flag(StatusRecalculatingFlag::FLOW);
             static constexpr auto flags = {
                 SubWindowRedrawingFlag::OVERHEAD,
                 SubWindowRedrawingFlag::DUNGEON,
             };
-            DeferredUpdateRequests::get_instance().set_flags(flags);
+            dur.set_flags(flags);
             if (is_original_ap_and_seen(creature, monster)) {
                 monrace.r_behavior_flags.set(MonsterBehaviorType::BASH_DOOR);
             }
@@ -324,13 +326,15 @@ static bool process_post_dig_wall(CreatureEntity &creature, turn_flags *turn_fla
     cave_alter_feat(creature, pos.y, pos.x, TerrainCharacteristics::CAN_DISINTEGRATE);
 
     if (!monster.is_valid()) {
-        // モンスターの経路 (FLOW) は cave_alter_feat() 内の set_terrain_id_to_grid() で要求済み。
-        // ここでは地図サブウィンドウの再描画だけ要求する
+        // 壁を掘ったモンスターが死んだので do_view を立てる前に返る。
+        // 地形が変わったのでモンスターの経路 (FLOW) を計算し直し、地図サブウィンドウの再描画も要求する。
+        auto &dur = DeferredUpdateRequests::get_instance();
+        dur.set_flag(StatusRecalculatingFlag::FLOW);
         static constexpr auto flags = {
             SubWindowRedrawingFlag::OVERHEAD,
             SubWindowRedrawingFlag::DUNGEON,
         };
-        DeferredUpdateRequests::get_instance().set_flags(flags);
+        dur.set_flags(flags);
         if (is_original_ap_and_seen(creature, monster)) {
             monrace.r_feature_flags.set(MonsterFeatureType::KILL_WALL);
         }
