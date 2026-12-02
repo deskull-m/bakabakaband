@@ -30,6 +30,21 @@ void move_cursor_relative(int row, int col)
 }
 
 /*!
+ * @brief print_path() で描いた軌跡を消す
+ * @param creature クリーチャーへの参照
+ * @param path_grids print_path() で*を描いたグリッド。描き直した後に空にする
+ * @details 地図全体ではなく、*を描いたグリッドだけを描き直す。
+ */
+void erase_path(CreatureEntity &creature, std::vector<Pos2D> &path_grids)
+{
+    for (const auto &pos : path_grids) {
+        erase_overlay_spot(creature, pos);
+    }
+
+    path_grids.clear();
+}
+
+/*!
  * @brief 矢などの軌跡を*で表示する / print project path
  * @param creature クリーチャーへの参照
  * @param pos 目標地点の座標
@@ -39,11 +54,7 @@ void move_cursor_relative(int row, int col)
  */
 void print_path(CreatureEntity &creature, const Pos2D &pos, std::vector<Pos2D> &path_grids)
 {
-    for (const auto &prev_pos : path_grids) {
-        erase_overlay_spot(creature, prev_pos);
-    }
-
-    path_grids.clear();
+    erase_path(creature, path_grids);
     if (!display_path || (project_length == -1)) {
         return;
     }
