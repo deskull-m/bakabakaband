@@ -822,6 +822,7 @@ libhengband_a_SOURCES = \
 	object-hook/hook-weapon.cpp object-hook/hook-weapon.h \
 	\
 	object-use/item-use-checker.cpp object-use/item-use-checker.h \
+	object-use/magic-device-chance.cpp object-use/magic-device-chance.h \
 	object-use/throw-execution.cpp object-use/throw-execution.h \
 	object-use/use-execution.cpp object-use/use-execution.h \
 	object-use/zaprod-execution.cpp object-use/zaprod-execution.h \
@@ -1396,6 +1397,7 @@ hengband_test_SOURCES = \
 	test/object-enchant/test-item-feeling.cpp \
 	\
 	test/object-use/quaff/test-quaff-execution.cpp \
+	test/object-use/test-magic-device-chance.cpp \
 	\
 	test/object/test-object-info.cpp \
 	test/object/test-object-value.cpp \

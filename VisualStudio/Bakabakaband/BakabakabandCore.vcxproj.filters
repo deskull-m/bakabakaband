@@ -2360,6 +2360,9 @@
     <ClCompile Include="..\..\src\object-use\item-use-checker.cpp">
       <Filter>object-use</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\src\object-use\magic-device-chance.cpp">
+      <Filter>object-use</Filter>
+    </ClCompile>
     <ClCompile Include="..\..\src\object-use\zaprod-execution.cpp">
       <Filter>object-use</Filter>
     </ClCompile>
@@ -5666,6 +5669,9 @@
       <Filter>object-use</Filter>
     </ClInclude>
     <ClInclude Include="..\..\src\object-use\item-use-checker.h">
+      <Filter>object-use</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\object-use\magic-device-chance.h">
       <Filter>object-use</Filter>
     </ClInclude>
     <ClInclude Include="..\..\src\object-use\zaprod-execution.h">
