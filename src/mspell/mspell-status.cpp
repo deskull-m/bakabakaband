@@ -267,7 +267,7 @@ MonsterSpellResult spell_RF5_SCARE(MONSTER_IDX m_idx, CreatureEntity &creature, 
     }
 
     resist = (monrace_target.resistance_flags.has(MonsterResistanceType::NO_FEAR) || monster_target.is_frenzied());
-    saving_throw = (monrace_target.level > randint1((rlev - 10) < 1 ? 1 : (rlev - 10)) + 10);
+    saving_throw = monrace_target.try_saving_throw(rlev);
 
     mspell_cast_msg_bad_status_to_monster msg(_("{}が恐ろしげな幻覚を作り出した。", "{} casts a fearful illusion in front of {}."),
         _("{}は恐怖を感じない。", "{} refuses to be frightened."), _("{}は恐怖を感じない。", "{} refuses to be frightened."),
@@ -328,7 +328,7 @@ MonsterSpellResult spell_RF5_BLIND(MONSTER_IDX m_idx, CreatureEntity &creature, 
     const auto msg_default = (t_name == "it") ? DefaultFormat(_("{}は呪文を唱えて{}の目を焼き付かせた。", "{} casts a spell, burning {}s eyes.")) : DefaultFormat(_("{}は呪文を唱えて{}の目を焼き付かせた。", "{} casts a spell, burning {}'s eyes."));
 
     resist = (monrace_target.resistance_flags.has(MonsterResistanceType::NO_CONF));
-    saving_throw = (monrace_target.level > randint1((rlev - 10) < 1 ? 1 : (rlev - 10)) + 10);
+    saving_throw = monrace_target.try_saving_throw(rlev);
 
     mspell_cast_msg_bad_status_to_monster msg(msg_default, _("{}には効果がなかった。", "{} is unaffected."),
         _("{}には効果がなかった。", "{} is unaffected."), _("{}は目が見えなくなった！ ", "{} is blinded!"));
@@ -385,7 +385,7 @@ MonsterSpellResult spell_RF5_CONF(MONSTER_IDX m_idx, CreatureEntity &creature, M
     }
 
     resist = (monrace_target.resistance_flags.has(MonsterResistanceType::NO_CONF));
-    saving_throw = (monrace_target.level > randint1((rlev - 10) < 1 ? 1 : (rlev - 10)) + 10);
+    saving_throw = monrace_target.try_saving_throw(rlev);
 
     mspell_cast_msg_bad_status_to_monster msg(_("{}が{}の前に幻惑的な幻をつくり出した。", "{} casts a mesmerizing illusion in front of {}."),
         _("{}は惑わされなかった。", "{} disbelieves the feeble spell."), _("{}は惑わされなかった。", "{} disbelieves the feeble spell."),
@@ -442,7 +442,7 @@ MonsterSpellResult spell_RF5_HOLD(MONSTER_IDX m_idx, CreatureEntity &creature, M
     }
 
     resist = (monrace_target.kind_flags.has(MonsterKindType::UNIQUE) || monrace_target.resistance_flags.has(MonsterResistanceType::NO_SLEEP));
-    saving_throw = (monrace_target.level > randint1((rlev - 10) < 1 ? 1 : (rlev - 10)) + 10);
+    saving_throw = monrace_target.try_saving_throw(rlev);
 
     mspell_cast_msg_bad_status_to_monster msg(_("{}は{}をじっと見つめた。", "{} stares intently at {}."),
         _("{}には効果がなかった。", "{} is unaffected."), _("{}には効果がなかった。", "{} is unaffected."), _("{}は麻痺した！", "{} is paralyzed!"));
@@ -533,7 +533,7 @@ MonsterSpellResult spell_RF5_SLOW(MONSTER_IDX m_idx, CreatureEntity &creature, M
     const auto msg_default = (t_name == "it") ? DefaultFormat(_("{}が{}の筋肉から力を吸いとった。", "{} drains power from {}s muscles.")) : DefaultFormat(_("{}が{}の筋肉から力を吸いとった。", "{} drains power from {}'s muscles."));
 
     resist = (monrace_target.kind_flags.has(MonsterKindType::UNIQUE));
-    saving_throw = (monrace_target.level > randint1((rlev - 10) < 1 ? 1 : (rlev - 10)) + 10);
+    saving_throw = monrace_target.try_saving_throw(rlev);
 
     mspell_cast_msg_bad_status_to_monster msg(msg_default, _("{}には効果がなかった。", "{} is unaffected."),
         _("{}には効果がなかった。", "{} is unaffected."), _("{}の動きが遅くなった。", "{} starts moving slower."));

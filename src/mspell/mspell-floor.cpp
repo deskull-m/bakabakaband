@@ -353,7 +353,7 @@ MonsterSpellResult spell_RF6_TELE_LEVEL(CreatureEntity &creature, MONSTER_IDX m_
     }
 
     resist = monrace_target.resistance_flags.has_any_of(RFR_EFF_RESIST_NEXUS_MASK) || monrace_target.resistance_flags.has(MonsterResistanceType::RESIST_TELEPORT);
-    saving_throw = (monrace_target.misc_flags.has(MonsterMiscType::QUESTOR)) || (monrace_target.level > randint1((rlev - 10) < 1 ? 1 : (rlev - 10)) + 10);
+    saving_throw = monrace_target.misc_flags.has(MonsterMiscType::QUESTOR) || monrace_target.try_saving_throw(rlev);
 
     using DefaultFormat = mspell_cast_msg_bad_status_to_monster::DefaultFormat;
     const auto t_name = monster_name(creature, t_idx);
