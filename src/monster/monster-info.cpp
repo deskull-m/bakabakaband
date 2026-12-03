@@ -26,6 +26,7 @@
 #include "system/monrace/monrace-definition.h"
 #include "system/terrain/terrain-definition.h"
 #include "system/terrain/terrain-list.h"
+#include "term/z-rand.h"
 #include "util/bit-flags-calculator.h"
 #include "util/string-processor.h"
 
@@ -247,6 +248,34 @@ bool monster_has_hostile_sub_align(uint8_t sub_align, const MonraceDefinition &m
 bool is_original_ap_and_seen(CreatureEntity &subject, const CreatureEntity &creature)
 {
     return creature.is_visible_on_map() && !subject.is_hallucinated() && creature.is_original_ap();
+}
+
+/*!
+ * @brief モンスターがテレポートに耐えるかを判定する
+ * @param subject 判定の視点となるクリーチャーへの参照
+ * @param monster テレポートさせるモンスターへの参照
+ * @return 判定の結果
+ * @details
+ * テレポート耐性を持つモンスターは、ユニークか、すべてに耐性を持てば必ず無効にし、そうでなければレベルに応じて抵抗する。
+ * 耐えたときは、テレポート耐性を思い出に記録する。
+ */
+TeleportResistance judge_teleport_resistance(CreatureEntity &subject, const CreatureEntity &monster)
+{
+    auto &monrace = monster.get_monrace();
+    if (monrace.resistance_flags.has_not(MonsterResistanceType::RESIST_TELEPORT)) {
+        return TeleportResistance::NONE;
+    }
+
+    const auto is_immune = monrace.kind_flags.has(MonsterKindType::UNIQUE) || monrace.resistance_flags.has(MonsterResistanceType::RESIST_ALL);
+    if (!is_immune && (monrace.level <= randint1(100))) {
+        return TeleportResistance::NONE;
+    }
+
+    if (is_original_ap_and_seen(subject, monster)) {
+        monrace.r_resistance_flags.set(MonsterResistanceType::RESIST_TELEPORT);
+    }
+
+    return is_immune ? TeleportResistance::IMMUNE : TeleportResistance::RESISTED;
 }
 
 /*!
