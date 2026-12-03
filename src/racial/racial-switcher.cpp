@@ -104,13 +104,6 @@ bool switch_class_racial_execution(CreatureEntity &creature, const int32_t comma
     case PlayerClassType::SORCERER:
         return eat_magic(creature, creature.get_level() * 2);
     case PlayerClassType::PRIEST:
-        if (!PlayerRealm(creature).realm1().is_good_attribute()) {
-            (void)dispel_monsters(creature, creature.get_level() * 4);
-            turn_monsters(creature, creature.get_level() * 4);
-            banish_monsters(creature, creature.get_level() * 4);
-            return true;
-        }
-
         return bless_weapon(creature);
     case PlayerClassType::ROGUE:
         return hit_and_away(creature);
