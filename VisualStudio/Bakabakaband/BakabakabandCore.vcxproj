@@ -378,8 +378,8 @@
     <ClCompile Include="..\..\src\main-win\main-win-mci.cpp" />
     <ClCompile Include="..\..\src\main-win\main-win-music.cpp" />
     <ClCompile Include="..\..\src\main-win\main-win-sound.cpp" />
-    <ClCompile Include="..\..\src\main-win\main-win-tokenizer.cpp" />
     <ClCompile Include="..\..\src\definitions-reader\definition-hash-data.cpp" />
+    <ClCompile Include="..\..\src\main\cfg-reader.cpp" />
     <ClCompile Include="..\..\src\main\game-data-initializer.cpp" />
     <ClCompile Include="..\..\src\main\info-initializer.cpp" />
     <ClCompile Include="..\..\src\main\init-error-messages-table.cpp" />
@@ -1326,15 +1326,14 @@
     <ClInclude Include="..\..\src\load\info-loader.h" />
     <ClInclude Include="..\..\src\locale\character-encoding.h" />
     <ClInclude Include="..\..\src\locale\language-switcher.h" />
-    <ClInclude Include="..\..\src\main-win\main-win-cfg-reader.h" />
     <ClInclude Include="..\..\src\main-win\main-win-mci.h" />
     <ClInclude Include="..\..\src\main-win\main-win-menuitem.h" />
     <ClInclude Include="..\..\src\main-win\main-win-mmsystem.h" />
     <ClInclude Include="..\..\src\main-win\main-win-music.h" />
     <ClInclude Include="..\..\src\main-win\main-win-sound.h" />
     <ClInclude Include="..\..\src\main-win\main-win-define.h" />
-    <ClInclude Include="..\..\src\main-win\main-win-tokenizer.h" />
     <ClInclude Include="..\..\src\definitions-reader\definition-hash-data.h" />
+    <ClInclude Include="..\..\src\main\cfg-reader.h" />
     <ClInclude Include="..\..\src\main\game-data-initializer.h" />
     <ClInclude Include="..\..\src\main\info-initializer.h" />
     <ClInclude Include="..\..\src\main\init-error-messages-table.h" />

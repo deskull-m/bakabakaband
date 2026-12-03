@@ -49,6 +49,9 @@
     <Filter Include="lore">
       <UniqueIdentifier>{8ca43536-f921-5018-9314-5ef95d1231f2}</UniqueIdentifier>
     </Filter>
+    <Filter Include="main">
+      <UniqueIdentifier>{74de122d-b988-57b6-b73f-44f6c457da10}</UniqueIdentifier>
+    </Filter>
     <Filter Include="market">
       <UniqueIdentifier>{3a7c9e51-2b64-4d18-9f0a-5c1e8b4d7a32}</UniqueIdentifier>
     </Filter>
@@ -240,6 +243,9 @@
     </ClCompile>
     <ClCompile Include="..\..\src\test\lore\test-monster-lore-snapshot.cpp">
       <Filter>lore</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\test\main\test-cfg-reader.cpp">
+      <Filter>main</Filter>
     </ClCompile>
     <ClCompile Include="..\..\src\test\market\test-building-craft-fix.cpp">
       <Filter>market</Filter>
