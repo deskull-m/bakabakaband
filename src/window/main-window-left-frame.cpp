@@ -73,7 +73,7 @@ void print_exp(CreatureEntity &creature)
         if (creature.get_level() >= PY_MAX_LEVEL) {
             out_val = "********";
         } else {
-            out_val = fmt::format("{:8}", player_exp[creature.get_level() - 1] * creature.expfact / 100 - creature.get_exp());
+            out_val = fmt::format("{:8}", calc_next_level_exp(creature.get_level(), creature.expfact, false) - creature.get_exp());
         }
     }
 

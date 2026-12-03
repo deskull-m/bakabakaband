@@ -2795,7 +2795,7 @@ void check_experience(CreatureEntity &creature)
         dur.request_player_status_recalculation();
         dur.set_flag(StatusRecalculatingFlag::TORCH); // 一時的な発光の明るさもレベルで決まる
     };
-    while ((creature.get_level() > 1) && (creature.get_exp() < ((android ? player_exp_a : player_exp)[creature.get_level() - 2] * creature.expfact / 100L))) {
+    while ((creature.get_level() > 1) && (creature.get_exp() < calc_next_level_exp(creature.get_level() - 1, creature.expfact, android))) {
         creature.set_level(creature.get_level() - 1);
         request_level_change_recalculation();
         static constexpr auto flags_mwrf = {
@@ -2810,7 +2810,7 @@ void check_experience(CreatureEntity &creature)
     bool level_reward = false;
     bool level_mutation = false;
     bool level_inc_stat = false;
-    while ((creature.get_level() < PY_MAX_LEVEL) && (creature.get_exp() >= ((android ? player_exp_a : player_exp)[creature.get_level() - 1] * creature.expfact / 100L))) {
+    while ((creature.get_level() < PY_MAX_LEVEL) && (creature.get_exp() >= calc_next_level_exp(creature.get_level(), creature.expfact, android))) {
         creature.set_level(creature.get_level() + 1);
         if (creature.get_level() > creature.get_max_plv()) {
             creature.set_max_plv(creature.get_level());

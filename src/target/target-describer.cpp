@@ -127,7 +127,7 @@ static std::string evaluate_monster_exp(CreatureEntity &creature, const Creature
     uint32_t exp_mon_frac = 0;
     s64b_div(&exp_mon, &exp_mon_frac, 0, (creature.get_max_plv() + 2));
 
-    int32_t exp_adv = player_exp[creature.get_level() - 1] * creature.expfact;
+    int32_t exp_adv = calc_next_level_exp_x100(creature.get_level(), creature.expfact, false);
     uint32_t exp_adv_frac = 0;
     s64b_div(&exp_adv, &exp_adv_frac, 0, 100);
 
