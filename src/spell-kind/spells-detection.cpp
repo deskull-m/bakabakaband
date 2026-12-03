@@ -24,6 +24,21 @@
 
 namespace {
 /*!
+ * @brief 感知の効果範囲を求める
+ * @param floor フロアへの参照
+ * @param range 元の効果範囲
+ * @return 暗いダンジョン (DARKNESS) なら 1/3 にした効果範囲、そうでなければ元の効果範囲
+ */
+POSITION calc_detection_range(const FloorType &floor, POSITION range)
+{
+    if (floor.get_dungeon_definition().flags.has(DungeonFeatureType::DARKNESS)) {
+        return range / 3;
+    }
+
+    return range;
+}
+
+/*!
  * @brief 感知のメッセージを出すかを返す
  * @param notice メッセージを出す条件
  * @param detected 対象を 1 つでも感知したか
@@ -51,6 +66,88 @@ struct FeatDetectionResult {
     bool detected = false; //!< 対象の地形が 1 つでもあったか
     bool has_disclosed = false; //!< ほかの地形に見せかけていたものを暴いたか
 };
+
+/*!
+ * @brief 対象を感知した結果
+ */
+struct DetectionResult {
+    bool detected = false; //!< 対象を 1 つでも感知したか
+    bool has_new = false; //!< 新しく感知した対象があったか
+};
+
+/*!
+ * @brief 効果範囲の中で条件に合う床のアイテムを感知する
+ * @param creature クリーチャーへの参照
+ * @param range 効果範囲
+ * @param pred 感知するアイテムか
+ * @return 感知の結果
+ */
+template <typename Predicate>
+DetectionResult detect_objects_if(CreatureEntity &creature, POSITION range, Predicate pred)
+{
+    auto &floor = *creature.get_floor();
+    range = calc_detection_range(floor, range);
+    const auto p_pos = creature.get_position();
+    DetectionResult result;
+    for (const auto &item_ptr : floor.o_list) {
+        if (!item_ptr->is_valid() || item_ptr->is_held_by_monster()) {
+            continue;
+        }
+
+        const auto i_pos = item_ptr->get_position();
+        if (Grid::calc_distance(p_pos, i_pos) > range) {
+            continue;
+        }
+
+        if (!pred(*item_ptr)) {
+            continue;
+        }
+
+        result.has_new |= item_ptr->marked.has_not(OmType::FOUND);
+        item_ptr->marked.set(OmType::FOUND);
+        lite_spot(creature, i_pos);
+        result.detected = true;
+    }
+
+    return result;
+}
+
+/*!
+ * @brief 効果範囲の中で条件に合うモンスターを感知する
+ * @param creature クリーチャーへの参照
+ * @param range 効果範囲
+ * @param pred 感知するモンスターか (感知したときの思い出への記録もここで行う)
+ * @return 感知の結果
+ */
+template <typename Predicate>
+DetectionResult detect_monsters_if(CreatureEntity &creature, POSITION range, Predicate pred)
+{
+    auto &floor = *creature.get_floor();
+    range = calc_detection_range(floor, range);
+    const auto p_pos = creature.get_position();
+    DetectionResult result;
+    for (MONSTER_IDX i = 1; i < floor.m_max; i++) {
+        auto &monster = floor.m_list[i];
+        if (!monster.is_valid()) {
+            continue;
+        }
+
+        if (Grid::calc_distance(p_pos, monster.get_position()) > range) {
+            continue;
+        }
+
+        if (!pred(monster)) {
+            continue;
+        }
+
+        result.has_new |= !monster.has_constant_flag(MonsterConstantFlagType::MARK);
+        monster.set_constant_flags({ MonsterConstantFlagType::MARK, MonsterConstantFlagType::SHOW });
+        update_monster(creature, i, false);
+        result.detected = true;
+    }
+
+    return result;
+}
 }
 
 /*!
@@ -64,9 +161,7 @@ struct FeatDetectionResult {
 static FeatDetectionResult detect_feat_flag(CreatureEntity &creature, POSITION range, TerrainCharacteristics flag, bool known)
 {
     auto &floor = *creature.get_floor();
-    if (floor.get_dungeon_definition().flags.has(DungeonFeatureType::DARKNESS)) {
-        range /= 3;
-    }
+    range = calc_detection_range(floor, range);
 
     FeatDetectionResult result;
     for (const auto &pos : floor.get_area(FloorBoundary::OUTER_WALL_EXCLUSIVE)) {
@@ -189,46 +284,15 @@ bool detect_treasure(CreatureEntity &creature, POSITION range)
  */
 bool detect_objects_gold(CreatureEntity &creature, POSITION range, DetectionNotice notice)
 {
-    auto &floor = *creature.get_floor();
-    POSITION range2 = range;
-    if (floor.get_dungeon_definition().flags.has(DungeonFeatureType::DARKNESS)) {
-        range2 /= 3;
-    }
-
-    /* Scan objects */
-    auto detect = false;
-    auto is_newly_found = false;
-    for (const auto &item_ptr : floor.o_list) {
-        if (!item_ptr->is_valid()) {
-            continue;
-        }
-
-        if (item_ptr->is_held_by_monster()) {
-            continue;
-        }
-
-        const auto i_pos = item_ptr->get_position();
-        if (Grid::calc_distance(creature.get_position(), i_pos) > range2) {
-            continue;
-        }
-
-        if (item_ptr->bi_key.tval() == ItemKindType::GOLD) {
-            is_newly_found |= item_ptr->marked.has_not(OmType::FOUND);
-            item_ptr->marked.set(OmType::FOUND);
-            lite_spot(creature, i_pos);
-            detect = true;
-        }
-    }
-
-    if (should_notify(notice, detect, is_newly_found)) {
+    const auto result = detect_objects_if(creature, range, [](const ItemEntity &item) {
+        return item.bi_key.tval() == ItemKindType::GOLD;
+    });
+    if (should_notify(notice, result.detected, result.has_new)) {
         msg_print(_("財宝の存在を感じとった！", "You sense the presence of treasure!"));
     }
 
-    if (detect_monsters_string(creature, range, "$", notice)) {
-        detect = true;
-    }
-
-    return detect;
+    const auto detected_mimic = detect_monsters_string(creature, range, "$", notice);
+    return result.detected || detected_mimic;
 }
 
 /*!
@@ -239,49 +303,21 @@ bool detect_objects_gold(CreatureEntity &creature, POSITION range, DetectionNoti
  */
 bool detect_objects_normal(CreatureEntity &creature, POSITION range, DetectionNotice notice)
 {
-    auto &floor = *creature.get_floor();
-    POSITION range2 = range;
-    if (floor.get_dungeon_definition().flags.has(DungeonFeatureType::DARKNESS)) {
-        range2 /= 3;
-    }
-
-    auto detect = false;
-    auto is_newly_found = false;
-    for (const auto &item_ptr : floor.o_list) {
-        if (!item_ptr->is_valid()) {
-            continue;
-        }
-        if (item_ptr->is_held_by_monster()) {
-            continue;
-        }
-
-        const auto i_pos = item_ptr->get_position();
-        if (Grid::calc_distance(creature.get_position(), i_pos) > range2) {
-            continue;
-        }
-
-        if (item_ptr->bi_key.tval() != ItemKindType::GOLD) {
-            is_newly_found |= item_ptr->marked.has_not(OmType::FOUND);
-            item_ptr->marked.set(OmType::FOUND);
-            lite_spot(creature, i_pos);
-            detect = true;
-        }
-    }
+    const auto result = detect_objects_if(creature, range, [](const ItemEntity &item) {
+        return item.bi_key.tval() != ItemKindType::GOLD;
+    });
 
     // 歌い続けている間は毎ターン感知するので、新しく見つけたときだけ描き直す
-    if (is_newly_found) {
+    if (result.has_new) {
         DeferredUpdateRequests::get_instance().request_floor_item_lists_redrawing();
     }
 
-    if (should_notify(notice, detect, is_newly_found)) {
+    if (should_notify(notice, result.detected, result.has_new)) {
         msg_print(_("アイテムの存在を感じとった！", "You sense the presence of objects!"));
     }
 
-    if (detect_monsters_string(creature, range, "!=?|/`", notice)) {
-        detect = true;
-    }
-
-    return detect;
+    const auto detected_mimic = detect_monsters_string(creature, range, "!=?|/`", notice);
+    return result.detected || detected_mimic;
 }
 
 static bool is_object_magically(const ItemKindType tval)
@@ -309,42 +345,19 @@ static bool is_object_magically(const ItemKindType tval)
  */
 bool detect_objects_magic(CreatureEntity &creature, POSITION range)
 {
-    auto &floor = *creature.get_floor();
-    if (floor.get_dungeon_definition().flags.has(DungeonFeatureType::DARKNESS)) {
-        range /= 3;
-    }
-
-    auto detect = false;
-    auto is_newly_found = false;
-    for (const auto &item_ptr : floor.o_list) {
-        if (!item_ptr->is_valid() || item_ptr->is_held_by_monster()) {
-            continue;
-        }
-
-        const auto i_pos = item_ptr->get_position();
-        if (Grid::calc_distance(creature.get_position(), i_pos) > range) {
-            continue;
-        }
-
-        auto has_bonus = item_ptr->to_a > 0;
-        has_bonus |= item_ptr->to_h + item_ptr->to_d > 0;
-        if (item_ptr->is_fixed_or_random_artifact() || item_ptr->is_ego() || is_object_magically(item_ptr->bi_key.tval()) || item_ptr->is_spell_book() || has_bonus) {
-            is_newly_found |= item_ptr->marked.has_not(OmType::FOUND);
-            item_ptr->marked.set(OmType::FOUND);
-            lite_spot(creature, i_pos);
-            detect = true;
-        }
-    }
-
-    if (is_newly_found) {
+    const auto result = detect_objects_if(creature, range, [](const ItemEntity &item) {
+        const auto has_bonus = (item.to_a > 0) || (item.to_h + item.to_d > 0);
+        return item.is_fixed_or_random_artifact() || item.is_ego() || is_object_magically(item.bi_key.tval()) || item.is_spell_book() || has_bonus;
+    });
+    if (result.has_new) {
         DeferredUpdateRequests::get_instance().request_floor_item_lists_redrawing();
     }
 
-    if (detect) {
+    if (result.detected) {
         msg_print(_("魔法のアイテムの存在を感じとった！", "You sense the presence of magic objects!"));
     }
 
-    return detect;
+    return result.detected;
 }
 
 /*!
@@ -355,37 +368,15 @@ bool detect_objects_magic(CreatureEntity &creature, POSITION range)
  */
 bool detect_monsters_normal(CreatureEntity &creature, POSITION range, DetectionNotice notice)
 {
-    auto &floor = *creature.get_floor();
-    if (floor.get_dungeon_definition().flags.has(DungeonFeatureType::DARKNESS)) {
-        range /= 3;
-    }
-
-    bool flag = false;
-    auto has_new = false;
-    // [提案 14b] AI ターゲット選定共通化を活用
-    const auto p_pos = creature.get_position();
     const auto sees_invis = creature.can_see_invisible();
-    const auto matched = creature.collect_creatures([&](const CreatureEntity &mon) {
-        if (Grid::calc_distance(p_pos, mon.get_position()) > range) {
-            return false;
-        }
-        return mon.get_monrace().misc_flags.has_not(MonsterMiscType::INVISIBLE) || sees_invis;
+    const auto result = detect_monsters_if(creature, range, [sees_invis](const CreatureEntity &monster) {
+        return monster.get_monrace().misc_flags.has_not(MonsterMiscType::INVISIBLE) || sees_invis;
     });
-    for (auto i : matched) {
-        auto &monster = floor.m_list[i];
-        if (!monster.has_constant_flag(MonsterConstantFlagType::MARK)) {
-            has_new = true;
-        }
-        monster.set_constant_flags({ MonsterConstantFlagType::MARK, MonsterConstantFlagType::SHOW });
-        update_monster(creature, i, false);
-        flag = true;
-    }
-
-    if (should_notify(notice, flag, has_new)) {
+    if (should_notify(notice, result.detected, result.has_new)) {
         msg_print(_("モンスターの存在を感じとった！", "You sense the presence of monsters!"));
     }
 
-    return flag;
+    return result.detected;
 }
 
 /*!
@@ -396,36 +387,14 @@ bool detect_monsters_normal(CreatureEntity &creature, POSITION range, DetectionN
  */
 bool detect_monsters_invis(CreatureEntity &creature, POSITION range, DetectionNotice notice)
 {
-    auto &floor = *creature.get_floor();
-    if (floor.get_dungeon_definition().flags.has(DungeonFeatureType::DARKNESS)) {
-        range /= 3;
-    }
-
-    auto flag = false;
-    auto has_new = false;
-    // [提案 14b]
-    const auto p_pos = creature.get_position();
-    const auto matched = creature.collect_creatures([&](const CreatureEntity &mon) {
-        if (Grid::calc_distance(p_pos, mon.get_position()) > range) {
-            return false;
-        }
-        return mon.get_monrace().misc_flags.has(MonsterMiscType::INVISIBLE);
+    const auto result = detect_monsters_if(creature, range, [](const CreatureEntity &monster) {
+        return monster.get_monrace().misc_flags.has(MonsterMiscType::INVISIBLE);
     });
-    for (auto i : matched) {
-        auto &monster = floor.m_list[i];
-        if (!monster.has_constant_flag(MonsterConstantFlagType::MARK)) {
-            has_new = true;
-        }
-        monster.set_constant_flags({ MonsterConstantFlagType::MARK, MonsterConstantFlagType::SHOW });
-        update_monster(creature, i, false);
-        flag = true;
-    }
-
-    if (should_notify(notice, flag, has_new)) {
+    if (should_notify(notice, result.detected, result.has_new)) {
         msg_print(_("透明な生物の存在を感じとった！", "You sense the presence of invisible creatures!"));
     }
 
-    return flag;
+    return result.detected;
 }
 
 /*!
@@ -436,42 +405,23 @@ bool detect_monsters_invis(CreatureEntity &creature, POSITION range, DetectionNo
  */
 bool detect_monsters_evil(CreatureEntity &creature, POSITION range, DetectionNotice notice)
 {
-    auto &floor = *creature.get_floor();
-    if (floor.get_dungeon_definition().flags.has(DungeonFeatureType::DARKNESS)) {
-        range /= 3;
-    }
-
-    auto flag = false;
-    auto has_new = false;
-    // [提案 14b]
-    const auto p_pos = creature.get_position();
-    const auto matched = creature.collect_creatures([&](const CreatureEntity &mon) {
-        if (Grid::calc_distance(p_pos, mon.get_position()) > range) {
+    const auto result = detect_monsters_if(creature, range, [](const CreatureEntity &monster) {
+        auto &monrace = monster.get_monrace();
+        if (monrace.kind_flags.has_not(MonsterKindType::EVIL)) {
             return false;
         }
-        return mon.get_monrace().kind_flags.has(MonsterKindType::EVIL);
-    });
-    for (auto i : matched) {
-        auto &monster = floor.m_list[i];
-        auto &monrace = monster.get_monrace();
+
         if (monster.is_original_ap()) {
             monrace.r_kind_flags.set(MonsterKindType::EVIL);
         }
 
-        if (!monster.has_constant_flag(MonsterConstantFlagType::MARK)) {
-            has_new = true;
-        }
-
-        monster.set_constant_flags({ MonsterConstantFlagType::MARK, MonsterConstantFlagType::SHOW });
-        update_monster(creature, i, false);
-        flag = true;
-    }
-
-    if (flag && ((notice == DetectionNotice::ALWAYS) || has_new)) {
+        return true;
+    });
+    if (result.detected && ((notice == DetectionNotice::ALWAYS) || result.has_new)) {
         msg_print(_("邪悪なる生物の存在を感じとった！", "You sense the presence of evil creatures!"));
     }
 
-    return flag;
+    return result.detected;
 }
 
 /*!
@@ -482,32 +432,14 @@ bool detect_monsters_evil(CreatureEntity &creature, POSITION range, DetectionNot
  */
 bool detect_monsters_nonliving(CreatureEntity &creature, POSITION range)
 {
-    auto &floor = *creature.get_floor();
-    if (floor.get_dungeon_definition().flags.has(DungeonFeatureType::DARKNESS)) {
-        range /= 3;
-    }
-
-    auto flag = false;
-    // [提案 14b]
-    const auto p_pos = creature.get_position();
-    const auto matched = creature.collect_creatures([&](const CreatureEntity &mon) {
-        if (Grid::calc_distance(p_pos, mon.get_position()) > range) {
-            return false;
-        }
-        return !mon.has_living_flag();
-    });
-    for (auto i : matched) {
-        auto &monster = floor.m_list[i];
-        monster.set_constant_flags({ MonsterConstantFlagType::MARK, MonsterConstantFlagType::SHOW });
-        update_monster(creature, i, false);
-        flag = true;
-    }
-
-    if (flag) {
+    const auto detected = detect_monsters_if(creature, range, [](const CreatureEntity &monster) {
+        return !monster.has_living_flag();
+    }).detected;
+    if (detected) {
         msg_print(_("自然でないモンスターの存在を感じた！", "You sense the presence of unnatural beings!"));
     }
 
-    return flag;
+    return detected;
 }
 
 /*!
@@ -518,32 +450,14 @@ bool detect_monsters_nonliving(CreatureEntity &creature, POSITION range)
  */
 bool detect_monsters_mind(CreatureEntity &creature, POSITION range)
 {
-    auto &floor = *creature.get_floor();
-    if (floor.get_dungeon_definition().flags.has(DungeonFeatureType::DARKNESS)) {
-        range /= 3;
-    }
-
-    auto flag = false;
-    // [提案 14b]
-    const auto p_pos = creature.get_position();
-    const auto matched = creature.collect_creatures([&](const CreatureEntity &mon) {
-        if (Grid::calc_distance(p_pos, mon.get_position()) > range) {
-            return false;
-        }
-        return mon.get_monrace().misc_flags.has_not(MonsterMiscType::EMPTY_MIND);
-    });
-    for (auto i : matched) {
-        auto &monster = floor.m_list[i];
-        monster.set_constant_flags({ MonsterConstantFlagType::MARK, MonsterConstantFlagType::SHOW });
-        update_monster(creature, i, false);
-        flag = true;
-    }
-
-    if (flag) {
+    const auto detected = detect_monsters_if(creature, range, [](const CreatureEntity &monster) {
+        return monster.get_monrace().misc_flags.has_not(MonsterMiscType::EMPTY_MIND);
+    }).detected;
+    if (detected) {
         msg_print(_("殺気を感じとった！", "You sense the presence of someone's mind!"));
     }
 
-    return flag;
+    return detected;
 }
 
 /*!
@@ -555,36 +469,14 @@ bool detect_monsters_mind(CreatureEntity &creature, POSITION range)
  */
 bool detect_monsters_string(CreatureEntity &creature, POSITION range, concptr Match, DetectionNotice notice)
 {
-    auto &floor = *creature.get_floor();
-    if (floor.get_dungeon_definition().flags.has(DungeonFeatureType::DARKNESS)) {
-        range /= 3;
-    }
-
-    auto flag = false;
-    auto has_new = false;
-    // [提案 14b]
-    const auto p_pos = creature.get_position();
-    const auto matched = creature.collect_creatures([&](const CreatureEntity &mon) {
-        if (Grid::calc_distance(p_pos, mon.get_position()) > range) {
-            return false;
-        }
-        return angband_strchr(Match, mon.get_monrace().symbol_definition.character) != nullptr;
+    const auto result = detect_monsters_if(creature, range, [Match](const CreatureEntity &monster) {
+        return angband_strchr(Match, monster.get_monrace().symbol_definition.character) != nullptr;
     });
-    for (auto i : matched) {
-        auto &monster = floor.m_list[i];
-        if (!monster.has_constant_flag(MonsterConstantFlagType::MARK)) {
-            has_new = true;
-        }
-        monster.set_constant_flags({ MonsterConstantFlagType::MARK, MonsterConstantFlagType::SHOW });
-        update_monster(creature, i, false);
-        flag = true;
-    }
-
-    if (should_notify(notice, flag, has_new)) {
+    if (should_notify(notice, result.detected, result.has_new)) {
         msg_print(_("モンスターの存在を感じとった！", "You sense the presence of monsters!"));
     }
 
-    return flag;
+    return result.detected;
 }
 
 /*!
@@ -631,9 +523,7 @@ bool detect_all(CreatureEntity &creature, POSITION range)
 void keep_detected_monsters(CreatureEntity &creature, POSITION range)
 {
     auto &floor = *creature.get_floor();
-    if (floor.get_dungeon_definition().flags.has(DungeonFeatureType::DARKNESS)) {
-        range /= 3;
-    }
+    range = calc_detection_range(floor, range);
 
     const auto p_pos = creature.get_position();
     for (MONSTER_IDX i = 1; i < floor.m_max; i++) {
