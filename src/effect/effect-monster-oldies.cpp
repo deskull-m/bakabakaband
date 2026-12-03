@@ -9,7 +9,6 @@
 #include "mutation/mutation-flag-types.h"
 #include "object-enchant/tr-types.h"
 #include "system/creature-entity.h"
-#include "system/deferred-update-requests.h"
 #include "system/enums/monrace/monrace-id.h"
 #include "system/floor/floor-info.h"
 #include "system/grid-type-definition.h"
@@ -84,10 +83,7 @@ ProcessResult effect_monster_star_heal(CreatureEntity &creature, EffectMonster *
     }
 
     if (!em_ptr->dam) {
-        HealthBarTracker::get_instance().set_flag_if_tracking(em_ptr->g_ptr->m_idx);
-        if (em_ptr->m_ptr->is_riding()) {
-            DeferredUpdateRequests::get_instance().set_flag(MainWindowRedrawingFlag::UHEALTH);
-        }
+        HealthBarTracker::get_instance().set_flags_if_shown(em_ptr->g_ptr->m_idx, *em_ptr->m_ptr);
 
         return ProcessResult::PROCESS_FALSE;
     }
@@ -174,10 +170,7 @@ ProcessResult effect_monster_old_heal(CreatureEntity &creature, EffectMonster *e
         }
     }
 
-    HealthBarTracker::get_instance().set_flag_if_tracking(em_ptr->g_ptr->m_idx);
-    if (em_ptr->m_ptr->is_riding()) {
-        DeferredUpdateRequests::get_instance().set_flag(MainWindowRedrawingFlag::UHEALTH);
-    }
+    HealthBarTracker::get_instance().set_flags_if_shown(em_ptr->g_ptr->m_idx, *em_ptr->m_ptr);
 
     em_ptr->note = _("は体力を回復したようだ。", " looks healthier.");
     em_ptr->dam = 0;
