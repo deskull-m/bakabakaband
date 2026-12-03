@@ -52,6 +52,9 @@
     <Filter Include="market">
       <UniqueIdentifier>{3a7c9e51-2b64-4d18-9f0a-5c1e8b4d7a32}</UniqueIdentifier>
     </Filter>
+    <Filter Include="mind">
+      <UniqueIdentifier>{cef22bf3-1807-58fe-be7f-714acca7c397}</UniqueIdentifier>
+    </Filter>
     <Filter Include="mspell">
       <UniqueIdentifier>{f4dbdb43-4dbe-4518-b1ac-3429da4d19b8}</UniqueIdentifier>
     </Filter>
@@ -60,6 +63,9 @@
     </Filter>
     <Filter Include="object">
       <UniqueIdentifier>{87da8058-8e9d-4abf-be22-43ca8b0bc0a1}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="object-hook">
+      <UniqueIdentifier>{478b94be-5b18-5e84-b680-1884317b9d0d}</UniqueIdentifier>
     </Filter>
     <Filter Include="object-use">
       <UniqueIdentifier>{1d6f3b82-9a47-4e5c-b018-2f7a9c3e5d41}</UniqueIdentifier>
@@ -234,17 +240,26 @@
     <ClCompile Include="..\..\src\test\lore\test-monster-lore-snapshot.cpp">
       <Filter>lore</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\src\test\market\test-building-craft-fix.cpp">
+      <Filter>market</Filter>
+    </ClCompile>
     <ClCompile Include="..\..\src\test\market\test-building-recharger.cpp">
       <Filter>market</Filter>
     </ClCompile>
     <ClCompile Include="..\..\src\test\market\test-loot-notoriety.cpp">
       <Filter>market</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\src\test\mind\test-mind-priest.cpp">
+      <Filter>mind</Filter>
+    </ClCompile>
     <ClCompile Include="..\..\src\test\mspell\mspell-attack\test-mspell-ball.cpp">
       <Filter>mspell\mspell-attack</Filter>
     </ClCompile>
     <ClCompile Include="..\..\src\test\mspell\test-mspell-projection-table.cpp">
       <Filter>mspell</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\test\object-hook\test-hook-weapon.cpp">
+      <Filter>object-hook</Filter>
     </ClCompile>
     <ClCompile Include="..\..\src\test\object-use\quaff\test-quaff-execution.cpp">
       <Filter>object-use\quaff</Filter>
@@ -256,6 +271,9 @@
       <Filter>object</Filter>
     </ClCompile>
     <ClCompile Include="..\..\src\test\object\test-object-value.cpp">
+      <Filter>object</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\test\object\test-object-value-calc.cpp">
       <Filter>object</Filter>
     </ClCompile>
     <ClCompile Include="..\..\src\test\player-status\test-player-speed.cpp">

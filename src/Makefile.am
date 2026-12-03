@@ -1388,19 +1388,25 @@ hengband_test_SOURCES = \
 	test/lore/test-lore-calculator.cpp \
 	test/lore/test-monster-lore-snapshot.cpp \
 	\
+	test/market/test-building-craft-fix.cpp \
 	test/market/test-building-recharger.cpp \
 	test/market/test-loot-notoriety.cpp \
+	\
+	test/mind/test-mind-priest.cpp \
 	\
 	test/mspell/mspell-attack/test-mspell-ball.cpp \
 	test/mspell/test-mspell-projection-table.cpp \
 	\
 	test/object-enchant/test-item-feeling.cpp \
 	\
+	test/object-hook/test-hook-weapon.cpp \
+	\
 	test/object-use/quaff/test-quaff-execution.cpp \
 	test/object-use/test-magic-device-chance.cpp \
 	\
 	test/object/test-object-info.cpp \
 	test/object/test-object-value.cpp \
+	test/object/test-object-value-calc.cpp \
 	\
 	test/player-status/test-player-speed.cpp \
 	test/player-status/test-player-status-base.cpp \

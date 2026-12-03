@@ -74,6 +74,7 @@ BIT_FLAGS has_esp_nonliving(CreatureEntity &creature);
 BIT_FLAGS has_esp_unique(CreatureEntity &creature);
 BIT_FLAGS has_esp_telepathy(CreatureEntity &creature);
 BIT_FLAGS has_bless_blade(CreatureEntity &creature);
+BIT_FLAGS has_evil_bless_blade(CreatureEntity &creature);
 BIT_FLAGS has_easy2_weapon(CreatureEntity &creature);
 BIT_FLAGS has_down_saving(CreatureEntity &creature);
 BIT_FLAGS has_no_ac(CreatureEntity &creature);

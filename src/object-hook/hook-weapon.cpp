@@ -1,4 +1,5 @@
 #include "object-hook/hook-weapon.h"
+#include "mind/mind-priest.h"
 #include "object-enchant/tr-types.h"
 #include "object-hook/hook-armor.h"
 #include "object/tval-types.h"
@@ -25,8 +26,14 @@ bool object_is_favorite(CreatureEntity &creature, const ItemEntity *o_ptr)
     const auto sval = o_ptr->bi_key.sval().value();
     switch (creature.pclass) {
     case PlayerClassType::PRIEST: {
+        // プレイヤーに分かっている特性で判定する。もう一方の神の祝福を持つ武器は、鈍器でも適正武器ではない
         const auto flags = o_ptr->get_flags_known();
-        return flags.has(TR_BLESSED) || (tval == ItemKindType::HAFTED);
+        const auto blessing = get_priest_blessing(creature);
+        if (flags.has(get_other_blessing(blessing))) {
+            return false;
+        }
+
+        return flags.has(blessing) || (tval == ItemKindType::HAFTED);
     }
     case PlayerClassType::MONK:
     case PlayerClassType::FORCETRAINER:

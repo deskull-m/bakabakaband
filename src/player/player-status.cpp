@@ -27,6 +27,7 @@
 #include "market/arena-entry.h"
 #include "mind/mind-force-trainer.h"
 #include "mind/mind-ninja.h"
+#include "mind/mind-priest.h"
 #include "monster-floor/monster-lite.h"
 #include "monster-floor/monster-remover.h"
 #include "monster-race/monster-race-hook.h"
@@ -270,7 +271,7 @@ static void update_bonuses(CreatureEntity &creature)
     creature.set_esp_nonliving(has_esp_nonliving(creature));
     creature.set_esp_unique(has_esp_unique(creature));
     creature.set_telepathy(has_esp_telepathy(creature));
-    creature.set_bless_blade(has_bless_blade(creature));
+    creature.set_bless_blade(has_bless_blade(creature) | has_evil_bless_blade(creature));
     creature.set_easy_2weapon(creature.has_easy2_weapon());
     creature.set_down_saving(creature.has_down_saving());
     creature.set_yoiyami(creature.has_no_ac());
@@ -1076,7 +1077,7 @@ static ACTION_SKILL_POWER calc_device_ability(CreatureEntity &creature)
  * * 職業と性格とレベルによる追加加算
  * * 変異MUT3_MAGIC_RESによる加算(15 + レベル / 5)
  * * 呪力耐性の装備による加算(30)
- * * 祝福された装備による加算(5 + レベル / 10)
+ * * 祝福された装備 (善の神・邪の神のどちらの祝福でも同じ) による加算(6 + (レベル - 1) / 10)
  * * 賢さによるadj_wis_savテーブル加算
  * * 呪力弱点の装備による減算(-10)
  * * 呪力弱点の装備が強力に呪われているときさらに減算(-20)
@@ -2060,7 +2061,7 @@ static short calc_to_damage(CreatureEntity &creature, INVENTORY_IDX slot, bool i
 
     damage -= creature.get_stun_damage_penalty();
     CreatureClass pc(creature);
-    if (pc.equals(PlayerClassType::PRIEST) && o_ptr->is_unblessed_edged_weapon()) {
+    if (pc.equals(PlayerClassType::PRIEST) && o_ptr->is_unsuitable_weapon_for_priest(get_priest_blessing(creature))) {
         damage -= 2;
     } else if (pc.equals(PlayerClassType::BERSERKER)) {
         damage += creature.get_level() / 6;
@@ -2292,7 +2293,7 @@ static short calc_to_hit(CreatureEntity &creature, INVENTORY_IDX slot, bool is_r
         }
 
         /* Class penalties */
-        if (pc.equals(PlayerClassType::PRIEST) && o_ptr->is_unblessed_edged_weapon()) {
+        if (pc.equals(PlayerClassType::PRIEST) && o_ptr->is_unsuitable_weapon_for_priest(get_priest_blessing(creature))) {
             hit -= 2;
         } else if (pc.equals(PlayerClassType::BERSERKER)) {
             hit += creature.get_level() / 5;

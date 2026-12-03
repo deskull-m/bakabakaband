@@ -2,6 +2,7 @@
 #include "artifact/fixed-art-types.h"
 #include "inventory/inventory-slot-types.h"
 #include "mind/mind-elementalist.h"
+#include "mind/mind-priest.h"
 #include "mutation/mutation-flag-types.h"
 #include "object-enchant/object-ego.h"
 #include "object-enchant/tr-types.h"
@@ -386,6 +387,7 @@ BIT_FLAGS get_player_flags(CreatureEntity &creature, tr_type tr_flag)
     case TR_BLESSED:
         return has_bless_blade(creature);
     case TR_BLESSED_EVIL:
+        return has_evil_bless_blade(creature);
     case TR_XXX_94:
     case TR_KILL_GOOD:
     case TR_KILL_ANIMAL:
@@ -723,9 +725,24 @@ BIT_FLAGS has_esp_telepathy(CreatureEntity &creature)
     return result;
 }
 
+/*!
+ * @brief 善の神に祝福された装備をしている要因を返す
+ * @param creature クリーチャーへの参照
+ * @return 要因となるフラグの集合
+ */
 BIT_FLAGS has_bless_blade(CreatureEntity &creature)
 {
     return common_cause_flags(creature, TR_BLESSED);
+}
+
+/*!
+ * @brief 邪の神に祝福された装備をしている要因を返す
+ * @param creature クリーチャーへの参照
+ * @return 要因となるフラグの集合
+ */
+BIT_FLAGS has_evil_bless_blade(CreatureEntity &creature)
+{
+    return common_cause_flags(creature, TR_BLESSED_EVIL);
 }
 
 BIT_FLAGS has_easy2_weapon(CreatureEntity &creature)
@@ -1786,7 +1803,7 @@ bool is_wielding_icky_weapon(CreatureEntity &creature, int i)
     const auto *o_ptr = creature.inventory[INVEN_MAIN_HAND + i].get();
     CreatureClass pc(creature);
     if (pc.equals(PlayerClassType::PRIEST)) {
-        return o_ptr->is_unblessed_edged_weapon();
+        return o_ptr->is_unsuitable_weapon_for_priest(get_priest_blessing(creature));
     }
 
     const auto tval = o_ptr->bi_key.tval();
