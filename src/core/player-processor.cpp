@@ -429,10 +429,7 @@ void process_player(CreatureEntity &creature)
                         monster.reset_constant_flag(MonsterConstantFlagType::MARK);
                         monster.set_visible_on_map(false);
                         update_monster(creature, m_idx, false);
-                        HealthBarTracker::get_instance().set_flag_if_tracking(m_idx);
-                        if (monster.is_riding()) {
-                            dur.set_flag(MainWindowRedrawingFlag::UHEALTH);
-                        }
+                        HealthBarTracker::get_instance().set_flags_if_shown(m_idx, monster);
 
                         lite_spot(creature, monster.get_position());
                     }

@@ -513,10 +513,7 @@ static void update_invisible_monster(CreatureEntity &creature, um_type *um_ptr, 
     monster.set_visible_on_map(true);
     lite_spot(creature, um_ptr->get_position());
 
-    HealthBarTracker::get_instance().set_flag_if_tracking(m_idx);
-    if (monster.is_riding()) {
-        DeferredUpdateRequests::get_instance().set_flag(MainWindowRedrawingFlag::UHEALTH);
-    }
+    HealthBarTracker::get_instance().set_flags_if_shown(m_idx, monster);
 
     if (!creature.is_hallucinated()) {
         if (monster.get_ap_r_idx() == MonraceId::KAGE) {
@@ -552,10 +549,7 @@ static void update_visible_monster(CreatureEntity &creature, um_type *um_ptr, MO
     um_ptr->m_ptr->set_visible_on_map(false);
     lite_spot(creature, um_ptr->get_position());
 
-    HealthBarTracker::get_instance().set_flag_if_tracking(m_idx);
-    if (um_ptr->m_ptr->is_riding()) {
-        DeferredUpdateRequests::get_instance().set_flag(MainWindowRedrawingFlag::UHEALTH);
-    }
+    HealthBarTracker::get_instance().set_flags_if_shown(m_idx, *um_ptr->m_ptr);
 
     if (um_ptr->do_disturb && (disturb_pets || um_ptr->m_ptr->is_hostile())) {
         disturb(creature, true, true);
