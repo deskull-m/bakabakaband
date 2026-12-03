@@ -159,6 +159,32 @@ MonsterSpellResult spell_RF6_TPORT(CreatureEntity &creature, MONSTER_IDX m_idx, 
 }
 
 /*!
+ * @brief モンスターの魔法でテレポートさせられるモンスターが耐えるかを判定し、耐えたらメッセージを出す
+ * @param creature クリーチャーへの参照
+ * @param t_idx 呪文を受けるモンスターID
+ * @return 耐えたら true
+ */
+static bool resists_teleport_by_monster_spell(CreatureEntity &creature, MONSTER_IDX t_idx)
+{
+    const auto &monster_target = creature.get_floor()->get_monster(t_idx);
+    const auto resistance = judge_teleport_resistance(creature, monster_target);
+    if (resistance == TeleportResistance::NONE) {
+        return false;
+    }
+
+    if (see_monster(creature, t_idx)) {
+        const auto t_name = str_upcase_first(monster_name(creature, t_idx));
+        if (resistance == TeleportResistance::IMMUNE) {
+            msg_print(_("{}には効果がなかった。", "{} is unaffected!"), t_name);
+        } else {
+            msg_print(_("{}は耐性を持っている！", "{} resists!"), t_name);
+        }
+    }
+
+    return true;
+}
+
+/*!
  * @brief RF6_TELE_TOの処理。テレポート・バック。 /
  * @param creature クリーチャーへの参照
  * @param m_idx 呪文を唱えるモンスターID
@@ -175,7 +201,6 @@ MonsterSpellResult spell_RF6_TELE_TO(CreatureEntity &creature, MONSTER_IDX m_idx
     const auto &floor = *creature.get_floor();
     const auto &monster = floor.get_monster(m_idx);
     const auto &monster_target = floor.get_monster(t_idx);
-    auto &monrace_target = monster_target.get_monrace();
 
     mspell_cast_msg_simple msg(_("{}があなたを引き戻した。", "{} commands you to return."),
         _("{}が{}を引き戻した。", "{} commands {} to return."));
@@ -191,30 +216,7 @@ MonsterSpellResult spell_RF6_TELE_TO(CreatureEntity &creature, MONSTER_IDX m_idx
         return res;
     }
 
-    bool resists_tele = false;
-    const auto t_name = monster_name(creature, t_idx);
-
-    if (monrace_target.resistance_flags.has(MonsterResistanceType::RESIST_TELEPORT)) {
-        if (monrace_target.kind_flags.has(MonsterKindType::UNIQUE) || monrace_target.resistance_flags.has(MonsterResistanceType::RESIST_ALL)) {
-            if (is_original_ap_and_seen(creature, monster_target)) {
-                monrace_target.r_resistance_flags.set(MonsterResistanceType::RESIST_TELEPORT);
-            }
-            if (see_monster(creature, t_idx)) {
-                msg_print(_("{}には効果がなかった。", "{} is unaffected!"), str_upcase_first(t_name));
-            }
-            resists_tele = true;
-        } else if (monrace_target.level > randint1(100)) {
-            if (is_original_ap_and_seen(creature, monster_target)) {
-                monrace_target.r_resistance_flags.set(MonsterResistanceType::RESIST_TELEPORT);
-            }
-            if (see_monster(creature, t_idx)) {
-                msg_print(_("{}は耐性を持っている！", "{} resists!"), str_upcase_first(t_name));
-            }
-            resists_tele = true;
-        }
-    }
-
-    if (resists_tele) {
+    if (resists_teleport_by_monster_spell(creature, t_idx)) {
         set_monster_csleep(*creature.get_floor(), t_idx, 0);
         return res;
     }
@@ -245,7 +247,6 @@ MonsterSpellResult spell_RF6_TELE_AWAY(CreatureEntity &creature, MONSTER_IDX m_i
 
     const auto &floor = *creature.get_floor();
     const auto &monster_target = floor.get_monster(t_idx);
-    auto &monrace_target = monster_target.get_monrace();
 
     mspell_cast_msg_simple msg(_("{}にテレポートさせられた。", "{} teleports you away."),
         _("{}は{}をテレポートさせた。", "{} teleports {} away."));
@@ -273,30 +274,7 @@ MonsterSpellResult spell_RF6_TELE_AWAY(CreatureEntity &creature, MONSTER_IDX m_i
         return res;
     }
 
-    bool resists_tele = false;
-    const auto t_name = monster_name(creature, t_idx);
-
-    if (monrace_target.resistance_flags.has(MonsterResistanceType::RESIST_TELEPORT)) {
-        if (monrace_target.kind_flags.has(MonsterKindType::UNIQUE) || monrace_target.resistance_flags.has(MonsterResistanceType::RESIST_ALL)) {
-            if (is_original_ap_and_seen(creature, monster_target)) {
-                monrace_target.r_resistance_flags.set(MonsterResistanceType::RESIST_TELEPORT);
-            }
-            if (see_monster(creature, t_idx)) {
-                msg_print(_("{}には効果がなかった。", "{} is unaffected!"), str_upcase_first(t_name));
-            }
-            resists_tele = true;
-        } else if (monrace_target.level > randint1(100)) {
-            if (is_original_ap_and_seen(creature, monster_target)) {
-                monrace_target.r_resistance_flags.set(MonsterResistanceType::RESIST_TELEPORT);
-            }
-            if (see_monster(creature, t_idx)) {
-                msg_print(_("{}は耐性を持っている！", "{} resists!"), str_upcase_first(t_name));
-            }
-            resists_tele = true;
-        }
-    }
-
-    if (resists_tele) {
+    if (resists_teleport_by_monster_spell(creature, t_idx)) {
         set_monster_csleep(*creature.get_floor(), t_idx, 0);
         return res;
     }
