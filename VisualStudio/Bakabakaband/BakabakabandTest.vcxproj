@@ -72,6 +72,7 @@
     <ClCompile Include="..\..\src\test\view\test-observable-inventory.cpp" />
     <ClCompile Include="..\..\src\test\view\test-observable-world.cpp" />
     <ClCompile Include="..\..\src\test\view\test-screen-state.cpp" />
+    <ClCompile Include="..\..\src\test\view\test-unique-monrace-lines.cpp" />
     <ClCompile Include="..\..\src\test\view\test-view-event.cpp" />
     <ClCompile Include="..\..\src\test\window\test-overview-map-cache.cpp" />
     <ClCompile Include="..\..\src\test\window\test-shrunk-overview-map.cpp" />
