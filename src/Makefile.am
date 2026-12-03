@@ -1257,6 +1257,7 @@ libhengband_a_SOURCES = \
 	view/observable-inventory.cpp view/observable-inventory.h \
 	view/observable-world.cpp view/observable-world.h \
 	view/screen-state.cpp view/screen-state.h \
+	view/unique-monrace-lines.cpp view/unique-monrace-lines.h \
 	view/view-event.cpp view/view-event.h \
 	view/view-observer.cpp view/view-observer.h \
 	view/status-first-page.cpp view/status-first-page.h \
@@ -1463,6 +1464,7 @@ hengband_test_SOURCES = \
 	test/view/test-observable-inventory.cpp \
 	test/view/test-observable-world.cpp \
 	test/view/test-screen-state.cpp \
+	test/view/test-unique-monrace-lines.cpp \
 	test/view/test-view-event.cpp \
 	\
 	test/window/test-overview-map-cache.cpp \
