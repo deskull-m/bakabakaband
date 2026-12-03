@@ -2060,8 +2060,7 @@ static short calc_to_damage(CreatureEntity &creature, INVENTORY_IDX slot, bool i
 
     damage -= creature.get_stun_damage_penalty();
     CreatureClass pc(creature);
-    const auto tval = o_ptr->bi_key.tval();
-    if (pc.equals(PlayerClassType::PRIEST) && (o_ptr->get_flags().has_not(TR_BLESSED)) && ((tval == ItemKindType::SWORD) || (tval == ItemKindType::POLEARM))) {
+    if (pc.equals(PlayerClassType::PRIEST) && o_ptr->is_unblessed_edged_weapon()) {
         damage -= 2;
     } else if (pc.equals(PlayerClassType::BERSERKER)) {
         damage += creature.get_level() / 6;
@@ -2293,7 +2292,7 @@ static short calc_to_hit(CreatureEntity &creature, INVENTORY_IDX slot, bool is_r
         }
 
         /* Class penalties */
-        if (pc.equals(PlayerClassType::PRIEST) && (flags.has_not(TR_BLESSED)) && ((tval == ItemKindType::SWORD) || (tval == ItemKindType::POLEARM))) {
+        if (pc.equals(PlayerClassType::PRIEST) && o_ptr->is_unblessed_edged_weapon()) {
             hit -= 2;
         } else if (pc.equals(PlayerClassType::BERSERKER)) {
             hit += creature.get_level() / 5;
