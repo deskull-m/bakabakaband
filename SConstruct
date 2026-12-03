@@ -46,6 +46,13 @@ def collect_hengband_sources():
         "src/monster-race/monster-era-type-name.cpp",
         "src/store/owner-insults.cpp",
         "src/window/display-sub-window-spells.cpp",
+        # BGM 設定 (music.cfg) の読み込み。端末版の音楽バックエンド専用で、Godot 版は
+        # main-godot/godot-audio-manager が独自に音楽を扱うため参照しない。
+        # read_music_cfg() が CfgReader::read_sections() の 1 引数版 (値取得が環境依存で
+        # main-unix/main-win にのみ定義) を呼ぶため、両バックエンドを除外する Godot ビルドに
+        # 含めると GDExtension 読込時に undefined symbol で失敗する。cfg-reader.cpp 自体は
+        # 1 引数版を呼ばない (2 引数版のみ定義) ので除外不要。
+        "src/main/music-config.cpp",
     }
     for root, dirs, files in os.walk("src"):
         # 除外ディレクトリをスキップ
