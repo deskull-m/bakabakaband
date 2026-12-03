@@ -1783,16 +1783,13 @@ bool has_disable_two_handed_bonus(CreatureEntity &creature, int i)
 bool is_wielding_icky_weapon(CreatureEntity &creature, int i)
 {
     const auto *o_ptr = creature.inventory[INVEN_MAIN_HAND + i].get();
-    const auto flags = o_ptr->get_flags();
+    CreatureClass pc(creature);
+    if (pc.equals(PlayerClassType::PRIEST)) {
+        return o_ptr->is_unblessed_edged_weapon();
+    }
 
     const auto tval = o_ptr->bi_key.tval();
     const auto has_no_weapon = (tval == ItemKindType::NONE) || (tval == ItemKindType::SHIELD);
-    CreatureClass pc(creature);
-    if (pc.equals(PlayerClassType::PRIEST)) {
-        auto is_suitable_weapon = flags.has(TR_BLESSED);
-        is_suitable_weapon |= (tval != ItemKindType::SWORD) && (tval != ItemKindType::POLEARM);
-        return !has_no_weapon && !is_suitable_weapon;
-    }
 
     if (pc.equals(PlayerClassType::SORCERER)) {
         auto is_suitable_weapon = o_ptr->bi_key == BaseitemKey(ItemKindType::HAFTED, SV_WIZSTAFF);

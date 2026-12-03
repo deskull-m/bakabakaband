@@ -299,6 +299,9 @@
     <ClCompile Include="..\..\src\test\system\test-dungeon-record.cpp">
       <Filter>system</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\src\test\system\test-item-entity.cpp">
+      <Filter>system</Filter>
+    </ClCompile>
     <ClCompile Include="..\..\src\test\system\test-building-type-definition.cpp">
       <Filter>system</Filter>
     </ClCompile>
