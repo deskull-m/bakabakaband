@@ -48,6 +48,7 @@
 #include "view/display-messages.h"
 #include "view/view-event.h"
 #include <fmt/format.h>
+#include <tl/optional.hpp>
 
 static void heal_monster_by_melee(mam_type *mam_ptr)
 {
@@ -88,120 +89,50 @@ static void process_blow_effect(CreatureEntity &creature, mam_type *mam_ptr)
     }
 }
 
-static void aura_fire_by_melee(CreatureEntity &creature, mam_type *mam_ptr)
-{
-    auto &monrace = mam_ptr->m_ptr->get_monrace();
-    auto &monrace_target = mam_ptr->t_ptr->get_monrace();
-    // [提案C5] FIRE_BODY 突然変異も native 火オーラと同様に反撃 (opt-in・既定OFF)
-    const auto has_native_aura = monrace_target.aura_flags.has(MonsterAuraType::FIRE);
-    if ((!has_native_aura && !mam_ptr->t_ptr->has_mutation(PlayerMutationType::FIRE_BODY)) || !mam_ptr->m_ptr->is_valid()) {
-        return;
-    }
-
-    if (monrace.resistance_flags.has_any_of(RFR_EFF_IM_FIRE_MASK)) {
-        if (is_original_ap_and_seen(creature, *mam_ptr->m_ptr)) {
-            monrace.r_resistance_flags.set(monrace.resistance_flags & RFR_EFF_IM_FIRE_MASK);
-        }
-
-        return;
-    }
-
-    if (mam_ptr->see_either) {
-        msg_print(_("{}は突然熱くなった！", "{} is suddenly very hot!"), str_upcase_first(mam_ptr->m_name));
-    }
-
-    // 種族由来 (native) オーラのみ思い出フラグを記録する (mutation 由来は monrace 固有でないため記録しない)
-    if (has_native_aura && mam_ptr->m_ptr->is_visible_on_map() && is_original_ap_and_seen(creature, *mam_ptr->t_ptr)) {
-        monrace_target.r_aura_flags.set(MonsterAuraType::FIRE);
-    }
-
-    const auto dam = Dice::roll(1 + ((monrace_target.level) / 26), 1 + ((monrace_target.level) / 17));
-    constexpr auto flags = PROJECT_KILL | PROJECT_STOP | PROJECT_AIMED;
-    project(creature, mam_ptr->t_idx, 0, mam_ptr->m_ptr->y, mam_ptr->m_ptr->x, dam, AttributeType::FIRE, flags);
-}
-
-static void aura_cold_by_melee(CreatureEntity &creature, mam_type *mam_ptr)
+/*!
+ * @brief 乱闘で触れた相手のオーラによる反撃を受ける
+ * @param creature プレイヤーへの参照
+ * @param mam_ptr 乱闘の情報
+ * @param aura オーラの種類
+ * @param immune_mask 反撃を受けない耐性 (空なら耐性による無効化なし)
+ * @param mutation オーラと同等の反撃を発生させる突然変異 (無ければ tl::nullopt)
+ * @param message 反撃を受けたときのメッセージ (攻撃したモンスターの名前を埋め込む)
+ * @param attribute 反撃の属性
+ * @details [提案C5] 付与種族の突然変異 (FIRE_BODY / ELEC_TOUC) も native オーラと同様に反撃する
+ * (opt-in・既定OFF)。思い出フラグは native オーラのときのみ記録する (mutation 由来は monrace 固有でないため)。
+ */
+static void aura_by_melee(CreatureEntity &creature, mam_type *mam_ptr, MonsterAuraType aura, const EnumClassFlagGroup<MonsterResistanceType> &immune_mask,
+    tl::optional<PlayerMutationType> mutation, fmt::format_string<std::string> message, AttributeType attribute)
 {
     const auto &monster = *mam_ptr->m_ptr;
     auto &monrace = monster.get_monrace();
     auto &monrace_target = mam_ptr->t_ptr->get_monrace();
-    if (monrace_target.aura_flags.has_not(MonsterAuraType::COLD) || !monster.is_valid()) {
+    const auto has_native_aura = monrace_target.aura_flags.has(aura);
+    const auto has_mutation_aura = mutation && mam_ptr->t_ptr->has_mutation(*mutation);
+    if ((!has_native_aura && !has_mutation_aura) || !monster.is_valid()) {
         return;
     }
 
-    if (monrace.resistance_flags.has_any_of(RFR_EFF_IM_COLD_MASK)) {
+    if (monrace.resistance_flags.has_any_of(immune_mask)) {
         if (is_original_ap_and_seen(creature, monster)) {
-            monrace.r_resistance_flags.set(monrace.resistance_flags & RFR_EFF_IM_COLD_MASK);
+            monrace.r_resistance_flags.set(monrace.resistance_flags & immune_mask);
         }
 
         return;
     }
 
     if (mam_ptr->see_either) {
-        msg_print(_("{}は突然寒くなった！", "{} is suddenly very cold!"), str_upcase_first(mam_ptr->m_name));
-    }
-
-    if (monster.is_visible_on_map() && is_original_ap_and_seen(creature, *mam_ptr->t_ptr)) {
-        monrace_target.r_aura_flags.set(MonsterAuraType::COLD);
-    }
-
-    const auto dam = Dice::roll(1 + ((monrace_target.level) / 26), 1 + ((monrace_target.level) / 17));
-    constexpr auto flags = PROJECT_KILL | PROJECT_STOP | PROJECT_AIMED;
-    project(creature, mam_ptr->t_idx, 0, monster.y, monster.x, dam, AttributeType::COLD, flags);
-}
-
-static void aura_elec_by_melee(CreatureEntity &creature, mam_type *mam_ptr)
-{
-    const auto &monster = *mam_ptr->m_ptr;
-    auto &monrace = monster.get_monrace();
-    auto &monrace_target = mam_ptr->t_ptr->get_monrace();
-    // [提案C5] ELEC_TOUC 突然変異も native 電オーラと同様に反撃 (opt-in・既定OFF)
-    const auto has_native_aura = monrace_target.aura_flags.has(MonsterAuraType::ELEC);
-    if ((!has_native_aura && !mam_ptr->t_ptr->has_mutation(PlayerMutationType::ELEC_TOUC)) || !monster.is_valid()) {
-        return;
-    }
-
-    if (monrace.resistance_flags.has_any_of(RFR_EFF_IM_ELEC_MASK)) {
-        if (is_original_ap_and_seen(creature, monster)) {
-            monrace.r_resistance_flags.set(monrace.resistance_flags & RFR_EFF_IM_ELEC_MASK);
-        }
-
-        return;
-    }
-
-    if (mam_ptr->see_either) {
-        msg_print(_("{}は電撃を食らった！", "{} gets zapped!"), str_upcase_first(mam_ptr->m_name));
+        msg_print(message, str_upcase_first(mam_ptr->m_name));
     }
 
     // 種族由来 (native) オーラのみ思い出フラグを記録する (mutation 由来は monrace 固有でないため記録しない)
     if (has_native_aura && monster.is_visible_on_map() && is_original_ap_and_seen(creature, *mam_ptr->t_ptr)) {
-        monrace_target.r_aura_flags.set(MonsterAuraType::ELEC);
+        monrace_target.r_aura_flags.set(aura);
     }
 
     const auto dam = Dice::roll(1 + ((monrace_target.level) / 26), 1 + ((monrace_target.level) / 17));
     constexpr auto flags = PROJECT_KILL | PROJECT_STOP | PROJECT_AIMED;
-    project(creature, mam_ptr->t_idx, 0, monster.y, monster.x, dam, AttributeType::ELEC, flags);
-}
-
-static void aura_dirt_by_melee(CreatureEntity &creature, mam_type *mam_ptr)
-{
-    const auto &monster = *mam_ptr->m_ptr;
-    auto &monrace_target = mam_ptr->t_ptr->get_monrace();
-    if (monrace_target.aura_flags.has_not(MonsterAuraType::DIRT) || !monster.is_valid()) {
-        return;
-    }
-
-    if (mam_ptr->see_either) {
-        msg_print(_("{}は汚物にまみれた！", "{} is covered with filth!"), str_upcase_first(mam_ptr->m_name));
-    }
-
-    if (monster.is_visible_on_map() && is_original_ap_and_seen(creature, *mam_ptr->t_ptr)) {
-        monrace_target.r_aura_flags.set(MonsterAuraType::DIRT);
-    }
-
-    const auto dam = Dice::roll(1 + ((monrace_target.level) / 26), 1 + ((monrace_target.level) / 17));
-    constexpr auto flags = PROJECT_KILL | PROJECT_STOP | PROJECT_AIMED;
-    project(creature, mam_ptr->t_idx, 0, monster.y, monster.x, dam, AttributeType::DIRT, flags);
+    project(creature, mam_ptr->t_idx, 0, monster.y, monster.x, dam, attribute, flags);
 }
 
 static bool check_same_monster(CreatureEntity &creature, mam_type *mam_ptr)
@@ -296,10 +227,10 @@ static void process_monster_attack_effect(CreatureEntity &creature, mam_type *ma
         return;
     }
 
-    aura_fire_by_melee(creature, mam_ptr);
-    aura_cold_by_melee(creature, mam_ptr);
-    aura_elec_by_melee(creature, mam_ptr);
-    aura_dirt_by_melee(creature, mam_ptr);
+    aura_by_melee(creature, mam_ptr, MonsterAuraType::FIRE, RFR_EFF_IM_FIRE_MASK, PlayerMutationType::FIRE_BODY, _("{}は突然熱くなった！", "{} is suddenly very hot!"), AttributeType::FIRE);
+    aura_by_melee(creature, mam_ptr, MonsterAuraType::COLD, RFR_EFF_IM_COLD_MASK, tl::nullopt, _("{}は突然寒くなった！", "{} is suddenly very cold!"), AttributeType::COLD);
+    aura_by_melee(creature, mam_ptr, MonsterAuraType::ELEC, RFR_EFF_IM_ELEC_MASK, PlayerMutationType::ELEC_TOUC, _("{}は電撃を食らった！", "{} gets zapped!"), AttributeType::ELEC);
+    aura_by_melee(creature, mam_ptr, MonsterAuraType::DIRT, {}, tl::nullopt, _("{}は汚物にまみれた！", "{} is covered with filth!"), AttributeType::DIRT);
 }
 
 static void process_melee(CreatureEntity &creature, mam_type *mam_ptr)
