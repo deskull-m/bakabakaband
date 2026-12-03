@@ -285,6 +285,7 @@
     </ClCompile>
     <ClCompile Include="..\..\src\test\player\test-player-status-flags.cpp" />
     <ClCompile Include="..\..\src\test\player\test-player-status-resist.cpp" />
+    <ClCompile Include="..\..\src\test\player\test-player-status-table.cpp" />
     <ClCompile Include="..\..\src\test\floor\test-floor-events.cpp">
       <Filter>floor</Filter>
     </ClCompile>

@@ -280,10 +280,9 @@ static void display_player_exp(CreatureEntity &creature)
 
     if (creature.get_level() >= PY_MAX_LEVEL) {
         display_player_one_line(e, "*****", TERM_L_GREEN);
-    } else if (pr.equals(PlayerRaceType::ANDROID)) {
-        display_player_one_line(e, fmt::format("{}", (int32_t)(player_exp_a[creature.get_level() - 1] * creature.expfact / 100L)), TERM_L_GREEN);
     } else {
-        display_player_one_line(e, fmt::format("{}", (int32_t)(player_exp[creature.get_level() - 1] * creature.expfact / 100L)), TERM_L_GREEN);
+        const auto exp = calc_next_level_exp(creature.get_level(), creature.expfact, pr.equals(PlayerRaceType::ANDROID));
+        display_player_one_line(e, fmt::format("{}", exp), TERM_L_GREEN);
     }
 }
 

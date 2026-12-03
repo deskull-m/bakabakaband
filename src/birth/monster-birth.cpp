@@ -702,7 +702,7 @@ void apply_initial_level(CreatureEntity &creature, MonraceId monrace_id)
     const auto initial_plv = static_cast<PLAYER_LEVEL>(std::clamp(monrace.level / 2, 1, PY_MAX_LEVEL));
 
     if (initial_plv >= 2) {
-        const auto required_exp = static_cast<EXP>(player_exp[initial_plv - 2] * creature.expfact / 100L);
+        const auto required_exp = static_cast<EXP>(calc_next_level_exp(initial_plv - 1, creature.expfact, false));
         creature.set_exp(required_exp);
         creature.set_max_exp(required_exp);
         creature.set_max_max_exp(required_exp);

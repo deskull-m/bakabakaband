@@ -1414,6 +1414,7 @@ hengband_test_SOURCES = \
 	\
 	test/player/test-player-status-flags.cpp \
 	test/player/test-player-status-resist.cpp \
+	test/player/test-player-status-table.cpp \
 	\
 	test/racial/test-racial-android.cpp \
 	\
