@@ -30,6 +30,7 @@
 #include "term/screen-processor.h"
 #include "term/term-color-types.h"
 #include "util/bit-flags-calculator.h"
+#include "util/enum-range.h"
 #include "view/display-messages.h"
 #include "world/world.h"
 #include <algorithm>
@@ -37,125 +38,59 @@
 #include <ranges>
 
 /*!
+ * @brief 持ち物のうち換金できるものを 1 つずつ確かめ、プレイヤーが望めば換金する
+ * @param creature クリーチャーへの参照
+ * @param slots 確かめる持ち物のスロットの範囲
+ * @param can_exchange 換金できるアイテムかを返す関数
+ * @param unit_price 1 個あたりの賞金
+ * @return 換金できるアイテムを 1 つでも持っていたか (換金を断ったものも含む)
+ */
+static bool exchange_items(CreatureEntity &creature, const auto &slots, const auto &can_exchange, int unit_price)
+{
+    auto found = false;
+    for (const auto i_idx : slots) {
+        const auto &item = *creature.inventory[i_idx];
+        if (!can_exchange(item)) {
+            continue;
+        }
+
+        found = true;
+        const auto item_name = describe_flavor(creature, item, 0);
+        if (!input_check(fmt::format(_("{} を換金しますか？", "Convert {} into money? "), item_name))) {
+            continue;
+        }
+
+        const auto reward_money = unit_price * item.number;
+        msg_print(_("賞金 {}＄を手に入れた。", "You get {}gp."), reward_money);
+        creature.add_au(reward_money);
+        DeferredUpdateRequests::get_instance().request_gold_redrawing();
+        vary_item(creature, i_idx, -item.number);
+    }
+
+    return found;
+}
+
+/*!
  * @brief 賞金首の引き換え処理 / Get prize
  * @param creature クリーチャーへの参照
- * @return 各種賞金首のいずれかでも換金が行われたか否か。
+ * @return 換金できるものを 1 つでも持っていたか (換金を断ったものも含む)、または賞金首を渡したか
  */
 bool exchange_cash(CreatureEntity &creature)
 {
-    auto change = false;
-    auto &dur = DeferredUpdateRequests::get_instance();
-    constexpr auto fmt_convert = _("{} を換金しますか？", "Convert {} into money? ");
-    constexpr auto fmt_reward = _("賞金 {}＄を手に入れた。", "You get {}gp.");
-    for (INVENTORY_IDX i = 0; i <= INVEN_SUB_HAND; i++) {
-        const auto &item = *creature.inventory[i];
-        if (item.bi_key.tval() != ItemKindType::CAPTURE) {
-            continue;
-        }
-
-        if (item.get_monrace().idx != MonraceId::TSUCHINOKO) {
-            continue;
-        }
-
-        change = true;
-        const auto item_name = describe_flavor(creature, item, 0);
-        if (!input_check(fmt::format(fmt_convert, item_name))) {
-            continue;
-        }
-
-        const auto reward_money = 1000000 * item.number;
-        msg_print(fmt_reward, reward_money);
-        creature.add_au(reward_money);
-        dur.request_gold_redrawing();
-        vary_item(creature, i, -item.number);
-    }
-
-    for (const auto i_idx : INVEN_PACK_SLOTS) {
-        const auto &item = *creature.inventory[i_idx];
-        if (!item.is_corpse()) {
-            continue;
-        }
-
-        if (item.get_monrace().idx != MonraceId::TSUCHINOKO) {
-            continue;
-        }
-
-        change = true;
-        const auto item_name = describe_flavor(creature, item, 0);
-        if (!input_check(fmt::format(fmt_convert, item_name))) {
-            continue;
-        }
-
-        const auto reward_money = 200000 * item.number;
-        msg_print(fmt_reward, reward_money);
-        creature.add_au(reward_money);
-        dur.request_gold_redrawing();
-        vary_item(creature, i_idx, -item.number);
-    }
-
-    for (const auto i_idx : INVEN_PACK_SLOTS) {
-        const auto &item = *creature.inventory[i_idx];
-        if (item.bi_key != BaseitemKey(ItemKindType::MONSTER_REMAINS, SV_SKELETON)) {
-            continue;
-        }
-
-        if (item.get_monrace().idx != MonraceId::TSUCHINOKO) {
-            continue;
-        }
-
-        change = true;
-        const auto item_name = describe_flavor(creature, item, 0);
-        if (!input_check(fmt::format(fmt_convert, item_name))) {
-            continue;
-        }
-
-        const auto reward_money = 100000 * item.number;
-        msg_print(fmt_reward, reward_money);
-        creature.add_au(reward_money);
-        dur.request_gold_redrawing();
-        vary_item(creature, i_idx, -item.number);
-    }
-
+    const auto is_tsuchinoko = [](const ItemEntity &item) { return item.get_monrace().idx == MonraceId::TSUCHINOKO; };
+    const auto is_skeleton = [](const ItemEntity &item) { return item.bi_key == BaseitemKey(ItemKindType::MONSTER_REMAINS, SV_SKELETON); };
     auto &world = AngbandWorld::get_instance();
-    for (const auto i_idx : INVEN_PACK_SLOTS) {
-        const auto &item = *creature.inventory[i_idx];
-        const auto &monrace = world.get_today_bounty();
-        if (!item.is_corpse() || (item.get_monrace().name != monrace.name)) {
-            continue;
-        }
+    const auto &today_bounty = world.get_today_bounty();
+    const auto is_today_bounty = [&today_bounty](const ItemEntity &item) { return item.get_monrace().name == today_bounty.name; };
 
-        change = true;
-        const auto item_name = describe_flavor(creature, item, 0);
-        if (!input_check(fmt::format(fmt_convert, item_name))) {
-            continue;
-        }
-
-        const auto reward_money = (monrace.level * 50 + 100) * item.number;
-        msg_print(fmt_reward, reward_money);
-        creature.add_au(reward_money);
-        dur.request_gold_redrawing();
-        vary_item(creature, i_idx, -item.number);
-    }
-
-    for (const auto i_idx : INVEN_PACK_SLOTS) {
-        const auto &item = *creature.inventory[i_idx];
-        const auto &monrace = world.get_today_bounty();
-        if ((item.bi_key != BaseitemKey(ItemKindType::MONSTER_REMAINS, SV_SKELETON)) || (item.get_monrace().name != monrace.name)) {
-            continue;
-        }
-
-        change = true;
-        const auto item_name = describe_flavor(creature, item, 0);
-        if (!input_check(fmt::format(fmt_convert, item_name))) {
-            continue;
-        }
-
-        const auto reward_money = (monrace.level * 30 + 60) * item.number;
-        msg_print(fmt_reward, reward_money);
-        creature.add_au(reward_money);
-        dur.request_gold_redrawing();
-        vary_item(creature, i_idx, -item.number);
-    }
+    // ツチノコは捕まえたもの・死体・骨の順に、本日の賞金首は死体・骨の順に換金する。捕まえたものだけは手に持ったものも見る
+    constexpr auto pack_and_hand_slots = EnumRangeInclusive(static_cast<inventory_slot_type>(0), INVEN_SUB_HAND);
+    auto change = false;
+    change |= exchange_items(creature, pack_and_hand_slots, [&](const ItemEntity &item) { return (item.bi_key.tval() == ItemKindType::CAPTURE) && is_tsuchinoko(item); }, 1000000);
+    change |= exchange_items(creature, INVEN_PACK_SLOTS, [&](const ItemEntity &item) { return item.is_corpse() && is_tsuchinoko(item); }, 200000);
+    change |= exchange_items(creature, INVEN_PACK_SLOTS, [&](const ItemEntity &item) { return is_skeleton(item) && is_tsuchinoko(item); }, 100000);
+    change |= exchange_items(creature, INVEN_PACK_SLOTS, [&](const ItemEntity &item) { return item.is_corpse() && is_today_bounty(item); }, today_bounty.level * 50 + 100);
+    change |= exchange_items(creature, INVEN_PACK_SLOTS, [&](const ItemEntity &item) { return is_skeleton(item) && is_today_bounty(item); }, today_bounty.level * 30 + 60);
 
     for (auto &[monrace_id, is_achieved] : world.bounties) {
         if (is_achieved) {
