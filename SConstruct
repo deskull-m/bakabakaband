@@ -53,6 +53,11 @@ def collect_hengband_sources():
         # 含めると GDExtension 読込時に undefined symbol で失敗する。cfg-reader.cpp 自体は
         # 1 引数版を呼ばない (2 引数版のみ定義) ので除外不要。
         "src/main/music-config.cpp",
+        # 効果音設定 (sound.cfg) の読み込み。music-config.cpp と同じ理由で除外する。
+        # read_sound_cfg() が CfgReader::read_sections() の 1 引数版 (main-unix/main-win のみ定義) を
+        # 呼ぶため、両バックエンドを除外する Godot ビルドに含めると undefined symbol で失敗する。
+        # Godot 版は main-godot が独自に効果音を扱うため sound-config は参照しない。
+        "src/main/sound-config.cpp",
     }
     for root, dirs, files in os.walk("src"):
         # 除外ディレクトリをスキップ

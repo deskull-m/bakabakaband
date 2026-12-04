@@ -103,6 +103,9 @@
     <ClCompile Include="..\..\src\player-info\mimic-info-table.cpp">
       <Filter>player-info</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\src\main\sound-config.cpp">
+      <Filter>main</Filter>
+    </ClCompile>
     <ClCompile Include="..\..\src\main\sound-definitions-table.cpp">
       <Filter>main</Filter>
     </ClCompile>
@@ -3059,6 +3062,9 @@
     </ClInclude>
     <ClInclude Include="..\..\src\player-info\mimic-info-table.h">
       <Filter>player-info</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\main\sound-config.h">
+      <Filter>main</Filter>
     </ClInclude>
     <ClInclude Include="..\..\src\main\sound-definitions-table.h">
       <Filter>main</Filter>

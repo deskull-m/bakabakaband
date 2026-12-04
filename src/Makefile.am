@@ -555,6 +555,7 @@ libhengband_a_SOURCES = \
 	main/scene-table.cpp main/scene-table.h \
 	main/scene-table-floor.cpp main/scene-table-floor.h \
 	main/scene-table-monster.cpp main/scene-table-monster.h \
+	main/sound-config.cpp main/sound-config.h \
 	main/sound-definitions-table.cpp main/sound-definitions-table.h \
 	main/sound-of-music.cpp main/sound-of-music.h \
 	\
@@ -566,6 +567,7 @@ libhengband_a_SOURCES = \
 	main-unix/unix-music.cpp main-unix/unix-music.h \
 	main-unix/unix-cfg-reader.cpp \
 	main-unix/unix-sound.cpp main-unix/unix-sound.h \
+	main-unix/unix-spawn-player.cpp main-unix/unix-spawn-player.h \
 	\
 	market/arena.cpp market/arena.h \
 	market/arena-entry.cpp market/arena-entry.h \
@@ -1392,6 +1394,7 @@ hengband_test_SOURCES = \
 	\
 	test/main/test-cfg-reader.cpp \
 	test/main/test-music-config.cpp \
+	test/main/test-sound-config.cpp \
 	\
 	test/market/test-building-craft-fix.cpp \
 	test/market/test-building-recharger.cpp \
