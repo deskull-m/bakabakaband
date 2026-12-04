@@ -288,8 +288,8 @@ bool MonsterAttackPlayer::process_monster_attack_hit()
         return false;
     }
 
-    this->do_cut = 0;
-    this->do_stun = 0;
+    this->do_cut = false;
+    this->do_stun = false;
     this->touched = false;
     describe_monster_attack_method(this);
     this->describe_silly_attacks();
@@ -446,21 +446,21 @@ void MonsterAttackPlayer::describe_weapon_attack()
  */
 void MonsterAttackPlayer::select_cut_stun()
 {
-    if ((this->do_cut == 0) || (this->do_stun == 0)) {
+    if (!this->do_cut || !this->do_stun) {
         return;
     }
 
     if (one_in_(2)) {
-        this->do_cut = 0;
+        this->do_cut = false;
     } else {
-        this->do_stun = 0;
+        this->do_stun = false;
     }
 }
 
 void MonsterAttackPlayer::calc_player_cut()
 {
     auto &creature = *this->creature_ptr;
-    if (this->do_cut == 0) {
+    if (!this->do_cut) {
         return;
     }
 
@@ -482,7 +482,7 @@ void MonsterAttackPlayer::calc_player_cut()
 void MonsterAttackPlayer::process_player_stun()
 {
     auto &creature = *this->creature_ptr;
-    if (this->do_stun == 0) {
+    if (!this->do_stun) {
         return;
     }
 

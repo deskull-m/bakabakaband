@@ -282,7 +282,7 @@ void process_drain_mana(CreatureEntity &creature, MonsterAttackPlayer *monap_ptr
         return;
     }
 
-    monap_ptr->do_cut = 0;
+    monap_ptr->do_cut = false;
     creature.sub_current_mp(monap_ptr->damage);
     if (creature.get_current_mp() < 0) {
         creature.set_current_mp(0);
