@@ -28,7 +28,6 @@ static errr rd_dungeon(CreatureEntity &creature)
     errr err = 0;
     auto &floor = *creature.get_floor();
 
-    (void)rd_byte(); // @todo 1byteズレた場所を特定。要修正。
     max_floor_id = rd_s16b();
     floor.set_dungeon_index(i2enum<DungeonId>(rd_byte())); // @todo セーブデータの方を16ビットにするかdungeon_idxの定義を8ビットにした方が良い.
     if (loading_savefile_version_is_older_than(65)) {

@@ -246,6 +246,12 @@ static errr exe_reading_savefile(CreatureEntity &creature)
     creature.set_pet_follow_distance(rd_s16b());
     creature.set_pet_extra_flags(rd_u16b());
 
+    // セーブ側 (wr_savefile_new()) は生死に関わらずここで画面ダンプを NUL 終端文字列として書いている。
+    // 以前は読まずに rd_dungeon() 冒頭の 1 バイト読み捨てで代用しており、空文字列 (= NUL 1 バイト) の時しか
+    // 位置が合わなかった。死亡時 (WORLD_SCORE 版) に画面ダンプが記録された後で復活してセーブすると以降が
+    // 丸ごとズレて落ち、死亡したキャラクタのセーブはチェックサム異常で読めなかった。
+    restore_screen_dump(rd_string());
+
     auto restore_dungeon_result = restore_dungeon(creature);
     if (restore_dungeon_result != 0) {
         return restore_dungeon_result;
