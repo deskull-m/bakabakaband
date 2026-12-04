@@ -46,7 +46,6 @@
 #include "spell-kind/spells-world.h"
 #include "spell/spell-info.h"
 #include "status/bad-status-setter.h"
-#include "status/base-status.h"
 #include "system/creature-entity.h"
 #include "system/deferred-update-requests.h"
 #include "system/enums/terrain/terrain-characteristics.h"
@@ -916,17 +915,7 @@ void do_cmd_element(CreatureEntity &creature)
     if (mana_cost <= creature.get_current_mp()) {
         creature.sub_current_mp(mana_cost);
     } else {
-        int oops = mana_cost;
-        creature.set_current_mp(0);
-        creature.current_mp_frac = 0;
-        msg_print(_("精神を集中しすぎて気を失ってしまった！", "You faint from the effort!"));
-        (void)BadStatusSetter(creature).mod_paralysis(roll_spell_over_exertion_duration(oops));
-        chg_virtue(creature, Virtue::KNOWLEDGE, -10);
-        if (one_in_(2)) {
-            const auto perm = one_in_(4);
-            msg_print(_("体を悪くしてしまった！", "You have damaged your health!"));
-            (void)dec_stat(creature, A_CON, 15 + randint1(10), perm);
-        }
+        process_spell_over_exertion(creature, mana_cost, Virtue::KNOWLEDGE, -10);
     }
 
     PlayerEnergy(creature).set_player_turn_energy(100);
