@@ -401,7 +401,13 @@ static tl::optional<BaseitemKey> select_magic_eater(CreatureEntity &creature, bo
         }
 
         if (!use_menu) {
-            sval = AD2I(choice);
+            const auto index = AD2I(choice);
+            if (!index) {
+                bell();
+                continue;
+            }
+
+            sval = *index;
         }
 
         /* Totally Illegal */

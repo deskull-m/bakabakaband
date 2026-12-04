@@ -1218,9 +1218,9 @@ static tl::optional<ElementRealmType> get_element_realm(CreatureEntity &creature
         }
 
         const auto k = AU2I(c);
-        if (k >= 0 && k < n) {
+        if (k && (*k < n)) {
             display_realm_cursor(cs, n, TERM_WHITE);
-            cs = k;
+            cs = *k;
             break;
         }
 

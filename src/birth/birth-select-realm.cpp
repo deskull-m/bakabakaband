@@ -167,8 +167,9 @@ static bool get_a_realm(CreatureEntity &creature, birth_realm_type *birth_realm_
             break;
         }
 
-        birth_realm_ptr->k = AU2I(c);
-        if ((birth_realm_ptr->k >= 0) && (birth_realm_ptr->k < birth_realm_ptr->n)) {
+        const auto index = AU2I(c);
+        if (index && (*index < birth_realm_ptr->n)) {
+            birth_realm_ptr->k = *index;
             birth_realm_ptr->cs = birth_realm_ptr->k;
             continue;
         }
