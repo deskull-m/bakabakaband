@@ -207,8 +207,8 @@ static bool select_class(CreatureEntity &creature, concptr sym, int *k, const st
         }
 
         const auto disp = AU2I(c);
-        if ((disp >= 0) && (disp < count)) {
-            cs = disp;
+        if (disp && (*disp < count)) {
+            cs = *disp;
             continue;
         }
 

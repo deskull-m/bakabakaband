@@ -176,8 +176,8 @@ static bool select_race(CreatureEntity &creature, char *sym, int *k, const std::
 
         interpret_race_select_key_move(c, &cs, count);
         const auto disp = AU2I(c);
-        if ((disp >= 0) && (disp < count)) {
-            cs = disp;
+        if (disp && (*disp < count)) {
+            cs = *disp;
             continue;
         }
 

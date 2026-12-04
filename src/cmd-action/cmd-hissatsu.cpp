@@ -264,7 +264,13 @@ static int get_hissatsu_power(CreatureEntity &creature, SPELL_IDX *sn)
         }
 
         if (!use_menu) {
-            i = AD2I(choice);
+            const auto index = AD2I(choice);
+            if (!index) {
+                bell();
+                continue;
+            }
+
+            i = *index;
         }
 
         /* Totally Illegal */
