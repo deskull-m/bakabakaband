@@ -192,8 +192,8 @@ public:
     bool has_monrace() const;
     const MonraceDefinition &get_monrace() const;
     void track_baseitem() const;
-    bool is_similar(const ItemEntity &other) const;
-    int is_similar_part(const ItemEntity &other) const;
+    bool is_similar(const ItemEntity &other, bool allow_stack_force = true) const;
+    int is_similar_part(const ItemEntity &other, bool allow_stack_force = true) const;
     bool is_similar_for_store(const ItemEntity &other) const;
     int get_baseitem_level() const;
     short get_baseitem_pval() const;
@@ -220,7 +220,7 @@ public:
 
     void set_position(const Pos2D &pos);
     bool try_become_artifact(int dungeon_level);
-    void absorb(ItemEntity &other);
+    void absorb(ItemEntity &other, bool allow_stack_force = true);
 
 private:
     int get_baseitem_price() const;
