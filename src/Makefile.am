@@ -1345,6 +1345,7 @@ hengband_test_SOURCES = \
 	test/cmd-io/test-cmd-autopick.cpp \
 	\
 	test/combat/test-ac-damage-reduction.cpp \
+	test/combat/test-shoot.cpp \
 	test/combat/test-slaying.cpp \
 	\
 	test/core/test-score-file.cpp \
