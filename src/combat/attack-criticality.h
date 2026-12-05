@@ -10,6 +10,8 @@ constexpr auto CRITICAL_DIE_SIDES = 650; //<! クリティカル時に武器重�
 
 struct player_attack_type;
 class CreatureEntity;
+int calc_critical_norm_power(CreatureEntity &creature, WEIGHT weight, int plus, int16_t meichuu);
+int calc_critical_norm_denominator(CreatureEntity &creature, bool impact);
 std::tuple<int, std::string, SoundKind> apply_critical_norm_damage(int k, int base_dam, int mult = 1);
 int critical_norm(CreatureEntity &creature, WEIGHT weight, int plus, int dam, int16_t meichuu, combat_options mode, bool impact = false);
 void critical_attack(CreatureEntity &creature, player_attack_type *pa_ptr);

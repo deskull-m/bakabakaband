@@ -854,7 +854,7 @@ int calc_expect_crit_shot(CreatureEntity &creature, WEIGHT weight, int to_h, int
 }
 
 /*!
- * @brief 攻撃時クリティカルによるダメージ期待値修正計算（重量と毒針処理） / critical happens at i / 10000
+ * @brief 攻撃時クリティカルによるダメージ期待値修正計算（重量と毒針処理）
  * @param creature クリーチャーへの参照
  * @param weight 武器の重量
  * @param plus 武器の命中修正
@@ -864,6 +864,7 @@ int calc_expect_crit_shot(CreatureEntity &creature, WEIGHT weight, int to_h, int
  * @param impact 強撃かどうか
  * @param mult 期待値計算時のdam倍率
  * @return ダメージ期待値
+ * @details 強度 i のとき、クリティカルは i / pow の割合で起きる (pow は 5000、忍者は 4444、強撃では半分)
  */
 int calc_expect_crit(CreatureEntity &creature, WEIGHT weight, int plus, int dam, int16_t meichuu, bool dokubari, bool impact, int mult)
 {
@@ -871,10 +872,10 @@ int calc_expect_crit(CreatureEntity &creature, WEIGHT weight, int plus, int dam,
         return dam;
     }
 
-    int i = (weight + (meichuu * 3 + plus * 5) + creature.get_skill_to_hit_melee());
-    if (i < 0) {
-        i = 0;
-    }
+    const auto pow = calc_critical_norm_denominator(creature, impact);
+
+    // critical_norm() は randint1(pow) <= i でクリティカルになるので、pow 以上では必ずクリティカルになる
+    const auto i = std::clamp(calc_critical_norm_power(creature, weight, plus, meichuu), 0, pow);
 
     int64_t num = 0;
 
@@ -895,11 +896,6 @@ int calc_expect_crit(CreatureEntity &creature, WEIGHT weight, int plus, int dam,
         num = sum / CRITICAL_DIE_SIDES;
     }
 
-    int pow = CreatureClass(creature).equals(PlayerClassType::NINJA) ? 4444 : 5000;
-    if (impact) {
-        pow /= 2;
-    }
-
     num *= i;
     num += (pow - i) * dam;
     num /= pow;
@@ -908,7 +904,7 @@ int calc_expect_crit(CreatureEntity &creature, WEIGHT weight, int plus, int dam,
 }
 
 /*!
- * @brief 攻撃時スレイによるダメージ期待値修正計算 / critical happens at i / 10000
+ * @brief 攻撃時スレイによるダメージ期待値修正計算
  * @param dam 基本ダメージ
  * @param mult スレイ倍率（掛け算部分）
  * @param div スレイ倍率（割り算部分）
@@ -941,6 +937,7 @@ static int calc_slaydam(int dam, int mult, int div, bool force)
  * @param to_h 武器以外の命中修正
  * @param o_ptr 武器への参照ポインタ
  * @return ダメージ期待値
+ * @details キャラクター情報の表示に使うので、鑑定していない武器の命中修正は 0 として扱う
  */
 uint32_t calc_expect_dice(
     CreatureEntity &creature, uint32_t dam, int16_t to_h, ItemEntity *o_ptr)
@@ -968,7 +965,8 @@ uint32_t calc_expect_dice(
     is_force &= creature.get_current_mp() > (o_ptr->damage_dice.maxroll() / 5);
 
     dam = calc_slaydam(dam, 1, 1, is_force);
-    dam = calc_expect_crit(creature, o_ptr->weight, o_ptr->to_h, dam, to_h, false, impact);
+    const auto weapon_to_h = o_ptr->is_known() ? o_ptr->to_h : 0;
+    dam = calc_expect_crit(creature, o_ptr->weight, weapon_to_h, dam, to_h, false, impact);
     dam = calc_slaydam(dam, vorpal_mult, vorpal_div, false);
     return dam;
 }
