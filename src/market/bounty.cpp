@@ -138,6 +138,7 @@ bool exchange_cash(CreatureEntity &creature)
 
             autopick_alter_item(creature, inventory_new, false);
             change = true;
+            break;
         }
     }
 
