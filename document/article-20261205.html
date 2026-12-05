@@ -1,0 +1,66 @@
+<h2>(2026/12/05)<br>
+    0.0.4.0-Alphaリリースのお知らせ</h2>
+
+<p>
+    これが本格的♂更新ペースかは疑問ですがまあリリースです。押しなべて淫夢要素はありません。
+</p>
+<p>
+    <img src="document/img/20261205-Alpha0040.jpg" alt="馬鹿馬鹿蛮怒 0.0.4.0-Alpha">
+</p>
+
+<h3>新要素</h3>
+<ul>
+    <li>魔道具を自ら砕くと魔力が暴発するようにする (#1770) (<a href="https://github.com/deskull-m/bakabakaband/pull/9316">#9316</a>)</li>
+    <li>死亡から復活すると 3 日後の開始時刻から再開する (<a href="https://github.com/deskull-m/bakabakaband/pull/9395">#9395</a>)</li>
+    <li>独自読み物 4 点の英語版本文を追加 (<a href="https://github.com/deskull-m/bakabakaband/pull/9395">#9395</a>)</li>
+</ul>
+
+<h3>ダンジョン・フロア</h3>
+<ul>
+    <li>「人工物」を表すダンジョンフラグ ARTIFICIAL を追加する (#1960) (<a href="https://github.com/deskull-m/bakabakaband/pull/9327">#9327</a>)</li>
+    <li>人工的なダンジョンに整った水路を掘らせる (#1960) (<a href="https://github.com/deskull-m/bakabakaband/pull/9323">#9323</a>)</li>
+    <li>階段を対向する 2 辺へ寄せる POLARIZED_STAIRS を追加し砂漠・雪原へ反映する (<a href="https://github.com/deskull-m/bakabakaband/pull/9390">#9390</a>)</li>
+</ul>
+
+<h3>不具合修正</h3>
+<ul>
+    <li>サマルトリアの王子『トンヌラ』の出現階・出現率・経験値を復元 (JSON 変換漏れで 1 階から出現していた) (<a href="https://github.com/deskull-m/bakabakaband/pull/9305">#9305</a>)</li>
+    <li>バルログ・悪魔系が人間の死体を燃やして満腹になる処理を復活 (<a href="https://github.com/deskull-m/bakabakaband/pull/9315">#9315</a>)</li>
+    <li>床に刻まれる噂が常にダミー文面になる問題を修正 (<a href="https://github.com/deskull-m/bakabakaband/pull/9322">#9322</a>)</li>
+    <li>街の噂で町名が空になり、他の町への移動で落ちる問題を修正 (<a href="https://github.com/deskull-m/bakabakaband/pull/9325">#9325</a>)</li>
+    <li>死体から金銭を取り出すと所持金にならずザックに入る問題を修正 (<a href="https://github.com/deskull-m/bakabakaband/pull/9392">#9392</a>)</li>
+    <li>宝の地図を読むと異常終了する問題を修正 (本文の取り込み漏れ + 本文が無い読み物の保護) (<a href="https://github.com/deskull-m/bakabakaband/pull/9394">#9394</a>)</li>
+</ul>
+
+<h3>Godot 版 3D インターフェース (開発中)</h3>
+<blockquote>
+    <strong>注意</strong>: Godot 版は現在開発中の実験的なインターフェースです。今回のリリースには基盤と途中経過で正式なデプロイはしていません。
+</blockquote>
+<ul>
+    <li>3D インターフェースの基盤と各種ウィンドウ (Epic #9290) (<a href="https://github.com/deskull-m/bakabakaband/pull/9310">#9310</a>)</li>
+    <li>3D 表示の改善 (一覧の半透明の窓・照準と射線・立体の文字と影) (<a href="https://github.com/deskull-m/bakabakaband/pull/9311">#9311</a>)</li>
+    <li>タイトル画面の配置を直す (<a href="https://github.com/deskull-m/bakabakaband/pull/9318">#9318</a>)</li>
+    <li>起動時のロゴと標語の演出、ロード一覧の読み取り修正と表形式化 (<a href="https://github.com/deskull-m/bakabakaband/pull/9321">#9321</a>)</li>
+    <li>quit() でゲームスレッドから std::exit() せず、異常終了しないようにする (<a href="https://github.com/deskull-m/bakabakaband/pull/9326">#9326</a>)</li>
+    <li>プレイヤーが乗った床アイテムが '@' で表示される不具合を修正 (<a href="https://github.com/deskull-m/bakabakaband/pull/9389">#9389</a>)</li>
+    <li>セーブして終了するとき、確認の間に端末の表示へ戻らないようにする (<a href="https://github.com/deskull-m/bakabakaband/pull/9396">#9396</a>)</li>
+</ul>
+
+<h3>ビルド</h3>
+<ul>
+    <li>CTAD の std::array が MSVC で C5246 になるのを直す (<a href="https://github.com/deskull-m/bakabakaband/pull/9397">#9397</a>)</li>
+</ul>
+
+<h3>リリース作業</h3>
+<ul>
+    <li>バージョンを 0.0.3.0 (Alpha) に更新 (<a href="https://github.com/deskull-m/bakabakaband/pull/9303">#9303</a>)</li>
+    <li>Release/0.0.4.0 (<a href="https://github.com/deskull-m/bakabakaband/pull/9440">#9440</a>)</li>
+    <li>[Hotfix] 死亡・復活後のセーブデータが読めない不具合を修正 (master 反映) by @deskull-m in <a href="https://github.com/deskull-m/bakabakaband/pull/9561">https://github.com/deskull-m/bakabakaband/pull/9561</a></li>
+</ul>
+<p>
+    <strong>Full Changelog</strong>: <a href="https://github.com/deskull-m/bakabakaband/compare/0.0.3.0...0.0.4.0">https://github.com/deskull-m/bakabakaband/compare/0.0.3.0...0.0.4.0</a>
+</p>
+
+<p>
+    <a href="https://github.com/deskull-m/bakabakaband/releases/tag/0.0.4.0" style="z-index:100;">GitHub</a>
+</p>
