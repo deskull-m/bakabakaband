@@ -4803,6 +4803,10 @@
         "ja": "腕力",
         "en": "Strength",
       },
+      "flavor_name": {
+        "ja": "金緑石の",
+        "en": "Alexandrite",
+      },
       "symbol": {
         "character": "=",
         "color": "Green",
@@ -4837,6 +4841,10 @@
       "name": {
         "ja": "器用さ",
         "en": "Dexterity",
+      },
+      "flavor_name": {
+        "ja": "アメジストの",
+        "en": "Amethyst",
       },
       "symbol": {
         "character": "=",
@@ -4873,6 +4881,10 @@
         "ja": "耐久力",
         "en": "Constitution",
       },
+      "flavor_name": {
+        "ja": "アクアマリンの",
+        "en": "Aquamarine",
+      },
       "symbol": {
         "character": "=",
         "color": "Light Blue",
@@ -4907,6 +4919,10 @@
       "name": {
         "ja": "電撃",
         "en": "Lightning",
+      },
+      "flavor_name": {
+        "ja": "めのうの",
+        "en": "Azurite",
       },
       "symbol": {
         "character": "=",
@@ -4943,6 +4959,10 @@
         "ja": "スピード",
         "en": "Speed",
       },
+      "flavor_name": {
+        "ja": "緑柱石の",
+        "en": "Beryl",
+      },
       "symbol": {
         "character": "=",
         "color": "Light Green",
@@ -4977,6 +4997,10 @@
       "name": {
         "ja": "探索",
         "en": "Searching",
+      },
+      "flavor_name": {
+        "ja": "血玉随の",
+        "en": "Bloodstone",
       },
       "symbol": {
         "character": "=",
@@ -5013,6 +5037,10 @@
         "ja": "テレポート",
         "en": "Teleportation",
       },
+      "flavor_name": {
+        "ja": "方解石の",
+        "en": "Calcite",
+      },
       "symbol": {
         "character": "=",
         "color": "White",
@@ -5047,6 +5075,10 @@
       "name": {
         "ja": "遅消化",
         "en": "Slow Digestion",
+      },
+      "flavor_name": {
+        "ja": "赤めのうの",
+        "en": "Carnelian",
       },
       "symbol": {
         "character": "=",
@@ -5083,6 +5115,10 @@
         "ja": "耐火",
         "en": "Resist Fire",
       },
+      "flavor_name": {
+        "ja": "綱玉の",
+        "en": "Corundum",
+      },
       "symbol": {
         "character": "=",
         "color": "Gray",
@@ -5117,6 +5153,10 @@
       "name": {
         "ja": "耐冷",
         "en": "Resist Cold",
+      },
+      "flavor_name": {
+        "ja": "ダイアモンドの",
+        "en": "Diamond",
       },
       "symbol": {
         "character": "=",
@@ -5153,6 +5193,10 @@
         "ja": "浮遊",
         "en": "Levitation",
       },
+      "flavor_name": {
+        "ja": "エメラルドの",
+        "en": "Emerald",
+      },
       "symbol": {
         "character": "=",
         "color": "Green",
@@ -5187,6 +5231,10 @@
       "name": {
         "ja": "耐毒",
         "en": "Poison Resistance",
+      },
+      "flavor_name": {
+        "ja": "ホタル石の",
+        "en": "Fluorite",
       },
       "symbol": {
         "character": "=",
@@ -5223,6 +5271,10 @@
         "ja": "麻痺知らず",
         "en": "Free Action",
       },
+      "flavor_name": {
+        "ja": "ガーネットの",
+        "en": "Garnet",
+      },
       "symbol": {
         "character": "=",
         "color": "Red",
@@ -5257,6 +5309,10 @@
       "name": {
         "ja": "脆弱",
         "en": "Weakness",
+      },
+      "flavor_name": {
+        "ja": "御影石の",
+        "en": "Granite",
       },
       "symbol": {
         "character": "=",
@@ -5293,6 +5349,10 @@
         "ja": "火炎",
         "en": "Flames",
       },
+      "flavor_name": {
+        "ja": "ひすいの",
+        "en": "Jade",
+      },
       "symbol": {
         "character": "=",
         "color": "Light Green",
@@ -5327,6 +5387,10 @@
       "name": {
         "ja": "酸",
         "en": "Acid",
+      },
+      "flavor_name": {
+        "ja": "ジャスパーの",
+        "en": "Jasper",
       },
       "symbol": {
         "character": "=",
@@ -5363,6 +5427,10 @@
         "ja": "氷",
         "en": "Ice",
       },
+      "flavor_name": {
+        "ja": "青瑠璃の",
+        "en": "Lapis Lazuli",
+      },
       "symbol": {
         "character": "=",
         "color": "Blue",
@@ -5397,6 +5465,10 @@
       "name": {
         "ja": "苦悩",
         "en": "Woe",
+      },
+      "flavor_name": {
+        "ja": "クジャク石の",
+        "en": "Malachite",
       },
       "symbol": {
         "character": "=",
@@ -5433,6 +5505,10 @@
         "ja": "無知",
         "en": "Stupidity",
       },
+      "flavor_name": {
+        "ja": "大理石の",
+        "en": "Marble",
+      },
       "symbol": {
         "character": "=",
         "color": "White",
@@ -5467,6 +5543,10 @@
       "name": {
         "ja": "ダメージ",
         "en": "Damage",
+      },
+      "flavor_name": {
+        "ja": "ムーンストーンの",
+        "en": "Moonstone",
       },
       "symbol": {
         "character": "=",
@@ -5503,6 +5583,10 @@
         "ja": "精度",
         "en": "Accuracy",
       },
+      "flavor_name": {
+        "ja": "縞めのうの",
+        "en": "Onyx",
+      },
       "symbol": {
         "character": "=",
         "color": "Light Red",
@@ -5537,6 +5621,10 @@
       "name": {
         "ja": "守り",
         "en": "Protection",
+      },
+      "flavor_name": {
+        "ja": "オパールの",
+        "en": "Opal",
       },
       "symbol": {
         "character": "=",
@@ -5573,6 +5661,10 @@
         "ja": "エキサイト・モンスター",
         "en": "Aggravate Monster",
       },
+      "flavor_name": {
+        "ja": "真珠の",
+        "en": "Pearl",
+      },
       "symbol": {
         "character": "=",
         "color": "White",
@@ -5607,6 +5699,10 @@
       "name": {
         "ja": "透明物体感知",
         "en": "See Invisible",
+      },
+      "flavor_name": {
+        "ja": "水晶の",
+        "en": "Quartz",
       },
       "symbol": {
         "character": "=",
@@ -5643,6 +5739,10 @@
         "ja": "腕力維持",
         "en": "Sustain Strength",
       },
+      "flavor_name": {
+        "ja": "石英岩の",
+        "en": "Quartzite",
+      },
       "symbol": {
         "character": "=",
         "color": "Light Gray",
@@ -5677,6 +5777,10 @@
       "name": {
         "ja": "知能維持",
         "en": "Sustain Intelligence",
+      },
+      "flavor_name": {
+        "ja": "ザクロ石の",
+        "en": "Rhodonite",
       },
       "symbol": {
         "character": "=",
@@ -5713,6 +5817,10 @@
         "ja": "賢さ維持",
         "en": "Sustain Wisdom",
       },
+      "flavor_name": {
+        "ja": "ルビーの",
+        "en": "Ruby",
+      },
       "symbol": {
         "character": "=",
         "color": "Red",
@@ -5747,6 +5855,10 @@
       "name": {
         "ja": "耐久力維持",
         "en": "Sustain Constitution",
+      },
+      "flavor_name": {
+        "ja": "サファイアの",
+        "en": "Sapphire",
       },
       "symbol": {
         "character": "=",
@@ -5783,6 +5895,10 @@
         "ja": "器用さ維持",
         "en": "Sustain Dexterity",
       },
+      "flavor_name": {
+        "ja": "虎目石の",
+        "en": "Tiger Eye",
+      },
       "symbol": {
         "character": "=",
         "color": "Yellow",
@@ -5817,6 +5933,10 @@
       "name": {
         "ja": "魅力維持",
         "en": "Sustain Charisma",
+      },
+      "flavor_name": {
+        "ja": "トパーズの",
+        "en": "Topaz",
       },
       "symbol": {
         "character": "=",
@@ -5853,6 +5973,10 @@
         "ja": "殺戮",
         "en": "Slaying",
       },
+      "flavor_name": {
+        "ja": "トルコ石の",
+        "en": "Turquoise",
+      },
       "symbol": {
         "character": "=",
         "color": "Light Blue",
@@ -5887,6 +6011,10 @@
       "name": {
         "ja": "知性",
         "en": "Brilliance",
+      },
+      "flavor_name": {
+        "ja": "琥珀の",
+        "en": "Amber",
       },
       "symbol": {
         "character": "\"",
@@ -5923,6 +6051,10 @@
         "ja": "魅力",
         "en": "Charisma",
       },
+      "flavor_name": {
+        "ja": "流木の",
+        "en": "Driftwood",
+      },
       "symbol": {
         "character": "\"",
         "color": "Light Brown",
@@ -5957,6 +6089,10 @@
       "name": {
         "ja": "探索",
         "en": "Searching",
+      },
+      "flavor_name": {
+        "ja": "サンゴの",
+        "en": "Coral",
       },
       "symbol": {
         "character": "\"",
@@ -5993,6 +6129,10 @@
         "ja": "テレポート",
         "en": "Teleportation",
       },
+      "flavor_name": {
+        "ja": "めのうの",
+        "en": "Agate",
+      },
       "symbol": {
         "character": "\"",
         "color": "Light Gray",
@@ -6027,6 +6167,10 @@
       "name": {
         "ja": "遅消化",
         "en": "Slow Digestion",
+      },
+      "flavor_name": {
+        "ja": "象牙の",
+        "en": "Ivory",
       },
       "symbol": {
         "character": "\"",
@@ -6063,6 +6207,10 @@
         "ja": "耐酸",
         "en": "Resist Acid",
       },
+      "flavor_name": {
+        "ja": "黒曜石の",
+        "en": "Obsidian",
+      },
       "symbol": {
         "character": "\"",
         "color": "Dark Gray",
@@ -6097,6 +6245,10 @@
       "name": {
         "ja": "装飾",
         "en": "Adornment",
+      },
+      "flavor_name": {
+        "ja": "骨の",
+        "en": "Bone",
       },
       "symbol": {
         "character": "\"",
@@ -6169,6 +6321,10 @@
         "ja": "賢者",
         "en": "the Magi",
       },
+      "flavor_name": {
+        "ja": "真鍮の",
+        "en": "Brass",
+      },
       "symbol": {
         "character": "\"",
         "color": "Light Brown",
@@ -6212,6 +6368,10 @@
       "name": {
         "ja": "破壊",
         "en": "Destruction",
+      },
+      "flavor_name": {
+        "ja": "青銅の",
+        "en": "Bronze",
       },
       "symbol": {
         "character": "\"",
@@ -6263,6 +6423,10 @@
         "ja": "武器命中率上昇",
         "en": "Enchant Weapon To-Hit",
       },
+      "flavor_name": {
+        "ja": "尽惨 吸 楚起",
+        "en": "mipay sun",
+      },
       "symbol": {
         "character": "?",
         "color": "White",
@@ -6297,6 +6461,10 @@
       "name": {
         "ja": "武器ダメージ増加",
         "en": "Enchant Weapon To-Dam",
+      },
+      "flavor_name": {
+        "ja": "幻横 尽道 万変",
+        "en": "batuni blaame",
       },
       "symbol": {
         "character": "?",
@@ -6333,6 +6501,10 @@
         "ja": "防具強化",
         "en": "Enchant Armor",
       },
+      "flavor_name": {
+        "ja": "風起 併蛇 用",
+        "en": "rolsan triple",
+      },
       "symbol": {
         "character": "?",
         "color": "White",
@@ -6367,6 +6539,10 @@
       "name": {
         "ja": "鑑定",
         "en": "Identify",
+      },
+      "flavor_name": {
+        "ja": "武一 識断 覇澹",
+        "en": "temeep aks el",
       },
       "symbol": {
         "character": "?",
@@ -6403,6 +6579,10 @@
         "ja": "*鑑定*",
         "en": "*Identify*",
       },
+      "flavor_name": {
+        "ja": "刀 鳴 故幻",
+        "en": "triapp trolpet",
+      },
       "symbol": {
         "character": "?",
         "color": "White",
@@ -6437,6 +6617,10 @@
       "name": {
         "ja": "噂",
         "en": "Rumour",
+      },
+      "flavor_name": {
+        "ja": "胆 肉 用竜",
+        "en": "an gan nagblaa",
       },
       "symbol": {
         "character": "?",
@@ -6473,6 +6657,10 @@
         "ja": "ログルス",
         "en": "Logrus",
       },
+      "flavor_name": {
+        "ja": "試 空陽 尽化",
+        "en": "comp turs",
+      },
       "symbol": {
         "character": "?",
         "color": "White",
@@ -6507,6 +6695,10 @@
       "name": {
         "ja": "解呪",
         "en": "Remove Curse",
+      },
+      "flavor_name": {
+        "ja": "扈 闇歌 身化",
+        "en": "byti sne",
       },
       "symbol": {
         "character": "?",
@@ -6543,6 +6735,10 @@
         "ja": "光",
         "en": "Light",
       },
+      "flavor_name": {
+        "ja": "九 飛腑 魍面",
+        "en": "misat dernin",
+      },
       "symbol": {
         "character": "?",
         "color": "White",
@@ -6577,6 +6773,10 @@
       "name": {
         "ja": "炎",
         "en": "Fire",
+      },
+      "flavor_name": {
+        "ja": "死没 完後 両",
+        "en": "onip batsat",
       },
       "symbol": {
         "character": "?",
@@ -6613,6 +6813,10 @@
         "ja": "氷",
         "en": "Ice",
       },
+      "flavor_name": {
+        "ja": "転 制 縫尽",
+        "en": "shu urfor",
+      },
       "symbol": {
         "character": "?",
         "color": "White",
@@ -6647,6 +6851,10 @@
       "name": {
         "ja": "サモン・モンスター",
         "en": "Summon Monster",
+      },
+      "flavor_name": {
+        "ja": "起武 痍 陽翔",
+        "en": "binvom cosmung",
       },
       "symbol": {
         "character": "?",
@@ -6683,6 +6891,10 @@
         "ja": "ショート・テレポート",
         "en": "Phase Door",
       },
+      "flavor_name": {
+        "ja": "幻収 縫 落牙",
+        "en": "ankh sanfu bit",
+      },
       "symbol": {
         "character": "?",
         "color": "White",
@@ -6717,6 +6929,10 @@
       "name": {
         "ja": "テレポート",
         "en": "Teleportation",
+      },
+      "flavor_name": {
+        "ja": "大 尾歌 胆津",
+        "en": "arzemi zunag",
       },
       "symbol": {
         "character": "?",
@@ -6753,6 +6969,10 @@
         "ja": "テレポート・レベル",
         "en": "Teleport Level",
       },
+      "flavor_name": {
+        "ja": "定故 五温 化鳴",
+        "en": "bie xuxuval",
+      },
       "symbol": {
         "character": "?",
         "color": "White",
@@ -6787,6 +7007,10 @@
       "name": {
         "ja": "パニック・モンスター",
         "en": "Monster Confusion",
+      },
+      "flavor_name": {
+        "ja": "軽 倒 絶疾 夏",
+        "en": "blaata arze",
       },
       "symbol": {
         "character": "?",
@@ -6823,6 +7047,10 @@
         "ja": "魔法の地図",
         "en": "Magic Mapping",
       },
+      "flavor_name": {
+        "ja": "陰両 腑 神 万",
+        "en": "rea fri elip",
+      },
       "symbol": {
         "character": "?",
         "color": "White",
@@ -6857,6 +7085,10 @@
       "name": {
         "ja": "守りのルーン",
         "en": "Rune of Protection",
+      },
+      "flavor_name": {
+        "ja": "実 新牙 邪忍",
+        "en": "sef unag famur",
       },
       "symbol": {
         "character": "?",
@@ -6893,6 +7125,10 @@
         "ja": "*解呪*",
         "en": "*Remove Curse*",
       },
+      "flavor_name": {
+        "ja": "食地 臓臓 扈知",
+        "en": "bluju wex blu",
+      },
       "symbol": {
         "character": "?",
         "color": "White",
@@ -6927,6 +7163,10 @@
       "name": {
         "ja": "財宝感知",
         "en": "Treasure Detection",
+      },
+      "flavor_name": {
+        "ja": "起転 試覇 柳",
+        "en": "ner fidtri",
       },
       "symbol": {
         "character": "?",
@@ -6963,6 +7203,10 @@
         "ja": "アイテム感知",
         "en": "Object Detection",
       },
+      "flavor_name": {
+        "ja": "覇十 横能 国純",
+        "en": "for mic rol",
+      },
       "symbol": {
         "character": "?",
         "color": "White",
@@ -6997,6 +7241,10 @@
       "name": {
         "ja": "トラップ感知",
         "en": "Trap Detection",
+      },
+      "flavor_name": {
+        "ja": "魍四 後両 欠縦",
+        "en": "sri nelgun",
       },
       "symbol": {
         "character": "?",
@@ -7104,6 +7352,10 @@
         "ja": "ドア/階段感知",
         "en": "Door/Stair Location",
       },
+      "flavor_name": {
+        "ja": "七 乱能 興飛",
+        "en": "sehsat ulkab",
+      },
       "symbol": {
         "character": "?",
         "color": "White",
@@ -7138,6 +7390,10 @@
       "name": {
         "ja": "獲得",
         "en": "Acquirement",
+      },
+      "flavor_name": {
+        "ja": "胆天 嘗面 刀横",
+        "en": "klinej ere",
       },
       "symbol": {
         "character": "?",
@@ -7174,6 +7430,10 @@
         "ja": "*獲得*",
         "en": "*Acquirement*",
       },
+      "flavor_name": {
+        "ja": "入 痍魑 純闇",
+        "en": "snetrol uni",
+      },
       "symbol": {
         "character": "?",
         "color": "White",
@@ -7208,6 +7468,10 @@
       "name": {
         "ja": "周辺抹殺",
         "en": "Mass Genocide",
+      },
+      "flavor_name": {
+        "ja": "衣変 試死 魑",
+        "en": "trolsee mex",
       },
       "symbol": {
         "character": "?",
@@ -7244,6 +7508,10 @@
         "ja": "透明物体感知",
         "en": "Detect Invisible",
       },
+      "flavor_name": {
+        "ja": "無 日翔 惨魍",
+        "en": "stafoo lechi",
+      },
       "symbol": {
         "character": "?",
         "color": "White",
@@ -7278,6 +7546,10 @@
       "name": {
         "ja": "エキサイト・モンスター",
         "en": "Aggravate Monster",
+      },
+      "flavor_name": {
+        "ja": "五惨 竜天 実森",
+        "en": "itemar habyt",
       },
       "symbol": {
         "character": "?",
@@ -7314,6 +7586,10 @@
         "ja": "トラップ創造",
         "en": "Trap Creation",
       },
+      "flavor_name": {
+        "ja": "文味 倒魑 扈",
+        "en": "wahx our gre",
+      },
       "symbol": {
         "character": "?",
         "color": "White",
@@ -7348,6 +7624,10 @@
       "name": {
         "ja": "トラップ/ドア破壊",
         "en": "Trap/Door Destruction",
+      },
+      "flavor_name": {
+        "ja": "収生 一 乱",
+        "en": "erk bieklis",
       },
       "symbol": {
         "character": "?",
@@ -7384,6 +7664,10 @@
         "ja": "アーティファクト生成",
         "en": "Artifact Creation",
       },
+      "flavor_name": {
+        "ja": "化九 印制 行八",
+        "en": "engsno argsan",
+      },
       "symbol": {
         "character": "?",
         "color": "White",
@@ -7418,6 +7702,10 @@
       "name": {
         "ja": "魔力充填",
         "en": "Recharging",
+      },
+      "flavor_name": {
+        "ja": "乱完 根夏 扈鬼",
+        "en": "klis glenash",
       },
       "symbol": {
         "character": "?",
@@ -7454,6 +7742,10 @@
         "ja": "抹殺",
         "en": "Genocide",
       },
+      "flavor_name": {
+        "ja": "頭 一回 聞 確",
+        "en": "ashval paylech",
+      },
       "symbol": {
         "character": "?",
         "color": "White",
@@ -7488,6 +7780,10 @@
       "name": {
         "ja": "暗闇",
         "en": "Darkness",
+      },
+      "flavor_name": {
+        "ja": "骨動 文攫 羅尾",
+        "en": "fapay doea",
       },
       "symbol": {
         "character": "?",
@@ -7524,6 +7820,10 @@
         "ja": "対邪悪結界",
         "en": "Protection from Evil",
       },
+      "flavor_name": {
+        "ja": "頭森 地跳 真骨",
+        "en": "sefeng danod",
+      },
       "symbol": {
         "character": "?",
         "color": "White",
@@ -7558,6 +7858,10 @@
       "name": {
         "ja": "空腹充足",
         "en": "Satisfy Hunger",
+      },
+      "flavor_name": {
+        "ja": "代風 軽地 感故",
+        "en": "kli ing tadalf",
       },
       "symbol": {
         "character": "?",
@@ -7594,6 +7898,10 @@
         "ja": "アンデッド退散",
         "en": "Dispel Undead",
       },
+      "flavor_name": {
+        "ja": "聞 地 退色",
+        "en": "wah snofoo",
+      },
       "symbol": {
         "character": "?",
         "color": "White",
@@ -7628,6 +7936,10 @@
       "name": {
         "ja": "*武器強化*",
         "en": "*Enchant Weapon*",
+      },
+      "flavor_name": {
+        "ja": "武没 完毒 八回",
+        "en": "vlytox",
       },
       "symbol": {
         "character": "?",
@@ -7664,6 +7976,10 @@
         "ja": "武器呪縛",
         "en": "Curse Weapon",
       },
+      "flavor_name": {
+        "ja": "知津 羅色 垢",
+        "en": "prokaks wahish",
+      },
       "symbol": {
         "character": "?",
         "color": "White",
@@ -7698,6 +8014,10 @@
       "name": {
         "ja": "*防具強化*",
         "en": "*Enchant Armor*",
+      },
+      "flavor_name": {
+        "ja": "出惨 体 未合",
+        "en": "klimon bieder",
       },
       "symbol": {
         "character": "?",
@@ -7734,6 +8054,10 @@
         "ja": "防具呪縛",
         "en": "Curse Armor",
       },
+      "flavor_name": {
+        "ja": "牙感 倒 胆",
+        "en": "alacre re org",
+      },
       "symbol": {
         "character": "?",
         "color": "White",
@@ -7768,6 +8092,10 @@
       "name": {
         "ja": "サモン・アンデッド",
         "en": "Summon Undead",
+      },
+      "flavor_name": {
+        "ja": "毒全 翔完 進事",
+        "en": "umgar danri",
       },
       "symbol": {
         "character": "?",
@@ -7804,6 +8132,10 @@
         "ja": "天恵",
         "en": "Blessing",
       },
+      "flavor_name": {
+        "ja": "断縦 純 絶根",
+        "en": "ooder dokrog",
+      },
       "symbol": {
         "character": "?",
         "color": "White",
@@ -7838,6 +8170,10 @@
       "name": {
         "ja": "聖唱歌",
         "en": "Holy Chant",
+      },
+      "flavor_name": {
+        "ja": "火回 絶胆 柳",
+        "en": "nihum khomar",
       },
       "symbol": {
         "character": "?",
@@ -7874,6 +8210,10 @@
         "ja": "聖祈言",
         "en": "Holy Prayer",
       },
+      "flavor_name": {
+        "ja": "刀 生動 尾毒",
+        "en": "wexab jahnag",
+      },
       "symbol": {
         "character": "?",
         "color": "White",
@@ -7908,6 +8248,10 @@
       "name": {
         "ja": "帰還の詔",
         "en": "Word of Recall",
+      },
+      "flavor_name": {
+        "ja": "全 津乱 起起",
+        "en": "re ab evssna",
       },
       "symbol": {
         "character": "?",
@@ -7944,6 +8288,10 @@
         "ja": "*破壊*",
         "en": "*Destruction*",
       },
+      "flavor_name": {
+        "ja": "魎故 刀 命 直",
+        "en": "denmung ishbul",
+      },
       "symbol": {
         "character": "?",
         "color": "White",
@@ -7978,6 +8326,10 @@
       "name": {
         "ja": "スライムモルドジュース",
         "en": "Slime Mold Juice",
+      },
+      "flavor_name": {
+        "ja": "よどんだ緑の",
+        "en": "Icky Green",
       },
       "symbol": {
         "character": "!",
@@ -8014,6 +8366,10 @@
         "ja": "リンゴジュース",
         "en": "Apple Juice",
       },
+      "flavor_name": {
+        "ja": "薄茶色の",
+        "en": "Light Brown",
+      },
       "symbol": {
         "character": "!",
         "color": "Light Brown",
@@ -8048,6 +8404,10 @@
       "name": {
         "ja": "水",
         "en": "Water",
+      },
+      "flavor_name": {
+        "ja": "透明な",
+        "en": "Clear",
       },
       "symbol": {
         "character": "!",
@@ -8084,6 +8444,10 @@
         "ja": "腕力",
         "en": "Strength",
       },
+      "flavor_name": {
+        "ja": "紺碧の",
+        "en": "Azure",
+      },
       "symbol": {
         "character": "!",
         "color": "Light Blue",
@@ -8118,6 +8482,10 @@
       "name": {
         "ja": "脆弱",
         "en": "Weakness",
+      },
+      "flavor_name": {
+        "ja": "青い",
+        "en": "Blue",
       },
       "symbol": {
         "character": "!",
@@ -8154,6 +8522,10 @@
         "ja": "腕力復活",
         "en": "Restore Strength",
       },
+      "flavor_name": {
+        "ja": "青斑の",
+        "en": "Blue Speckled",
+      },
       "symbol": {
         "character": "!",
         "color": "Blue",
@@ -8188,6 +8560,10 @@
       "name": {
         "ja": "知能",
         "en": "Intelligence",
+      },
+      "flavor_name": {
+        "ja": "黒い",
+        "en": "Black",
       },
       "symbol": {
         "character": "!",
@@ -8224,6 +8600,10 @@
         "ja": "無知",
         "en": "Stupidity",
       },
+      "flavor_name": {
+        "ja": "茶色の",
+        "en": "Brown",
+      },
       "symbol": {
         "character": "!",
         "color": "Brown",
@@ -8258,6 +8638,10 @@
       "name": {
         "ja": "知能復活",
         "en": "Restore Intelligence",
+      },
+      "flavor_name": {
+        "ja": "茶斑の",
+        "en": "Brown Speckled",
       },
       "symbol": {
         "character": "!",
@@ -8294,6 +8678,10 @@
         "ja": "賢さ",
         "en": "Wisdom",
       },
+      "flavor_name": {
+        "ja": "泡だった",
+        "en": "Bubbling",
+      },
       "symbol": {
         "character": "!",
         "color": "Light Gray",
@@ -8328,6 +8716,10 @@
       "name": {
         "ja": "愚鈍",
         "en": "Naivety",
+      },
+      "flavor_name": {
+        "ja": "薄黄緑色の",
+        "en": "Chartreuse",
       },
       "symbol": {
         "character": "!",
@@ -8364,6 +8756,10 @@
         "ja": "賢さ復活",
         "en": "Restore Wisdom",
       },
+      "flavor_name": {
+        "ja": "濁った",
+        "en": "Cloudy",
+      },
       "symbol": {
         "character": "!",
         "color": "White",
@@ -8398,6 +8794,10 @@
       "name": {
         "ja": "魅力",
         "en": "Charisma",
+      },
+      "flavor_name": {
+        "ja": "銅斑の",
+        "en": "Copper Speckled",
       },
       "symbol": {
         "character": "!",
@@ -8434,6 +8834,10 @@
         "ja": "醜悪",
         "en": "Ugliness",
       },
+      "flavor_name": {
+        "ja": "紅色の",
+        "en": "Crimson",
+      },
       "symbol": {
         "character": "!",
         "color": "Red",
@@ -8468,6 +8872,10 @@
       "name": {
         "ja": "魅力復活",
         "en": "Restore Charisma",
+      },
+      "flavor_name": {
+        "ja": "シアン色の",
+        "en": "Cyan",
       },
       "symbol": {
         "character": "!",
@@ -8504,6 +8912,10 @@
         "ja": "癒し",
         "en": "Curing",
       },
+      "flavor_name": {
+        "ja": "群青色の",
+        "en": "Dark Blue",
+      },
       "symbol": {
         "character": "!",
         "color": "Blue",
@@ -8538,6 +8950,10 @@
       "name": {
         "ja": "無敵",
         "en": "Invulnerability",
+      },
+      "flavor_name": {
+        "ja": "深い緑の",
+        "en": "Dark Green",
       },
       "symbol": {
         "character": "!",
@@ -8574,6 +8990,10 @@
         "ja": "新生",
         "en": "New Life",
       },
+      "flavor_name": {
+        "ja": "深い赤色の",
+        "en": "Dark Red",
+      },
       "symbol": {
         "character": "!",
         "color": "Red",
@@ -8608,6 +9028,10 @@
       "name": {
         "ja": "重傷の治癒",
         "en": "Cure Serious Wounds",
+      },
+      "flavor_name": {
+        "ja": "金斑の",
+        "en": "Gold Speckled",
       },
       "symbol": {
         "character": "!",
@@ -8644,6 +9068,10 @@
         "ja": "致命傷の治癒",
         "en": "Cure Critical Wounds",
       },
+      "flavor_name": {
+        "ja": "灰色の",
+        "en": "Gray",
+      },
       "symbol": {
         "character": "!",
         "color": "Gray",
@@ -8678,6 +9106,10 @@
       "name": {
         "ja": "体力回復",
         "en": "Healing",
+      },
+      "flavor_name": {
+        "ja": "灰斑の",
+        "en": "Gray Speckled",
       },
       "symbol": {
         "character": "!",
@@ -8714,6 +9146,10 @@
         "ja": "耐久力",
         "en": "Constitution",
       },
+      "flavor_name": {
+        "ja": "緑色の",
+        "en": "Green",
+      },
       "symbol": {
         "character": "!",
         "color": "Green",
@@ -8748,6 +9184,10 @@
       "name": {
         "ja": "経験",
         "en": "Experience",
+      },
+      "flavor_name": {
+        "ja": "緑斑の",
+        "en": "Green Speckled",
       },
       "symbol": {
         "character": "!",
@@ -8784,6 +9224,10 @@
         "ja": "眠り",
         "en": "Sleep",
       },
+      "flavor_name": {
+        "ja": "ぼやけた色の",
+        "en": "Hazy",
+      },
       "symbol": {
         "character": "!",
         "color": "Light Gray",
@@ -8818,6 +9262,10 @@
       "name": {
         "ja": "盲目",
         "en": "Blindness",
+      },
+      "flavor_name": {
+        "ja": "藍色の",
+        "en": "Indigo",
       },
       "symbol": {
         "character": "!",
@@ -8854,6 +9302,10 @@
         "ja": "酔っ払い",
         "en": "Booze",
       },
+      "flavor_name": {
+        "ja": "薄い青色の",
+        "en": "Light Blue",
+      },
       "symbol": {
         "character": "!",
         "color": "Light Blue",
@@ -8888,6 +9340,10 @@
       "name": {
         "ja": "毒",
         "en": "Poison",
+      },
+      "flavor_name": {
+        "ja": "薄い緑色の",
+        "en": "Light Green",
       },
       "symbol": {
         "character": "!",
@@ -8924,6 +9380,10 @@
         "ja": "スピード",
         "en": "Speed",
       },
+      "flavor_name": {
+        "ja": "マゼンタ色の",
+        "en": "Magenta",
+      },
       "symbol": {
         "character": "!",
         "color": "Red",
@@ -8958,6 +9418,10 @@
       "name": {
         "ja": "のろま",
         "en": "Slowness",
+      },
+      "flavor_name": {
+        "ja": "青く輝く",
+        "en": "Metallic Blue",
       },
       "symbol": {
         "character": "!",
@@ -8994,6 +9458,10 @@
         "ja": "器用さ",
         "en": "Dexterity",
       },
+      "flavor_name": {
+        "ja": "赤く輝く",
+        "en": "Metallic Red",
+      },
       "symbol": {
         "character": "!",
         "color": "Red",
@@ -9028,6 +9496,10 @@
       "name": {
         "ja": "器用さ復活",
         "en": "Restore Dexterity",
+      },
+      "flavor_name": {
+        "ja": "緑に輝く",
+        "en": "Metallic Green",
       },
       "symbol": {
         "character": "!",
@@ -9064,6 +9536,10 @@
         "ja": "耐久力復活",
         "en": "Restore Constitution",
       },
+      "flavor_name": {
+        "ja": "紫に輝く",
+        "en": "Metallic Purple",
+      },
       "symbol": {
         "character": "!",
         "color": "Violet",
@@ -9098,6 +9574,10 @@
       "name": {
         "ja": "記憶喪失",
         "en": "Lose Memories",
+      },
+      "flavor_name": {
+        "ja": "オレンジ色の",
+        "en": "Orange",
       },
       "symbol": {
         "character": "!",
@@ -9134,6 +9614,10 @@
         "ja": "塩水",
         "en": "Salt Water",
       },
+      "flavor_name": {
+        "ja": "オレンジ斑の",
+        "en": "Orange Speckled",
+      },
       "symbol": {
         "character": "!",
         "color": "Orange",
@@ -9168,6 +9652,10 @@
       "name": {
         "ja": "啓蒙",
         "en": "Enlightenment",
+      },
+      "flavor_name": {
+        "ja": "ピンク色の",
+        "en": "Pink",
       },
       "symbol": {
         "character": "!",
@@ -9204,6 +9692,10 @@
         "ja": "ヒーロー",
         "en": "Heroism",
       },
+      "flavor_name": {
+        "ja": "ピンク斑の",
+        "en": "Pink Speckled",
+      },
       "symbol": {
         "character": "!",
         "color": "Light Red",
@@ -9238,6 +9730,10 @@
       "name": {
         "ja": "狂戦士化",
         "en": "Berserk Strength",
+      },
+      "flavor_name": {
+        "ja": "黒褐色の",
+        "en": "Puce",
       },
       "symbol": {
         "character": "!",
@@ -9274,6 +9770,10 @@
         "ja": "恐いもの知らず",
         "en": "Boldness",
       },
+      "flavor_name": {
+        "ja": "紫色の",
+        "en": "Purple",
+      },
       "symbol": {
         "character": "!",
         "color": "Violet",
@@ -9308,6 +9808,10 @@
       "name": {
         "ja": "経験値復活",
         "en": "Restore Life Levels",
+      },
+      "flavor_name": {
+        "ja": "赤い",
+        "en": "Red",
       },
       "symbol": {
         "character": "!",
@@ -9344,6 +9848,10 @@
         "ja": "耐火",
         "en": "Resist Heat",
       },
+      "flavor_name": {
+        "ja": "赤斑の",
+        "en": "Red Speckled",
+      },
       "symbol": {
         "character": "!",
         "color": "Red",
@@ -9378,6 +9886,10 @@
       "name": {
         "ja": "耐冷",
         "en": "Resist Cold",
+      },
+      "flavor_name": {
+        "ja": "銀斑の",
+        "en": "Silver Speckled",
       },
       "symbol": {
         "character": "!",
@@ -9414,6 +9926,10 @@
         "ja": "透明物体感知",
         "en": "Detect Invisible",
       },
+      "flavor_name": {
+        "ja": "煙った",
+        "en": "Smoky",
+      },
       "symbol": {
         "character": "!",
         "color": "Dark Gray",
@@ -9448,6 +9964,10 @@
       "name": {
         "ja": "減毒",
         "en": "Slow Poison",
+      },
+      "flavor_name": {
+        "ja": "橙色の",
+        "en": "Tangerine",
       },
       "symbol": {
         "character": "!",
@@ -9484,6 +10004,10 @@
         "ja": "解毒",
         "en": "Neutralize Poison",
       },
+      "flavor_name": {
+        "ja": "スミレ色の",
+        "en": "Violet",
+      },
       "symbol": {
         "character": "!",
         "color": "Violet",
@@ -9518,6 +10042,10 @@
       "name": {
         "ja": "魔力復活",
         "en": "Restore Mana",
+      },
+      "flavor_name": {
+        "ja": "朱色の",
+        "en": "Vermilion",
       },
       "symbol": {
         "character": "!",
@@ -9554,6 +10082,10 @@
         "ja": "赤外線視力",
         "en": "Infra-vision",
       },
+      "flavor_name": {
+        "ja": "白い",
+        "en": "White",
+      },
       "symbol": {
         "character": "!",
         "color": "White",
@@ -9588,6 +10120,10 @@
       "name": {
         "ja": "耐性",
         "en": "Resistance",
+      },
+      "flavor_name": {
+        "ja": "黄色い",
+        "en": "Yellow",
       },
       "symbol": {
         "character": "!",
@@ -9624,6 +10160,10 @@
         "ja": "光",
         "en": "Light",
       },
+      "flavor_name": {
+        "ja": "アルミの",
+        "en": "Aluminum",
+      },
       "symbol": {
         "character": "-",
         "color": "Light Blue",
@@ -9658,6 +10198,10 @@
       "name": {
         "ja": "懐柔",
         "en": "Tame Monster",
+      },
+      "flavor_name": {
+        "ja": "鋳鉄の",
+        "en": "Cast Iron",
       },
       "symbol": {
         "character": "-",
@@ -9694,6 +10238,10 @@
         "ja": "アイス・ボルト",
         "en": "Frost Bolts",
       },
+      "flavor_name": {
+        "ja": "クロムの",
+        "en": "Chromium",
+      },
       "symbol": {
         "character": "-",
         "color": "White",
@@ -9728,6 +10276,10 @@
       "name": {
         "ja": "ファイア・ボルト",
         "en": "Fire Bolts",
+      },
+      "flavor_name": {
+        "ja": "銅の",
+        "en": "Copper",
       },
       "symbol": {
         "character": "-",
@@ -9764,6 +10316,10 @@
         "ja": "岩石溶解",
         "en": "Stone to Mud",
       },
+      "flavor_name": {
+        "ja": "金の",
+        "en": "Gold",
+      },
       "symbol": {
         "character": "-",
         "color": "Yellow",
@@ -9798,6 +10354,10 @@
       "name": {
         "ja": "チェンジ・モンスター",
         "en": "Polymorph",
+      },
+      "flavor_name": {
+        "ja": "鉄の",
+        "en": "Iron",
       },
       "symbol": {
         "character": "-",
@@ -9834,6 +10394,10 @@
         "ja": "回復モンスター",
         "en": "Heal Monster",
       },
+      "flavor_name": {
+        "ja": "マグネシウムの",
+        "en": "Magnesium",
+      },
       "symbol": {
         "character": "-",
         "color": "Light Gray",
@@ -9868,6 +10432,10 @@
       "name": {
         "ja": "スピード・モンスター",
         "en": "Haste Monster",
+      },
+      "flavor_name": {
+        "ja": "モリブデンの",
+        "en": "Molybdenum",
       },
       "symbol": {
         "character": "-",
@@ -9904,6 +10472,10 @@
         "ja": "スロウ・モンスター",
         "en": "Slow Monster",
       },
+      "flavor_name": {
+        "ja": "ニッケルの",
+        "en": "Nickel",
+      },
       "symbol": {
         "character": "-",
         "color": "Light Brown",
@@ -9938,6 +10510,10 @@
       "name": {
         "ja": "パニック・モンスター",
         "en": "Confuse Monster",
+      },
+      "flavor_name": {
+        "ja": "錆びた",
+        "en": "Rusty",
       },
       "symbol": {
         "character": "-",
@@ -9974,6 +10550,10 @@
         "ja": "スリープ・モンスター",
         "en": "Sleep Monster",
       },
+      "flavor_name": {
+        "ja": "銀の",
+        "en": "Silver",
+      },
       "symbol": {
         "character": "-",
         "color": "Light Gray",
@@ -10008,6 +10588,10 @@
       "name": {
         "ja": "衰弱",
         "en": "Hypodynamia",
+      },
+      "flavor_name": {
+        "ja": "鋼鉄の",
+        "en": "Steel",
       },
       "symbol": {
         "character": "-",
@@ -10044,6 +10628,10 @@
         "ja": "トラップ/ドア破壊",
         "en": "Trap/Door Destruction",
       },
+      "flavor_name": {
+        "ja": "ブリキの",
+        "en": "Tin",
+      },
       "symbol": {
         "character": "-",
         "color": "Light Gray",
@@ -10078,6 +10666,10 @@
       "name": {
         "ja": "マジック・ミサイル",
         "en": "Magic Missile",
+      },
+      "flavor_name": {
+        "ja": "チタンの",
+        "en": "Titanium",
       },
       "symbol": {
         "character": "-",
@@ -10114,6 +10706,10 @@
         "ja": "クローン・モンスター",
         "en": "Clone Monster",
       },
+      "flavor_name": {
+        "ja": "タングステンの",
+        "en": "Tungsten",
+      },
       "symbol": {
         "character": "-",
         "color": "White",
@@ -10148,6 +10744,10 @@
       "name": {
         "ja": "恐慌モンスター",
         "en": "Scare Monster",
+      },
+      "flavor_name": {
+        "ja": "ジルコンの",
+        "en": "Zirconium",
       },
       "symbol": {
         "character": "-",
@@ -10184,6 +10784,10 @@
         "ja": "テレポート・アウェイ",
         "en": "Teleport Other",
       },
+      "flavor_name": {
+        "ja": "亜鉛の",
+        "en": "Zinc",
+      },
       "symbol": {
         "character": "-",
         "color": "Light Gray",
@@ -10218,6 +10822,10 @@
       "name": {
         "ja": "トラップ解除",
         "en": "Disarming",
+      },
+      "flavor_name": {
+        "ja": "銅メッキの",
+        "en": "Copper-Plated",
       },
       "symbol": {
         "character": "-",
@@ -10254,6 +10862,10 @@
         "ja": "サンダー・ボール",
         "en": "Lightning Balls",
       },
+      "flavor_name": {
+        "ja": "金メッキの",
+        "en": "Gold-Plated",
+      },
       "symbol": {
         "character": "-",
         "color": "Yellow",
@@ -10288,6 +10900,10 @@
       "name": {
         "ja": "アイス・ボール",
         "en": "Cold Balls",
+      },
+      "flavor_name": {
+        "ja": "銀メッキの",
+        "en": "Silver-Plated",
       },
       "symbol": {
         "character": "-",
@@ -10324,6 +10940,10 @@
         "ja": "ファイア・ボール",
         "en": "Fire Balls",
       },
+      "flavor_name": {
+        "ja": "スズメッキの",
+        "en": "Tin-Plated",
+      },
       "symbol": {
         "character": "-",
         "color": "Light Gray",
@@ -10358,6 +10978,10 @@
       "name": {
         "ja": "悪臭雲",
         "en": "Stinking Cloud",
+      },
+      "flavor_name": {
+        "ja": "亜鉛メッキの",
+        "en": "Zinc-Plated",
       },
       "symbol": {
         "character": "-",
@@ -10394,6 +11018,10 @@
         "ja": "アシッド・ボール",
         "en": "Acid Balls",
       },
+      "flavor_name": {
+        "ja": "ミスリルの",
+        "en": "Mithril",
+      },
       "symbol": {
         "character": "-",
         "color": "Light Blue",
@@ -10428,6 +11056,10 @@
       "name": {
         "ja": "謎",
         "en": "Wonder",
+      },
+      "flavor_name": {
+        "ja": "青銅の",
+        "en": "Bronze",
       },
       "symbol": {
         "character": "-",
@@ -10500,6 +11132,10 @@
         "ja": "アシッド・ボルト",
         "en": "Acid Bolts",
       },
+      "flavor_name": {
+        "ja": "真鍮の",
+        "en": "Brass",
+      },
       "symbol": {
         "character": "-",
         "color": "Light Brown",
@@ -10534,6 +11170,10 @@
       "name": {
         "ja": "ドラゴンの火炎",
         "en": "Dragon's Flame",
+      },
+      "flavor_name": {
+        "ja": "プラチナの",
+        "en": "Platinum",
       },
       "symbol": {
         "character": "-",
@@ -10570,6 +11210,10 @@
         "ja": "ドラゴンの冷気",
         "en": "Dragon's Frost",
       },
+      "flavor_name": {
+        "ja": "鉛の",
+        "en": "Lead",
+      },
       "symbol": {
         "character": "-",
         "color": "Gray",
@@ -10604,6 +11248,10 @@
       "name": {
         "ja": "ドラゴン・ブレス",
         "en": "Dragon's Breath",
+      },
+      "flavor_name": {
+        "ja": "鉛メッキの",
+        "en": "Lead-Plated",
       },
       "symbol": {
         "character": "-",
@@ -10640,6 +11288,10 @@
         "ja": "分解",
         "en": "Disintegrate",
       },
+      "flavor_name": {
+        "ja": "象牙の",
+        "en": "Ivory",
+      },
       "symbol": {
         "character": "-",
         "color": "White",
@@ -10674,6 +11326,10 @@
       "name": {
         "ja": "ロケット",
         "en": "Rockets",
+      },
+      "flavor_name": {
+        "ja": "アダマンタイトの",
+        "en": "Adamantite",
       },
       "symbol": {
         "character": "-",
@@ -10710,6 +11366,10 @@
         "ja": "トラップ感知",
         "en": "Trap Location",
       },
+      "flavor_name": {
+        "ja": "ポプラの",
+        "en": "Aspen",
+      },
       "symbol": {
         "character": "_",
         "color": "Light Brown",
@@ -10744,6 +11404,10 @@
       "name": {
         "ja": "財宝感知",
         "en": "Treasure Location",
+      },
+      "flavor_name": {
+        "ja": "バルサの",
+        "en": "Balsa",
       },
       "symbol": {
         "character": "_",
@@ -10780,6 +11444,10 @@
         "ja": "アイテム感知",
         "en": "Object Location",
       },
+      "flavor_name": {
+        "ja": "バンヤンの",
+        "en": "Banyan",
+      },
       "symbol": {
         "character": "_",
         "color": "Light Brown",
@@ -10814,6 +11482,10 @@
       "name": {
         "ja": "テレポート",
         "en": "Teleportation",
+      },
+      "flavor_name": {
+        "ja": "カバの",
+        "en": "Birch",
       },
       "symbol": {
         "character": "_",
@@ -10850,6 +11522,10 @@
         "ja": "地震",
         "en": "Earthquakes",
       },
+      "flavor_name": {
+        "ja": "西洋スギの",
+        "en": "Cedar",
+      },
       "symbol": {
         "character": "_",
         "color": "Light Brown",
@@ -10884,6 +11560,10 @@
       "name": {
         "ja": "召喚",
         "en": "Summoning",
+      },
+      "flavor_name": {
+        "ja": "檜の",
+        "en": "Cottonwood",
       },
       "symbol": {
         "character": "_",
@@ -10920,6 +11600,10 @@
         "ja": "光",
         "en": "Light",
       },
+      "flavor_name": {
+        "ja": "イトスギの",
+        "en": "Cypress",
+      },
       "symbol": {
         "character": "_",
         "color": "Light Brown",
@@ -10954,6 +11638,10 @@
       "name": {
         "ja": "*破壊*",
         "en": "*Destruction*",
+      },
+      "flavor_name": {
+        "ja": "ミズキの",
+        "en": "Dogwood",
       },
       "symbol": {
         "character": "_",
@@ -10990,6 +11678,10 @@
         "ja": "スターライト",
         "en": "Starlight",
       },
+      "flavor_name": {
+        "ja": "ニレの",
+        "en": "Elm",
+      },
       "symbol": {
         "character": "_",
         "color": "Light Brown",
@@ -11024,6 +11716,10 @@
       "name": {
         "ja": "スピード・モンスター",
         "en": "Haste Monsters",
+      },
+      "flavor_name": {
+        "ja": "ユーカリの",
+        "en": "Eucalyptus",
       },
       "symbol": {
         "character": "_",
@@ -11060,6 +11756,10 @@
         "ja": "スロウ・モンスター",
         "en": "Slow Monsters",
       },
+      "flavor_name": {
+        "ja": "ツガの",
+        "en": "Hemlock",
+      },
       "symbol": {
         "character": "_",
         "color": "Light Brown",
@@ -11094,6 +11794,10 @@
       "name": {
         "ja": "スリープ・モンスター",
         "en": "Sleep Monsters",
+      },
+      "flavor_name": {
+        "ja": "ブナの",
+        "en": "Hickory",
       },
       "symbol": {
         "character": "_",
@@ -11130,6 +11834,10 @@
         "ja": "軽傷の治癒",
         "en": "Cure Light Wounds",
       },
+      "flavor_name": {
+        "ja": "黒檀の",
+        "en": "Ironwood",
+      },
       "symbol": {
         "character": "_",
         "color": "Brown",
@@ -11164,6 +11872,10 @@
       "name": {
         "ja": "透明物体感知",
         "en": "Detect Invisible",
+      },
+      "flavor_name": {
+        "ja": "アカシアの",
+        "en": "Locust",
       },
       "symbol": {
         "character": "_",
@@ -11200,6 +11912,10 @@
         "ja": "スピード",
         "en": "Speed",
       },
+      "flavor_name": {
+        "ja": "マホガニーの",
+        "en": "Mahogany",
+      },
       "symbol": {
         "character": "_",
         "color": "Brown",
@@ -11234,6 +11950,10 @@
       "name": {
         "ja": "のろま",
         "en": "Slowness",
+      },
+      "flavor_name": {
+        "ja": "カエデの",
+        "en": "Maple",
       },
       "symbol": {
         "character": "_",
@@ -11270,6 +11990,10 @@
         "ja": "ドア/階段感知",
         "en": "Door/Stair Location",
       },
+      "flavor_name": {
+        "ja": "クワの",
+        "en": "Mulberry",
+      },
       "symbol": {
         "character": "_",
         "color": "Light Brown",
@@ -11304,6 +12028,10 @@
       "name": {
         "ja": "解呪",
         "en": "Remove Curse",
+      },
+      "flavor_name": {
+        "ja": "カシの",
+        "en": "Oak",
       },
       "symbol": {
         "character": "_",
@@ -11340,6 +12068,10 @@
         "ja": "邪悪存在感知",
         "en": "Detect Evil",
       },
+      "flavor_name": {
+        "ja": "松の",
+        "en": "Pine",
+      },
       "symbol": {
         "character": "_",
         "color": "Light Brown",
@@ -11374,6 +12106,10 @@
       "name": {
         "ja": "癒し",
         "en": "Curing",
+      },
+      "flavor_name": {
+        "ja": "杉の",
+        "en": "Redwood",
       },
       "symbol": {
         "character": "_",
@@ -11410,6 +12146,10 @@
         "ja": "邪悪存在退散",
         "en": "Dispel Evil",
       },
+      "flavor_name": {
+        "ja": "紫檀の",
+        "en": "Rosewood",
+      },
       "symbol": {
         "character": "_",
         "color": "Red",
@@ -11444,6 +12184,10 @@
       "name": {
         "ja": "調査",
         "en": "Probing",
+      },
+      "flavor_name": {
+        "ja": "エゾマツの",
+        "en": "Spruce",
       },
       "symbol": {
         "character": "_",
@@ -11480,6 +12224,10 @@
         "ja": "暗闇",
         "en": "Darkness",
       },
+      "flavor_name": {
+        "ja": "イチジクの",
+        "en": "Sycamore",
+      },
       "symbol": {
         "character": "_",
         "color": "Light Brown",
@@ -11514,6 +12262,10 @@
       "name": {
         "ja": "抹殺",
         "en": "Genocide",
+      },
+      "flavor_name": {
+        "ja": "チークの",
+        "en": "Teak",
       },
       "symbol": {
         "character": "_",
@@ -11550,6 +12302,10 @@
         "ja": "力",
         "en": "Power",
       },
+      "flavor_name": {
+        "ja": "クルミの",
+        "en": "Walnut",
+      },
       "symbol": {
         "character": "_",
         "color": "Brown",
@@ -11584,6 +12340,10 @@
       "name": {
         "ja": "賢者",
         "en": "the Magi",
+      },
+      "flavor_name": {
+        "ja": "ヤドリギの",
+        "en": "Mistletoe",
       },
       "symbol": {
         "character": "_",
@@ -11620,6 +12380,10 @@
         "ja": "鑑定",
         "en": "Perception",
       },
+      "flavor_name": {
+        "ja": "サンザシの",
+        "en": "Hawthorn",
+      },
       "symbol": {
         "character": "_",
         "color": "Light Brown",
@@ -11654,6 +12418,10 @@
       "name": {
         "ja": "聖浄",
         "en": "Holiness",
+      },
+      "flavor_name": {
+        "ja": "竹の",
+        "en": "Bamboo",
       },
       "symbol": {
         "character": "_",
@@ -11690,6 +12458,10 @@
         "ja": "周辺感知",
         "en": "Enlightenment",
       },
+      "flavor_name": {
+        "ja": "銀の",
+        "en": "Silver",
+      },
       "symbol": {
         "character": "_",
         "color": "Light Gray",
@@ -11724,6 +12496,10 @@
       "name": {
         "ja": "体力回復",
         "en": "Healing",
+      },
+      "flavor_name": {
+        "ja": "ルーンの",
+        "en": "Runed",
       },
       "symbol": {
         "character": "_",
@@ -12460,6 +13236,10 @@
         "ja": "壊滅",
         "en": "Havoc",
       },
+      "flavor_name": {
+        "ja": "アルミの",
+        "en": "Aluminum",
+      },
       "symbol": {
         "character": "-",
         "color": "Light Blue",
@@ -12494,6 +13274,10 @@
       "name": {
         "ja": "ドア/階段感知",
         "en": "Door/Stair Location",
+      },
+      "flavor_name": {
+        "ja": "鋳鉄の",
+        "en": "Cast Iron",
       },
       "symbol": {
         "character": "-",
@@ -12530,6 +13314,10 @@
         "ja": "トラップ感知",
         "en": "Trap Location",
       },
+      "flavor_name": {
+        "ja": "クロムの",
+        "en": "Chromium",
+      },
       "symbol": {
         "character": "-",
         "color": "White",
@@ -12564,6 +13352,10 @@
       "name": {
         "ja": "調査",
         "en": "Probing",
+      },
+      "flavor_name": {
+        "ja": "銅の",
+        "en": "Copper",
       },
       "symbol": {
         "character": "-",
@@ -12600,6 +13392,10 @@
         "ja": "帰還",
         "en": "Recall",
       },
+      "flavor_name": {
+        "ja": "金の",
+        "en": "Gold",
+      },
       "symbol": {
         "character": "-",
         "color": "Yellow",
@@ -12634,6 +13430,10 @@
       "name": {
         "ja": "イルミネーション",
         "en": "Illumination",
+      },
+      "flavor_name": {
+        "ja": "鉄の",
+        "en": "Iron",
       },
       "symbol": {
         "character": "-",
@@ -12670,6 +13470,10 @@
         "ja": "光",
         "en": "Light",
       },
+      "flavor_name": {
+        "ja": "マグネシウムの",
+        "en": "Magnesium",
+      },
       "symbol": {
         "character": "-",
         "color": "Light Gray",
@@ -12704,6 +13508,10 @@
       "name": {
         "ja": "サンダー・ボルト",
         "en": "Lightning Bolts",
+      },
+      "flavor_name": {
+        "ja": "モリブデンの",
+        "en": "Molybdenum",
       },
       "symbol": {
         "character": "-",
@@ -12740,6 +13548,10 @@
         "ja": "アイス・ボルト",
         "en": "Frost Bolts",
       },
+      "flavor_name": {
+        "ja": "ニッケルの",
+        "en": "Nickel",
+      },
       "symbol": {
         "character": "-",
         "color": "Light Brown",
@@ -12774,6 +13586,10 @@
       "name": {
         "ja": "ファイア・ボルト",
         "en": "Fire Bolts",
+      },
+      "flavor_name": {
+        "ja": "錆びた",
+        "en": "Rusty",
       },
       "symbol": {
         "character": "-",
@@ -12810,6 +13626,10 @@
         "ja": "チェンジ・モンスター",
         "en": "Polymorph",
       },
+      "flavor_name": {
+        "ja": "銀の",
+        "en": "Silver",
+      },
       "symbol": {
         "character": "-",
         "color": "Light Gray",
@@ -12844,6 +13664,10 @@
       "name": {
         "ja": "スロウ・モンスター",
         "en": "Slow Monster",
+      },
+      "flavor_name": {
+        "ja": "鋼鉄の",
+        "en": "Steel",
       },
       "symbol": {
         "character": "-",
@@ -12880,6 +13704,10 @@
         "ja": "スリープ・モンスター",
         "en": "Sleep Monster",
       },
+      "flavor_name": {
+        "ja": "ブリキの",
+        "en": "Tin",
+      },
       "symbol": {
         "character": "-",
         "color": "Light Gray",
@@ -12914,6 +13742,10 @@
       "name": {
         "ja": "衰弱",
         "en": "Hypodynamia",
+      },
+      "flavor_name": {
+        "ja": "チタンの",
+        "en": "Titanium",
       },
       "symbol": {
         "character": "-",
@@ -12950,6 +13782,10 @@
         "ja": "テレポート・アウェイ",
         "en": "Teleport Other",
       },
+      "flavor_name": {
+        "ja": "タングステンの",
+        "en": "Tungsten",
+      },
       "symbol": {
         "character": "-",
         "color": "White",
@@ -12984,6 +13820,10 @@
       "name": {
         "ja": "トラップ解除",
         "en": "Disarming",
+      },
+      "flavor_name": {
+        "ja": "ジルコンの",
+        "en": "Zirconium",
       },
       "symbol": {
         "character": "-",
@@ -13020,6 +13860,10 @@
         "ja": "サンダー・ボール",
         "en": "Lightning Balls",
       },
+      "flavor_name": {
+        "ja": "亜鉛の",
+        "en": "Zinc",
+      },
       "symbol": {
         "character": "-",
         "color": "Light Gray",
@@ -13054,6 +13898,10 @@
       "name": {
         "ja": "アイス・ボール",
         "en": "Cold Balls",
+      },
+      "flavor_name": {
+        "ja": "銅メッキの",
+        "en": "Copper-Plated",
       },
       "symbol": {
         "character": "-",
@@ -13090,6 +13938,10 @@
         "ja": "ファイア・ボール",
         "en": "Fire Balls",
       },
+      "flavor_name": {
+        "ja": "金メッキの",
+        "en": "Gold-Plated",
+      },
       "symbol": {
         "character": "-",
         "color": "Yellow",
@@ -13124,6 +13976,10 @@
       "name": {
         "ja": "アシッド・ボール",
         "en": "Acid Balls",
+      },
+      "flavor_name": {
+        "ja": "銀メッキの",
+        "en": "Silver-Plated",
       },
       "symbol": {
         "character": "-",
@@ -13160,6 +14016,10 @@
         "ja": "アシッド・ボルト",
         "en": "Acid Bolts",
       },
+      "flavor_name": {
+        "ja": "スズメッキの",
+        "en": "Tin-Plated",
+      },
       "symbol": {
         "character": "-",
         "color": "Light Gray",
@@ -13194,6 +14054,10 @@
       "name": {
         "ja": "周辺感知",
         "en": "Enlightenment",
+      },
+      "flavor_name": {
+        "ja": "亜鉛メッキの",
+        "en": "Zinc-Plated",
       },
       "symbol": {
         "character": "-",
@@ -13230,6 +14094,10 @@
         "ja": "鑑定",
         "en": "Perception",
       },
+      "flavor_name": {
+        "ja": "ミスリルの",
+        "en": "Mithril",
+      },
       "symbol": {
         "character": "-",
         "color": "Light Blue",
@@ -13264,6 +14132,10 @@
       "name": {
         "ja": "癒し",
         "en": "Curing",
+      },
+      "flavor_name": {
+        "ja": "青銅の",
+        "en": "Bronze",
       },
       "symbol": {
         "character": "-",
@@ -13300,6 +14172,10 @@
         "ja": "体力回復",
         "en": "Healing",
       },
+      "flavor_name": {
+        "ja": "真鍮の",
+        "en": "Brass",
+      },
       "symbol": {
         "character": "-",
         "color": "Light Brown",
@@ -13334,6 +14210,10 @@
       "name": {
         "ja": "全感知",
         "en": "Detection",
+      },
+      "flavor_name": {
+        "ja": "プラチナの",
+        "en": "Platinum",
       },
       "symbol": {
         "character": "-",
@@ -13370,6 +14250,10 @@
         "ja": "全復活",
         "en": "Restoration",
       },
+      "flavor_name": {
+        "ja": "鉛の",
+        "en": "Lead",
+      },
       "symbol": {
         "character": "-",
         "color": "Gray",
@@ -13405,6 +14289,10 @@
         "ja": "スピード",
         "en": "Speed",
       },
+      "flavor_name": {
+        "ja": "鉛メッキの",
+        "en": "Lead-Plated",
+      },
       "symbol": {
         "character": "-",
         "color": "Gray",
@@ -13439,6 +14327,10 @@
       "name": {
         "ja": "害虫駆除",
         "en": "Pesticide",
+      },
+      "flavor_name": {
+        "ja": "象牙の",
+        "en": "Ivory",
       },
       "symbol": {
         "character": "-",
@@ -14809,6 +15701,10 @@
         "ja": "死",
         "en": "Death",
       },
+      "flavor_name": {
+        "ja": "紫斑の",
+        "en": "Violet Speckled",
+      },
       "symbol": {
         "character": "!",
         "color": "Violet",
@@ -14843,6 +15739,10 @@
       "name": {
         "ja": "破滅",
         "en": "Ruination",
+      },
+      "flavor_name": {
+        "ja": "刺激臭のする",
+        "en": "Pungent",
       },
       "symbol": {
         "character": "!",
@@ -14879,6 +15779,10 @@
         "ja": "爆発",
         "en": "Detonations",
       },
+      "flavor_name": {
+        "ja": "よどんだ赤の",
+        "en": "Clotted Red",
+      },
       "symbol": {
         "character": "!",
         "color": "Red",
@@ -14913,6 +15817,10 @@
       "name": {
         "ja": "増強",
         "en": "Augmentation",
+      },
+      "flavor_name": {
+        "ja": "ドロドロの",
+        "en": "Viscous Pink",
       },
       "symbol": {
         "character": "!",
@@ -14949,6 +15857,10 @@
         "ja": "*体力回復*",
         "en": "*Healing*",
       },
+      "flavor_name": {
+        "ja": "ねばった黄色の",
+        "en": "Oily Yellow",
+      },
       "symbol": {
         "character": "!",
         "color": "Yellow",
@@ -14983,6 +15895,10 @@
       "name": {
         "ja": "生命",
         "en": "Life",
+      },
+      "flavor_name": {
+        "ja": "暗緑色の",
+        "en": "Gloopy Green",
       },
       "symbol": {
         "character": "!",
@@ -15019,6 +15935,10 @@
         "ja": "自己分析",
         "en": "Self Knowledge",
       },
+      "flavor_name": {
+        "ja": "輝く",
+        "en": "Shimmering",
+      },
       "symbol": {
         "character": "!",
         "color": "Violet",
@@ -15053,6 +15973,10 @@
       "name": {
         "ja": "*啓蒙*",
         "en": "*Enlightenment*",
+      },
+      "flavor_name": {
+        "ja": "黄斑の",
+        "en": "Yellow Speckled",
       },
       "symbol": {
         "character": "!",
@@ -15159,6 +16083,10 @@
         "ja": "恐れ知らず",
         "en": "Fear Resistance",
       },
+      "flavor_name": {
+        "ja": "ジルコンの",
+        "en": "Zircon",
+      },
       "symbol": {
         "character": "=",
         "color": "Light Brown",
@@ -15193,6 +16121,10 @@
       "name": {
         "ja": "耐光耐暗",
         "en": "Light and Darkness Resistance",
+      },
+      "flavor_name": {
+        "ja": "プラチナの",
+        "en": "Platinum",
       },
       "symbol": {
         "character": "=",
@@ -15229,6 +16161,10 @@
         "ja": "耐地獄",
         "en": "Nether Resistance",
       },
+      "flavor_name": {
+        "ja": "青銅の",
+        "en": "Bronze",
+      },
       "symbol": {
         "character": "=",
         "color": "Light Brown",
@@ -15263,6 +16199,10 @@
       "name": {
         "ja": "耐因果混乱",
         "en": "Nexus Resistance",
+      },
+      "flavor_name": {
+        "ja": "金の",
+        "en": "Gold",
       },
       "symbol": {
         "character": "=",
@@ -15299,6 +16239,10 @@
         "ja": "耐轟音",
         "en": "Sound Resistance",
       },
+      "flavor_name": {
+        "ja": "黒曜石の",
+        "en": "Obsidian",
+      },
       "symbol": {
         "character": "=",
         "color": "Dark Gray",
@@ -15333,6 +16277,10 @@
       "name": {
         "ja": "耐混乱",
         "en": "Confusion Resistance",
+      },
+      "flavor_name": {
+        "ja": "銀の",
+        "en": "Silver",
       },
       "symbol": {
         "character": "=",
@@ -15369,6 +16317,10 @@
         "ja": "耐破片",
         "en": "Shard Resistance",
       },
+      "flavor_name": {
+        "ja": "べっ甲の",
+        "en": "Tortoise Shell",
+      },
       "symbol": {
         "character": "=",
         "color": "Green",
@@ -15403,6 +16355,10 @@
       "name": {
         "ja": "耐劣化",
         "en": "Disenchantment Resistance",
+      },
+      "flavor_name": {
+        "ja": "ミスリルの",
+        "en": "Mithril",
       },
       "symbol": {
         "character": "=",
@@ -15439,6 +16395,10 @@
         "ja": "耐カオス",
         "en": "Chaos Resistance",
       },
+      "flavor_name": {
+        "ja": "黒玉の",
+        "en": "Jet",
+      },
       "symbol": {
         "character": "=",
         "color": "Dark Gray",
@@ -15473,6 +16433,10 @@
       "name": {
         "ja": "耐盲目",
         "en": "Blindness Resistance",
+      },
+      "flavor_name": {
+        "ja": "婚約",
+        "en": "Engagement",
       },
       "symbol": {
         "character": "=",
@@ -15509,6 +16473,10 @@
         "ja": "王者の加護",
         "en": "Lordly Protection",
       },
+      "flavor_name": {
+        "ja": "アダマンタイトの",
+        "en": "Adamantite",
+      },
       "symbol": {
         "character": "=",
         "color": "Violet",
@@ -15543,6 +16511,10 @@
       "name": {
         "ja": "追加攻撃",
         "en": "Extra Attacks",
+      },
+      "flavor_name": {
+        "ja": "針金の",
+        "en": "Wire",
       },
       "symbol": {
         "character": "=",
@@ -15579,6 +16551,10 @@
         "ja": "軽傷の治癒",
         "en": "Cure Light Wounds",
       },
+      "flavor_name": {
+        "ja": "金色の",
+        "en": "Gold",
+      },
       "symbol": {
         "character": "!",
         "color": "Yellow",
@@ -15614,6 +16590,10 @@
         "ja": "不器用",
         "en": "Clumsiness",
       },
+      "flavor_name": {
+        "ja": "悪臭のする",
+        "en": "Stinking",
+      },
       "symbol": {
         "character": "!",
         "color": "Brown",
@@ -15648,6 +16628,10 @@
       "name": {
         "ja": "病気",
         "en": "Sickliness",
+      },
+      "flavor_name": {
+        "ja": "象牙色の",
+        "en": "Ivory White",
       },
       "symbol": {
         "character": "!",
@@ -16461,6 +17445,10 @@
         "ja": "アミュレット",
         "en": "& Amulet~",
       },
+      "flavor_name": {
+        "ja": "しろめの",
+        "en": "Pewter",
+      },
       "symbol": {
         "character": "\"",
         "color": "Gray",
@@ -16489,6 +17477,10 @@
       "name": {
         "ja": "アミュレット",
         "en": "& Amulet~",
+      },
+      "flavor_name": {
+        "ja": "べっ甲の",
+        "en": "Tortoise Shell",
       },
       "symbol": {
         "character": "\"",
@@ -16519,6 +17511,10 @@
         "ja": "頸飾り",
         "en": "& Necklace~",
       },
+      "flavor_name": {
+        "ja": "金の",
+        "en": "Golden",
+      },
       "symbol": {
         "character": "\"",
         "color": "Yellow",
@@ -16547,6 +17543,10 @@
       "name": {
         "ja": "指輪",
         "en": "& Ring~",
+      },
+      "flavor_name": {
+        "ja": "ディリシウムの",
+        "en": "Dilithium",
       },
       "symbol": {
         "character": "=",
@@ -16577,6 +17577,10 @@
         "ja": "指輪",
         "en": "& Ring~",
       },
+      "flavor_name": {
+        "ja": "木の",
+        "en": "Wooden",
+      },
       "symbol": {
         "character": "=",
         "color": "Brown",
@@ -16605,6 +17609,10 @@
       "name": {
         "ja": "力の指輪",
         "en": "& Ring~",
+      },
+      "flavor_name": {
+        "ja": "蛇の",
+        "en": "Serpent",
       },
       "symbol": {
         "character": "=",
@@ -16635,6 +17643,10 @@
         "ja": "力の指輪",
         "en": "& Ring~",
       },
+      "flavor_name": {
+        "ja": "結婚",
+        "en": "Wedding",
+      },
       "symbol": {
         "character": "=",
         "color": "Yellow",
@@ -16664,6 +17676,10 @@
         "ja": "力の指輪",
         "en": "& Ring~",
       },
+      "flavor_name": {
+        "ja": "真鍮の",
+        "en": "Brass",
+      },
       "symbol": {
         "character": "=",
         "color": "Orange",
@@ -16692,6 +17708,10 @@
       "name": {
         "ja": "力の指輪",
         "en": "& Ring~",
+      },
+      "flavor_name": {
+        "ja": "金無垢の",
+        "en": "Plain Gold",
       },
       "symbol": {
         "character": "=",
@@ -17002,6 +18022,10 @@
         "ja": "反射",
         "en": "Reflection",
       },
+      "flavor_name": {
+        "ja": "瑠璃の",
+        "en": "Azure",
+      },
       "symbol": {
         "character": "\"",
         "color": "Light Blue",
@@ -17036,6 +18060,10 @@
       "name": {
         "ja": "反魔法",
         "en": "Anti-Magic",
+      },
+      "flavor_name": {
+        "ja": "水晶の",
+        "en": "Crystal",
       },
       "symbol": {
         "character": "\"",
@@ -17072,6 +18100,10 @@
         "ja": "反テレポート",
         "en": "Anti-Teleportation",
       },
+      "flavor_name": {
+        "ja": "銀の",
+        "en": "Silver",
+      },
       "symbol": {
         "character": "\"",
         "color": "Light Gray",
@@ -17106,6 +18138,10 @@
       "name": {
         "ja": "耐性",
         "en": "Resistance",
+      },
+      "flavor_name": {
+        "ja": "銅の",
+        "en": "Copper",
       },
       "symbol": {
         "character": "\"",
@@ -18620,6 +19656,10 @@
         "ja": "凡庸",
         "en": "Mundanity",
       },
+      "flavor_name": {
+        "ja": "動起 神落 六魎",
+        "en": "danseh nejood",
+      },
       "symbol": {
         "character": "?",
         "color": "White",
@@ -19216,6 +20256,10 @@
         "ja": "岩石溶解",
         "en": "Stone to Mud",
       },
+      "flavor_name": {
+        "ja": "アダマンタイトの",
+        "en": "Adamantite",
+      },
       "symbol": {
         "character": "-",
         "color": "Violet",
@@ -19321,6 +20365,10 @@
         "ja": "腐れの指輪",
         "en": "& Ring~",
       },
+      "flavor_name": {
+        "ja": "金有垢の",
+        "en": "Plain Goldarn",
+      },
       "symbol": {
         "character": "=",
         "color": "Yellow",
@@ -19349,6 +20397,10 @@
       "name": {
         "ja": "テレパシー",
         "en": "Telepathy",
+      },
+      "flavor_name": {
+        "ja": "卍の",
+        "en": "Swastika",
       },
       "symbol": {
         "character": "\"",
@@ -19472,6 +20524,10 @@
       "name": {
         "ja": "アミュレット",
         "en": "& Amulet~",
+      },
+      "flavor_name": {
+        "ja": "プラチナの",
+        "en": "Platinum",
       },
       "symbol": {
         "character": "\"",
@@ -19632,6 +20688,10 @@
         "ja": "マサル漢方ダイナミック",
         "en": "Masaru Chinese Dynamic",
       },
+      "flavor_name": {
+        "ja": "空色の",
+        "en": "Sky Blue",
+      },
       "symbol": {
         "character": "!",
         "color": "Light Blue",
@@ -19666,6 +20726,10 @@
       "name": {
         "ja": "追加射撃",
         "en": "Extra Shots",
+      },
+      "flavor_name": {
+        "ja": "スカラベの",
+        "en": "Scarab",
       },
       "symbol": {
         "character": "=",
@@ -19731,6 +20795,10 @@
         "ja": "能力維持",
         "en": "Sustaining",
       },
+      "flavor_name": {
+        "ja": "錆びた",
+        "en": "Rusty",
+      },
       "symbol": {
         "character": "=",
         "color": "Red",
@@ -19775,6 +20843,10 @@
         "ja": "消費魔力減少",
         "en": "Mana",
       },
+      "flavor_name": {
+        "ja": "鋼鉄の",
+        "en": "Steel",
+      },
       "symbol": {
         "character": "=",
         "color": "Light Gray",
@@ -19809,6 +20881,10 @@
       "name": {
         "ja": "呪文",
         "en": "Spell",
+      },
+      "flavor_name": {
+        "ja": "大嘗 真吸 回",
+        "en": "nin xuxucre",
       },
       "symbol": {
         "character": "?",
@@ -19845,6 +20921,10 @@
         "ja": "ペット召喚",
         "en": "Summon Pet",
       },
+      "flavor_name": {
+        "ja": "武鳴 空 神合",
+        "en": "he proktab",
+      },
       "symbol": {
         "character": "?",
         "color": "White",
@@ -19880,6 +20960,10 @@
         "ja": "金の首飾り",
         "en": "& Torque~",
       },
+      "flavor_name": {
+        "ja": "錆びた",
+        "en": "Rusty",
+      },
       "symbol": {
         "character": "\"",
         "color": "Red",
@@ -19908,6 +20992,10 @@
       "name": {
         "ja": "つよしスペシャル",
         "en": "Tsuyoshi Special",
+      },
+      "flavor_name": {
+        "ja": "銀色の",
+        "en": "Silver",
       },
       "symbol": {
         "character": "!",
@@ -20084,6 +21172,10 @@
         "ja": "死人返し",
         "en": "Animate Dead",
       },
+      "flavor_name": {
+        "ja": "金色の",
+        "en": "Golden",
+      },
       "symbol": {
         "character": "_",
         "color": "Yellow",
@@ -20147,6 +21239,10 @@
       "name": {
         "ja": "勾玉",
         "en": "& Bead~",
+      },
+      "flavor_name": {
+        "ja": "曲がった",
+        "en": "Curved",
       },
       "symbol": {
         "character": "\"",
@@ -20338,6 +21434,10 @@
         "ja": "印籠",
         "en": "& Inro~",
       },
+      "flavor_name": {
+        "ja": "ドラゴンの爪の",
+        "en": "Dragon's claw",
+      },
       "symbol": {
         "character": "\"",
         "color": "Light Green",
@@ -20366,6 +21466,10 @@
       "name": {
         "ja": "突然変異",
         "en": "Polymorph",
+      },
+      "flavor_name": {
+        "ja": "赤銅色の",
+        "en": "Bronze",
       },
       "symbol": {
         "character": "!",
@@ -20401,6 +21505,10 @@
       "name": {
         "ja": "警告",
         "en": "Warning",
+      },
+      "flavor_name": {
+        "ja": "タンザナイトの",
+        "en": "Tanzanite",
       },
       "symbol": {
         "character": "=",
@@ -20598,6 +21706,10 @@
         "ja": "知能",
         "en": "Intelligence",
       },
+      "flavor_name": {
+        "ja": "数珠の",
+        "en": "Rosary",
+      },
       "symbol": {
         "character": "\"",
         "color": "Light Green",
@@ -20633,6 +21745,10 @@
         "ja": "賢さ",
         "en": "Wisdom",
       },
+      "flavor_name": {
+        "ja": "ひすいの",
+        "en": "Jade",
+      },
       "symbol": {
         "character": "\"",
         "color": "Green",
@@ -20667,6 +21783,10 @@
       "name": {
         "ja": "肉体強化",
         "en": "Reinforce Muscle",
+      },
+      "flavor_name": {
+        "ja": "軟玉の",
+        "en": "Nephrite",
       },
       "symbol": {
         "character": "=",
@@ -20739,6 +21859,10 @@
         "ja": "衝撃",
         "en": "Striking",
       },
+      "flavor_name": {
+        "ja": "イリヂウムの",
+        "en": "Uridium",
+      },
       "symbol": {
         "character": "-",
         "color": "Light Red",
@@ -20774,6 +21898,10 @@
         "ja": "魔力の嵐",
         "en": "Mana Storm",
       },
+      "flavor_name": {
+        "ja": "トネリコの",
+        "en": "Ashen",
+      },
       "symbol": {
         "character": "_",
         "color": "Gray",
@@ -20808,6 +21936,10 @@
       "name": {
         "ja": "フロア・リセット",
         "en": "Reset Recall",
+      },
+      "flavor_name": {
+        "ja": "併化 万錯 創胆",
+        "en": "unjah blu comp",
       },
       "symbol": {
         "character": "?",
@@ -21194,6 +22326,10 @@
         "ja": "消滅",
         "en": "Annihilation",
       },
+      "flavor_name": {
+        "ja": "六角形の",
+        "en": "Hexagonal",
+      },
       "symbol": {
         "character": "-",
         "color": "Red",
@@ -21228,6 +22364,10 @@
       "name": {
         "ja": "反感",
         "en": "Aggravate Monster",
+      },
+      "flavor_name": {
+        "ja": "イリヂウムの",
+        "en": "Uridium",
       },
       "symbol": {
         "character": "-",
@@ -21298,6 +22438,10 @@
       "name": {
         "ja": "魔法道具支配",
         "en": "Magic Device Mastery",
+      },
+      "flavor_name": {
+        "ja": "ミスリルの",
+        "en": "Mithril",
       },
       "symbol": {
         "character": "\"",
@@ -21510,6 +22654,10 @@
         "ja": "援軍",
         "en": "Summon Kin",
       },
+      "flavor_name": {
+        "ja": "刀化 縦 武魎",
+        "en": "bulther valish",
+      },
       "symbol": {
         "character": "?",
         "color": "White",
@@ -21579,6 +22727,10 @@
       "name": {
         "ja": "アミュレット",
         "en": "& Amulet~",
+      },
+      "flavor_name": {
+        "ja": "ルビーの",
+        "en": "Ruby",
       },
       "symbol": {
         "character": "\"",
@@ -21785,6 +22937,10 @@
         "ja": "杖",
         "en": "& Staff~",
       },
+      "flavor_name": {
+        "ja": "月桂樹の",
+        "en": "Gnarled",
+      },
       "symbol": {
         "character": "_",
         "color": "Gray",
@@ -21820,6 +22976,10 @@
         "ja": "首飾り",
         "en": "& Amulet~",
       },
+      "flavor_name": {
+        "ja": "エメラルドの",
+        "en": "Emerald",
+      },
       "symbol": {
         "character": "\"",
         "color": "Green",
@@ -21848,6 +23008,10 @@
       "name": {
         "ja": "首輪",
         "en": "& Collar Harness~",
+      },
+      "flavor_name": {
+        "ja": "サファイアの",
+        "en": "Sapphire",
       },
       "symbol": {
         "character": "\"",
@@ -21878,6 +23042,10 @@
         "ja": "ペンダント",
         "en": "& Pendant~",
       },
+      "flavor_name": {
+        "ja": "ガーネットの",
+        "en": "Garnet",
+      },
       "symbol": {
         "character": "\"",
         "color": "Red",
@@ -21906,6 +23074,10 @@
       "name": {
         "ja": "ペンダント",
         "en": "& Pendant~",
+      },
+      "flavor_name": {
+        "ja": "ダイアモンドの",
+        "en": "Diamond",
       },
       "symbol": {
         "character": "\"",
@@ -22076,6 +23248,10 @@
         "ja": "誰得",
         "en": "Amusement",
       },
+      "flavor_name": {
+        "ja": "云邪 麻 螺彌",
+        "en": "unjah marlami",
+      },
       "symbol": {
         "character": "?",
         "color": "White",
@@ -22110,6 +23286,10 @@
       "name": {
         "ja": "*誰得*",
         "en": "*Amusement*",
+      },
+      "flavor_name": {
+        "ja": "挽怒 那 務故",
+        "en": "bandeo nagmurkho",
       },
       "symbol": {
         "character": "?",
@@ -22443,6 +23623,10 @@
       "name": {
         "ja": "ネオ・つよしスペシャル",
         "en": "Neo-Tsuyoshi Special",
+      },
+      "flavor_name": {
+        "ja": "琥珀色の",
+        "en": "Amber",
       },
       "symbol": {
         "character": "!",
@@ -23017,6 +24201,10 @@
       "name": {
         "ja": "自己変容",
         "en": "Self-Polymorph",
+      },
+      "flavor_name": {
+        "ja": "虹色に輝く",
+        "en": "Rainbow colored",
       },
       "symbol": {
         "character": "!",
@@ -23726,6 +24914,10 @@
         "ja": "大地震",
         "en": "Huge Earthquake",
       },
+      "flavor_name": {
+        "ja": "砕陽 七縫 渦",
+        "en": "trosk vemi",
+      },
       "symbol": {
         "character": "?",
         "color": "White",
@@ -23825,6 +25017,10 @@
         "ja": "虚無招来",
         "en": "Call the Void",
       },
+      "flavor_name": {
+        "ja": "刻 夜蛇 冥",
+        "en": "gorvex ulm",
+      },
       "symbol": {
         "character": "?",
         "color": "White",
@@ -23859,6 +25055,10 @@
       "name": {
         "ja": "雷",
         "en": "Thunder",
+      },
+      "flavor_name": {
+        "ja": "雷鳴 魑 結",
+        "en": "zabri nolt",
       },
       "symbol": {
         "character": "?",
@@ -24035,6 +25235,10 @@
         "ja": "目力先輩招来",
         "en": "Summon powerfuleye senior",
       },
+      "flavor_name": {
+        "ja": "眼 惨跳 双",
+        "en": "okulo frem",
+      },
       "symbol": {
         "character": "?",
         "color": "White",
@@ -24104,6 +25308,10 @@
       "name": {
         "ja": "イチジク浣腸",
         "en": "Ichijiku-enema",
+      },
+      "flavor_name": {
+        "ja": "くすんだ黄土色の",
+        "en": "Dull Ochre",
       },
       "symbol": {
         "character": "!",
@@ -24535,6 +25743,10 @@
       "name": {
         "ja": "森林生成",
         "en": "Tree creation",
+      },
+      "flavor_name": {
+        "ja": "樹生 根 興森",
+        "en": "sylvat orun",
       },
       "symbol": {
         "character": "?",
@@ -25068,6 +26280,10 @@
       "name": {
         "ja": "秩序",
         "en": "Law",
+      },
+      "flavor_name": {
+        "ja": "飴細工の",
+        "en": "candy",
       },
       "symbol": {
         "character": "=",
@@ -27717,6 +28933,10 @@
       "name": {
         "ja": "メス堕ちの薬",
         "en": "Feminization Potion",
+      },
+      "flavor_name": {
+        "ja": "鈍く光る",
+        "en": "Dimly Glowing",
       },
       "symbol": {
         "character": "!",
