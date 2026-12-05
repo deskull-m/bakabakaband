@@ -1073,7 +1073,7 @@ static std::pair<int, std::string_view> apply_critical_shot_damage(int k, int da
  */
 int critical_shot(CreatureEntity &creature, WEIGHT weight, int plus_ammo, int plus_bow, int dam)
 {
-    if (randint1(10000) > calc_crit_ratio_shot(creature, plus_ammo, plus_bow)) {
+    if (randint1(10000) > calc_crit_ratio_shot(creature, creature.get_to_h_b() + plus_ammo, plus_bow)) {
         return dam;
     }
 
@@ -1085,15 +1085,14 @@ int critical_shot(CreatureEntity &creature, WEIGHT weight, int plus_ammo, int pl
 /*!
  * @brief 射撃のクリティカルの発生率を求める (スナイパーの集中処理と武器経験値)
  * @param creature クリーチャーへの参照
- * @param plus_ammo 矢弾の命中修正
+ * @param to_h プレイヤーの射撃の命中修正と矢弾の命中修正の和
  * @param plus_bow 弓の命中修正
  * @return クリティカルの発生率 (1 万分率。負にはならない)
  * @details 弓を装備していないとき (投擲) は、ItemKindType::NONE の武器経験値 (ふつうは 0) を使う
  */
-int calc_crit_ratio_shot(CreatureEntity &creature, int plus_ammo, int plus_bow)
+int calc_crit_ratio_shot(CreatureEntity &creature, int to_h, int plus_bow)
 {
     const auto &item = *creature.inventory[INVEN_BOW];
-    const auto bonus = creature.get_to_h_b() + plus_ammo;
     const auto tval = item.bi_key.tval();
     const auto median_skill_exp = PlayerSkill::weapon_exp_at(PlayerSkillRank::MASTER) / 2;
     const auto &weapon_exps = creature.weapon_exp[tval];
@@ -1101,14 +1100,14 @@ int calc_crit_ratio_shot(CreatureEntity &creature, int plus_ammo, int plus_bow)
     constexpr auto xbow_magnification = 400;
     int power;
     if (tval == ItemKindType::NONE) {
-        power = creature.get_skill_to_hit_bow() + ((weapon_exps[0] - median_skill_exp) / bow_magnification + bonus) * BTH_PLUS_ADJ;
+        power = creature.get_skill_to_hit_bow() + ((weapon_exps[0] - median_skill_exp) / bow_magnification + to_h) * BTH_PLUS_ADJ;
     } else {
         const auto sval = *item.bi_key.sval();
         const auto weapon_exp = weapon_exps[sval];
         if (creature.get_tval_ammo() == ItemKindType::BOLT) {
-            power = (creature.get_skill_to_hit_bow() + (weapon_exp / xbow_magnification + bonus) * BTH_PLUS_ADJ);
+            power = (creature.get_skill_to_hit_bow() + (weapon_exp / xbow_magnification + to_h) * BTH_PLUS_ADJ);
         } else {
-            power = creature.get_skill_to_hit_bow() + ((weapon_exp - median_skill_exp) / bow_magnification + bonus) * BTH_PLUS_ADJ;
+            power = creature.get_skill_to_hit_bow() + ((weapon_exp - median_skill_exp) / bow_magnification + to_h) * BTH_PLUS_ADJ;
         }
     }
 
@@ -1131,15 +1130,15 @@ int calc_crit_ratio_shot(CreatureEntity &creature, int plus_ammo, int plus_bow)
  * @brief 射撃時クリティカルによるダメージ期待値修正計算（重量依存部分）
  * @param creature クリーチャーへの参照
  * @param weight 矢弾の重量
- * @param plus_ammo 矢弾の命中修正
+ * @param to_h プレイヤーの射撃の命中修正と矢弾の命中修正の和
  * @param plus_bow 弓の命中修正
  * @param dam 基本ダメージ量
  * @return ダメージ期待値
  * @details 1d500 のすべての目について、強度 (重量 × 目) の段階でのダメージを平均する
  */
-int calc_expect_crit_shot(CreatureEntity &creature, WEIGHT weight, int plus_ammo, int plus_bow, int dam)
+int calc_expect_crit_shot(CreatureEntity &creature, WEIGHT weight, int to_h, int plus_bow, int dam)
 {
-    const auto i = calc_crit_ratio_shot(creature, plus_ammo, plus_bow);
+    const auto i = calc_crit_ratio_shot(creature, to_h, plus_bow);
     uint32_t num = 0;
     for (auto die = 1; die <= SHOT_CRITICAL_DIE_SIDES; ++die) {
         num += apply_critical_shot_damage(weight * die, dam).first;
