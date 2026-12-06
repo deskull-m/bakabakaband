@@ -11,6 +11,7 @@
 #include "player/player-status.h"
 #include "system/creature-entity.h"
 #include "system/dungeon/dungeon-definition.h"
+#include "system/dungeon/dungeon-list.h"
 #include "system/dungeon/dungeon-record.h"
 #include "system/dungeon/quest-definition.h"
 #include "system/floor/floor-info.h"
@@ -49,7 +50,7 @@ static std::ofstream open_diary_file(bool &disable_diary)
         return ofs;
     }
 
-    constexpr auto fmt = _("%s を開くことができませんでした。プレイ記録を一時停止します。", "Failed to open %s. Play-Record is disabled temporarily.");
+    constexpr auto fmt = _("{} を開くことができませんでした。プレイ記録を一時停止します。", "Failed to open {}. Play-Record is disabled temporarily.");
     const auto &filename = path.string();
     msg_print(fmt, filename);
     msg_erase();
@@ -311,16 +312,16 @@ void exe_write_diary(const FloorType &floor, DiaryKind dk, int num, std::string_
         break;
     }
     case DiaryKind::MAXDEAPTH: {
-        constexpr auto fmt = _(" %2d:%02d %20s %sの最深階%d階に到達した。\n", " %2d:%02d %20s reached level %d of %s for the first time.\n");
+        constexpr auto fmt = _("{0}の最深階{1}階に到達した。\n", "reached level {1} of {0} for the first time.\n");
         const auto &dungeon = floor.get_dungeon_definition();
         print_entry(ofs, hour, min, note_level, fmt, dungeon.name, num);
         break;
     }
     case DiaryKind::TRUMP: {
-        constexpr auto fmt = _(" %2d:%02d %20s %s%sの最深階を%d階にセットした。\n", " %2d:%02d %20s reset recall level of %s to %d %s.\n");
-        const auto &dungeon = floor.get_dungeon_definition();
-        const auto &dungeon_records = DungeonRecords::get_instance();
+        constexpr auto fmt = _("{0}{1}の最深階を{2}階にセットした。\n", "reset recall level of {1} to {2} {0}.\n");
         const auto dungeon_id = i2enum<DungeonId>(num);
+        const auto &dungeon = DungeonList::get_instance().get_dungeon(dungeon_id);
+        const auto &dungeon_records = DungeonRecords::get_instance();
         const auto max_level = dungeon_records.get_record(dungeon_id).get_max_level();
         print_entry(ofs, hour, min, note_level, fmt, note, dungeon.name, max_level);
         break;
@@ -337,7 +338,7 @@ void exe_write_diary(const FloorType &floor, DiaryKind dk, int num, std::string_
     }
     case DiaryKind::RECALL:
         if (!num) {
-            constexpr auto fmt = _(" %2d:%02d %20s 帰還を使って%sの%d階へ下りた。\n", " %2d:%02d %20s recalled to dungeon level %d of %s.\n");
+            constexpr auto fmt = _("帰還を使って{0}の{1}階へ下りた。\n", "recalled to dungeon level {1} of {0}.\n");
             const auto &dungeon = floor.get_dungeon_definition();
             const auto &dungeon_records = DungeonRecords::get_instance();
             const auto max_level = dungeon_records.get_record(floor.dungeon_id).get_max_level();
@@ -367,13 +368,13 @@ void exe_write_diary(const FloorType &floor, DiaryKind dk, int num, std::string_
         const auto &entries = ArenaEntryList::get_instance();
         const auto defeated_entry = entries.get_defeated_entry();
         if (defeated_entry) {
-            constexpr auto fmt = _(" %2d:%02d %20s 闘技場の%sで、%sの前に敗れ去った。\n", " %2d:%02d %20s beaten by %s in %s.\n");
+            constexpr auto fmt = _("闘技場の{0}で、{1}の前に敗れ去った。\n", "beaten by {1} in {0}.\n");
             const auto num_defeated = entries.get_fight_number(false);
             print_entry(ofs, hour, min, note_level, fmt, num_defeated, note);
             break;
         }
 
-        constexpr auto fmt = _(" %2d:%02d %20s 闘技場の%sで(%s)に勝利した。\n", " %2d:%02d %20s won %s (%s).\n");
+        constexpr auto fmt = _("闘技場の{}で({})に勝利した。\n", "won {} ({}).\n");
         const auto fight_number = entries.get_fight_number(true);
         print_entry(ofs, hour, min, note_level, fmt, fight_number, note);
         if (entries.is_player_true_victor()) {
