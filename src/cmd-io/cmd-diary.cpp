@@ -17,7 +17,7 @@
 #include "view/display-messages.h"
 #include "world/world.h"
 #include <fmt/format.h>
-#include <sstream>
+#include <fstream>
 #include <string>
 
 /*!
@@ -35,9 +35,7 @@ static void display_diary(CreatureEntity &creature)
     const auto diary_title = fmt::format("Legend of {} {} '{}'", (*creature.get_personality_info()).title, creature.name, subtitle);
 #endif
 
-    std::stringstream ss;
-    ss << _("playrecord-", "playrec-") << savefile_base.string() << ".txt";
-    const auto path = path_build(ANGBAND_DIR_USER, ss.str());
+    const auto path = get_diary_path();
     FileDisplayer(creature.name).display(false, path.string(), -1, 0, diary_title);
 }
 
@@ -83,14 +81,10 @@ static void do_cmd_erase_diary()
         return;
     }
 
-    std::stringstream ss;
-    ss << _("playrecord-", "playrec-") << savefile_base.string() << ".txt";
-    const auto path = path_build(ANGBAND_DIR_USER, ss.str());
+    const auto path = get_diary_path();
     fd_kill(path);
 
-    auto *fff = angband_fopen(path, FileOpenMode::WRITE);
-    if (fff) {
-        angband_fclose(fff);
+    if (std::ofstream(path_parse(path))) {
         msg_print(_("記録を消去しました。", "deleted record."));
     } else {
         const auto &filename = path.string();
