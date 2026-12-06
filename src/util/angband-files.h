@@ -2,6 +2,7 @@
 
 #include "system/angband.h"
 #include <filesystem>
+#include <fstream>
 #include <string>
 #include <string_view>
 #include <tl/optional.hpp>
@@ -46,6 +47,7 @@ enum class FileOpenMode {
 std::filesystem::path path_parse(const std::filesystem::path &path);
 std::filesystem::path path_build(const std::filesystem::path &path, std::string_view file);
 FILE *angband_fopen(const std::filesystem::path &path, const FileOpenMode mode, const bool is_binary = false);
+std::ofstream open_ofstream(const std::filesystem::path &path, std::ios::openmode mode = std::ios::out);
 FILE *angband_fopen_temp(char *buf, int max);
 tl::optional<std::string> angband_fgets(FILE *fp, size_t n = std::string::npos);
 errr angband_fclose(FILE *fff);
