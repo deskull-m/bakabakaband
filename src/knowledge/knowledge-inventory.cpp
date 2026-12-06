@@ -5,11 +5,11 @@
  */
 
 #include "knowledge/knowledge-inventory.h"
-#include "core/show-file.h"
 #include "flavor/flavor-describer.h"
 #include "flavor/object-flavor-types.h"
 #include "inventory/inventory-slot-types.h"
 #include "io-dump/dump-util.h"
+#include "io/temp-file.h"
 #include "object-enchant/special-object-flags.h"
 #include "object-enchant/tr-types.h"
 #include "object-hook/hook-weapon.h"
@@ -24,10 +24,11 @@
 #include "system/floor/town-info.h"
 #include "system/floor/town-list.h"
 #include "system/item-entity.h"
-#include "util/angband-files.h"
 #include "util/bit-flags-calculator.h"
 #include "util/string-processor.h"
 #include <fmt/format.h>
+#include <fmt/ostream.h>
+#include <ostream>
 #include <sstream>
 #include <string>
 #include <string_view>
@@ -46,9 +47,9 @@ constexpr auto RESISTANCE_ABSENCE = _("・", ". ");
  * @param immunity 4元素耐性の種類
  * @param resistance 4元素耐性
  * @param flags 耐性配列へのポインタ
- * @param fff 一時ファイルへのポインタ
+ * @param fff 出力先のストリーム
  */
-static void print_im_or_res_flag(tr_type immunity, tr_type resistance, const TrFlags &flags, FILE *fff)
+static void print_im_or_res_flag(tr_type immunity, tr_type resistance, const TrFlags &flags, std::ostream &fff)
 {
     constexpr auto immunity_flag_strength = _("＊", "* ");
     fmt::print(fff, "{}", flags.has(immunity) ? immunity_flag_strength : (flags.has(resistance) ? RESISTANCE_EXISTENCE : RESISTANCE_ABSENCE));
@@ -58,9 +59,9 @@ static void print_im_or_res_flag(tr_type immunity, tr_type resistance, const TrF
  * @brief 4元素以外の耐性を表示する
  * @param tr 耐性
  * @param flags 耐性配列へのポインタ
- * @param fff 一時ファイルへのポインタ
+ * @param fff 出力先のストリーム
  */
-static void print_flag(tr_type tr, const TrFlags &flags, FILE *fff)
+static void print_flag(tr_type tr, const TrFlags &flags, std::ostream &fff)
 {
     fmt::print(fff, "{}", flags.has(tr) ? RESISTANCE_EXISTENCE : RESISTANCE_ABSENCE);
 }
@@ -68,10 +69,10 @@ static void print_flag(tr_type tr, const TrFlags &flags, FILE *fff)
 /*!
  * @brief 鑑定済アイテムの耐性を表示する
  * @param item アイテムへの参照
- * @param fff 一時ファイルへの参照ポインタ
+ * @param fff 出力先のストリーム
  * @todo ここの関数から表示用の関数に移したい
  */
-static void display_identified_resistances_flag(const ItemEntity &item, FILE *fff)
+static void display_identified_resistances_flag(const ItemEntity &item, std::ostream &fff)
 {
     auto flags = item.get_flags_known();
 
@@ -108,12 +109,12 @@ static void display_identified_resistances_flag(const ItemEntity &item, FILE *ff
 /*!
  * @brief アイテム1つ当たりの耐性を表示する
  * @param creature クリーチャーへの参照
- * @param fff 一時ファイルへの参照ポインタ
+ * @param fff 出力先のストリーム
  * @param item アイテムへの参照
  * @param where アイテムの場所 (手持ち、家等) を示す文字列への参照ポインタ
  * @details 28文字ちょうどになるまで右側をスペースでパディングする
  */
-static void do_cmd_knowledge_inventory_aux(CreatureEntity &creature, FILE *fff, const ItemEntity &item, std::string_view where)
+static void do_cmd_knowledge_inventory_aux(CreatureEntity &creature, std::ostream &fff, const ItemEntity &item, std::string_view where)
 {
     constexpr auto max_item_length = 26;
     std::stringstream ss;
@@ -136,9 +137,9 @@ static void do_cmd_knowledge_inventory_aux(CreatureEntity &creature, FILE *fff, 
 /*!
  * @brief 9行おきにラベルを追加する
  * @param label_number 現在の行番号 (0スタートのため、8が9行目)
- * @param fff 一時ファイルへの参照ポインタ
+ * @param fff 出力先のストリーム
  */
-static int add_res_label(int label_number, FILE *fff)
+static int add_res_label(int label_number, std::ostream &fff)
 {
     if (label_number == MAX_LINES_PER_LABEL) {
         fmt::println(fff, INVENTORY_RESISTANCE_LABELS);
@@ -151,9 +152,9 @@ static int add_res_label(int label_number, FILE *fff)
 /*!
  * @brief 耐性ラベルの表示行数を調整し、必要に応じて改行で埋めてヘッダを出力する
  * @param label_number 行番号
- * @param fff 一時ファイルへの参照ポインタ
+ * @param fff 出力先のストリーム
  */
-static void pad_and_print_header(int label_number, FILE *fff)
+static void pad_and_print_header(int label_number, std::ostream &fff)
 {
     if (label_number == 0) {
         return;
@@ -171,10 +172,10 @@ static void pad_and_print_header(int label_number, FILE *fff)
  * @param creature クリーチャーへの参照
  * @param tval アイテム主分類番号
  * @param label_number 現在の行数
- * @param fff ファイルへの参照ポインタ
+ * @param fff 出力先のストリーム
  * @return 画面表示後の行数
  */
-static int show_wearing_equipment_resistances(CreatureEntity &creature, ItemKindType tval, int label_number_initial, FILE *fff)
+static int show_wearing_equipment_resistances(CreatureEntity &creature, ItemKindType tval, int label_number_initial, std::ostream &fff)
 {
     auto label_number = label_number_initial;
     for (const auto i_idx : INVEN_WIELDING_SLOTS) {
@@ -195,10 +196,10 @@ static int show_wearing_equipment_resistances(CreatureEntity &creature, ItemKind
  * @param creature クリーチャーへの参照
  * @param tval アイテム主分類番号
  * @param label_number 現在の行数
- * @param fff ファイルへの参照ポインタ
+ * @param fff 出力先のストリーム
  * @return 画面表示後の行数
  */
-static int show_holding_equipment_resistances(CreatureEntity &creature, ItemKindType tval, int label_number_initial, FILE *fff)
+static int show_holding_equipment_resistances(CreatureEntity &creature, ItemKindType tval, int label_number_initial, std::ostream &fff)
 {
     auto label_number = label_number_initial;
     for (const auto i_idx : INVEN_PACK_SLOTS) {
@@ -219,10 +220,10 @@ static int show_holding_equipment_resistances(CreatureEntity &creature, ItemKind
  * @param creature クリーチャーへの参照
  * @param tval アイテム主分類番号
  * @param label_number 現在の行数
- * @param fff ファイルへの参照ポインタ
+ * @param fff 出力先のストリーム
  * @return 画面表示後の行数
  */
-static int show_home_equipment_resistances(CreatureEntity &creature, ItemKindType tval, int label_number_initial, FILE *fff)
+static int show_home_equipment_resistances(CreatureEntity &creature, ItemKindType tval, int label_number_initial, std::ostream &fff)
 {
     auto label_number = label_number_initial;
     const auto &store = TownList::get_instance().get_home();
@@ -245,11 +246,7 @@ static int show_home_equipment_resistances(CreatureEntity &creature, ItemKindTyp
  */
 void do_cmd_knowledge_inventory(CreatureEntity &creature)
 {
-    FILE *fff = nullptr;
-    GAME_TEXT file_name[FILE_NAME_SIZE];
-    if (!open_temporary_file(&fff, file_name)) {
-        return;
-    }
+    TempFile fff;
 
     fmt::println(fff, INVENTORY_RESISTANCE_LABELS);
     auto label_number = 0;
@@ -260,7 +257,5 @@ void do_cmd_knowledge_inventory(CreatureEntity &creature)
         label_number = show_home_equipment_resistances(creature, tval, label_number, fff);
     }
 
-    angband_fclose(fff);
-    FileDisplayer(creature.name).display(true, file_name, 0, 0, _("*id鑑定*済み武器/防具の耐性リスト", "Resistances of *identified* equipment"));
-    fd_kill(file_name);
+    show_temp_file(creature.name, fff, _("*鑑定*済み武器/防具の耐性リスト", "Resistances of *identified* equipment"));
 }

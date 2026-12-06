@@ -6,7 +6,6 @@
 
 #include "knowledge/knowledge-quests.h"
 #include "artifact/fixed-art-types.h"
-#include "core/show-file.h"
 #include "dungeon/quest.h"
 #include "flavor/flavor-describer.h"
 #include "flavor/object-flavor-types.h"
@@ -25,12 +24,12 @@
 #include "system/monrace/monrace-definition.h"
 #include "system/monrace/monrace-list.h"
 #include "term/screen-processor.h"
-#include "util/angband-files.h"
 #include "util/buffer-shaper.h"
 #include "util/enum-converter.h"
 #include "world/world.h"
 #include <fmt/format.h>
 #include <fmt/ostream.h>
+#include <fmt/printf.h>
 #include <numeric>
 #include <ostream>
 
@@ -308,7 +307,7 @@ void do_cmd_knowledge_quests(CreatureEntity &creature)
         do_cmd_knowledge_quests_wiz_random(fff);
     }
 
-    show_temp_file(creature, fff, _("クエスト達成状況", "Quest status"));
+    show_temp_file(creature.name, fff, _("クエスト達成状況", "Quest status"));
 }
 
 /*!
@@ -317,16 +316,11 @@ void do_cmd_knowledge_quests(CreatureEntity &creature)
  */
 void do_cmd_knowledge_death_history(CreatureEntity &creature)
 {
-    FILE *fff = nullptr;
-    GAME_TEXT file_name[FILE_NAME_SIZE];
-    if (!open_temporary_file(&fff, file_name)) {
-        return;
-    }
-
-    fprintf(fff, _("《死亡履歴》\n", "< Death History >\n"));
+    TempFile fff;
+    fff << fmt::sprintf(_("《死亡履歴》\n", "< Death History >\n"));
 
     if (creature.death_history.empty()) {
-        fprintf(fff, _("まだ一度も死亡していない。\n", "You have never died.\n"));
+        fff << fmt::sprintf(_("まだ一度も死亡していない。\n", "You have never died.\n"));
     } else {
         int16_t total = 0;
         for (const auto &record : creature.death_history) {
@@ -346,14 +340,12 @@ void do_cmd_knowledge_death_history(CreatureEntity &creature)
             // 死亡日時と死因を表示
             constexpr auto mes = _("%3d. %d日目 %02d:%02d - レベル%2d - %s\n",
                 "%3d. Day %d %02d:%02d - Level %2d - %s\n");
-            fprintf(fff, mes, total, record.day, record.hour, record.min,
+            fff << fmt::sprintf(mes, total, record.day, record.hour, record.min,
                 record.player_level, cause_name.data());
         }
 
-        fprintf(fff, _("\n合計死亡回数: %d\n", "\nTotal deaths: %d\n"), total);
+        fff << fmt::sprintf(_("\n合計死亡回数: %d\n", "\nTotal deaths: %d\n"), total);
     }
 
-    angband_fclose(fff);
-    FileDisplayer(creature.name).display(true, file_name, 0, 0, _("死亡履歴", "Death History"));
-    fd_kill(file_name);
+    show_temp_file(creature.name, fff, _("死亡履歴", "Death History"));
 }

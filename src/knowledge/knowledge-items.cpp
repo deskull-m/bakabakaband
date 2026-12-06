@@ -37,7 +37,6 @@
 #include "term/screen-processor.h"
 #include "term/term-color-types.h"
 #include "tracking/baseitem-tracker.h"
-#include "util/angband-files.h"
 #include "util/int-char-converter.h"
 #include "view/display-messages.h"
 #include "world/world.h"
@@ -116,7 +115,7 @@ void do_cmd_knowledge_artifacts(CreatureEntity &creature)
         fmt::println(temp_file, template_basename, item_name);
     }
 
-    show_temp_file(creature, temp_file, _("既知の伝説のアイテム", "Artifacts Seen"));
+    show_temp_file(creature.name, temp_file, _("既知の伝説のアイテム", "Artifacts Seen"));
 }
 
 /*

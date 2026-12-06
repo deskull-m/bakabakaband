@@ -6,10 +6,10 @@
 
 #include "knowledge/knowledge-features.h"
 #include "core/asking-player.h"
-#include "core/show-file.h"
 #include "game-option/special-options.h"
 #include "io-dump/dump-util.h"
 #include "io/input-context.h"
+#include "io/temp-file.h"
 #include "knowledge/lighting-level-table.h"
 #include "system/creature-entity.h"
 #include "system/monrace/monrace-definition.h"
@@ -19,10 +19,11 @@
 #include "term/gameterm.h"
 #include "term/screen-processor.h"
 #include "term/term-color-types.h"
-#include "util/angband-files.h"
 #include "util/int-char-converter.h"
 #include "world/world.h"
 #include <fmt/format.h>
+#include <fmt/ostream.h>
+#include <ostream>
 #include <vector>
 
 /*!
@@ -345,18 +346,12 @@ void do_cmd_knowledge_features(bool *need_redraw, bool visual_only, IDX direct_f
  */
 void do_cmd_knowledge_dungeon(CreatureEntity &creature)
 {
-    FILE *fff = nullptr;
-    GAME_TEXT file_name[FILE_NAME_SIZE];
-    if (!open_temporary_file(&fff, file_name)) {
-        return;
-    }
+    TempFile fff;
 
     const auto known_dungeons = DungeonService::build_known_dungeons(DungeonMessageFormat::KNOWLEDGE);
     for (const auto &known_dungeon : known_dungeons) {
         fmt::print(fff, "{}", known_dungeon);
     }
 
-    angband_fclose(fff);
-    FileDisplayer(creature.name).display(true, file_name, 0, 0, _("今までに入ったダンジョン", "Dungeon"));
-    fd_kill(file_name);
+    show_temp_file(creature.name, fff, _("今までに入ったダンジョン", "Dungeon"));
 }

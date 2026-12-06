@@ -7,7 +7,6 @@
 #include "knowledge/knowledge-self.h"
 #include "avatar/avatar.h"
 #include "birth/birth-explanations-table.h"
-#include "core/show-file.h"
 #include "definitions-reader/wilderness-reader.h"
 #include "flavor/flavor-describer.h"
 #include "io-dump/dump-util.h"
@@ -25,13 +24,13 @@
 #include "system/floor/town-list.h"
 #include "system/inner-game-data.h"
 #include "system/item-entity.h"
-#include "util/angband-files.h"
 #include "util/buffer-shaper.h"
 #include "util/enum-converter.h"
 #include "util/int-char-converter.h"
 #include "util/string-processor.h"
 #include "world/world.h"
 #include <fmt/ostream.h>
+#include <ostream>
 #include <string>
 
 /*
@@ -43,28 +42,23 @@ void do_cmd_knowledge_virtues(CreatureEntity &creature)
     std::string alg = PlayerAlignment(creature).get_alignment_description();
     fmt::println(fff, _("現在の属性 : {}\n", "Your alignment : {}\n"), alg);
     dump_virtues(creature, fff);
-    show_temp_file(creature, fff, _("八つの徳", "Virtues"));
+    show_temp_file(creature.name, fff, _("八つの徳", "Virtues"));
 }
 
-static void dump_explanation(std::string_view explanation, FILE *fff)
+static void dump_explanation(std::string_view explanation, std::ostream &fff)
 {
     for (const auto &line : shape_buffer(explanation, 78)) {
-        fputs(line.data(), fff);
-        fputc('\n', fff);
+        fff << line << '\n';
     }
 }
 
 /*!
  * @brief 自分に関する情報を画面に表示する
  * @param creature クリーチャーへの参照
- * @param fff ファイルポインタ
+ * @param fff 出力先のストリーム
  */
-static void dump_yourself(CreatureEntity &creature, FILE *fff)
+static void dump_yourself(CreatureEntity &creature, std::ostream &fff)
 {
-    if (!fff) {
-        return;
-    }
-
     fmt::println(fff, "\n");
     fmt::println(fff, _("種族: {}", "Race: {}"), race_info[enum2i(creature.prace)].title);
     dump_explanation(race_explanations[enum2i(creature.prace)], fff);
@@ -94,9 +88,9 @@ static void dump_yourself(CreatureEntity &creature, FILE *fff)
 
 /*!
  * @brief 勝利済みの職業をダンプする
- * @param fff ファイルストリームのポインタ
+ * @param fff 出力先のストリーム
  */
-static void dump_winner_classes(FILE *fff)
+static void dump_winner_classes(std::ostream &fff)
 {
     const auto &igd = InnerGameData::get_instance();
     const int n = static_cast<int>(igd.get_won_classes_count());
@@ -145,11 +139,7 @@ static void dump_winner_classes(FILE *fff)
  */
 void do_cmd_knowledge_stat(CreatureEntity &creature)
 {
-    FILE *fff = nullptr;
-    GAME_TEXT file_name[FILE_NAME_SIZE];
-    if (!open_temporary_file(&fff, file_name)) {
-        return;
-    }
+    TempFile fff;
 
     auto &world = AngbandWorld::get_instance();
     world.play_time.update();
@@ -157,7 +147,7 @@ void do_cmd_knowledge_stat(CreatureEntity &creature)
     const auto all_time = InnerGameData::get_instance().get_total_play_time() + play_time;
     fmt::println(fff, _("現在のプレイ時間 : {}:{:02}:{:02}", "Current Play Time is {}:{:02}:{:02}"), play_time / (60 * 60), (play_time / 60) % 60, play_time % 60);
     fmt::println(fff, _("合計のプレイ時間 : {}:{:02}:{:02}", "  Total play Time is {}:{:02}:{:02}"), all_time / (60 * 60), (all_time / 60) % 60, all_time % 60);
-    fputs("\n", fff);
+    fff << "\n";
 
     if (creature.has_knowledge(KNOW_HPRATE)) {
         fmt::println(fff, _("現在の体力ランク : {}/100\n", "Your current Life Rating is {}/100.\n"), creature.calc_life_rating());
@@ -176,10 +166,7 @@ void do_cmd_knowledge_stat(CreatureEntity &creature)
 
     dump_yourself(creature, fff);
     dump_winner_classes(fff);
-    angband_fclose(fff);
-
-    FileDisplayer(creature.name).display(true, file_name, 0, 0, _("自分に関する情報", "HP-rate & Max stat"));
-    fd_kill(file_name);
+    show_temp_file(creature.name, fff, _("自分に関する情報", "HP-rate & Max stat"));
 }
 
 /*
@@ -190,18 +177,12 @@ void do_cmd_knowledge_home(CreatureEntity &creature)
 {
     (void)apply_wilderness_definition();
 
-    FILE *fff = nullptr;
-    GAME_TEXT file_name[FILE_NAME_SIZE];
-    if (!open_temporary_file(&fff, file_name)) {
-        return;
-    }
+    TempFile fff;
 
     constexpr auto home_inventory = _("我が家のアイテム", "Home Inventory");
     const auto &store = TownList::get_instance().get_home();
     if (store.stock_num == 0) {
-        angband_fclose(fff);
-        FileDisplayer(creature.name).display(true, file_name, 0, 0, home_inventory);
-        fd_kill(file_name);
+        show_temp_file(creature.name, fff, home_inventory);
         return;
     }
 
@@ -231,7 +212,5 @@ void do_cmd_knowledge_home(CreatureEntity &creature)
     }
 
     fmt::println(fff, "\n");
-    angband_fclose(fff);
-    FileDisplayer(creature.name).display(true, file_name, 0, 0, home_inventory);
-    fd_kill(file_name);
+    show_temp_file(creature.name, fff, home_inventory);
 }
