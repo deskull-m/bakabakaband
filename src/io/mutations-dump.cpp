@@ -9,17 +9,15 @@
 #include "player/player-status-flags.h"
 #include "system/creature-entity.h"
 #include <fmt/format.h>
+#include <fmt/ostream.h>
+#include <ostream>
 
 /*!
- * @brief ファイルポインタを通じて突然変異の一覧を出力する
- * @param out_file 出力先ファイルポインタ
+ * @brief 出力先のストリームに突然変異の一覧を出力する
+ * @param out_file 出力先のストリーム
  */
-void dump_mutations(CreatureEntity &creature, FILE *out_file)
+void dump_mutations(CreatureEntity &creature, std::ostream &out_file)
 {
-    if (!out_file) {
-        return;
-    }
-
     if (creature.get_mutations().any() || has_good_luck(creature) || has_pervert_attraction(creature)) {
         if (creature.get_mutations().has(PlayerMutationType::SPIT_ACID)) {
             fmt::println(out_file, _(" あなたは酸を吹きかけることができる。(ダメージ レベルX1)", " You can spit acid (dam lvl)."));

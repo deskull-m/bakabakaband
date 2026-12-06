@@ -1,6 +1,6 @@
 #pragma once
 
-#include "system/angband.h"
+#include <iosfwd>
 
 class CreatureEntity;
-void dump_aux_class_special(CreatureEntity &creature, FILE *fff);
+void dump_aux_class_special(CreatureEntity &creature, std::ostream &fff);

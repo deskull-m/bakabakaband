@@ -1,6 +1,6 @@
 #pragma once
 
-#include "system/angband.h"
+#include <iosfwd>
 
 class CreatureEntity;
-void dump_mutations(CreatureEntity &creature, FILE *out_file);
+void dump_mutations(CreatureEntity &creature, std::ostream &out_file);

@@ -1,6 +1,6 @@
 #pragma once
 
-#include "system/angband.h"
+#include <iosfwd>
 
 class CreatureEntity;
-void make_character_dump(CreatureEntity &creature, FILE *fff);
+void make_character_dump(CreatureEntity &creature, std::ostream &fff);

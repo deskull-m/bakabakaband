@@ -6,7 +6,6 @@
 
 #include "knowledge/knowledge-items.h"
 #include "core/asking-player.h"
-#include "core/show-file.h"
 #include "core/stuff-handler.h"
 #include "core/window-redrawer.h"
 #include "flavor/flavor-describer.h"
@@ -43,7 +42,10 @@
 #include "view/display-messages.h"
 #include "world/world.h"
 #include <fmt/format.h>
+#include <fmt/ostream.h>
+#include <memory>
 #include <set>
+#include <string>
 #include <vector>
 
 namespace {
@@ -102,12 +104,6 @@ auto collect_known_fixed_artifacts(CreatureEntity &creature)
 void do_cmd_knowledge_artifacts(CreatureEntity &creature)
 {
     TempFile temp_file;
-    if (const auto &error_message = temp_file.get_error_message(); error_message) {
-        msg_print(*error_message);
-        return;
-    }
-
-    std::vector<std::string> lines;
     const auto &artifacts = ArtifactList::get_instance();
     const auto fa_ids = collect_known_fixed_artifacts(creature);
     for (const auto fa_id : fa_ids) {
@@ -117,16 +113,10 @@ void do_cmd_knowledge_artifacts(CreatureEntity &creature)
         item.fa_id = fa_id;
         item.ident.set(IdentificationFlag::STORE);
         const auto item_name = describe_flavor(creature, item, (OD_OMIT_PREFIX | OD_NAME_ONLY));
-        lines.push_back(fmt::format(template_basename, item_name));
+        fmt::println(temp_file, template_basename, item_name);
     }
 
-    temp_file.write_lines(lines);
-    if (const auto &error_message = temp_file.get_error_message(); error_message) {
-        msg_print(*error_message);
-        return;
-    }
-
-    FileDisplayer(creature.name).display(true, temp_file.get_path().string(), 0, 0, _("既知の伝説のアイテム", "Artifacts Seen"));
+    show_temp_file(creature, temp_file, _("既知の伝説のアイテム", "Artifacts Seen"));
 }
 
 /*

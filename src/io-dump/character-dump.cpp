@@ -50,16 +50,18 @@
 #include "world/world.h"
 #include <algorithm>
 #include <fmt/format.h>
+#include <fmt/ostream.h>
 #include <numeric>
+#include <ostream>
 #include <ranges>
 #include <string>
 
 /*!
  * @brief プレイヤーのペット情報をファイルにダンプする
  * @param creature クリーチャーへの参照
- * @param fff ファイルポインタ
+ * @param fff 出力先のストリーム
  */
-static void dump_aux_pet(CreatureEntity &creature, FILE *fff)
+static void dump_aux_pet(CreatureEntity &creature, std::ostream &fff)
 {
     const auto &floor = *creature.get_floor();
     auto pet = false;
@@ -118,9 +120,9 @@ static void dump_aux_pet(CreatureEntity &creature, FILE *fff)
 /*!
  * @brief クエスト情報をファイルにダンプする
  * @param creature クリーチャーへの参照
- * @param fff ファイルポインタ
+ * @param fff 出力先のストリーム
  */
-static void dump_aux_quest(CreatureEntity &creature, FILE *fff)
+static void dump_aux_quest(CreatureEntity &creature, std::ostream &fff)
 {
     fmt::println(fff, _("\n\n  [クエスト情報]", "\n\n  [Quest Information]"));
     const auto &quests = QuestList::get_instance();
@@ -135,9 +137,9 @@ static void dump_aux_quest(CreatureEntity &creature, FILE *fff)
 /*!
  * @brief 死の直前メッセージ並びに遺言をファイルにダンプする
  * @param creature クリーチャーへの参照
- * @param fff ファイルポインタ
+ * @param fff 出力先のストリーム
  */
-static void dump_aux_last_message(CreatureEntity &creature, FILE *fff)
+static void dump_aux_last_message(CreatureEntity &creature, std::ostream &fff)
 {
     if (!creature.is_dead()) {
         return;
@@ -175,9 +177,9 @@ static void dump_aux_last_message(CreatureEntity &creature, FILE *fff)
 
 /*!
  * @brief 帰還場所情報をファイルにダンプする
- * @param fff ファイルポインタ
+ * @param fff 出力先のストリーム
  */
-static void dump_aux_recall(FILE *fff)
+static void dump_aux_recall(std::ostream &fff)
 {
     fmt::println(fff, _("\n  [帰還場所 (訪問済み)]\n", "\n  [Recall Depth (Visited)]\n"));
     for (const auto &known_dungeon : DungeonService::build_known_dungeons(DungeonMessageFormat::DUMP, true)) {
@@ -191,9 +193,9 @@ static void dump_aux_recall(FILE *fff)
 
 /*!
  * @brief オプション情報をファイルにダンプする
- * @param fff ファイルポインタ
+ * @param fff 出力先のストリーム
  */
-static void dump_aux_options(FILE *fff)
+static void dump_aux_options(std::ostream &fff)
 {
     fmt::println(fff, _("\n  [オプション設定]", "\n  [Option Settings]"));
     if (preserve_mode) {
@@ -260,10 +262,10 @@ static void dump_aux_options(FILE *fff)
 
 /*!
  * @brief 闘技場の情報をファイルにダンプする
- * @param fff ファイルポインタ
+ * @param fff 出力先のストリーム
  * @details 旧バージョン (v1.5.0.1より前)では何回戦で敗北したか記録していないので、便宜的に1回戦で敗北したことにする.
  */
-static void dump_aux_arena(FILE *fff)
+static void dump_aux_arena(std::ostream &fff)
 {
     if (lite_town || vanilla_town) {
         return;
@@ -303,9 +305,9 @@ static void dump_aux_arena(FILE *fff)
 
 /*!
  * @brief 撃破モンスターの情報をファイルにダンプする
- * @param fff ファイルポインタ
+ * @param fff 出力先のストリーム
  */
-static void dump_aux_monsters(FILE *fff)
+static void dump_aux_monsters(std::ostream &fff)
 {
     fmt::println(fff, _("\n  [倒したモンスター]\n", "\n  [Defeated Monsters]\n"));
     std::vector<MonraceId> monrace_ids;
@@ -378,9 +380,9 @@ static void dump_aux_monsters(FILE *fff)
 /*!
  * @brief 元種族情報をファイルにダンプする
  * @param creature クリーチャーへの参照
- * @param fff ファイルポインタ
+ * @param fff 出力先のストリーム
  */
-static void dump_aux_race_history(CreatureEntity &creature, FILE *fff)
+static void dump_aux_race_history(CreatureEntity &creature, std::ostream &fff)
 {
     if (!creature.get_old_race_flags1() && !creature.get_old_race_flags2()) {
         return;
@@ -411,9 +413,9 @@ static void dump_aux_race_history(CreatureEntity &creature, FILE *fff)
 /*!
  * @brief 元魔法領域情報をファイルにダンプする
  * @param creature クリーチャーへの参照
- * @param fff ファイルポインタ
+ * @param fff 出力先のストリーム
  */
-static void dump_aux_realm_history(CreatureEntity &creature, FILE *fff)
+static void dump_aux_realm_history(CreatureEntity &creature, std::ostream &fff)
 {
     if (creature.get_old_realm() == 0) {
         return;
@@ -433,9 +435,9 @@ static void dump_aux_realm_history(CreatureEntity &creature, FILE *fff)
 /*!
  * @brief 徳の情報をファイルにダンプする
  * @param creature クリーチャーへの参照
- * @param fff ファイルポインタ
+ * @param fff 出力先のストリーム
  */
-static void dump_aux_virtues(CreatureEntity &creature, FILE *fff)
+static void dump_aux_virtues(CreatureEntity &creature, std::ostream &fff)
 {
     fmt::println(fff, _("\n\n  [自分に関する情報]\n", "\n\n  [HP-rate & Max stat & Virtues]\n"));
 
@@ -471,9 +473,9 @@ static void dump_aux_virtues(CreatureEntity &creature, FILE *fff)
 /*!
  * @brief 突然変異の情報をファイルにダンプする
  * @param creature クリーチャーへの参照
- * @param fff ファイルポインタ
+ * @param fff 出力先のストリーム
  */
-static void dump_aux_mutations(CreatureEntity &creature, FILE *fff)
+static void dump_aux_mutations(CreatureEntity &creature, std::ostream &fff)
 {
     if (creature.get_mutations().any()) {
         fmt::println(fff, _("\n\n  [突然変異]\n", "\n\n  [Mutations]\n"));
@@ -484,11 +486,11 @@ static void dump_aux_mutations(CreatureEntity &creature, FILE *fff)
 /*!
  * @brief 各アライアンスに対する印象値の簡易一覧をファイルにダンプする
  * @param creature クリーチャーへの参照
- * @param fff ファイルポインタ
+ * @param fff 出力先のストリーム
  * @details 整形は知識画面の簡易表示 (~ → 各アライアンスの簡易情報) と共通の
  * write_alliance_impression_summary() に委ねる。
  */
-static void dump_aux_alliance_impression(CreatureEntity &creature, FILE *fff)
+static void dump_aux_alliance_impression(CreatureEntity &creature, std::ostream &fff)
 {
     fmt::println(fff, _("\n\n  [各アライアンスへの印象値]\n", "\n\n  [Alliance Impressions]\n"));
     write_alliance_impression_summary(creature, fff);
@@ -497,11 +499,11 @@ static void dump_aux_alliance_impression(CreatureEntity &creature, FILE *fff)
 /*!
  * @brief これまでの出来事 (インシデント) をファイルにダンプする
  * @param creature クリーチャーへの参照
- * @param fff ファイルポインタ
+ * @param fff 出力先のストリーム
  * @details 整形は知識画面 (~ → これまで行った行為) と共通の write_incident_report() に委ねる。
  * 何も記録が無いキャラクタでは見出しだけが残らないよう節ごと省略する。
  */
-static void dump_aux_incident(CreatureEntity &creature, FILE *fff)
+static void dump_aux_incident(CreatureEntity &creature, std::ostream &fff)
 {
     if (creature.incident_tree.empty()) {
         return;
@@ -514,9 +516,9 @@ static void dump_aux_incident(CreatureEntity &creature, FILE *fff)
 /*!
  * @brief 所持品の情報をファイルにダンプする
  * @param creature クリーチャーへの参照
- * @param fff ファイルポインタ
+ * @param fff 出力先のストリーム
  */
-static void dump_aux_equipment_inventory(CreatureEntity &creature, FILE *fff)
+static void dump_aux_equipment_inventory(CreatureEntity &creature, std::ostream &fff)
 {
     if (creature.get_equip_cnt()) {
         fmt::println(fff, _("  [キャラクタの装備]\n", "  [Character Equipment]\n"));
@@ -555,9 +557,9 @@ static void dump_aux_equipment_inventory(CreatureEntity &creature, FILE *fff)
 /*!
  * @brief 我が家と博物館のオブジェクト情報をファイルにダンプする
  * @param creature クリーチャーへの参照
- * @param fff ファイルポインタ
+ * @param fff 出力先のストリーム
  */
-static void dump_aux_home_museum(CreatureEntity &creature, FILE *fff)
+static void dump_aux_home_museum(CreatureEntity &creature, std::ostream &fff)
 {
     const auto &towns = TownList::get_instance();
     const auto &home = towns.get_home();
@@ -598,11 +600,11 @@ static void dump_aux_home_museum(CreatureEntity &creature, FILE *fff)
 /*!
  * @brief ダンプ出力のメインルーチン
  * @param creature クリーチャーへの参照
- * @param fff ファイルポインタ
+ * @param fff 出力先のストリーム
  * @details プレイヤーは装備・所持品・クエスト履歴等のフル情報を、
  * モンスターはステータス画面と突然変異情報のみを出力する。
  */
-void make_character_dump(CreatureEntity &creature, FILE *fff)
+void make_character_dump(CreatureEntity &creature, std::ostream &fff)
 {
     TermCenteredOffsetSetter tos(MAIN_TERM_MIN_COLS, tl::nullopt);
 
@@ -633,7 +635,7 @@ void make_character_dump(CreatureEntity &creature, FILE *fff)
     dump_aux_pet(creature, fff);
     dump_aux_incident(creature, fff);
     dump_aux_alliance_impression(creature, fff);
-    fputs("\n\n", fff);
+    fff << "\n\n";
     dump_aux_equipment_inventory(creature, fff);
     dump_aux_home_museum(creature, fff);
 

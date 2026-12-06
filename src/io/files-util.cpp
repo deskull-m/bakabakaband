@@ -27,6 +27,7 @@
 #include "view/display-messages.h"
 #include <algorithm>
 #include <fmt/format.h>
+#include <fstream>
 #ifdef SAVEFILE_USE_UID
 #include "main-unix/unix-user-ids.h"
 #endif
@@ -66,38 +67,25 @@ void file_character(CreatureEntity &creature, std::string_view filename)
         std::stringstream ss;
         ss << _("現存するファイル ", "Replace existing file ") << path_str << _(" に上書きしますか? ", "? ");
         (void)fd_close(fd);
-        if (input_check_strict(creature, ss.str(), UserCheck::NO_HISTORY)) {
-            fd = -1;
-        } else {
+        if (!input_check_strict(creature, ss.str(), UserCheck::NO_HISTORY)) {
             return;
         }
     }
 
-    FILE *fff = nullptr;
-    if (fd < 0) {
-        fff = angband_fopen(path, FileOpenMode::WRITE);
+    // 開けなかったときもストリームは失敗の状態になるので、最後の fail() でまとめて判定する
+    std::ofstream ofs(path_parse(path));
+    if (ofs.is_open()) {
+        screen_save();
+        make_character_dump(creature, ofs);
+        screen_load();
+        ofs.close();
     }
 
-    constexpr auto error_msg = _("キャラクタ情報のファイルへの書き出しに失敗しました！", "Character dump failed!");
-    if (!fff) {
-        msg_print(error_msg);
-        msg_erase();
-        return;
+    if (ofs.fail()) {
+        msg_print(_("キャラクタ情報のファイルへの書き出しに失敗しました！", "Character dump failed!"));
+    } else {
+        msg_print(_("キャラクタ情報のファイルへの書き出しに成功しました。", "Character dump successful."));
     }
-
-    screen_save();
-    make_character_dump(creature, fff);
-    screen_load();
-
-    if (ferror(fff)) {
-        angband_fclose(fff);
-        msg_print(error_msg);
-        msg_erase();
-        return;
-    }
-
-    angband_fclose(fff);
-    msg_print(_("キャラクタ情報のファイルへの書き出しに成功しました。", "Character dump successful."));
     msg_erase();
 }
 
