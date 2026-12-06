@@ -168,10 +168,10 @@ void process_monster_lore(CreatureEntity &creature, MonraceId r_idx, monster_lor
     set_ball_types(creature, lore_ptr);
     set_particular_types(creature, lore_ptr);
     set_bolt_types(creature, lore_ptr);
-    set_status_types(lore_ptr);
-    set_teleport_types(lore_ptr);
+    set_status_types(creature, lore_ptr);
+    set_teleport_types(creature, lore_ptr);
     set_floor_types(creature, lore_ptr);
-    set_summon_types(lore_ptr);
+    set_summon_types(creature, lore_ptr);
     display_monster_magic_types(lore_ptr);
     display_mosnter_magic_possibility(lore_ptr);
     display_monster_hp_ac(lore_ptr);
