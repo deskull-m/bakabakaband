@@ -5,10 +5,10 @@
  */
 
 #include "alliance/alliance.h"
-#include "core/show-file.h"
 #include "flavor/flavor-describer.h"
 #include "flavor/object-flavor-types.h"
 #include "io-dump/dump-util.h"
+#include "io/temp-file.h"
 #include "market/loot-notoriety.h"
 #include "monster-attack/monster-attack-table.h"
 #include "monster-race/monster-kind-type-name.h"
@@ -22,24 +22,25 @@
 #include "system/item-entity.h"
 #include "system/monrace/monrace-definition.h"
 #include "system/monrace/monrace-list.h"
-#include "util/angband-files.h"
 #include "util/enum-converter.h"
 #include <algorithm>
+#include <fmt/printf.h>
+#include <ostream>
 #include <string>
 #include <vector>
 
 /*!
  * @brief これまでの出来事 (インシデント) の一覧を任意のファイルへ書き出す
  * @param creature クリーチャーへの参照
- * @param fff 出力先ファイルポインタ
+ * @param fff 出力先のストリーム
  * @details 知識画面 (do_cmd_knowledge_incident) とキャラクタダンプ (dump_aux_incident) の
  * 双方から呼ぶ。インシデントは CreatureEntity::incident_tree に貯まった記録を
  * 項目ごとに整形したもので、全キーを機械的に並べるのではなく意味のある単位で集計する。
  */
-void write_incident_report(CreatureEntity &creature, FILE *fff)
+void write_incident_report(CreatureEntity &creature, std::ostream &fff)
 {
     if (creature.incident_tree.count("WALK")) {
-        fprintf(fff, _("あなたはこれまで%d歩進んだ。\n", "You walked %d steps\n"), creature.incident_tree["WALK"]);
+        fff << fmt::sprintf(_("あなたはこれまで%d歩進んだ。\n", "You walked %d steps\n"), creature.incident_tree["WALK"]);
 
         // 8方向の歩数を表示
         static constexpr struct {
@@ -59,7 +60,7 @@ void write_incident_report(CreatureEntity &creature, FILE *fff)
 
         for (const auto &dir : directions) {
             if (creature.incident_tree.count(dir.key)) {
-                fprintf(fff, _("    %sに%d歩\n", "    %d steps to %s\n"),
+                fff << fmt::sprintf(_("    %sに%d歩\n", "    %d steps to %s\n"),
 #ifdef JP
                     dir.name_jp, creature.incident_tree[dir.key]
 #else
@@ -72,7 +73,7 @@ void write_incident_report(CreatureEntity &creature, FILE *fff)
 
     // ダンジョンに入った回数を表示
     if (creature.incident_tree.count("ENTER_DUNGEON")) {
-        fprintf(fff, _("\nあなたはこれまで%d回ダンジョンに入った。\n", "\nYou have entered dungeons %d times.\n"), creature.incident_tree["ENTER_DUNGEON"]);
+        fff << fmt::sprintf(_("\nあなたはこれまで%d回ダンジョンに入った。\n", "\nYou have entered dungeons %d times.\n"), creature.incident_tree["ENTER_DUNGEON"]);
 
         // 各ダンジョンへの入場回数を表示
         const auto &dungeons = DungeonList::get_instance();
@@ -89,51 +90,51 @@ void write_incident_report(CreatureEntity &creature, FILE *fff)
                     }
                 }
 
-                fprintf(fff, _("    %s: %d回\n", "    %s: %d times\n"), dungeon_name.c_str(), entry.second);
+                fff << fmt::sprintf(_("    %s: %d回\n", "    %s: %d times\n"), dungeon_name.c_str(), entry.second);
             }
         }
     }
 
     if (creature.incident_tree.count("TRAPPED")) {
-        fprintf(fff, _("あなたはこれまで%d回罠にかかった。\n", "You have been trapped %d times.\n"), creature.incident_tree["TRAPPED"]);
+        fff << fmt::sprintf(_("あなたはこれまで%d回罠にかかった。\n", "You have been trapped %d times.\n"), creature.incident_tree["TRAPPED"]);
     }
     if (creature.incident_tree.count("ATTACK_ACT_COUNT")) {
-        fprintf(fff, _("あなたはこれまで%d回攻撃動作を行い、%d回攻撃を実行した。\n", "You have prepared %d attack action and execute %d attacks. \n"),
+        fff << fmt::sprintf(_("あなたはこれまで%d回攻撃動作を行い、%d回攻撃を実行した。\n", "You have prepared %d attack action and execute %d attacks. \n"),
             creature.incident_tree["ATTACK_ACT_COUNT"], creature.incident_tree["ATTACK_EXE_COUNT"]);
 
         // 脱糞させた回数を表示
         if (creature.incident_tree.count("ATTACK_EXE_COUNT/DEFECATION")) {
-            fprintf(fff, _("    うち%d回モンスターを脱糞させた。\n", "    of which %d times caused monsters to defecate.\n"), creature.incident_tree["ATTACK_EXE_COUNT/DEFECATION"]);
+            fff << fmt::sprintf(_("    うち%d回モンスターを脱糞させた。\n", "    of which %d times caused monsters to defecate.\n"), creature.incident_tree["ATTACK_EXE_COUNT/DEFECATION"]);
         }
     }
     if (creature.incident_tree.count("SHOOT")) {
-        fprintf(fff, _("あなたはこれまで%d回射撃を行った。\n", "You have fired %d times. \n"), creature.incident_tree["SHOOT"]);
+        fff << fmt::sprintf(_("あなたはこれまで%d回射撃を行った。\n", "You have fired %d times. \n"), creature.incident_tree["SHOOT"]);
     }
     if (creature.incident_tree.count("THROW")) {
-        fprintf(fff, _("あなたはこれまで%d回投擲を行った。\n", "You have thrown %d times. \n"), creature.incident_tree["THROW"]);
+        fff << fmt::sprintf(_("あなたはこれまで%d回投擲を行った。\n", "You have thrown %d times. \n"), creature.incident_tree["THROW"]);
     }
     if (creature.incident_tree.count("READ_SCROLL")) {
-        fprintf(fff, _("あなたはこれまで%d回巻物を読んだ。\n", "You have read scroll %d times. \n"), creature.incident_tree["READ_SCROLL"]);
+        fff << fmt::sprintf(_("あなたはこれまで%d回巻物を読んだ。\n", "You have read scroll %d times. \n"), creature.incident_tree["READ_SCROLL"]);
     }
     if (creature.incident_tree.count("ZAP_STAFF")) {
-        fprintf(fff, _("あなたはこれまで%d回魔法の杖を振るった。\n", "You have zapped magic staff %d times. \n"), creature.incident_tree["ZAP_STAFF"]);
+        fff << fmt::sprintf(_("あなたはこれまで%d回魔法の杖を振るった。\n", "You have zapped magic staff %d times. \n"), creature.incident_tree["ZAP_STAFF"]);
     }
     if (creature.incident_tree.count("ZAP_WAND")) {
-        fprintf(fff, _("あなたはこれまで%d回魔法棒を振るった。\n", "You have zapped magic wand %d times. \n"), creature.incident_tree["ZAP_WAND"]);
+        fff << fmt::sprintf(_("あなたはこれまで%d回魔法棒を振るった。\n", "You have zapped magic wand %d times. \n"), creature.incident_tree["ZAP_WAND"]);
     }
     if (creature.incident_tree.count("ZAP_ROD")) {
-        fprintf(fff, _("あなたはこれまで%d回ロッドを振るった。\n", "You have zapped magic rod %d times. \n"), creature.incident_tree["ZAP_ROD"]);
+        fff << fmt::sprintf(_("あなたはこれまで%d回ロッドを振るった。\n", "You have zapped magic rod %d times. \n"), creature.incident_tree["ZAP_ROD"]);
     }
     if (creature.incident_tree.count("STORE_BUY")) {
-        fprintf(fff, _("あなたはこれまで%d回アイテムを購入した。\n", "You have buy item %d times. \n"), creature.incident_tree["STORE_BUY"]);
+        fff << fmt::sprintf(_("あなたはこれまで%d回アイテムを購入した。\n", "You have buy item %d times. \n"), creature.incident_tree["STORE_BUY"]);
     }
     if (creature.incident_tree.count("STORE_SELL")) {
-        fprintf(fff, _("あなたはこれまで%d回アイテムを売却した。\n", "You have sold item %d times. \n"), creature.incident_tree["STORE_SELL"]);
+        fff << fmt::sprintf(_("あなたはこれまで%d回アイテムを売却した。\n", "You have sold item %d times. \n"), creature.incident_tree["STORE_SELL"]);
     }
 
     // 店舗に入った回数を表示
     if (creature.incident_tree.count("STORE/ENTER")) {
-        fprintf(fff, _("\nあなたはこれまで%d回店舗に入った。\n", "\nYou have entered stores %d times.\n"), creature.incident_tree["STORE/ENTER"]);
+        fff << fmt::sprintf(_("\nあなたはこれまで%d回店舗に入った。\n", "\nYou have entered stores %d times.\n"), creature.incident_tree["STORE/ENTER"]);
 
         // 各店舗への入場回数を表示
         static const struct {
@@ -157,16 +158,16 @@ void write_incident_report(CreatureEntity &creature, FILE *fff)
         for (const auto &store : store_types) {
             const std::string key = "STORE/ENTER/" + std::string(store.tag);
             if (creature.incident_tree.count(key)) {
-                fprintf(fff, _("    %s: %d回\n", "    %s: %d times\n"), store.name, creature.incident_tree[key]);
+                fff << fmt::sprintf(_("    %s: %d回\n", "    %s: %d times\n"), store.name, creature.incident_tree[key]);
             }
         }
     }
 
     if (creature.incident_tree.count("STAY_INN")) {
-        fprintf(fff, _("あなたはこれまで%d回宿屋に宿泊した。\n", "You have stayed inn %d times. \n"), creature.incident_tree["STAY_INN"]);
+        fff << fmt::sprintf(_("あなたはこれまで%d回宿屋に宿泊した。\n", "You have stayed inn %d times. \n"), creature.incident_tree["STAY_INN"]);
     }
     if (creature.incident_tree.count("KILL")) {
-        fprintf(fff, _("あなたはこれまで%d体のモンスターを倒した。\n", "You have killed %d monsters.\n"), creature.incident_tree["KILL"]);
+        fff << fmt::sprintf(_("あなたはこれまで%d体のモンスターを倒した。\n", "You have killed %d monsters.\n"), creature.incident_tree["KILL"]);
 
         // Display kills by MonsterKindType
         for (size_t i = 0; i < static_cast<size_t>(MonsterKindType::MAX); i++) {
@@ -175,7 +176,7 @@ void write_incident_report(CreatureEntity &creature, FILE *fff)
             const std::string key = "KILL/RACE/" + tag;
             if (creature.incident_tree.count(key)) {
                 const auto kind_name = get_monster_kind_type_name(kind);
-                fprintf(fff, _("    %sを%d体殺した\n", "    killed %d %s\n"),
+                fff << fmt::sprintf(_("    %sを%d体殺した\n", "    killed %d %s\n"),
 #ifdef JP
                     kind_name.c_str(), creature.incident_tree[key]
 #else
@@ -186,7 +187,7 @@ void write_incident_report(CreatureEntity &creature, FILE *fff)
         }
 
         // Display kills by Alliance
-        fprintf(fff, _("\n", "\n"));
+        fff << fmt::sprintf(_("\n", "\n"));
         bool has_alliance_kills = false;
         for (const auto &entry : creature.incident_tree) {
             if (entry.first.find("KILL/ALLIANCE/") == 0) {
@@ -203,7 +204,7 @@ void write_incident_report(CreatureEntity &creature, FILE *fff)
                 const std::string tag = get_alliance_type_tag(alliance_type);
                 const std::string key = "KILL/ALLIANCE/" + tag;
                 if (creature.incident_tree.count(key)) {
-                    fprintf(fff, _("    %sに属する者を%d体殺した\n", "    killed %d members of %s\n"),
+                    fff << fmt::sprintf(_("    %sに属する者を%d体殺した\n", "    killed %d members of %s\n"),
 #ifdef JP
                         alliance_ptr->name.c_str(), creature.incident_tree[key]
 #else
@@ -215,12 +216,12 @@ void write_incident_report(CreatureEntity &creature, FILE *fff)
         }
     }
     if (creature.incident_tree.count("EAT")) {
-        fprintf(fff, _("あなたはこれまで%d回食事を摂った。\n", "You have eaten %d times.\n"), creature.incident_tree["EAT"]);
+        fff << fmt::sprintf(_("あなたはこれまで%d回食事を摂った。\n", "You have eaten %d times.\n"), creature.incident_tree["EAT"]);
         if (creature.incident_tree.count("EAT_FECES")) {
-            fprintf(fff, _("    うち%d回は糞便や汚物を食った。\n", "    of which %d times ate feces and dirts\n"), creature.incident_tree["EAT_FECES"]);
+            fff << fmt::sprintf(_("    うち%d回は糞便や汚物を食った。\n", "    of which %d times ate feces and dirts\n"), creature.incident_tree["EAT_FECES"]);
         }
         if (creature.incident_tree.count("EAT_POISON")) {
-            fprintf(fff, _("    うち%d回中毒症状を起こした。\n", "    of which %d times had addiction symptoms\n"), creature.incident_tree["EAT_POISON"]);
+            fff << fmt::sprintf(_("    うち%d回中毒症状を起こした。\n", "    of which %d times had addiction symptoms\n"), creature.incident_tree["EAT_POISON"]);
         }
 
         // 死体を食べた記録を表示
@@ -232,7 +233,7 @@ void write_incident_report(CreatureEntity &creature, FILE *fff)
         }
 
         if (!corpse_eaten.empty()) {
-            fprintf(fff, _("    死体を食べた記録:\n", "    Corpses eaten:\n"));
+            fff << fmt::sprintf(_("    死体を食べた記録:\n", "    Corpses eaten:\n"));
             for (const auto &entry : corpse_eaten) {
                 // キーから tval/sval/pval を抽出
                 int tval, sval, pval;
@@ -244,47 +245,47 @@ void write_incident_report(CreatureEntity &creature, FILE *fff)
                     item.mark_as_known();
 
                     auto item_name = describe_flavor(creature, item, 0);
-                    fprintf(fff, _("        %s を %d 回\n", "        %s %d times\n"),
+                    fff << fmt::sprintf(_("        %s を %d 回\n", "        %s %d times\n"),
                         item_name.data(), entry.second);
                 }
             }
         }
     }
     if (creature.incident_tree.count("QUAFF")) {
-        fprintf(fff, _("あなたはこれまで薬を%d回服用した。\n", "You have taken the drug %d times.\n"), creature.incident_tree["QUAFF"]);
+        fff << fmt::sprintf(_("あなたはこれまで薬を%d回服用した。\n", "You have taken the drug %d times.\n"), creature.incident_tree["QUAFF"]);
     }
     if (creature.incident_tree.count("OPEN_DOOR")) {
-        fprintf(fff, _("あなたはこれまで%d回扉を開いた。\n", "You have opened door %d times.\n"), creature.incident_tree["OPEN_DOOR"]);
+        fff << fmt::sprintf(_("あなたはこれまで%d回扉を開いた。\n", "You have opened door %d times.\n"), creature.incident_tree["OPEN_DOOR"]);
     }
     if (creature.incident_tree.count("CLOSE_DOOR")) {
-        fprintf(fff, _("あなたはこれまで%d回扉を閉じた。\n", "You have closed door %d times.\n"), creature.incident_tree["CLOSE_DOOR"]);
+        fff << fmt::sprintf(_("あなたはこれまで%d回扉を閉じた。\n", "You have closed door %d times.\n"), creature.incident_tree["CLOSE_DOOR"]);
     }
     if (creature.incident_tree.count("TUNNEL")) {
-        fprintf(fff, _("あなたはこれまで%d回掘削を行った。\n", "You have tunneled %d times.\n"), creature.incident_tree["TUNNEL"]);
+        fff << fmt::sprintf(_("あなたはこれまで%d回掘削を行った。\n", "You have tunneled %d times.\n"), creature.incident_tree["TUNNEL"]);
     }
     if (creature.incident_tree.count("REST")) {
-        fprintf(fff, _("あなたはこれまで%d回休憩を取った。\n", "You have rested %d times.\n"), creature.incident_tree["REST"]);
+        fff << fmt::sprintf(_("あなたはこれまで%d回休憩を取った。\n", "You have rested %d times.\n"), creature.incident_tree["REST"]);
     }
     if (creature.incident_tree.count("CAST_SPELL")) {
-        fprintf(fff, _("あなたはこれまで%d回魔法を唱えた。\n", "You have cast spell %d times.\n"), creature.incident_tree["CAST_SPELL"]);
+        fff << fmt::sprintf(_("あなたはこれまで%d回魔法を唱えた。\n", "You have cast spell %d times.\n"), creature.incident_tree["CAST_SPELL"]);
     }
     if (creature.incident_tree.count("USE_MIND")) {
-        fprintf(fff, _("あなたはこれまで%d回特殊能力を使用した。\n", "You have used mind power %d times.\n"), creature.incident_tree["USE_MIND"]);
+        fff << fmt::sprintf(_("あなたはこれまで%d回特殊能力を使用した。\n", "You have used mind power %d times.\n"), creature.incident_tree["USE_MIND"]);
     }
     if (creature.incident_tree.count("USE_HISSATSU")) {
-        fprintf(fff, _("あなたはこれまで%d回必殺技を使用した。\n", "You have used hissatsu %d times.\n"), creature.incident_tree["USE_HISSATSU"]);
+        fff << fmt::sprintf(_("あなたはこれまで%d回必殺技を使用した。\n", "You have used hissatsu %d times.\n"), creature.incident_tree["USE_HISSATSU"]);
     }
     if (creature.incident_tree.count("USE_RACIAL")) {
-        fprintf(fff, _("あなたはこれまで%d回種族能力を使用した。\n", "You have used racial power %d times.\n"), creature.incident_tree["USE_RACIAL"]);
+        fff << fmt::sprintf(_("あなたはこれまで%d回種族能力を使用した。\n", "You have used racial power %d times.\n"), creature.incident_tree["USE_RACIAL"]);
     }
     if (creature.incident_tree.count("DEFECATE")) {
-        fprintf(fff, _("あなたはこれまで%d回脱糞した。\n", "You have defecated %d times.\n"), creature.incident_tree["DEFECATE"]);
+        fff << fmt::sprintf(_("あなたはこれまで%d回脱糞した。\n", "You have defecated %d times.\n"), creature.incident_tree["DEFECATE"]);
     }
     if (creature.incident_tree.count("HEADBUTT")) {
-        fprintf(fff, _("あなたはこれまで%d回頭突きした。\n", "You have headbutted %d times.\n"), creature.incident_tree["HEADBUTT"]);
+        fff << fmt::sprintf(_("あなたはこれまで%d回頭突きした。\n", "You have headbutted %d times.\n"), creature.incident_tree["HEADBUTT"]);
     }
     if (creature.incident_tree.count("HIT_BY_MONSTER")) {
-        fprintf(fff, _("あなたはこれまで%d回モンスターの打撃を受けた。\n", "You have been hit by monsters %d times.\n"), creature.incident_tree["HIT_BY_MONSTER"]);
+        fff << fmt::sprintf(_("あなたはこれまで%d回モンスターの打撃を受けた。\n", "You have been hit by monsters %d times.\n"), creature.incident_tree["HIT_BY_MONSTER"]);
 
         // Display hits by method
         for (int i = 0; i < static_cast<int>(RaceBlowMethodType::MAX); i++) {
@@ -296,7 +297,7 @@ void write_incident_report(CreatureEntity &creature, FILE *fff)
             const std::string key = "HIT_BY_MONSTER/METHOD/" + tag;
             if (creature.incident_tree.count(key)) {
                 const std::string name = get_blow_method_name(method);
-                fprintf(fff, _("    %d回 %s\n", "    %d times by %s\n"),
+                fff << fmt::sprintf(_("    %d回 %s\n", "    %d times by %s\n"),
 #ifdef JP
                     creature.incident_tree[key], name.c_str()
 #else
@@ -316,7 +317,7 @@ void write_incident_report(CreatureEntity &creature, FILE *fff)
             const std::string key = "HIT_BY_MONSTER/EFFECT/" + tag;
             if (creature.incident_tree.count(key)) {
                 const std::string name = get_blow_effect_name(effect);
-                fprintf(fff, _("    %d回 %s\n", "    %d times by %s\n"),
+                fff << fmt::sprintf(_("    %d回 %s\n", "    %d times by %s\n"),
 #ifdef JP
                     creature.incident_tree[key], name.c_str()
 #else
@@ -329,7 +330,7 @@ void write_incident_report(CreatureEntity &creature, FILE *fff)
 
     // 死亡回数を表示
     if (creature.incident_tree.count("DEAD")) {
-        fprintf(fff, _("\nあなたはこれまで%d回死亡した。\n", "\nYou have died %d times.\n"), creature.incident_tree["DEAD"]);
+        fff << fmt::sprintf(_("\nあなたはこれまで%d回死亡した。\n", "\nYou have died %d times.\n"), creature.incident_tree["DEAD"]);
 
         // 死因となったモンスターを表示
         const auto &monraces = MonraceList::get_instance();
@@ -351,12 +352,12 @@ void write_incident_report(CreatureEntity &creature, FILE *fff)
             std::sort(death_list.begin(), death_list.end(),
                 [](const auto &a, const auto &b) { return a.second > b.second; });
 
-            fprintf(fff, _("    死因:\n", "    Killed by:\n"));
+            fff << fmt::sprintf(_("    死因:\n", "    Killed by:\n"));
             for (const auto &[monrace_id_int, count] : death_list) {
                 const auto monrace_id = i2enum<MonraceId>(monrace_id_int);
                 if (MonraceList::is_valid(monrace_id)) {
                     const auto &monrace = monraces.get_monrace(monrace_id);
-                    fprintf(fff, _("        %s: %d回\n", "        %s: %d times\n"),
+                    fff << fmt::sprintf(_("        %s: %d回\n", "        %s: %d times\n"),
                         monrace.name.data(), count);
                 }
             }
@@ -365,20 +366,20 @@ void write_incident_report(CreatureEntity &creature, FILE *fff)
 
     // 他者の正当な所有物を略奪した記録と、それによる社会的問題 (market/loot-notoriety.h)
     if (const auto looted = get_looted_item_count(creature); looted > 0) {
-        fprintf(fff, _("\nあなたはこれまで他者の持ち物を%d個略奪した (総額 $%d)。\n", "\nYou have looted %d items belonging to others (worth $%d in total).\n"),
+        fff << fmt::sprintf(_("\nあなたはこれまで他者の持ち物を%d個略奪した (総額 $%d)。\n", "\nYou have looted %d items belonging to others (worth $%d in total).\n"),
             looted, get_looted_value(creature));
 
         if (const auto lost = creature.incident_tree.count(INCIDENT_LOOT_PRESTIGE_LOST) ? creature.incident_tree[INCIDENT_LOOT_PRESTIGE_LOST] : 0; lost > 0) {
-            fprintf(fff, _("    その悪評で社会的地位を%d失った。\n", "    Your social standing has fallen by %d from the notoriety.\n"), lost);
+            fff << fmt::sprintf(_("    その悪評で社会的地位を%d失った。\n", "    Your social standing has fallen by %d from the notoriety.\n"), lost);
         }
 
         if (const auto bounty_level = get_loot_bounty_level(creature); bounty_level > 0) {
-            fprintf(fff, _("    あなたの首には賞金が懸かっている (ランク%d/%d)。\n", "    There is a bounty on your head (rank %d/%d).\n"),
+            fff << fmt::sprintf(_("    あなたの首には賞金が懸かっている (ランク%d/%d)。\n", "    There is a bounty on your head (rank %d/%d).\n"),
                 bounty_level, get_loot_bounty_level_max());
         }
 
         if (const auto refused = creature.incident_tree.count(INCIDENT_LOOT_STORE_REFUSED) ? creature.incident_tree[INCIDENT_LOOT_STORE_REFUSED] : 0; refused > 0) {
-            fprintf(fff, _("    盗品の買取を%d回断られた。\n", "    Stores have refused your stolen goods %d times.\n"), refused);
+            fff << fmt::sprintf(_("    盗品の買取を%d回断られた。\n", "    Stores have refused your stolen goods %d times.\n"), refused);
         }
 
         for (const auto &[alliance_type, alliance_ptr] : alliance_list) {
@@ -391,7 +392,7 @@ void write_incident_report(CreatureEntity &creature, FILE *fff)
                 continue;
             }
 
-            fprintf(fff, _("    %sに属する者から%d個剥いだ (印象値 %+d)\n", "    stripped %d items from members of %s (impression %+d)\n"),
+            fff << fmt::sprintf(_("    %sに属する者から%d個剥いだ (印象値 %+d)\n", "    stripped %d items from members of %s (impression %+d)\n"),
 #ifdef JP
                 alliance_ptr->name.c_str(), count, -get_loot_alliance_impression_penalty(creature, alliance_type)
 #else
@@ -404,7 +405,7 @@ void write_incident_report(CreatureEntity &creature, FILE *fff)
     // 死体を漁った記録 (market/loot-notoriety.h の系統 5)。刻印の有無に依らず
     // 「漁った回数」を数えるため、上の略奪の記録とは別立てにする。
     if (const auto rummaged = get_rummaged_corpse_count(creature); rummaged > 0) {
-        fprintf(fff, _("\nあなたはこれまで死体を%d体漁り、%d個の品を剥ぎ取った。\n", "\nYou have rummaged %d corpses and stripped %d items from them.\n"),
+        fff << fmt::sprintf(_("\nあなたはこれまで死体を%d体漁り、%d個の品を剥ぎ取った。\n", "\nYou have rummaged %d corpses and stripped %d items from them.\n"),
             rummaged, get_rummaged_corpse_item_count(creature));
 
         // 種族別の内訳は多い順に並べる (死因の一覧と同じ要領)
@@ -430,7 +431,7 @@ void write_incident_report(CreatureEntity &creature, FILE *fff)
                 continue;
             }
 
-            fprintf(fff, _("    %sの死体を%d体漁った。\n", "    rummaged %d corpses of %s.\n"),
+            fff << fmt::sprintf(_("    %sの死体を%d体漁った。\n", "    rummaged %d corpses of %s.\n"),
 #ifdef JP
                 monraces_rummaged.get_monrace(monrace_id).name.data(), count
 #else
@@ -443,16 +444,7 @@ void write_incident_report(CreatureEntity &creature, FILE *fff)
 
 void do_cmd_knowledge_incident(CreatureEntity &creature)
 {
-    FILE *fff = NULL;
-    GAME_TEXT file_name[FILE_NAME_SIZE];
-    if (!open_temporary_file(&fff, file_name)) {
-        return;
-    }
-
+    TempFile fff;
     write_incident_report(creature, fff);
-
-    angband_fclose(fff);
-
-    FileDisplayer(creature.name).display(true, file_name, 0, 0, _("これまでの出来事", "Incidents"));
-    fd_kill(file_name);
+    show_temp_file(creature, fff, _("これまでの出来事", "Incidents"));
 }

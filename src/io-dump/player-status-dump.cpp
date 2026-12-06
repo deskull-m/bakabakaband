@@ -4,6 +4,8 @@
 #include "view/display-player.h"
 #include "view/display-symbol.h"
 #include <fmt/format.h>
+#include <fmt/ostream.h>
+#include <ostream>
 
 namespace {
 /// ダンプの幅 (桁)
@@ -110,9 +112,9 @@ std::vector<PlayerStatusDumpLine> collect_player_status_dump_offscreen(CreatureE
 /*!
  * @brief クリーチャー（プレイヤー・モンスター）のステータス表示をファイルにダンプする
  * @param creature クリーチャーへの参照
- * @param fff ファイルポインタ
+ * @param fff 出力先のストリーム
  */
-void dump_aux_player_status(CreatureEntity &creature, FILE *fff)
+void dump_aux_player_status(CreatureEntity &creature, std::ostream &fff)
 {
     for (const auto &line : collect_player_status_dump(creature)) {
         fmt::println(fff, "{}", line.text);

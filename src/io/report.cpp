@@ -19,13 +19,12 @@
 #include "system/system-variables.h"
 #include "term/gameterm.h"
 #include "term/screen-processor.h"
-#include "util/angband-files.h"
 #include "view/display-messages.h"
 #include "view/display-symbol.h"
 #include <cstdlib>
 #include <fmt/format.h>
-#include <fstream>
 #include <nlohmann/json.hpp>
+#include <span>
 #include <sstream>
 #include <string>
 
@@ -81,45 +80,6 @@ static std::string get_score_server_url()
     }
 
     return DEFAULT_SCORE_SERVER_URL;
-}
-
-/*!
- * @brief キャラクタダンプを引数で指定した出力ストリームに書き込む
- * @param creature クリーチャーへの参照
- * @param stream 書き込む出力ストリーム
- * @return エラーコード
- */
-static errr make_dump(CreatureEntity &creature, std::ostream &stream)
-{
-    FILE *fff;
-    GAME_TEXT file_name[1024];
-
-    /* Open a new file */
-    fff = angband_fopen_temp(file_name, 1024);
-    if (!fff) {
-#ifdef JP
-        msg_print("一時ファイル {} を作成できませんでした。", file_name);
-#else
-        msg_print("Failed to create temporary file {}.", file_name);
-#endif
-        msg_erase();
-        return 1;
-    }
-
-    /* 一旦一時ファイルを作る。通常のダンプ出力と共通化するため。 */
-    make_character_dump(creature, fff);
-    angband_fclose(fff);
-
-    // 一時ファイルを削除する前に閉じるためブロックにする
-    {
-        std::ifstream ifs(file_name);
-        stream << ifs.rdbuf();
-    }
-
-    fd_kill(file_name);
-
-    /* Success */
-    return 0;
 }
 
 namespace {
@@ -282,7 +242,7 @@ static std::string extract_response_message(const std::string &body)
 bool report_score(CreatureEntity &creature)
 {
     std::stringstream dump_ss;
-    make_dump(creature, dump_ss);
+    make_character_dump(creature, dump_ss);
     const auto submission = make_score_submission(creature, dump_ss.str(), screen_dump);
     const auto body = submission.dump(-1, ' ', false, nlohmann::json::error_handler_t::replace);
     const auto url = get_score_server_url();
