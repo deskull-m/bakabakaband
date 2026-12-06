@@ -7,14 +7,19 @@
  *
  * 2バイト文字のテストデータは必ず16進エスケープで書くこと。
  *
+ * open_ofstream() は、既定では既存のファイルを切り詰め、std::ios::app なら追記することを検証する。
+ *
  * angband_fgets() は、'\0' を含む行をその '\0' で切った1行として返すことを検証する。
  */
 
+#include "test/temporary-json-files.h"
 #include "util/angband-files.h"
 #include "util/finalizer.h"
 #include <cstdio>
 #include <doctest/doctest.h>
 #include <filesystem>
+#include <fstream>
+#include <iterator>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -121,4 +126,38 @@ TEST_CASE("angband_fgets cuts a line at NUL without joining it with the next lin
 TEST_CASE("angband_fgets keeps empty lines and the last line without a newline")
 {
     CHECK(read_all_lines("abc\n\nxyz") == std::vector<std::string>{ "abc", "", "xyz" });
+}
+
+namespace {
+/*!
+ * @brief ファイルの中身をそのまま読む
+ * @param path ファイルのパス
+ * @return ファイルの中身
+ */
+std::string read_text_file(const std::filesystem::path &path)
+{
+    std::ifstream ifs(path, std::ios::binary);
+    return std::string(std::istreambuf_iterator<char>(ifs), std::istreambuf_iterator<char>());
+}
+}
+
+TEST_CASE("open_ofstream truncates the file by default and appends with std::ios::app")
+{
+    const test::TemporaryJsonFiles dir;
+    const auto path = dir.directory / "output.txt";
+    dir.write_raw(path.filename(), "old");
+
+    {
+        auto ofs = open_ofstream(path);
+        REQUIRE(ofs.is_open());
+        ofs << "first";
+    }
+    CHECK(read_text_file(path) == "first");
+
+    {
+        auto ofs = open_ofstream(path, std::ios::app);
+        REQUIRE(ofs.is_open());
+        ofs << "second";
+    }
+    CHECK(read_text_file(path) == "firstsecond");
 }
