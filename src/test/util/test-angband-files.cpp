@@ -12,8 +12,8 @@
  * angband_fgets() は、'\0' を含む行をその '\0' で切った1行として返すことを検証する。
  */
 
-#include "util/angband-files.h"
 #include "test/temporary-json-files.h"
+#include "util/angband-files.h"
 #include "util/finalizer.h"
 #include <cstdio>
 #include <doctest/doctest.h>
