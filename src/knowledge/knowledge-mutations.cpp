@@ -17,5 +17,5 @@ void do_cmd_knowledge_mutations(CreatureEntity &creature)
 {
     TempFile fff;
     dump_mutations(creature, fff);
-    show_temp_file(creature, fff, _("突然変異", "Mutations"));
+    show_temp_file(creature.name, fff, _("突然変異", "Mutations"));
 }

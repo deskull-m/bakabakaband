@@ -47,7 +47,7 @@ void do_cmd_knowledge_alliance(CreatureEntity &creature, bool detail)
     TempFile fff;
     if (!detail) {
         write_alliance_impression_summary(creature, fff);
-        show_temp_file(creature, fff, _("各アライアンス情報", "Information of all alliances"));
+        show_temp_file(creature.name, fff, _("各アライアンス情報", "Information of all alliances"));
         return;
     }
 
@@ -93,5 +93,5 @@ void do_cmd_knowledge_alliance(CreatureEntity &creature, bool detail)
         fff << fmt::sprintf("\n\n");
     }
 
-    show_temp_file(creature, fff, _("各アライアンス情報", "Information of all alliances"));
+    show_temp_file(creature.name, fff, _("各アライアンス情報", "Information of all alliances"));
 }

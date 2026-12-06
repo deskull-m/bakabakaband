@@ -446,5 +446,5 @@ void do_cmd_knowledge_incident(CreatureEntity &creature)
 {
     TempFile fff;
     write_incident_report(creature, fff);
-    show_temp_file(creature, fff, _("これまでの出来事", "Incidents"));
+    show_temp_file(creature.name, fff, _("これまでの出来事", "Incidents"));
 }
