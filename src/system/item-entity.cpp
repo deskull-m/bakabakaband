@@ -1645,6 +1645,11 @@ void ItemEntity::absorb(ItemEntity &other, bool allow_stack_force)
         this->feeling = other.feeling;
     }
 
+    // 感触を移した以上、再び擬似鑑定されないよう感知済みの印も移す
+    if (other.ident.has(IdentificationFlag::SENSE)) {
+        this->ident.set(IdentificationFlag::SENSE);
+    }
+
     if (this->discount < other.discount) {
         this->discount = other.discount;
     }
