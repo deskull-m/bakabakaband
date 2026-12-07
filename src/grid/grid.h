@@ -75,6 +75,7 @@ tl::optional<Pos2D> new_player_spot(CreatureEntity &creature);
 bool player_can_enter(CreatureEntity &creature, FEAT_IDX feature, BIT_FLAGS16 mode);
 void update_local_illumination(CreatureEntity &creature, const Pos2D &pos);
 bool no_lite(CreatureEntity &creature);
+bool can_read_floor_message(CreatureEntity &creature, const Pos2D &pos);
 void print_rel(CreatureEntity &creature, const DisplaySymbol &symbol, const Pos2D &pos);
 void print_bolt_pict(CreatureEntity &creature, const Pos2D &pos_src, const Pos2D &pos_dst, AttributeType typ);
 void note_spot(CreatureEntity &creature, const Pos2D &pos);
