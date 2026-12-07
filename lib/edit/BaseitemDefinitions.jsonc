@@ -495,6 +495,14 @@
       "allocations": [
         {
           "depth": 20,
+          "rarity": 8,
+        },
+        {
+          "depth": 30,
+          "rarity": 4,
+        },
+        {
+          "depth": 40,
           "rarity": 1,
         },
       ],
@@ -1122,8 +1130,8 @@
       "ac_bonus": 0,
       "allocations": [
         {
-          "depth": 35,
-          "rarity": 1,
+          "depth": 20,
+          "rarity": 3,
         },
       ],
       "civilization": "IRON",
@@ -1375,7 +1383,7 @@
       "allocations": [
         {
           "depth": 70,
-          "rarity": 1,
+          "rarity": 8,
         },
       ],
       "flags": ["RES_CHAOS", "SHOW_MODS"],
@@ -2130,7 +2138,7 @@
       "allocations": [
         {
           "depth": 80,
-          "rarity": 1,
+          "rarity": 8,
         },
       ],
       "flags": ["SLAY_UNDEAD", "SHOW_MODS"],
@@ -2669,7 +2677,7 @@
       "allocations": [
         {
           "depth": 60,
-          "rarity": 1,
+          "rarity": 4,
         },
       ],
       "flags": ["SHOW_MODS", "RIDING"],
@@ -2740,7 +2748,11 @@
       "allocations": [
         {
           "depth": 30,
-          "rarity": 1,
+          "rarity": 2,
+        },
+        {
+          "depth": 40,
+          "rarity": 2,
         },
       ],
       "civilization": "IRON",
@@ -2812,7 +2824,11 @@
       "allocations": [
         {
           "depth": 30,
-          "rarity": 1,
+          "rarity": 2,
+        },
+        {
+          "depth": 40,
+          "rarity": 2,
         },
       ],
       "civilization": "IRON",
@@ -2920,7 +2936,7 @@
       "allocations": [
         {
           "depth": 55,
-          "rarity": 1,
+          "rarity": 3,
         },
       ],
       "civilization": "IRON",
@@ -2992,7 +3008,7 @@
       "allocations": [
         {
           "depth": 65,
-          "rarity": 1,
+          "rarity": 4,
         },
       ],
       "civilization": "IRON",
@@ -3099,8 +3115,8 @@
       "ac_bonus": 0,
       "allocations": [
         {
-          "depth": 1,
-          "rarity": 1,
+          "depth": 5,
+          "rarity": 16,
         },
       ],
       "civilization": "IRON",
@@ -3135,8 +3151,8 @@
       "ac_bonus": 0,
       "allocations": [
         {
-          "depth": 20,
-          "rarity": 1,
+          "depth": 15,
+          "rarity": 4,
         },
       ],
       "civilization": "IRON",
@@ -3207,8 +3223,8 @@
       "ac_bonus": 0,
       "allocations": [
         {
-          "depth": 5,
-          "rarity": 1,
+          "depth": 10,
+          "rarity": 16,
         },
       ],
       "civilization": "IRON",
@@ -3243,8 +3259,8 @@
       "ac_bonus": 0,
       "allocations": [
         {
-          "depth": 30,
-          "rarity": 1,
+          "depth": 15,
+          "rarity": 4,
         },
       ],
       "civilization": "IRON",
@@ -3316,7 +3332,7 @@
       "allocations": [
         {
           "depth": 30,
-          "rarity": 1,
+          "rarity": 4,
         },
       ],
       "civilization": "BRONZE",
@@ -4323,8 +4339,8 @@
       "ac_bonus": 0,
       "allocations": [
         {
-          "depth": 75,
-          "rarity": 1,
+          "depth": 35,
+          "rarity": 8,
         },
       ],
       "flags": ["IGNORE_ACID"],
@@ -4358,8 +4374,8 @@
       "ac_bonus": 0,
       "allocations": [
         {
-          "depth": 60,
-          "rarity": 1,
+          "depth": 35,
+          "rarity": 4,
         },
       ],
       "flags": ["IGNORE_ACID"],
@@ -4393,8 +4409,8 @@
       "ac_bonus": 0,
       "allocations": [
         {
-          "depth": 55,
-          "rarity": 1,
+          "depth": 35,
+          "rarity": 4,
         },
       ],
       "flags": ["IGNORE_ACID"],
@@ -4464,8 +4480,8 @@
       "ac_bonus": 10,
       "allocations": [
         {
-          "depth": 70,
-          "rarity": 1,
+          "depth": 40,
+          "rarity": 8,
         },
       ],
       "flags": ["IGNORE_ACID", "REFLECT"],
@@ -4535,8 +4551,12 @@
       "ac_bonus": 4,
       "allocations": [
         {
+          "depth": 30,
+          "rarity": 5,
+        },
+        {
           "depth": 60,
-          "rarity": 1,
+          "rarity": 5,
         },
       ],
       "flags": ["RES_DARK", "RES_LITE"],
@@ -5100,7 +5120,7 @@
       "allocations": [
         {
           "depth": 5,
-          "rarity": 1,
+          "rarity": 255,
         },
       ],
       "flags": ["SLOW_DIGEST"],
@@ -5255,8 +5275,12 @@
       "ac_bonus": 0,
       "allocations": [
         {
+          "depth": 30,
+          "rarity": 4,
+        },
+        {
           "depth": 40,
-          "rarity": 1,
+          "rarity": 4,
         },
       ],
       "flags": ["RES_POIS"],
@@ -6035,8 +6059,8 @@
       "ac_bonus": 0,
       "allocations": [
         {
-          "depth": 50,
-          "rarity": 1,
+          "depth": 30,
+          "rarity": 4,
         },
       ],
       "flags": ["INT", "WIS", "CHR", "SUST_INT", "SUST_WIS", "SUST_CHR", "HIDE_TYPE"],
@@ -6114,7 +6138,11 @@
       "allocations": [
         {
           "depth": 15,
-          "rarity": 1,
+          "rarity": 8,
+        },
+        {
+          "depth": 30,
+          "rarity": 4,
         },
       ],
       "flags": ["SEARCH", "INFRA", "HIDE_TYPE"],
@@ -6192,7 +6220,7 @@
       "allocations": [
         {
           "depth": 15,
-          "rarity": 1,
+          "rarity": 255,
         },
       ],
       "flags": ["SLOW_DIGEST"],
@@ -6344,8 +6372,12 @@
       "ac_bonus": 3,
       "allocations": [
         {
-          "depth": 50,
-          "rarity": 1,
+          "depth": 30,
+          "rarity": 4,
+        },
+        {
+          "depth": 60,
+          "rarity": 3,
         },
       ],
       "flags": [
@@ -6603,7 +6635,19 @@
       "allocations": [
         {
           "depth": 30,
-          "rarity": 1,
+          "rarity": 2,
+        },
+        {
+          "depth": 50,
+          "rarity": 2,
+        },
+        {
+          "depth": 80,
+          "rarity": 2,
+        },
+        {
+          "depth": 100,
+          "rarity": 2,
         },
       ],
       "flags": [],
@@ -6681,7 +6725,7 @@
       "allocations": [
         {
           "depth": 100,
-          "rarity": 1,
+          "rarity": 8,
         },
       ],
       "flags": ["IGNORE_FIRE", "IGNORE_ACID", "IGNORE_COLD", "IGNORE_ELEC"],
@@ -6720,6 +6764,10 @@
       "allocations": [
         {
           "depth": 10,
+          "rarity": 2,
+        },
+        {
+          "depth": 20,
           "rarity": 1,
         },
       ],
@@ -6798,7 +6846,7 @@
       "allocations": [
         {
           "depth": 50,
-          "rarity": 1,
+          "rarity": 4,
         },
       ],
       "flags": ["IGNORE_FIRE"],
@@ -6837,7 +6885,7 @@
       "allocations": [
         {
           "depth": 75,
-          "rarity": 1,
+          "rarity": 6,
         },
       ],
       "flags": ["IGNORE_COLD"],
@@ -7110,7 +7158,11 @@
       "allocations": [
         {
           "depth": 50,
-          "rarity": 1,
+          "rarity": 4,
+        },
+        {
+          "depth": 90,
+          "rarity": 2,
         },
       ],
       "flags": [],
@@ -7149,7 +7201,11 @@
       "allocations": [
         {
           "depth": 50,
-          "rarity": 1,
+          "rarity": 2,
+        },
+        {
+          "depth": 75,
+          "rarity": 2,
         },
       ],
       "flags": [],
@@ -7300,8 +7356,16 @@
       "ac_bonus": 0,
       "allocations": [
         {
-          "depth": 10,
-          "rarity": 1,
+          "depth": 20,
+          "rarity": 4,
+        },
+        {
+          "depth": 40,
+          "rarity": 2,
+        },
+        {
+          "depth": 50,
+          "rarity": 2,
         },
       ],
       "civilization": "STONE",
@@ -7336,8 +7400,8 @@
       "ac_bonus": 0,
       "allocations": [
         {
-          "depth": 25,
-          "rarity": 1,
+          "depth": 30,
+          "rarity": 3,
         },
       ],
       "flags": ["SHOW_MODS", "IGNORE_ACID", "IGNORE_COLD", "IGNORE_FIRE", "IGNORE_ELEC"],
@@ -7415,7 +7479,7 @@
       "allocations": [
         {
           "depth": 20,
-          "rarity": 1,
+          "rarity": 8,
         },
       ],
       "flags": [],
@@ -7454,7 +7518,7 @@
       "allocations": [
         {
           "depth": 60,
-          "rarity": 1,
+          "rarity": 16,
         },
       ],
       "flags": [],
@@ -7493,7 +7557,11 @@
       "allocations": [
         {
           "depth": 50,
-          "rarity": 1,
+          "rarity": 4,
+        },
+        {
+          "depth": 100,
+          "rarity": 4,
         },
       ],
       "flags": [],
@@ -7688,7 +7756,7 @@
       "allocations": [
         {
           "depth": 90,
-          "rarity": 1,
+          "rarity": 16,
         },
       ],
       "flags": [],
@@ -7766,7 +7834,11 @@
       "allocations": [
         {
           "depth": 40,
-          "rarity": 1,
+          "rarity": 4,
+        },
+        {
+          "depth": 80,
+          "rarity": 4,
         },
       ],
       "flags": [],
@@ -8468,7 +8540,15 @@
       "allocations": [
         {
           "depth": 20,
-          "rarity": 1,
+          "rarity": 8,
+        },
+        {
+          "depth": 30,
+          "rarity": 4,
+        },
+        {
+          "depth": 80,
+          "rarity": 4,
         },
       ],
       "flags": [],
@@ -8585,7 +8665,15 @@
       "allocations": [
         {
           "depth": 20,
-          "rarity": 1,
+          "rarity": 8,
+        },
+        {
+          "depth": 30,
+          "rarity": 4,
+        },
+        {
+          "depth": 80,
+          "rarity": 4,
         },
       ],
       "flags": [],
@@ -8702,7 +8790,15 @@
       "allocations": [
         {
           "depth": 20,
-          "rarity": 1,
+          "rarity": 8,
+        },
+        {
+          "depth": 30,
+          "rarity": 4,
+        },
+        {
+          "depth": 80,
+          "rarity": 4,
         },
       ],
       "flags": [],
@@ -8818,8 +8914,16 @@
       "ac_bonus": 0,
       "allocations": [
         {
+          "depth": 10,
+          "rarity": 8,
+        },
+        {
           "depth": 20,
-          "rarity": 1,
+          "rarity": 4,
+        },
+        {
+          "depth": 70,
+          "rarity": 4,
         },
       ],
       "flags": [],
@@ -8975,7 +9079,7 @@
       "allocations": [
         {
           "depth": 90,
-          "rarity": 1,
+          "rarity": 9,
         },
       ],
       "flags": [],
@@ -9013,8 +9117,8 @@
       "ac_bonus": 0,
       "allocations": [
         {
-          "depth": 50,
-          "rarity": 1,
+          "depth": 30,
+          "rarity": 8,
         },
       ],
       "flags": [],
@@ -9170,7 +9274,15 @@
       "allocations": [
         {
           "depth": 20,
-          "rarity": 1,
+          "rarity": 8,
+        },
+        {
+          "depth": 30,
+          "rarity": 4,
+        },
+        {
+          "depth": 80,
+          "rarity": 4,
         },
       ],
       "flags": [],
@@ -9482,7 +9594,15 @@
       "allocations": [
         {
           "depth": 20,
-          "rarity": 1,
+          "rarity": 8,
+        },
+        {
+          "depth": 30,
+          "rarity": 4,
+        },
+        {
+          "depth": 80,
+          "rarity": 4,
         },
       ],
       "flags": [],
@@ -9755,7 +9875,7 @@
       "allocations": [
         {
           "depth": 20,
-          "rarity": 1,
+          "rarity": 3,
         },
       ],
       "flags": [],
@@ -10066,8 +10186,20 @@
       "ac_bonus": 0,
       "allocations": [
         {
-          "depth": 15,
-          "rarity": 1,
+          "depth": 25,
+          "rarity": 2,
+        },
+        {
+          "depth": 40,
+          "rarity": 2,
+        },
+        {
+          "depth": 60,
+          "rarity": 2,
+        },
+        {
+          "depth": 90,
+          "rarity": 2,
         },
       ],
       "flags": [],
@@ -10223,7 +10355,7 @@
       "allocations": [
         {
           "depth": 30,
-          "rarity": 1,
+          "rarity": 2,
         },
       ],
       "flags": [],
@@ -10769,7 +10901,7 @@
       "allocations": [
         {
           "depth": 10,
-          "rarity": 1,
+          "rarity": 4,
         },
       ],
       "flags": [],
@@ -11116,7 +11248,7 @@
       "allocations": [
         {
           "depth": 3,
-          "rarity": 1,
+          "rarity": 2,
         },
       ],
       "civilization": "STONE",
@@ -11195,7 +11327,7 @@
       "allocations": [
         {
           "depth": 50,
-          "rarity": 1,
+          "rarity": 4,
         },
       ],
       "flags": ["IGNORE_ACID", "IGNORE_ELEC", "IGNORE_FIRE", "IGNORE_COLD"],
@@ -11234,7 +11366,7 @@
       "allocations": [
         {
           "depth": 50,
-          "rarity": 1,
+          "rarity": 4,
         },
       ],
       "flags": ["IGNORE_ACID", "IGNORE_ELEC", "IGNORE_FIRE", "IGNORE_COLD"],
@@ -11273,7 +11405,7 @@
       "allocations": [
         {
           "depth": 60,
-          "rarity": 1,
+          "rarity": 4,
         },
       ],
       "flags": ["IGNORE_ACID", "IGNORE_ELEC", "IGNORE_FIRE", "IGNORE_COLD"],
@@ -11312,7 +11444,7 @@
       "allocations": [
         {
           "depth": 60,
-          "rarity": 1,
+          "rarity": 4,
         },
       ],
       "flags": ["IGNORE_ACID", "IGNORE_ELEC", "IGNORE_FIRE", "IGNORE_COLD"],
@@ -11351,7 +11483,7 @@
       "allocations": [
         {
           "depth": 75,
-          "rarity": 1,
+          "rarity": 4,
         },
       ],
       "flags": ["IGNORE_ACID", "IGNORE_ELEC", "IGNORE_FIRE", "IGNORE_COLD"],
@@ -12286,8 +12418,8 @@
       "ac_bonus": 0,
       "allocations": [
         {
-          "depth": 80,
-          "rarity": 1,
+          "depth": 75,
+          "rarity": 5,
         },
       ],
       "flags": [],
@@ -12325,8 +12457,16 @@
       "ac_bonus": 0,
       "allocations": [
         {
+          "depth": 50,
+          "rarity": 4,
+        },
+        {
+          "depth": 60,
+          "rarity": 4,
+        },
+        {
           "depth": 70,
-          "rarity": 1,
+          "rarity": 2,
         },
       ],
       "flags": [],
@@ -12365,7 +12505,7 @@
       "allocations": [
         {
           "depth": 100,
-          "rarity": 1,
+          "rarity": 255,
         },
       ],
       "flags": [],
@@ -12443,7 +12583,7 @@
       "allocations": [
         {
           "depth": 70,
-          "rarity": 1,
+          "rarity": 2,
         },
       ],
       "flags": [],
@@ -12521,7 +12661,7 @@
       "allocations": [
         {
           "depth": 70,
-          "rarity": 1,
+          "rarity": 2,
         },
       ],
       "flags": [],
@@ -12661,7 +12801,7 @@
       "allocations": [
         {
           "depth": 90,
-          "rarity": 1,
+          "rarity": 3,
         },
       ],
       "flags": ["IGNORE_ACID", "IGNORE_ELEC", "IGNORE_FIRE", "IGNORE_COLD"],
@@ -12801,7 +12941,7 @@
       "allocations": [
         {
           "depth": 90,
-          "rarity": 1,
+          "rarity": 3,
         },
       ],
       "flags": ["IGNORE_ACID", "IGNORE_ELEC", "IGNORE_FIRE", "IGNORE_COLD"],
@@ -12836,7 +12976,7 @@
       "allocations": [
         {
           "depth": 5,
-          "rarity": 1,
+          "rarity": 2,
         },
       ],
       "flags": [],
@@ -12871,7 +13011,7 @@
       "allocations": [
         {
           "depth": 15,
-          "rarity": 1,
+          "rarity": 2,
         },
       ],
       "flags": [],
@@ -12906,7 +13046,7 @@
       "allocations": [
         {
           "depth": 25,
-          "rarity": 1,
+          "rarity": 2,
         },
       ],
       "flags": [],
@@ -12941,7 +13081,7 @@
       "allocations": [
         {
           "depth": 35,
-          "rarity": 1,
+          "rarity": 2,
         },
       ],
       "flags": [],
@@ -12976,7 +13116,7 @@
       "allocations": [
         {
           "depth": 45,
-          "rarity": 1,
+          "rarity": 2,
         },
       ],
       "flags": [],
@@ -13011,7 +13151,7 @@
       "allocations": [
         {
           "depth": 55,
-          "rarity": 1,
+          "rarity": 2,
         },
       ],
       "flags": [],
@@ -13045,8 +13185,8 @@
       "ac_bonus": 0,
       "allocations": [
         {
-          "depth": 0,
-          "rarity": 1,
+          "depth": 75,
+          "rarity": 2,
         },
       ],
       "flags": [],
@@ -13259,8 +13399,12 @@
       "ac_bonus": 0,
       "allocations": [
         {
+          "depth": 50,
+          "rarity": 32,
+        },
+        {
           "depth": 100,
-          "rarity": 1,
+          "rarity": 8,
         },
       ],
       "flags": [],
@@ -13297,6 +13441,10 @@
       "damage_bonus": 0,
       "ac_bonus": 0,
       "allocations": [
+        {
+          "depth": 7,
+          "rarity": 4,
+        },
         {
           "depth": 15,
           "rarity": 1,
@@ -13337,6 +13485,10 @@
       "ac_bonus": 0,
       "allocations": [
         {
+          "depth": 3,
+          "rarity": 4,
+        },
+        {
           "depth": 5,
           "rarity": 1,
         },
@@ -13376,8 +13528,12 @@
       "ac_bonus": 0,
       "allocations": [
         {
+          "depth": 20,
+          "rarity": 16,
+        },
+        {
           "depth": 40,
-          "rarity": 1,
+          "rarity": 4,
         },
       ],
       "flags": [],
@@ -13415,8 +13571,12 @@
       "ac_bonus": 0,
       "allocations": [
         {
+          "depth": 15,
+          "rarity": 16,
+        },
+        {
           "depth": 30,
-          "rarity": 1,
+          "rarity": 4,
         },
       ],
       "flags": [],
@@ -13453,6 +13613,10 @@
       "damage_bonus": 0,
       "ac_bonus": 0,
       "allocations": [
+        {
+          "depth": 6,
+          "rarity": 4,
+        },
         {
           "depth": 12,
           "rarity": 1,
@@ -13493,6 +13657,10 @@
       "ac_bonus": 0,
       "allocations": [
         {
+          "depth": 5,
+          "rarity": 4,
+        },
+        {
           "depth": 10,
           "rarity": 1,
         },
@@ -13531,6 +13699,10 @@
       "damage_bonus": 0,
       "ac_bonus": 0,
       "allocations": [
+        {
+          "depth": 10,
+          "rarity": 4,
+        },
         {
           "depth": 20,
           "rarity": 1,
@@ -13571,6 +13743,10 @@
       "ac_bonus": 0,
       "allocations": [
         {
+          "depth": 13,
+          "rarity": 4,
+        },
+        {
           "depth": 25,
           "rarity": 1,
         },
@@ -13609,6 +13785,10 @@
       "damage_bonus": 0,
       "ac_bonus": 0,
       "allocations": [
+        {
+          "depth": 15,
+          "rarity": 4,
+        },
         {
           "depth": 30,
           "rarity": 1,
@@ -13649,6 +13829,10 @@
       "ac_bonus": 0,
       "allocations": [
         {
+          "depth": 18,
+          "rarity": 4,
+        },
+        {
           "depth": 35,
           "rarity": 1,
         },
@@ -13687,6 +13871,10 @@
       "damage_bonus": 0,
       "ac_bonus": 0,
       "allocations": [
+        {
+          "depth": 15,
+          "rarity": 4,
+        },
         {
           "depth": 30,
           "rarity": 1,
@@ -13727,6 +13915,10 @@
       "ac_bonus": 0,
       "allocations": [
         {
+          "depth": 15,
+          "rarity": 4,
+        },
+        {
           "depth": 30,
           "rarity": 1,
         },
@@ -13766,8 +13958,12 @@
       "ac_bonus": 0,
       "allocations": [
         {
+          "depth": 38,
+          "rarity": 16,
+        },
+        {
           "depth": 75,
-          "rarity": 1,
+          "rarity": 4,
         },
       ],
       "flags": [],
@@ -13805,8 +14001,12 @@
       "ac_bonus": 0,
       "allocations": [
         {
+          "depth": 23,
+          "rarity": 8,
+        },
+        {
           "depth": 45,
-          "rarity": 1,
+          "rarity": 2,
         },
       ],
       "flags": [],
@@ -13843,6 +14043,10 @@
       "damage_bonus": 0,
       "ac_bonus": 0,
       "allocations": [
+        {
+          "depth": 18,
+          "rarity": 4,
+        },
         {
           "depth": 35,
           "rarity": 1,
@@ -13883,6 +14087,10 @@
       "ac_bonus": 0,
       "allocations": [
         {
+          "depth": 28,
+          "rarity": 4,
+        },
+        {
           "depth": 55,
           "rarity": 1,
         },
@@ -13921,6 +14129,10 @@
       "damage_bonus": 0,
       "ac_bonus": 0,
       "allocations": [
+        {
+          "depth": 30,
+          "rarity": 4,
+        },
         {
           "depth": 60,
           "rarity": 1,
@@ -13961,6 +14173,10 @@
       "ac_bonus": 0,
       "allocations": [
         {
+          "depth": 38,
+          "rarity": 4,
+        },
+        {
           "depth": 75,
           "rarity": 1,
         },
@@ -13999,6 +14215,10 @@
       "damage_bonus": 0,
       "ac_bonus": 0,
       "allocations": [
+        {
+          "depth": 35,
+          "rarity": 4,
+        },
         {
           "depth": 70,
           "rarity": 1,
@@ -14039,6 +14259,10 @@
       "ac_bonus": 0,
       "allocations": [
         {
+          "depth": 20,
+          "rarity": 4,
+        },
+        {
           "depth": 40,
           "rarity": 1,
         },
@@ -14078,8 +14302,12 @@
       "ac_bonus": 0,
       "allocations": [
         {
+          "depth": 33,
+          "rarity": 16,
+        },
+        {
           "depth": 65,
-          "rarity": 1,
+          "rarity": 4,
         },
       ],
       "flags": [],
@@ -14117,8 +14345,12 @@
       "ac_bonus": 0,
       "allocations": [
         {
-          "depth": 35,
-          "rarity": 1,
+          "depth": 25,
+          "rarity": 32,
+        },
+        {
+          "depth": 50,
+          "rarity": 8,
         },
       ],
       "flags": [],
@@ -14156,8 +14388,12 @@
       "ac_bonus": 0,
       "allocations": [
         {
+          "depth": 33,
+          "rarity": 32,
+        },
+        {
           "depth": 65,
-          "rarity": 1,
+          "rarity": 8,
         },
       ],
       "flags": [],
@@ -14195,8 +14431,12 @@
       "ac_bonus": 0,
       "allocations": [
         {
+          "depth": 40,
+          "rarity": 32,
+        },
+        {
           "depth": 80,
-          "rarity": 1,
+          "rarity": 8,
         },
       ],
       "flags": [],
@@ -14234,8 +14474,12 @@
       "ac_bonus": 0,
       "allocations": [
         {
+          "depth": 15,
+          "rarity": 32,
+        },
+        {
           "depth": 30,
-          "rarity": 1,
+          "rarity": 8,
         },
       ],
       "flags": [],
@@ -14273,8 +14517,12 @@
       "ac_bonus": 0,
       "allocations": [
         {
+          "depth": 40,
+          "rarity": 64,
+        },
+        {
           "depth": 80,
-          "rarity": 1,
+          "rarity": 16,
         },
       ],
       "flags": [],
@@ -14312,8 +14560,12 @@
       "ac_bonus": 0,
       "allocations": [
         {
-          "depth": 60,
-          "rarity": 1,
+          "depth": 48,
+          "rarity": 64,
+        },
+        {
+          "depth": 95,
+          "rarity": 16,
         },
       ],
       "flags": [],
@@ -14351,8 +14603,12 @@
       "ac_bonus": 0,
       "allocations": [
         {
-          "depth": 3,
-          "rarity": 1,
+          "depth": 13,
+          "rarity": 8,
+        },
+        {
+          "depth": 25,
+          "rarity": 2,
         },
       ],
       "flags": [],
@@ -14492,7 +14748,7 @@
       "allocations": [
         {
           "depth": 80,
-          "rarity": 1,
+          "rarity": 2,
         },
       ],
       "flags": ["IGNORE_ACID", "IGNORE_ELEC", "IGNORE_FIRE", "IGNORE_COLD"],
@@ -14632,7 +14888,7 @@
       "allocations": [
         {
           "depth": 90,
-          "rarity": 1,
+          "rarity": 3,
         },
       ],
       "flags": ["IGNORE_ACID", "IGNORE_ELEC", "IGNORE_FIRE", "IGNORE_COLD"],
@@ -15086,8 +15342,8 @@
       "ac_bonus": 0,
       "allocations": [
         {
-          "depth": 45,
-          "rarity": 1,
+          "depth": 30,
+          "rarity": 3,
         },
       ],
       "civilization": "IRON",
@@ -15123,7 +15379,7 @@
       "allocations": [
         {
           "depth": 40,
-          "rarity": 1,
+          "rarity": 8,
         },
       ],
       "flags": ["RES_ACID", "ACTIVATE", "IGNORE_ACID", "IGNORE_ELEC", "IGNORE_FIRE", "IGNORE_COLD"],
@@ -15158,7 +15414,7 @@
       "allocations": [
         {
           "depth": 40,
-          "rarity": 1,
+          "rarity": 8,
         },
       ],
       "flags": ["RES_ELEC", "ACTIVATE", "IGNORE_ACID", "IGNORE_ELEC", "IGNORE_FIRE", "IGNORE_COLD"],
@@ -15193,7 +15449,7 @@
       "allocations": [
         {
           "depth": 40,
-          "rarity": 1,
+          "rarity": 8,
         },
       ],
       "flags": ["RES_COLD", "ACTIVATE", "IGNORE_ACID", "IGNORE_ELEC", "IGNORE_FIRE", "IGNORE_COLD"],
@@ -15228,7 +15484,7 @@
       "allocations": [
         {
           "depth": 45,
-          "rarity": 1,
+          "rarity": 8,
         },
       ],
       "flags": ["RES_FIRE", "ACTIVATE", "IGNORE_ACID", "IGNORE_ELEC", "IGNORE_FIRE", "IGNORE_COLD"],
@@ -15263,7 +15519,7 @@
       "allocations": [
         {
           "depth": 45,
-          "rarity": 1,
+          "rarity": 8,
         },
       ],
       "flags": ["RES_POIS", "ACTIVATE", "IGNORE_ACID", "IGNORE_ELEC", "IGNORE_FIRE", "IGNORE_COLD"],
@@ -15298,7 +15554,7 @@
       "allocations": [
         {
           "depth": 100,
-          "rarity": 1,
+          "rarity": 16,
         },
       ],
       "flags": [
@@ -15343,8 +15599,8 @@
       "ac_bonus": 10,
       "allocations": [
         {
-          "depth": 65,
-          "rarity": 1,
+          "depth": 50,
+          "rarity": 16,
         },
       ],
       "flags": [
@@ -15387,7 +15643,7 @@
       "allocations": [
         {
           "depth": 80,
-          "rarity": 1,
+          "rarity": 16,
         },
       ],
       "flags": [
@@ -15429,8 +15685,8 @@
       "ac_bonus": 10,
       "allocations": [
         {
-          "depth": 55,
-          "rarity": 1,
+          "depth": 40,
+          "rarity": 8,
         },
       ],
       "flags": ["RES_CONF", "ACTIVATE", "IGNORE_ACID", "IGNORE_ELEC", "IGNORE_FIRE", "IGNORE_COLD"],
@@ -15464,8 +15720,8 @@
       "ac_bonus": 10,
       "allocations": [
         {
-          "depth": 65,
-          "rarity": 1,
+          "depth": 40,
+          "rarity": 8,
         },
       ],
       "flags": [
@@ -15507,7 +15763,7 @@
       "allocations": [
         {
           "depth": 75,
-          "rarity": 1,
+          "rarity": 16,
         },
       ],
       "flags": [
@@ -15550,7 +15806,7 @@
       "allocations": [
         {
           "depth": 90,
-          "rarity": 1,
+          "rarity": 16,
         },
       ],
       "flags": [
@@ -15595,7 +15851,7 @@
       "allocations": [
         {
           "depth": 110,
-          "rarity": 1,
+          "rarity": 64,
         },
       ],
       "flags": [
@@ -15650,8 +15906,12 @@
       "ac_bonus": 10,
       "allocations": [
         {
+          "depth": 40,
+          "rarity": 5,
+        },
+        {
           "depth": 60,
-          "rarity": 1,
+          "rarity": 5,
         },
       ],
       "flags": ["IGNORE_ACID", "IGNORE_FIRE", "IGNORE_ELEC", "IGNORE_COLD"],
@@ -15685,8 +15945,12 @@
       "ac_bonus": 10,
       "allocations": [
         {
+          "depth": 40,
+          "rarity": 5,
+        },
+        {
           "depth": 60,
-          "rarity": 1,
+          "rarity": 5,
         },
       ],
       "flags": ["IGNORE_ACID", "IGNORE_FIRE", "IGNORE_ELEC", "IGNORE_COLD"],
@@ -15725,7 +15989,7 @@
       "allocations": [
         {
           "depth": 55,
-          "rarity": 1,
+          "rarity": 4,
         },
       ],
       "flags": [],
@@ -15764,7 +16028,7 @@
       "allocations": [
         {
           "depth": 40,
-          "rarity": 1,
+          "rarity": 8,
         },
       ],
       "flags": [],
@@ -15803,7 +16067,7 @@
       "allocations": [
         {
           "depth": 60,
-          "rarity": 1,
+          "rarity": 8,
         },
       ],
       "flags": [],
@@ -15842,7 +16106,7 @@
       "allocations": [
         {
           "depth": 40,
-          "rarity": 1,
+          "rarity": 16,
         },
       ],
       "flags": [],
@@ -15881,6 +16145,14 @@
       "allocations": [
         {
           "depth": 40,
+          "rarity": 4,
+        },
+        {
+          "depth": 60,
+          "rarity": 2,
+        },
+        {
+          "depth": 80,
           "rarity": 1,
         },
       ],
@@ -15920,7 +16192,11 @@
       "allocations": [
         {
           "depth": 60,
-          "rarity": 1,
+          "rarity": 4,
+        },
+        {
+          "depth": 100,
+          "rarity": 2,
         },
       ],
       "flags": [],
@@ -15998,7 +16274,7 @@
       "allocations": [
         {
           "depth": 70,
-          "rarity": 1,
+          "rarity": 4,
         },
       ],
       "flags": [],
@@ -16068,7 +16344,7 @@
       "allocations": [
         {
           "depth": 90,
-          "rarity": 1,
+          "rarity": 3,
         },
       ],
       "flags": ["IGNORE_ACID", "IGNORE_ELEC", "IGNORE_FIRE", "IGNORE_COLD"],
@@ -16107,7 +16383,7 @@
       "allocations": [
         {
           "depth": 10,
-          "rarity": 1,
+          "rarity": 2,
         },
       ],
       "flags": ["RES_FEAR"],
@@ -16146,7 +16422,7 @@
       "allocations": [
         {
           "depth": 30,
-          "rarity": 1,
+          "rarity": 2,
         },
       ],
       "flags": ["RES_LITE", "RES_DARK"],
@@ -16185,7 +16461,7 @@
       "allocations": [
         {
           "depth": 34,
-          "rarity": 1,
+          "rarity": 2,
         },
       ],
       "flags": ["RES_NETHER", "HOLD_EXP"],
@@ -16224,7 +16500,7 @@
       "allocations": [
         {
           "depth": 24,
-          "rarity": 1,
+          "rarity": 2,
         },
       ],
       "flags": ["RES_NEXUS"],
@@ -16263,7 +16539,7 @@
       "allocations": [
         {
           "depth": 26,
-          "rarity": 1,
+          "rarity": 2,
         },
       ],
       "flags": ["RES_SOUND"],
@@ -16302,7 +16578,7 @@
       "allocations": [
         {
           "depth": 22,
-          "rarity": 1,
+          "rarity": 2,
         },
       ],
       "flags": ["RES_CONF"],
@@ -16341,7 +16617,7 @@
       "allocations": [
         {
           "depth": 25,
-          "rarity": 1,
+          "rarity": 2,
         },
       ],
       "flags": ["RES_SHARDS"],
@@ -16380,7 +16656,7 @@
       "allocations": [
         {
           "depth": 40,
-          "rarity": 1,
+          "rarity": 4,
         },
       ],
       "flags": ["RES_DISEN"],
@@ -16419,7 +16695,7 @@
       "allocations": [
         {
           "depth": 50,
-          "rarity": 1,
+          "rarity": 2,
         },
       ],
       "flags": ["RES_CHAOS", "RES_CONF"],
@@ -16458,7 +16734,7 @@
       "allocations": [
         {
           "depth": 30,
-          "rarity": 1,
+          "rarity": 2,
         },
       ],
       "flags": ["RES_BLIND"],
@@ -16496,8 +16772,8 @@
       "ac_bonus": 0,
       "allocations": [
         {
-          "depth": 100,
-          "rarity": 1,
+          "depth": 75,
+          "rarity": 6,
         },
       ],
       "flags": ["RES_DISEN", "RES_POIS", "HOLD_EXP", "FREE_ACT"],
@@ -16536,7 +16812,7 @@
       "allocations": [
         {
           "depth": 50,
-          "rarity": 1,
+          "rarity": 2,
         },
       ],
       "flags": ["BLOWS"],
@@ -17867,7 +18143,7 @@
       "allocations": [
         {
           "depth": 90,
-          "rarity": 1,
+          "rarity": 3,
         },
       ],
       "flags": ["IGNORE_ACID", "IGNORE_ELEC", "IGNORE_FIRE", "IGNORE_COLD"],
@@ -18045,8 +18321,8 @@
       "ac_bonus": 0,
       "allocations": [
         {
-          "depth": 60,
-          "rarity": 1,
+          "depth": 40,
+          "rarity": 3,
         },
       ],
       "flags": ["REFLECT", "IGNORE_ACID", "IGNORE_ELEC", "IGNORE_FIRE", "IGNORE_COLD"],
@@ -18084,8 +18360,12 @@
       "ac_bonus": 0,
       "allocations": [
         {
-          "depth": 40,
-          "rarity": 1,
+          "depth": 30,
+          "rarity": 4,
+        },
+        {
+          "depth": 50,
+          "rarity": 4,
         },
       ],
       "flags": ["NO_MAGIC", "IGNORE_ACID", "IGNORE_ELEC", "IGNORE_FIRE", "IGNORE_COLD"],
@@ -18124,7 +18404,7 @@
       "allocations": [
         {
           "depth": 30,
-          "rarity": 1,
+          "rarity": 4,
         },
       ],
       "flags": ["NO_TELE", "IGNORE_ACID", "IGNORE_ELEC", "IGNORE_FIRE", "IGNORE_COLD"],
@@ -18162,8 +18442,12 @@
       "ac_bonus": 0,
       "allocations": [
         {
+          "depth": 35,
+          "rarity": 4,
+        },
+        {
           "depth": 50,
-          "rarity": 1,
+          "rarity": 4,
         },
       ],
       "flags": [
@@ -18206,8 +18490,8 @@
       "ac_bonus": 0,
       "allocations": [
         {
-          "depth": 40,
-          "rarity": 1,
+          "depth": 30,
+          "rarity": 3,
         },
       ],
       "civilization": "IRON",
@@ -18243,7 +18527,7 @@
       "allocations": [
         {
           "depth": 3,
-          "rarity": 1,
+          "rarity": 2,
         },
       ],
       "civilization": "IRON",
@@ -18314,8 +18598,8 @@
       "ac_bonus": 0,
       "allocations": [
         {
-          "depth": 40,
-          "rarity": 1,
+          "depth": 20,
+          "rarity": 2,
         },
       ],
       "civilization": "IRON",
@@ -18350,8 +18634,8 @@
       "ac_bonus": 0,
       "allocations": [
         {
-          "depth": 35,
-          "rarity": 1,
+          "depth": 20,
+          "rarity": 3,
         },
       ],
       "civilization": "IRON",
@@ -18387,7 +18671,7 @@
       "allocations": [
         {
           "depth": 15,
-          "rarity": 1,
+          "rarity": 3,
         },
       ],
       "civilization": "IRON",
@@ -18422,8 +18706,8 @@
       "ac_bonus": 0,
       "allocations": [
         {
-          "depth": 45,
-          "rarity": 1,
+          "depth": 25,
+          "rarity": 2,
         },
       ],
       "civilization": "IRON",
@@ -18459,7 +18743,11 @@
       "allocations": [
         {
           "depth": 20,
-          "rarity": 1,
+          "rarity": 2,
+        },
+        {
+          "depth": 30,
+          "rarity": 2,
         },
       ],
       "civilization": "STONE",
@@ -18494,8 +18782,8 @@
       "ac_bonus": 0,
       "allocations": [
         {
-          "depth": 25,
-          "rarity": 1,
+          "depth": 15,
+          "rarity": 2,
         },
       ],
       "civilization": "IRON",
@@ -18531,7 +18819,7 @@
       "allocations": [
         {
           "depth": 5,
-          "rarity": 1,
+          "rarity": 3,
         },
       ],
       "civilization": "IRON",
@@ -18602,8 +18890,8 @@
       "ac_bonus": 0,
       "allocations": [
         {
-          "depth": 20,
-          "rarity": 1,
+          "depth": 15,
+          "rarity": 3,
         },
       ],
       "civilization": "STONE",
@@ -18639,7 +18927,7 @@
       "allocations": [
         {
           "depth": 5,
-          "rarity": 1,
+          "rarity": 3,
         },
       ],
       "civilization": "IRON",
@@ -18674,8 +18962,8 @@
       "ac_bonus": 0,
       "allocations": [
         {
-          "depth": 25,
-          "rarity": 1,
+          "depth": 15,
+          "rarity": 2,
         },
       ],
       "civilization": "IRON",
@@ -18711,7 +18999,7 @@
       "allocations": [
         {
           "depth": 10,
-          "rarity": 1,
+          "rarity": 2,
         },
       ],
       "civilization": "STONE",
@@ -18783,7 +19071,7 @@
       "allocations": [
         {
           "depth": 10,
-          "rarity": 1,
+          "rarity": 2,
         },
       ],
       "civilization": "BRONZE",
@@ -18891,7 +19179,7 @@
       "allocations": [
         {
           "depth": 10,
-          "rarity": 1,
+          "rarity": 2,
         },
       ],
       "civilization": "BRONZE",
@@ -18926,8 +19214,8 @@
       "ac_bonus": 0,
       "allocations": [
         {
-          "depth": 40,
-          "rarity": 1,
+          "depth": 30,
+          "rarity": 2,
         },
       ],
       "civilization": "IRON",
@@ -18962,8 +19250,8 @@
       "ac_bonus": 0,
       "allocations": [
         {
-          "depth": 40,
-          "rarity": 1,
+          "depth": 30,
+          "rarity": 2,
         },
       ],
       "civilization": "IRON",
@@ -18998,8 +19286,8 @@
       "ac_bonus": 0,
       "allocations": [
         {
-          "depth": 40,
-          "rarity": 1,
+          "depth": 30,
+          "rarity": 3,
         },
       ],
       "civilization": "IRON",
@@ -19034,8 +19322,8 @@
       "ac_bonus": 0,
       "allocations": [
         {
-          "depth": 40,
-          "rarity": 1,
+          "depth": 30,
+          "rarity": 3,
         },
       ],
       "civilization": "IRON",
@@ -19071,7 +19359,7 @@
       "allocations": [
         {
           "depth": 10,
-          "rarity": 1,
+          "rarity": 3,
         },
       ],
       "civilization": "IRON",
@@ -19107,7 +19395,7 @@
       "allocations": [
         {
           "depth": 15,
-          "rarity": 1,
+          "rarity": 2,
         },
       ],
       "civilization": "IRON",
@@ -19143,7 +19431,7 @@
       "allocations": [
         {
           "depth": 10,
-          "rarity": 1,
+          "rarity": 2,
         },
       ],
       "civilization": "IRON",
@@ -19214,8 +19502,8 @@
       "ac_bonus": 0,
       "allocations": [
         {
-          "depth": 43,
-          "rarity": 1,
+          "depth": 30,
+          "rarity": 4,
         },
       ],
       "civilization": "IRON",
@@ -19251,7 +19539,7 @@
       "allocations": [
         {
           "depth": 10,
-          "rarity": 1,
+          "rarity": 3,
         },
       ],
       "civilization": "IRON",
@@ -19287,7 +19575,7 @@
       "allocations": [
         {
           "depth": 10,
-          "rarity": 1,
+          "rarity": 3,
         },
       ],
       "civilization": "IRON",
@@ -19394,8 +19682,8 @@
       "ac_bonus": 0,
       "allocations": [
         {
-          "depth": 5,
-          "rarity": 1,
+          "depth": 7,
+          "rarity": 2,
         },
       ],
       "civilization": "BRONZE",
@@ -19466,8 +19754,8 @@
       "ac_bonus": 0,
       "allocations": [
         {
-          "depth": 35,
-          "rarity": 1,
+          "depth": 20,
+          "rarity": 3,
         },
       ],
       "civilization": "IRON",
@@ -19503,7 +19791,7 @@
       "allocations": [
         {
           "depth": 15,
-          "rarity": 1,
+          "rarity": 7,
         },
       ],
       "civilization": "STONE",
@@ -19539,7 +19827,7 @@
       "allocations": [
         {
           "depth": 15,
-          "rarity": 1,
+          "rarity": 2,
         },
       ],
       "civilization": "IRON",
@@ -19574,8 +19862,8 @@
       "ac_bonus": 0,
       "allocations": [
         {
-          "depth": 32,
-          "rarity": 1,
+          "depth": 15,
+          "rarity": 2,
         },
       ],
       "civilization": "IRON",
@@ -19640,7 +19928,7 @@
       "allocations": [
         {
           "depth": 90,
-          "rarity": 1,
+          "rarity": 16,
         },
       ],
       "civilization": "INDUSTRIAL",
@@ -19680,7 +19968,7 @@
       "allocations": [
         {
           "depth": 13,
-          "rarity": 1,
+          "rarity": 10,
         },
       ],
       "flags": [],
@@ -19714,7 +20002,15 @@
       "ac_bonus": 0,
       "allocations": [
         {
-          "depth": 32,
+          "depth": 15,
+          "rarity": 6,
+        },
+        {
+          "depth": 30,
+          "rarity": 3,
+        },
+        {
+          "depth": 65,
           "rarity": 1,
         },
       ],
@@ -19750,7 +20046,7 @@
       "allocations": [
         {
           "depth": 5,
-          "rarity": 1,
+          "rarity": 3,
         },
       ],
       "flags": [],
@@ -19785,7 +20081,7 @@
       "allocations": [
         {
           "depth": 10,
-          "rarity": 1,
+          "rarity": 3,
         },
       ],
       "flags": [],
@@ -19820,7 +20116,7 @@
       "allocations": [
         {
           "depth": 15,
-          "rarity": 1,
+          "rarity": 3,
         },
       ],
       "flags": [],
@@ -19855,7 +20151,7 @@
       "allocations": [
         {
           "depth": 20,
-          "rarity": 1,
+          "rarity": 3,
         },
       ],
       "flags": [],
@@ -19890,7 +20186,7 @@
       "allocations": [
         {
           "depth": 25,
-          "rarity": 1,
+          "rarity": 3,
         },
       ],
       "flags": [],
@@ -19925,7 +20221,7 @@
       "allocations": [
         {
           "depth": 30,
-          "rarity": 1,
+          "rarity": 3,
         },
       ],
       "flags": [],
@@ -19960,7 +20256,7 @@
       "allocations": [
         {
           "depth": 40,
-          "rarity": 1,
+          "rarity": 3,
         },
       ],
       "flags": [],
@@ -19995,7 +20291,7 @@
       "allocations": [
         {
           "depth": 45,
-          "rarity": 1,
+          "rarity": 3,
         },
       ],
       "flags": [],
@@ -20030,7 +20326,7 @@
       "allocations": [
         {
           "depth": 80,
-          "rarity": 1,
+          "rarity": 3,
         },
       ],
       "flags": [],
@@ -20065,7 +20361,7 @@
       "allocations": [
         {
           "depth": 50,
-          "rarity": 1,
+          "rarity": 3,
         },
       ],
       "flags": [],
@@ -20100,7 +20396,7 @@
       "allocations": [
         {
           "depth": 1,
-          "rarity": 1,
+          "rarity": 2,
         },
       ],
       "flags": [],
@@ -20135,7 +20431,7 @@
       "allocations": [
         {
           "depth": 1,
-          "rarity": 1,
+          "rarity": 2,
         },
       ],
       "flags": [],
@@ -20170,7 +20466,7 @@
       "allocations": [
         {
           "depth": 1,
-          "rarity": 1,
+          "rarity": 255,
         },
       ],
       "civilization": "INDUSTRIAL",
@@ -20206,7 +20502,11 @@
       "allocations": [
         {
           "depth": 25,
-          "rarity": 1,
+          "rarity": 4,
+        },
+        {
+          "depth": 50,
+          "rarity": 4,
         },
       ],
       "flags": ["SHOW_MODS", "DEC_MANA"],
@@ -20279,8 +20579,12 @@
       "ac_bonus": 0,
       "allocations": [
         {
+          "depth": 20,
+          "rarity": 12,
+        },
+        {
           "depth": 40,
-          "rarity": 1,
+          "rarity": 3,
         },
       ],
       "flags": [],
@@ -20314,8 +20618,12 @@
       "ac_bonus": 10,
       "allocations": [
         {
+          "depth": 40,
+          "rarity": 5,
+        },
+        {
           "depth": 60,
-          "rarity": 1,
+          "rarity": 5,
         },
       ],
       "flags": ["IGNORE_ACID", "IGNORE_FIRE", "IGNORE_ELEC", "IGNORE_COLD"],
@@ -20349,8 +20657,12 @@
       "ac_bonus": 10,
       "allocations": [
         {
+          "depth": 40,
+          "rarity": 5,
+        },
+        {
           "depth": 60,
-          "rarity": 1,
+          "rarity": 5,
         },
       ],
       "flags": ["IGNORE_ACID", "IGNORE_FIRE", "IGNORE_ELEC", "IGNORE_COLD"],
@@ -20421,8 +20733,8 @@
       "ac_bonus": 0,
       "allocations": [
         {
-          "depth": 60,
-          "rarity": 1,
+          "depth": 50,
+          "rarity": 3,
         },
       ],
       "flags": ["TELEPATHY", "IGNORE_ACID", "IGNORE_ELEC", "IGNORE_FIRE", "IGNORE_COLD"],
@@ -20577,8 +20889,8 @@
       "ac_bonus": 0,
       "allocations": [
         {
-          "depth": 0,
-          "rarity": 1,
+          "depth": 30,
+          "rarity": 6,
         },
       ],
       "flags": ["SHOW_MODS", "IGNORE_ACID", "IGNORE_ELEC", "IGNORE_FIRE", "IGNORE_COLD"],
@@ -20613,7 +20925,7 @@
       "allocations": [
         {
           "depth": 15,
-          "rarity": 1,
+          "rarity": 4,
         },
       ],
       "flags": ["ACTIVATE"],
@@ -20648,7 +20960,7 @@
       "allocations": [
         {
           "depth": 70,
-          "rarity": 1,
+          "rarity": 6,
         },
       ],
       "flags": [
@@ -20712,7 +21024,7 @@
       "allocations": [
         {
           "depth": 15,
-          "rarity": 1,
+          "rarity": 6,
         },
       ],
       "flags": ["IGNORE_COLD"],
@@ -20751,7 +21063,7 @@
       "allocations": [
         {
           "depth": 50,
-          "rarity": 1,
+          "rarity": 2,
         },
       ],
       "flags": ["XTRA_SHOTS"],
@@ -20818,8 +21130,8 @@
       "ac_bonus": 0,
       "allocations": [
         {
-          "depth": 60,
-          "rarity": 1,
+          "depth": 35,
+          "rarity": 4,
         },
       ],
       "flags": [
@@ -20866,8 +21178,8 @@
       "ac_bonus": 0,
       "allocations": [
         {
-          "depth": 80,
-          "rarity": 1,
+          "depth": 65,
+          "rarity": 6,
         },
       ],
       "flags": ["DEC_MANA"],
@@ -20906,7 +21218,7 @@
       "allocations": [
         {
           "depth": 10,
-          "rarity": 1,
+          "rarity": 8,
         },
       ],
       "flags": [],
@@ -20945,7 +21257,7 @@
       "allocations": [
         {
           "depth": 30,
-          "rarity": 1,
+          "rarity": 2,
         },
       ],
       "flags": [],
@@ -21017,7 +21329,7 @@
       "allocations": [
         {
           "depth": 10,
-          "rarity": 1,
+          "rarity": 2,
         },
       ],
       "flags": [],
@@ -21157,7 +21469,7 @@
       "allocations": [
         {
           "depth": 90,
-          "rarity": 1,
+          "rarity": 3,
         },
       ],
       "flags": ["IGNORE_ACID", "IGNORE_ELEC", "IGNORE_FIRE", "IGNORE_COLD"],
@@ -21292,8 +21604,12 @@
       "ac_bonus": 10,
       "allocations": [
         {
+          "depth": 25,
+          "rarity": 8,
+        },
+        {
           "depth": 50,
-          "rarity": 1,
+          "rarity": 4,
         },
       ],
       "flags": ["LEVITATION", "IGNORE_ACID", "IGNORE_ELEC", "IGNORE_FIRE", "IGNORE_COLD"],
@@ -21388,7 +21704,11 @@
       "allocations": [
         {
           "depth": 30,
-          "rarity": 1,
+          "rarity": 20,
+        },
+        {
+          "depth": 50,
+          "rarity": 8,
         },
       ],
       "civilization": "INDUSTRIAL",
@@ -21491,7 +21811,7 @@
       "allocations": [
         {
           "depth": 50,
-          "rarity": 1,
+          "rarity": 4,
         },
       ],
       "flags": [],
@@ -21530,7 +21850,7 @@
       "allocations": [
         {
           "depth": 10,
-          "rarity": 1,
+          "rarity": 2,
         },
       ],
       "flags": ["WARNING"],
@@ -21564,8 +21884,16 @@
       "ac_bonus": 0,
       "allocations": [
         {
-          "depth": 10,
-          "rarity": 1,
+          "depth": 25,
+          "rarity": 4,
+        },
+        {
+          "depth": 50,
+          "rarity": 2,
+        },
+        {
+          "depth": 60,
+          "rarity": 2,
         },
       ],
       "civilization": "IRON",
@@ -21601,7 +21929,7 @@
       "allocations": [
         {
           "depth": 1,
-          "rarity": 1,
+          "rarity": 255,
         },
       ],
       "flags": ["IGNORE_ACID", "IGNORE_ELEC", "IGNORE_FIRE", "IGNORE_COLD"],
@@ -21808,7 +22136,7 @@
       "allocations": [
         {
           "depth": 50,
-          "rarity": 1,
+          "rarity": 4,
         },
       ],
       "flags": ["STR", "DEX", "CON", "HIDE_TYPE"],
@@ -21842,8 +22170,8 @@
       "ac_bonus": 0,
       "allocations": [
         {
-          "depth": 40,
-          "rarity": 1,
+          "depth": 25,
+          "rarity": 2,
         },
       ],
       "civilization": "IRON",
@@ -21883,7 +22211,7 @@
       "allocations": [
         {
           "depth": 65,
-          "rarity": 1,
+          "rarity": 3,
         },
       ],
       "flags": ["IGNORE_ACID", "IGNORE_ELEC", "IGNORE_FIRE", "IGNORE_COLD"],
@@ -21922,7 +22250,7 @@
       "allocations": [
         {
           "depth": 85,
-          "rarity": 1,
+          "rarity": 4,
         },
       ],
       "flags": ["IGNORE_ACID", "IGNORE_ELEC", "IGNORE_FIRE", "IGNORE_COLD"],
@@ -21961,7 +22289,7 @@
       "allocations": [
         {
           "depth": 20,
-          "rarity": 1,
+          "rarity": 3,
         },
       ],
       "flags": [],
@@ -22101,7 +22429,7 @@
       "allocations": [
         {
           "depth": 90,
-          "rarity": 1,
+          "rarity": 3,
         },
       ],
       "flags": ["IGNORE_ACID", "IGNORE_ELEC", "IGNORE_FIRE", "IGNORE_COLD"],
@@ -22135,8 +22463,8 @@
       "ac_bonus": 0,
       "allocations": [
         {
-          "depth": 55,
-          "rarity": 1,
+          "depth": 65,
+          "rarity": 8,
         },
       ],
       "flags": ["SHOW_MODS", "BLOWS"],
@@ -22171,7 +22499,7 @@
       "allocations": [
         {
           "depth": 0,
-          "rarity": 1,
+          "rarity": 255,
         },
       ],
       "flags": ["IGNORE_ACID", "IGNORE_ELEC", "IGNORE_FIRE", "IGNORE_COLD"],
@@ -22311,7 +22639,7 @@
       "allocations": [
         {
           "depth": 90,
-          "rarity": 1,
+          "rarity": 3,
         },
       ],
       "flags": ["IGNORE_ACID", "IGNORE_ELEC", "IGNORE_FIRE", "IGNORE_COLD"],
@@ -22350,7 +22678,7 @@
       "allocations": [
         {
           "depth": 60,
-          "rarity": 1,
+          "rarity": 4,
         },
       ],
       "flags": [],
@@ -22388,8 +22716,12 @@
       "ac_bonus": 0,
       "allocations": [
         {
+          "depth": 15,
+          "rarity": 8,
+        },
+        {
           "depth": 30,
-          "rarity": 1,
+          "rarity": 2,
         },
       ],
       "flags": [],
@@ -22424,7 +22756,7 @@
       "allocations": [
         {
           "depth": 0,
-          "rarity": 1,
+          "rarity": 255,
         },
       ],
       "flags": [],
@@ -22462,8 +22794,12 @@
       "ac_bonus": 0,
       "allocations": [
         {
+          "depth": 20,
+          "rarity": 4,
+        },
+        {
           "depth": 35,
-          "rarity": 1,
+          "rarity": 4,
         },
       ],
       "flags": ["MAGIC_MASTERY", "HIDE_TYPE"],
@@ -22498,7 +22834,7 @@
       "allocations": [
         {
           "depth": 1,
-          "rarity": 1,
+          "rarity": 255,
         },
       ],
       "civilization": "BRONZE",
@@ -22639,7 +22975,7 @@
       "allocations": [
         {
           "depth": 90,
-          "rarity": 1,
+          "rarity": 3,
         },
       ],
       "flags": ["IGNORE_ACID", "IGNORE_ELEC", "IGNORE_FIRE", "IGNORE_COLD"],
@@ -22678,7 +23014,7 @@
       "allocations": [
         {
           "depth": 30,
-          "rarity": 1,
+          "rarity": 2,
         },
       ],
       "flags": [],
@@ -22713,7 +23049,7 @@
       "allocations": [
         {
           "depth": 15,
-          "rarity": 1,
+          "rarity": 2,
         },
       ],
       "flags": ["ACTIVATE"],
@@ -22780,8 +23116,8 @@
       "ac_bonus": 12,
       "allocations": [
         {
-          "depth": 15,
-          "rarity": 1,
+          "depth": 40,
+          "rarity": 4,
         },
       ],
       "civilization": "BRONZE",
@@ -22922,7 +23258,7 @@
       "allocations": [
         {
           "depth": 90,
-          "rarity": 1,
+          "rarity": 3,
         },
       ],
       "flags": ["IGNORE_ACID", "IGNORE_ELEC", "IGNORE_FIRE", "IGNORE_COLD"],
@@ -23233,7 +23569,7 @@
       "allocations": [
         {
           "depth": 90,
-          "rarity": 1,
+          "rarity": 3,
         },
       ],
       "flags": ["IGNORE_ACID", "IGNORE_ELEC", "IGNORE_FIRE", "IGNORE_COLD"],
@@ -23272,7 +23608,7 @@
       "allocations": [
         {
           "depth": 20,
-          "rarity": 1,
+          "rarity": 6,
         },
       ],
       "flags": [],
@@ -23310,8 +23646,8 @@
       "ac_bonus": 0,
       "allocations": [
         {
-          "depth": 20,
-          "rarity": 1,
+          "depth": 60,
+          "rarity": 8,
         },
       ],
       "flags": [],
@@ -23433,8 +23769,12 @@
       "ac_bonus": 0,
       "allocations": [
         {
-          "depth": 0,
-          "rarity": 1,
+          "depth": 20,
+          "rarity": 4,
+        },
+        {
+          "depth": 50,
+          "rarity": 4,
         },
       ],
       "flags": ["NASTY"],
@@ -23468,8 +23808,8 @@
       "ac_bonus": 0,
       "allocations": [
         {
-          "depth": 0,
-          "rarity": 1,
+          "depth": 50,
+          "rarity": 4,
         },
       ],
       "flags": ["NASTY"],
@@ -23503,8 +23843,8 @@
       "ac_bonus": 0,
       "allocations": [
         {
-          "depth": 0,
-          "rarity": 1,
+          "depth": 65,
+          "rarity": 4,
         },
       ],
       "flags": ["NASTY"],
@@ -23538,8 +23878,8 @@
       "ac_bonus": 0,
       "allocations": [
         {
-          "depth": 5,
-          "rarity": 1,
+          "depth": 0,
+          "rarity": 255,
         },
       ],
       "flags": ["NASTY"],
@@ -23573,8 +23913,8 @@
       "ac_bonus": 0,
       "allocations": [
         {
-          "depth": 5,
-          "rarity": 1,
+          "depth": 0,
+          "rarity": 255,
         },
       ],
       "flags": ["NASTY"],
@@ -23608,8 +23948,8 @@
       "ac_bonus": 0,
       "allocations": [
         {
-          "depth": 5,
-          "rarity": 1,
+          "depth": 0,
+          "rarity": 255,
         },
       ],
       "flags": ["NASTY"],
@@ -23647,8 +23987,8 @@
       "ac_bonus": 0,
       "allocations": [
         {
-          "depth": 10,
-          "rarity": 1,
+          "depth": 0,
+          "rarity": 255,
         },
       ],
       "flags": [],
@@ -23682,8 +24022,8 @@
       "ac_bonus": 0,
       "allocations": [
         {
-          "depth": 1,
-          "rarity": 1,
+          "depth": 0,
+          "rarity": 255,
         },
       ],
       "flags": [],
@@ -23717,8 +24057,8 @@
       "ac_bonus": 0,
       "allocations": [
         {
-          "depth": 10,
-          "rarity": 1,
+          "depth": 0,
+          "rarity": 255,
         },
       ],
       "flags": ["NASTY"],
@@ -23752,8 +24092,8 @@
       "ac_bonus": 0,
       "allocations": [
         {
-          "depth": 10,
-          "rarity": 1,
+          "depth": 0,
+          "rarity": 255,
         },
       ],
       "civilization": "INDUSTRIAL",
