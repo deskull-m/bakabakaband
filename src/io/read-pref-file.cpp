@@ -36,10 +36,6 @@ constexpr auto PREF_TYPE_HISTPREF = 2;
 char auto_dump_header[] = "# vvvvvvv== {} ==vvvvvvv";
 char auto_dump_footer[] = "# ^^^^^^^== {} ==^^^^^^^";
 
-// Mark strings for auto dump
-
-// Variables for auto dump
-static int auto_dump_line_num;
 static int pref_include_depth;
 
 /*!
@@ -252,71 +248,70 @@ errr process_histpref_file(CreatureEntity &creature, std::string_view name)
     return err;
 }
 
+AutoDumpWriter::AutoDumpWriter(std::ostream &os)
+    : stream(os)
+{
+}
+
 /*!
  * @brief prfファイルのフォーマットに従った内容を出力する
- * @param auto_dump_stream 出力先のファイル
  * @param str 出力内容
  */
-void auto_dump_print(FILE *auto_dump_stream, std::string_view str)
+void AutoDumpWriter::print(std::string_view str)
 {
-    // '\n'はSJISのマルチバイト文字のコードに含まれないため、ダメ文字を考慮する必要はない
-    auto_dump_line_num += std::count(str.begin(), str.end(), '\n');
-
-    fmt::print(auto_dump_stream, "{}", str);
+    // '\n' は UTF-8 の多バイト文字のバイトに含まれないので、バイト単位で数えてよい
+    this->line_num += std::count(str.begin(), str.end(), '\n');
+    this->stream << str;
 }
 
 /*!
- * @brief prfファイルをファイルオープンする /
- * Open file to append auto dump.
- * @param path ファイル名
- * @param mark 出力するヘッダマーク
- * @return ファイルポインタを取得できたらTRUEを返す
+ * @brief 自動で書き出した部分を編集しないよう求める警告を書く (ヘッダの後とフッタの前に書く)
  */
-bool open_auto_dump(FILE **fpp, const std::filesystem::path &path, std::string_view mark)
+void AutoDumpWriter::print_warning()
 {
-    const auto header_mark_str = fmt::format(fmt::runtime(auto_dump_header), mark);
+    this->print(_("# *警告!!* 以降の行は自動生成されたものです。\n", "# *Warning!*  The lines below are an automatic dump.\n"));
+    this->print(_("# *警告!!* 後で自動的に削除されるので編集しないでください。\n", "# Don't edit them; changes will be deleted and replaced automatically.\n"));
+}
+
+/*!
+ * @brief 設定ファイルの末尾に、目印のヘッダとフッタで囲んだ自動書き出しの部分を書く
+ * @param path 設定ファイルのパス
+ * @param mark ヘッダとフッタの目印
+ * @param write 自動書き出しの部分の中身を書く関数
+ * @return 書き出せたら true、開けなかったか書き込めなかったらその旨を表示して false
+ * @details 前回の自動書き出しの部分を消してから追記し、フッタには書いた行数を書く。
+ */
+bool write_auto_dump(const std::filesystem::path &path, std::string_view mark, const std::function<void(AutoDumpWriter &)> &write)
+{
     remove_auto_dump(path, mark);
-    *fpp = angband_fopen(path, FileOpenMode::APPEND);
-    if (!*fpp) {
-        const auto &path_str = path.string();
-        msg_print(_("{} を開くことができませんでした。", "Failed to open {}."), path_str);
+    auto ofs = open_ofstream(path, std::ios::app);
+    if (!ofs) {
+        msg_print(_("{} を開くことができませんでした。", "Failed to open {}."), path.string());
         msg_erase();
         return false;
     }
 
-    fmt::println(*fpp, "{}", header_mark_str);
-    auto_dump_line_num = 0;
-    auto_dump_print(*fpp, _("# *警告!!* 以降の行は自動生成されたものです。\n", "# *Warning!*  The lines below are an automatic dump.\n"));
-    auto_dump_print(*fpp, _("# *警告!!* 後で自動的に削除されるので編集しないでください。\n", "# Don't edit them; changes will be deleted and replaced automatically.\n"));
-    return true;
-}
-
-/*!
- * @brief prfファイルをファイルクローズする /
- * Append foot part and close auto dump.
- * @return 書き出しとクローズの両方に成功したらtrue
- * @details 書き込み自体は auto_dump_printf() / fprintf() が個別に結果を返さないため、
- * ストリームに蓄積されたエラー (ディスク満杯等) を ferror() でまとめて検査する。
- * 失敗した場合はここでその旨を表示するので、呼出元は成功時のメッセージだけを出せばよい
- * (開けなかった場合に open_auto_dump() が表示するのと同じ方針)。
- */
-bool close_auto_dump(FILE **fpp, std::string_view mark)
-{
-    const auto footer_mark_str = fmt::format(fmt::runtime(auto_dump_footer), mark);
-    auto_dump_print(*fpp, _("# *警告!!* 以降の行は自動生成されたものです。\n", "# *Warning!*  The lines below are an automatic dump.\n"));
-    auto_dump_print(*fpp, _("# *警告!!* 後で自動的に削除されるので編集しないでください。\n", "# Don't edit them; changes will be deleted and replaced automatically.\n"));
-    fmt::println(*fpp, "{} ({})", footer_mark_str, auto_dump_line_num);
-
-    // クローズ時にもバッファのフラッシュで書き込みが発生しうるため、両方の結果を見る
-    const auto is_write_failed = ferror(*fpp) != 0;
-    const auto is_close_failed = angband_fclose(*fpp) != 0;
-    if (is_write_failed || is_close_failed) {
-        msg_print(_("ファイルへの書き出しに失敗しました。", "Failed to write the dump."));
-        msg_erase();
-        return false;
+    // auto_dump_header / auto_dump_footer は非 const の char[] なので fmt::runtime() を介して書式に使う。
+    // MSVC (/Wall) は fmt::runtime() の入れ子呼出を被演算子とする operator<< を C4866 (評価順) で弾くため、
+    // 整形した文字列を変数に受けてから出力する
+    const auto header_line = fmt::format(fmt::runtime(auto_dump_header), mark);
+    ofs << header_line;
+    ofs << '\n';
+    AutoDumpWriter writer(ofs);
+    writer.print_warning();
+    write(writer);
+    writer.print_warning();
+    const auto footer_line = fmt::format(fmt::runtime(auto_dump_footer), mark);
+    ofs << footer_line;
+    ofs << fmt::format(" ({})\n", writer.line_num);
+    ofs.close();
+    if (ofs) {
+        return true;
     }
 
-    return true;
+    msg_print(_("ファイル {} に書き込めませんでした。", "Failed to write file {}."), path.string());
+    msg_erase();
+    return false;
 }
 
 /*!
