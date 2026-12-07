@@ -420,7 +420,13 @@ void wiz_create_feature(CreatureEntity &creature)
         return;
     }
 
+    // 階段等の special (接続先フロア ID 等) をポータルの行き先と取り違えないよう、新たにポータルにした場合は行き先未決定に戻す
+    const auto was_portal = grid.has(TerrainCharacteristics::PORTAL);
     set_terrain_id_to_grid(creature, *pos, *f_val1);
+    if (!was_portal && grid.has(TerrainCharacteristics::PORTAL)) {
+        grid.special = 0;
+    }
+
     grid.mimic = *f_val2;
     const auto &terrain = grid.get_terrain(TerrainKind::MIMIC);
     if (terrain.flags.has(TerrainCharacteristics::RUNE_PROTECTION) || terrain.flags.has(TerrainCharacteristics::RUNE_EXPLOSION)) {

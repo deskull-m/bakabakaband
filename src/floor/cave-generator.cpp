@@ -1,6 +1,7 @@
 #include "floor/cave-generator.h"
 #include "dungeon/dungeon-flag-types.h"
 #include "dungeon/quest-monster-placer.h"
+#include "floor/dungeon-portal.h"
 #include "floor/dungeon-tunnel-util.h"
 #include "floor/floor-allocation-types.h"
 #include "floor/floor-generator.h"
@@ -340,6 +341,8 @@ static bool make_one_floor(CreatureEntity &creature, DungeonData *dd_ptr, const 
             // ポータル配置失敗は警告のみで処理継続
             msg_print_wizard(creature, CHEAT_DUNGEON, _("ポータル生成に失敗", "Failed to generate portals."));
         }
+
+        assign_portal_destinations(floor);
     }
 
     return true;
@@ -370,6 +373,8 @@ static bool switch_making_floor(CreatureEntity &creature, DungeonData *dd_ptr, c
                 // ポータル配置失敗は警告のみで処理継続
                 msg_print_wizard(creature, CHEAT_DUNGEON, _("迷宮ダンジョンのポータル生成に失敗", "Failed to generate portals in maze dungeon."));
             }
+
+            assign_portal_destinations(*creature.get_floor());
         }
 
         return true;

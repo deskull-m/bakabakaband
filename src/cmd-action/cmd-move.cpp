@@ -9,6 +9,7 @@
 #include "core/stuff-handler.h"
 #include "dungeon/dungeon-flag-types.h"
 #include "dungeon/quest.h"
+#include "floor/dungeon-portal.h"
 #include "floor/floor-mode-changer.h"
 #include "floor/geometry.h"
 #include "floor/wild.h"
@@ -577,33 +578,19 @@ void do_cmd_go_portal(CreatureEntity &creature)
     msg_print(_("ポータルに足を踏み入れた。", "You step into the portal."));
     sound(SoundKind::STAIRWAY);
 
-    // 現在のダンジョンと階層を記録
-    const auto current_dungeon = floor.dungeon_id;
-    const auto current_level = floor.dun_level;
-
-    // ランダムで他のダンジョンを選択
-    const auto &dungeons = DungeonList::get_instance();
-    std::vector<DungeonId> available_dungeons;
-
-    for (auto d_idx = DungeonId::ANGBAND; d_idx < DungeonId::MAX; d_idx = static_cast<DungeonId>(static_cast<int>(d_idx) + 1)) {
-        if (d_idx == current_dungeon || d_idx == DungeonId::WILDERNESS) {
-            continue;
-        }
-
-        const auto &dungeon = dungeons.get_dungeon(d_idx);
-        // 現在の階層がダンジョンの範囲内かチェック
-        if (current_level <= dungeon.maxdepth) {
-            available_dungeons.push_back(d_idx);
-        }
+    // 行き先はフロア生成時に決まっている。旧セーブ等で未決定なら今抽選する
+    auto destination = get_portal_destination(grid);
+    if (!destination) {
+        destination = choose_portal_destination(floor.dungeon_id, floor.dun_level);
     }
 
-    if (available_dungeons.empty()) {
+    if (!destination) {
         msg_print(_("ポータルは反応しなかった。", "The portal does not respond."));
         return;
     }
 
-    // ランダムに選択
-    const auto target_dungeon = available_dungeons[randint0(available_dungeons.size())];
+    const auto target_dungeon = *destination;
+    const auto &dungeons = DungeonList::get_instance();
 
     // エネルギー消費
     PlayerEnergy(creature).set_player_turn_energy(100);

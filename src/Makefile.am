@@ -339,6 +339,7 @@ libhengband_a_SOURCES = \
 	\
 	floor/cave-generator.cpp floor/cave-generator.h \
 	floor/dungeon-feeling.cpp floor/dungeon-feeling.h \
+	floor/dungeon-portal.cpp floor/dungeon-portal.h \
 	floor/dungeon-tunnel-util.cpp floor/dungeon-tunnel-util.h \
 	floor/fixed-map-generator.cpp floor/fixed-map-generator.h \
 	floor/floor-allocation-types.h \
