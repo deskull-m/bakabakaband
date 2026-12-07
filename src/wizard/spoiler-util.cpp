@@ -8,9 +8,6 @@ const char list_separator = _(',', ';');
 const int max_evolution_depth = 64;
 const std::string spoiler_indent = "    ";
 
-/* The spoiler file being created */
-FILE *spoiler_file = nullptr;
-
 /*!
  * @brief 特性フラグ定義から表記すべき特性を抽出する
  * @param art_flags 出力するアーティファクトの特性一覧
@@ -65,13 +62,14 @@ void spoiler_underline(std::string_view str, std::ofstream &ofs)
 }
 
 /*!
- * @brief 文字列をファイルポインタに出力する /
+ * @brief 文字列を折り返しながら出力先のストリームに出力する /
  * Buffer text to the given file. (-SHAWN-)
  * This is basically c_roff() from mon-desc.c with a few changes.
+ * @param os 出力先
  * @param sv 文字列
  * @param flush_buffer trueならバッファの内容をフラッシュし、改行を書き込む。strは無視される。
  */
-void spoil_out(std::string_view sv, bool flush_buffer)
+void spoil_out(std::ostream &os, std::string_view sv, bool flush_buffer)
 {
     concptr r;
     static char roff_buf[256]{};
@@ -89,7 +87,7 @@ void spoil_out(std::string_view sv, bool flush_buffer)
 #endif
     if (flush_buffer) {
         if (waiting_output) {
-            fputs(roff_waiting_buf, spoiler_file);
+            os << roff_waiting_buf;
             waiting_output = false;
         }
 
@@ -101,10 +99,10 @@ void spoil_out(std::string_view sv, bool flush_buffer)
         }
 
         if (roff_p == roff_buf) {
-            fprintf(spoiler_file, "\n");
+            os << '\n';
         } else {
             *(roff_p + 1) = '\0';
-            fprintf(spoiler_file, "%s\n\n", roff_buf);
+            os << roff_buf << "\n\n";
         }
 
         roff_p = roff_buf;
@@ -138,9 +136,9 @@ void spoil_out(std::string_view sv, bool flush_buffer)
 #endif
 
         if (waiting_output) {
-            fputs(roff_waiting_buf, spoiler_file);
+            os << roff_waiting_buf;
             if (!wrap) {
-                fputc('\n', spoiler_file);
+                os << '\n';
             }
 
             waiting_output = false;
@@ -210,7 +208,7 @@ void spoil_out(std::string_view sv, bool flush_buffer)
             }
 
             if (!waiting_output) {
-                fprintf(spoiler_file, "%s\n", roff_buf);
+                os << roff_buf << '\n';
             } else {
                 strcpy(roff_waiting_buf, roff_buf);
             }
