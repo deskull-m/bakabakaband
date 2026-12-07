@@ -314,6 +314,32 @@ bool no_lite(CreatureEntity &creature)
     return !player_can_see_bold(creature, creature.y, creature.x);
 }
 
+/*!
+ * @brief 床に刻まれたメッセージを読めるか
+ * @param creature 読もうとするクリーチャー
+ * @param pos メッセージの刻まれた座標
+ * @return 読めるならtrue
+ * @details 盲目なら読めない。目が見えていても、自分の光源・地形の明かり・暗視のいずれも無ければ暗くて読めない。
+ * 光源の範囲 (CAVE_LITE) は移動直後に更新されないため、自分の光源は所持の有無で判定する。
+ */
+bool can_read_floor_message(CreatureEntity &creature, const Pos2D &pos)
+{
+    if (creature.is_blind()) {
+        return false;
+    }
+
+    if ((creature.get_cur_lite() > 0) || creature.has_see_nocto()) {
+        return true;
+    }
+
+    const auto &grid = creature.get_floor()->get_grid(pos);
+    if (grid.info & (CAVE_LITE | CAVE_MNLT)) {
+        return true;
+    }
+
+    return (grid.info & (CAVE_GLOW | CAVE_MNDK)) == CAVE_GLOW;
+}
+
 /*
  * Place an attr/char pair at the given map coordinate, if legal.
  */

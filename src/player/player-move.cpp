@@ -140,8 +140,14 @@ bool move_player_effect(CreatureEntity &creature, POSITION ny, POSITION nx, BIT_
 
         // 地形に刻まれた説明があれば表示
         if (!grid_new.description().empty()) {
-            msg_print(_("{}にメッセージが刻まれている: ", "You see a message on {}: "), terrain_new.name);
-            msg_print(grid_new.description());
+            if (can_read_floor_message(creature, pos_new)) {
+                msg_print(_("{}にメッセージが刻まれている: ", "You see a message on {}: "), terrain_new.name);
+                msg_print(grid_new.description());
+            } else if (creature.is_blind()) {
+                msg_print(_("足元に何かが刻まれているようだが、目が見えず読めない。", "You feel something carved underfoot, but you cannot see to read it."));
+            } else {
+                msg_print(_("足元に何かが刻まれているようだが、暗くて読めない。", "Something is carved underfoot, but it is too dark to read."));
+            }
         }
 
         if (!(mpe_mode & MPE_DONT_SWAP_MON)) {
