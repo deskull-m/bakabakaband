@@ -168,6 +168,7 @@ bool autopick_autoregister(CreatureEntity &creature, const ItemEntity *o_ptr)
 
     /* ファイルが存在しなかった場合はプレイヤー個別の新規ファイルを作成する */
     const auto path_pref_append = !path_pref.empty() ? path_pref : path_build(ANGBAND_DIR_USER, pickpref_filename(creature.base_name, PickType::WITH_PNAME));
+    const AppendRollback rollback(path_pref_append);
     auto ofs = open_ofstream(path_pref_append, std::ios::app);
     if (!ofs) {
         msg_print(_("{} を開くことができませんでした。", "Failed to open {}."), path_pref_append.string());
@@ -187,13 +188,15 @@ bool autopick_autoregister(CreatureEntity &creature, const ItemEntity *o_ptr)
     ofs << autopick_line_from_entry(*entry) << '\n';
     ofs.close();
     if (!ofs) {
+        // 見出しの書きかけが残ると、次の登録の見出しと一続きの行になって見出しと一致しなくなるので、追記した分を取り消す
+        rollback.rollback();
         msg_print(_("ファイル {} に書き込めませんでした。", "Failed to write file {}."), path_pref_append.string());
         msg_erase();
         return false;
     }
 
     // 書き込めたときだけ、見出しを書いた印と登録を覚える。
-    // 書けなかったときは、見出しが一部だけファイルに残っていても、次の登録で消してよいかを尋ねてから見出しから書き直す
+    // 書けなかったときは追記した分を取り消してあるので、次の登録で見出しから書き直す
     // (印を先に立てると、見出しが書けなかったときに次の登録の行が見出しの無い利用者の行になってしまう)
     creature.set_autopick_autoregister(true);
     autopick_list.push_back(*entry);
