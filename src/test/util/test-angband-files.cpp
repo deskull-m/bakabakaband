@@ -9,7 +9,10 @@
  *
  * open_ofstream() は、既定では既存のファイルを切り詰め、std::ios::app なら追記することを検証する。
  *
+ * open_ifstream() は、テキストのファイルを読めることを検証する。
+ *
  * angband_fgets() は、'\0' を含む行をその '\0' で切った1行として返すことを検証する。
+ * ストリームから読む版と FILE* から読む版が同じ行を返すことも確かめる。
  */
 
 #include "test/temporary-json-files.h"
@@ -20,6 +23,8 @@
 #include <filesystem>
 #include <fstream>
 #include <iterator>
+#include <ranges>
+#include <sstream>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -81,11 +86,11 @@ using namespace std::literals;
 
 namespace {
 /*!
- * @brief \u5185\u5bb9\u3092\u4e00\u6642\u30d5\u30a1\u30a4\u30eb\u306b\u66f8\u304d\u3001angband_fgets() \u3067\u30d5\u30a1\u30a4\u30eb\u306e\u7d42\u7aef\u307e\u3067\u8aad\u3093\u3060\u884c\u3092\u8fd4\u3059
+ * @brief \u5185\u5bb9\u3092\u4e00\u6642\u30d5\u30a1\u30a4\u30eb\u306b\u66f8\u304d\u3001FILE* \u304b\u3089\u8aad\u3080 angband_fgets() \u3067\u30d5\u30a1\u30a4\u30eb\u306e\u7d42\u7aef\u307e\u3067\u8aad\u3093\u3060\u884c\u3092\u8fd4\u3059
  * @param content \u30d5\u30a1\u30a4\u30eb\u306e\u5185\u5bb9
  * @return \u8aad\u3093\u3060\u884c\u306e\u4e26\u3073
  */
-std::vector<std::string> read_all_lines(std::string_view content)
+std::vector<std::string> read_all_lines_from_file(std::string_view content)
 {
     auto *fp = std::tmpfile();
     REQUIRE(fp != nullptr);
@@ -100,6 +105,43 @@ std::vector<std::string> read_all_lines(std::string_view content)
 
     return lines;
 }
+
+/*!
+ * @brief \u30b9\u30c8\u30ea\u30fc\u30e0\u304b\u3089\u8aad\u3080 angband_fgets() \u3067\u3001\u5185\u5bb9\u306e\u7d42\u7aef\u307e\u3067\u8aad\u3093\u3060\u884c\u3092\u8fd4\u3059
+ * @param content \u30b9\u30c8\u30ea\u30fc\u30e0\u306e\u5185\u5bb9
+ * @return \u8aad\u3093\u3060\u884c\u306e\u4e26\u3073
+ */
+std::vector<std::string> read_all_lines(std::string_view content)
+{
+    std::istringstream iss{ std::string(content) };
+    std::vector<std::string> lines;
+    for (auto line = angband_fgets(iss); line; line = angband_fgets(iss)) {
+        lines.push_back(std::move(*line));
+    }
+
+    return lines;
+}
+}
+
+TEST_CASE("angband_fgets returns the same lines from a stream and from a FILE*")
+{
+    std::string long_nul_line(1, '\0');
+    long_nul_line.append(1023, 'f').append("\nxyz\n");
+    const std::vector<std::string> contents{
+        std::string("\0abc\nxyz\n"sv),
+        std::string("\0abc"sv),
+        long_nul_line,
+        std::string("ab\0cd\nxyz\n"sv),
+        "abc\n\nxyz",
+        "a\tb\r\n\x01\n",
+        "",
+    };
+
+    // \u5185\u5bb9\u306b\u306f '\0' \u3084\u5236\u5fa1\u6587\u5b57\u304c\u3042\u3063\u3066\u305d\u306e\u307e\u307e\u8868\u793a\u3067\u304d\u306a\u3044\u306e\u3067\u3001\u5931\u6557\u3057\u305f\u3089\u4f55\u756a\u76ee\u306e\u5185\u5bb9\u304b\u3092\u793a\u3059
+    for (const auto &[i, content] : std::views::zip(std::views::iota(0), contents)) {
+        INFO("contents[", i, "]");
+        CHECK_EQ(read_all_lines(content), read_all_lines_from_file(content));
+    }
 }
 
 TEST_CASE("angband_fgets returns an empty line for a line starting with NUL")
@@ -160,4 +202,21 @@ TEST_CASE("open_ofstream truncates the file by default and appends with std::ios
         ofs << "second";
     }
     CHECK(read_text_file(path) == "firstsecond");
+}
+
+TEST_CASE("open_ifstream reads lines of a text file with angband_fgets")
+{
+    const test::TemporaryJsonFiles dir;
+    const auto path = dir.directory / "input.txt";
+    dir.write_raw(path.filename(), "abc\n\txyz\n");
+
+    auto ifs = open_ifstream(path);
+    REQUIRE(ifs.is_open());
+    const auto first = angband_fgets(ifs);
+    REQUIRE_UNARY(first.has_value());
+    CHECK_EQ(*first, "abc");
+    const auto second = angband_fgets(ifs);
+    REQUIRE_UNARY(second.has_value());
+    CHECK_EQ(*second, "        xyz");
+    CHECK_UNARY_FALSE(angband_fgets(ifs).has_value());
 }
