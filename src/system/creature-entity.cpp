@@ -1711,11 +1711,11 @@ void CreatureEntity::assign_random_personality()
         }
     }
 
-    const auto psex_value = static_cast<int>(this->get_psex());
+    const auto sex = this->get_psex();
     int k;
     do {
         k = randint0(MAX_SELECTABLE_PERSONALITIES);
-    } while ((k == PERSONALITY_MUNCHKIN) || ((personality_info[k].sex != 0) && (personality_info[k].sex != (psex_value + 1))));
+    } while ((k == PERSONALITY_MUNCHKIN) || !is_personality_allowed_for_sex(k, sex));
 
     this->set_personality(static_cast<player_personality_type>(k));
 }

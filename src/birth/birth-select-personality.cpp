@@ -27,14 +27,27 @@ static std::string birth_personality_label(int cs, concptr sym)
 static void enumerate_personality_list(CreatureEntity &creature, char *sym)
 {
     for (int n = 0; n < MAX_SELECTABLE_PERSONALITIES; n++) {
-        if (personality_info[n].sex && (personality_info[n].sex != (creature.psex + 1))) {
+        sym[n] = I2AU(n);
+        if (!is_personality_allowed_for_sex(n, creature.psex)) {
             continue;
         }
 
-        sym[n] = I2AU(n);
-
         put_str(birth_personality_label(n, sym), 12 + (n / 4), 2 + 18 * (n % 4));
     }
+}
+
+/*!
+ * @brief 現在の性別で選べる性格のうち最後のものの添字を返す (プロンプトの範囲表示用)
+ */
+static int last_selectable_personality(CreatureEntity &creature)
+{
+    for (int n = MAX_SELECTABLE_PERSONALITIES - 1; n > 0; n--) {
+        if (is_personality_allowed_for_sex(n, creature.psex)) {
+            return n;
+        }
+    }
+
+    return 0;
 }
 
 static std::string display_personality_stat(int cs, int *os, const std::string &cur, concptr sym)
@@ -72,82 +85,39 @@ static std::string display_personality_stat(int cs, int *os, const std::string &
     return result;
 }
 
-static bool check_selected_sex(int pp_idx, player_sex psex)
+/*!
+ * @brief カーソルを step ずつ動かし、選べる性格か「ランダム」欄で止める
+ * @details 選べない性格が続いても全て飛ばす。範囲外へ出る場合は動かない。
+ */
+static int step_to_selectable_personality(CreatureEntity &creature, int initial_personality, int step)
 {
-    const auto ppersonality = personality_info[pp_idx];
-    return (ppersonality.sex != 0) && (ppersonality.sex != (psex + 1));
+    auto pp_idx = initial_personality;
+    while (true) {
+        const auto next = pp_idx + step;
+        if ((next < 0) || (next > MAX_SELECTABLE_PERSONALITIES)) {
+            return initial_personality;
+        }
+
+        pp_idx = next;
+        if ((pp_idx == MAX_SELECTABLE_PERSONALITIES) || is_personality_allowed_for_sex(pp_idx, creature.psex)) {
+            return pp_idx;
+        }
+    }
 }
 
 static int interpret_personality_select_key_move(CreatureEntity &creature, char key, int initial_personality)
 {
-    auto pp_idx = initial_personality;
     switch (key) {
     case '8':
-        if (pp_idx >= 4) {
-            pp_idx -= 4;
-        }
-
-        if ((pp_idx >= MAX_SELECTABLE_PERSONALITIES) || !check_selected_sex(pp_idx, creature.psex)) {
-            return pp_idx;
-        }
-
-        if ((pp_idx - 4) > 0) {
-            pp_idx -= 4;
-        } else {
-            pp_idx += 4;
-        }
-
-        return pp_idx;
+        return step_to_selectable_personality(creature, initial_personality, -4);
     case '4':
-        if (pp_idx > 0) {
-            (pp_idx)--;
-        }
-
-        if ((pp_idx >= MAX_SELECTABLE_PERSONALITIES) || !check_selected_sex(pp_idx, creature.psex)) {
-            return pp_idx;
-        }
-
-        if ((pp_idx - 1) > 0) {
-            (pp_idx)--;
-        } else {
-            (pp_idx)++;
-        }
-
-        return pp_idx;
+        return step_to_selectable_personality(creature, initial_personality, -1);
     case '6':
-        if (pp_idx < MAX_SELECTABLE_PERSONALITIES) {
-            (pp_idx)++;
-        }
-
-        if ((pp_idx >= MAX_SELECTABLE_PERSONALITIES) || !check_selected_sex(pp_idx, creature.psex)) {
-            return pp_idx;
-        }
-
-        if ((pp_idx + 1) <= MAX_SELECTABLE_PERSONALITIES) {
-            (pp_idx)++;
-        } else {
-            (pp_idx)--;
-        }
-
-        return pp_idx;
+        return step_to_selectable_personality(creature, initial_personality, 1);
     case '2':
-        if ((pp_idx + 4) <= MAX_SELECTABLE_PERSONALITIES) {
-            pp_idx += 4;
-        }
-
-        if ((pp_idx >= MAX_SELECTABLE_PERSONALITIES) || !check_selected_sex(pp_idx, creature.psex)) {
-            return pp_idx;
-        }
-
-        if ((pp_idx + 4) <= MAX_SELECTABLE_PERSONALITIES) {
-            pp_idx += 4;
-        } else {
-            pp_idx -= 4;
-        }
-
-        return pp_idx;
+        return step_to_selectable_personality(creature, initial_personality, 4);
     default:
-        return pp_idx;
+        return initial_personality;
     }
 }
 
@@ -162,7 +132,7 @@ static bool select_personality(CreatureEntity &creature, int *k, concptr sym)
             break;
         }
 
-        const auto buf = fmt::format(_("性格を選んで下さい ({:c}-{:c}) ('='初期オプション設定): ", "Choose a personality ({:c}-{:c}) ('=' for options): "), sym[0], sym[MAX_SELECTABLE_PERSONALITIES - 1]);
+        const auto buf = fmt::format(_("性格を選んで下さい ({:c}-{:c}) ('='初期オプション設定): ", "Choose a personality ({:c}-{:c}) ('=' for options): "), sym[0], sym[last_selectable_personality(creature)]);
         put_str(buf, 10, 10);
         char c;
         {
@@ -182,7 +152,7 @@ static bool select_personality(CreatureEntity &creature, int *k, concptr sym)
             if (cs == MAX_SELECTABLE_PERSONALITIES) {
                 do {
                     *k = randint0(MAX_SELECTABLE_PERSONALITIES);
-                } while (personality_info[*k].sex && (personality_info[*k].sex != (creature.psex + 1)));
+                } while (!is_personality_allowed_for_sex(*k, creature.psex));
 
                 cs = *k;
                 continue;
@@ -194,15 +164,9 @@ static bool select_personality(CreatureEntity &creature, int *k, concptr sym)
 
         cs = interpret_personality_select_key_move(creature, c, cs);
         if (c == '*') {
-            player_personality ppersonality{};
             do {
                 *k = randint0(MAX_SELECTABLE_PERSONALITIES);
-                if (*k < 0) {
-                    continue; // 静的解析対応.
-                }
-
-                ppersonality = personality_info[*k];
-            } while (ppersonality.sex && (ppersonality.sex != (creature.psex + 1)));
+            } while (!is_personality_allowed_for_sex(*k, creature.psex));
 
             cs = *k;
             continue;
@@ -210,7 +174,7 @@ static bool select_personality(CreatureEntity &creature, int *k, concptr sym)
 
         const auto index = AU2I(c);
         if (index && (*index < MAX_SELECTABLE_PERSONALITIES)) {
-            if ((personality_info[*index].sex == 0) || (personality_info[*index].sex == (creature.psex + 1))) {
+            if (is_personality_allowed_for_sex(*index, creature.psex)) {
                 *k = *index;
                 cs = *k;
                 continue;
