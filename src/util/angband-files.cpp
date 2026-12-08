@@ -332,10 +332,11 @@ errr angband_fclose(FILE *fff)
 
 /*!
  * @brief 読み取った行を、システムのエンコーディングに変換する
- * @param line_buf 読み取った行 (改行と、'\0' から後ろは含まない)
+ * @param line_buf 読み取った行 (改行は含まない)
  * @return 変換した行
+ * @details 日本語版では、内部の文字コードでない行は推定して変換する。
  */
-static std::string convert_read_line(std::string line_buf)
+std::string convert_read_line(std::string line_buf)
 {
 #ifdef JP
     const int len = guess_convert_to_system_encoding(line_buf.data(), line_buf.size());
