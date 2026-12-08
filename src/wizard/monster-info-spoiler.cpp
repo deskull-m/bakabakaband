@@ -74,7 +74,7 @@ static std::string attr_to_text(const MonraceDefinition &monrace)
 SpoilerOutputResultType spoil_mon_desc(std::string_view filename, std::function<bool(const MonraceDefinition &)> filter_monster)
 {
     const auto path = path_build(ANGBAND_DIR_USER, filename);
-    std::ofstream ofs(path);
+    auto ofs = open_ofstream(path);
     if (!ofs) {
         return SpoilerOutputResultType::FILE_OPEN_FAILED;
     }
