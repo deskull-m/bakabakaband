@@ -190,6 +190,7 @@ static bool select_class(CreatureEntity &creature, concptr sym, int *k, const st
         if (c == ' ' || c == '\r' || c == '\n') {
             if (cs == count) {
                 cs = randint0(count);
+                *k = playables[cs];
                 continue;
             } else {
                 *k = playables[cs];
@@ -203,6 +204,7 @@ static bool select_class(CreatureEntity &creature, concptr sym, int *k, const st
 
         if (c == '*') {
             cs = randint0(count);
+            *k = playables[cs];
             continue;
         }
 
