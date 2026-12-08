@@ -17,6 +17,7 @@
 #define FD_SYS_LSEEK(fd, offset, whence) lseek((fd), (offset), (whence))
 #endif
 #include <fmt/format.h>
+#include <istream>
 #include <sstream>
 #include <string>
 
@@ -262,6 +263,18 @@ std::ofstream open_ofstream(const std::filesystem::path &path, std::ios::openmod
     return std::ofstream(path_parse(path), mode);
 }
 
+/*!
+ * @brief OSごとの差異を吸収して、読み込み用のファイルのストリームを開く
+ * @param path ファイルの相対パスまたは絶対パス (先頭の「~」は path_parse() で展開する)
+ * @param mode 開くモード。バイナリなら std::ios::binary を渡す (std::ios::in は常に付く)
+ * @return 開いたストリーム。開けなければ失敗の状態のストリーム
+ * @details angband_fopen() と同じく、既定はテキストモードで開く。
+ */
+std::ifstream open_ifstream(const std::filesystem::path &path, std::ios::openmode mode)
+{
+    return std::ifstream(path_parse(path), mode);
+}
+
 /*
  * Hack -- replacement for "fclose()"
  */
@@ -274,6 +287,21 @@ errr angband_fclose(FILE *fff)
         return 1;
     }
     return 0;
+}
+
+/*!
+ * @brief 読み取った行を、システムのエンコーディングに変換する
+ * @param line_buf 読み取った行 (改行と、'\0' から後ろは含まない)
+ * @return 変換した行
+ */
+static std::string convert_read_line(std::string line_buf)
+{
+#ifdef JP
+    const int len = guess_convert_to_system_encoding(line_buf.data(), line_buf.size());
+    line_buf.erase(len);
+#endif
+
+    return line_buf;
 }
 
 /*!
@@ -302,47 +330,45 @@ static tl::optional<std::string> read_line(FILE *fp)
         return tl::nullopt;
     }
 
-#ifdef JP
-    const int len = guess_convert_to_system_encoding(line_buf.data(), line_buf.size());
-    line_buf.erase(len);
-#endif
-
-    return line_buf;
+    return convert_read_line(std::move(line_buf));
 }
 
 /*!
- * @brief ファイルから1行読み込む
+ * @brief ストリームから改行かEOFまでの文字列を読み取り、システムのエンコーディングに変換した結果を返す
  *
- * ファイルから1行読み込み、読み込んだ文字列に以下の処理を行い最大n-1バイトまでの文字列を返す。
- * - タブをスペースに変換する
- * - プリント可能文字以外を'?'に変換する
- * - 行末の改行を削除する
- *
- * 日本語版ではさらに以下の処理も行う。
- * - 文字コードをシステムの文字コードに変換する
- * - マルチバイト文字の前半のみが残らないようにする
- *
- * 読み込んだ行で上記の変換を行いn-1バイトを超えた分は読み捨てられる。
- *
- * @param fp 読み込むファイルポインタ
- * @param n 読み込む文字列の最大サイズ。
- * 呼び出し側で終端文字を扱う可能性を考慮し、文字列長としては最大n-1バイトまでの文字列を返す。
- * デフォルト引数（std::string::npos）の場合は巨大な値であるため実質的にサイズ制限なし。
- * @return 読み取った文字列。1バイトも読み取らずファイルの終端に達した場合はtl::nullopt
+ * @param is 入力のストリーム
+ * @return 読み取った文字列 (改行は含まない)。1バイトも読み取らずストリームの終端に達した場合はtl::nullopt
+ * @details '\0' の扱いは read_line(FILE *) と同じ。
  */
-tl::optional<std::string> angband_fgets(FILE *fp, size_t n)
+static tl::optional<std::string> read_line(std::istream &is)
+{
+    std::string line_buf;
+    if (!std::getline(is, line_buf)) {
+        return tl::nullopt;
+    }
+
+    // '\0' から後ろは、改行まで一度読んでから切り捨てる (返す行は FILE* 版と同じ)
+    if (const auto nul_pos = line_buf.find('\0'); nul_pos != std::string::npos) {
+        line_buf.resize(nul_pos);
+    }
+
+    return convert_read_line(std::move(line_buf));
+}
+
+/*!
+ * @brief 読み取った行を、表示できる形にそろえて最大n-1バイトまでに収める
+ * @param line 読み取った行 (read_line() の結果。'\0' から後ろは除いてある)
+ * @param n 文字列の最大サイズ (angband_fgets() を参照)
+ * @return そろえた行
+ */
+static std::string format_read_line(const std::string &line, size_t n)
 {
     // Reserve for null termination
     --n;
 
-    const auto line = read_line(fp);
-    if (!line) {
-        return tl::nullopt;
-    }
-
     std::string str;
 
-    for (const auto *s = line->data(); *s; s++) {
+    for (const auto *s = line.data(); *s; s++) {
         if (*s == '\t') {
             constexpr auto tab_width = 8;
             if (str.length() + tab_width >= n) {
@@ -376,6 +402,53 @@ tl::optional<std::string> angband_fgets(FILE *fp, size_t n)
     }
 
     return str;
+}
+
+/*!
+ * @brief ファイルから1行読み込む
+ *
+ * ファイルから1行読み込み、読み込んだ文字列に以下の処理を行い最大n-1バイトまでの文字列を返す。
+ * - タブをスペースに変換する
+ * - プリント可能文字以外を'?'に変換する
+ * - 行末の改行を削除する
+ *
+ * 日本語版ではさらに以下の処理も行う。
+ * - 文字コードをシステムの文字コードに変換する
+ * - マルチバイト文字の前半のみが残らないようにする
+ *
+ * 読み込んだ行で上記の変換を行いn-1バイトを超えた分は読み捨てられる。
+ *
+ * @param fp 読み込むファイルポインタ
+ * @param n 読み込む文字列の最大サイズ。
+ * 呼び出し側で終端文字を扱う可能性を考慮し、文字列長としては最大n-1バイトまでの文字列を返す。
+ * デフォルト引数（std::string::npos）の場合は巨大な値であるため実質的にサイズ制限なし。
+ * @return 読み取った文字列。1バイトも読み取らずファイルの終端に達した場合はtl::nullopt
+ */
+tl::optional<std::string> angband_fgets(FILE *fp, size_t n)
+{
+    const auto line = read_line(fp);
+    if (!line) {
+        return tl::nullopt;
+    }
+
+    return format_read_line(*line, n);
+}
+
+/*!
+ * @brief ストリームから1行読み込む
+ * @param is 入力のストリーム
+ * @param n 読み込む文字列の最大サイズ (angband_fgets(FILE *, size_t) と同じ)
+ * @return 読み取った文字列。1バイトも読み取らずストリームの終端に達した場合はtl::nullopt
+ * @details 行の変換は angband_fgets(FILE *, size_t) と同じ。
+ */
+tl::optional<std::string> angband_fgets(std::istream &is, size_t n)
+{
+    const auto line = read_line(is);
+    if (!line) {
+        return tl::nullopt;
+    }
+
+    return format_read_line(*line, n);
 }
 
 /*
