@@ -175,7 +175,7 @@ bool trans_sex(CreatureEntity &creature)
     clear_bldg(4, 10);
 
     int i;
-    for (i = 0; i < MAX_SEXES; i++) {
+    for (i = 0; i < SELECTABLE_SEXES; i++) {
         char buf[80];
 
         if (i == creature.psex) {
@@ -195,7 +195,7 @@ bool trans_sex(CreatureEntity &creature)
             return false;
         }
 
-        else if ((i < 'a') || (i > ('a' + MAX_SEXES - 1))) {
+        else if ((i < 'a') || (i > ('a' + SELECTABLE_SEXES - 1))) {
             continue;
 
         } else if (i - 'a' == creature.psex) {
