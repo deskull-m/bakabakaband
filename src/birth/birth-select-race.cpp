@@ -162,6 +162,7 @@ static bool select_race(CreatureEntity &creature, char *sym, int *k, const std::
         if (c == ' ' || c == '\r' || c == '\n') {
             if (cs == count) {
                 cs = randint0(count);
+                *k = playables[cs];
                 continue;
             } else {
                 *k = playables[cs];
@@ -171,6 +172,7 @@ static bool select_race(CreatureEntity &creature, char *sym, int *k, const std::
 
         if (c == '*') {
             cs = randint0(count);
+            *k = playables[cs];
             continue;
         }
 
