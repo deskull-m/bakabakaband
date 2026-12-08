@@ -27,14 +27,27 @@ static std::string birth_personality_label(int cs, concptr sym)
 static void enumerate_personality_list(CreatureEntity &creature, char *sym)
 {
     for (int n = 0; n < MAX_SELECTABLE_PERSONALITIES; n++) {
+        sym[n] = I2AU(n);
         if (!is_personality_allowed_for_sex(n, creature.psex)) {
             continue;
         }
 
-        sym[n] = I2AU(n);
-
         put_str(birth_personality_label(n, sym), 12 + (n / 4), 2 + 18 * (n % 4));
     }
+}
+
+/*!
+ * @brief 現在の性別で選べる性格のうち最後のものの添字を返す (プロンプトの範囲表示用)
+ */
+static int last_selectable_personality(CreatureEntity &creature)
+{
+    for (int n = MAX_SELECTABLE_PERSONALITIES - 1; n > 0; n--) {
+        if (is_personality_allowed_for_sex(n, creature.psex)) {
+            return n;
+        }
+    }
+
+    return 0;
 }
 
 static std::string display_personality_stat(int cs, int *os, const std::string &cur, concptr sym)
@@ -119,7 +132,7 @@ static bool select_personality(CreatureEntity &creature, int *k, concptr sym)
             break;
         }
 
-        const auto buf = fmt::format(_("性格を選んで下さい ({:c}-{:c}) ('='初期オプション設定): ", "Choose a personality ({:c}-{:c}) ('=' for options): "), sym[0], sym[MAX_SELECTABLE_PERSONALITIES - 1]);
+        const auto buf = fmt::format(_("性格を選んで下さい ({:c}-{:c}) ('='初期オプション設定): ", "Choose a personality ({:c}-{:c}) ('=' for options): "), sym[0], sym[last_selectable_personality(creature)]);
         put_str(buf, 10, 10);
         char c;
         {
