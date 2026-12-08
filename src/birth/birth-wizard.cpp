@@ -122,7 +122,7 @@ static bool get_player_sex(CreatureEntity &creature)
             break;
         }
 
-        const auto buf = fmt::format(_("性別を選んで下さい ({:c}-{:c}) ('='初期オプション設定): ", "Choose a sex ({:c}-{:c}) ('=' for options): "), I2A(0), I2A(1));
+        const auto buf = fmt::format(_("性別を選んで下さい ({:c}-{:c}) ('='初期オプション設定): ", "Choose a sex ({:c}-{:c}) ('=' for options): "), I2A(0), I2A(SELECTABLE_SEXES - 1));
         put_str(buf, 10, 10);
         char c;
         {
