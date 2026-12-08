@@ -135,6 +135,7 @@
     <ClCompile Include="..\..\src\test\object\test-object-value-calc.cpp" />
     <ClCompile Include="..\..\src\test\player-status\test-player-speed.cpp" />
     <ClCompile Include="..\..\src\test\player-status\test-player-status-base.cpp" />
+    <ClCompile Include="..\..\src\test\player\test-personality-sex-restriction.cpp" />
     <ClCompile Include="..\..\src\test\player\test-player-status-flags.cpp" />
     <ClCompile Include="..\..\src\test\player\test-player-status-resist.cpp" />
     <ClCompile Include="..\..\src\test\player\test-player-status-table.cpp" />

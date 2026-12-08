@@ -95,3 +95,30 @@ const player_personality personality_info[MAX_PERSONALITIES] = {
 };
 
 // ap_ptr is now a member named 'personality' in PlayerType
+
+/*!
+ * @brief その性別でその性格を選べるか / Whether a creature of the sex can take the personality
+ * @details 性格の性別制限 (sex) は 0 で制限なし、1 で女性限定、2 で男性限定。
+ * 両性は女性限定・男性限定のどちらも選べ、無性 (と未設定) はどちらも選べない。
+ */
+bool is_personality_allowed_for_sex(const player_personality &personality, player_sex psex)
+{
+    if (personality.sex == 0) {
+        return true;
+    }
+
+    switch (psex) {
+    case SEX_FEMALE:
+    case SEX_MALE:
+        return personality.sex == (psex + 1);
+    case SEX_BISEXUAL:
+        return true;
+    default:
+        return false;
+    }
+}
+
+bool is_personality_allowed_for_sex(int personality_idx, player_sex psex)
+{
+    return is_personality_allowed_for_sex(personality_info[personality_idx], psex);
+}

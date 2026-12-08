@@ -2,6 +2,7 @@
 
 #include "locale/localized-string.h"
 #include "player/player-personality-types.h"
+#include "player/player-sex.h"
 #include "system/angband.h"
 
 struct player_personality {
@@ -25,4 +26,7 @@ struct player_personality {
 };
 
 extern const player_personality personality_info[MAX_PERSONALITIES];
+
+bool is_personality_allowed_for_sex(const player_personality &personality, player_sex psex);
+bool is_personality_allowed_for_sex(int personality_idx, player_sex psex);
 // ap_ptr is now a member named 'personality' in PlayerType
