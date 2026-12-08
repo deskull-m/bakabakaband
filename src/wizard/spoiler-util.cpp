@@ -1,7 +1,7 @@
 #include "wizard/spoiler-util.h"
 #include "locale/japanese.h"
 #include "system/item-entity.h"
-#include <fstream>
+#include <ostream>
 
 const char item_separator = ',';
 const char list_separator = _(',', ';');
@@ -31,34 +31,37 @@ std::vector<std::string> extract_spoiler_flags(const TrFlags &art_flags, const s
  * Write out `n' of the character `c' to the spoiler file
  * @param n 出力する数
  * @param c 出力するキャラクタ
+ * @param os 出力先
  */
-static void spoiler_out_n_chars(int n, char c, std::ofstream &ofs)
+static void spoiler_out_n_chars(int n, char c, std::ostream &os)
 {
     for (auto i = 0; i < n; i++) {
-        ofs << c;
+        os << c;
     }
 }
 
 /*!
- * @brief ファイルポインタ先に改行を複数出力する /
+ * @brief 出力先に改行を複数出力する /
  * Write out `n' blank lines to the spoiler file
  * @param n 改行を出力する数
+ * @param os 出力先
  */
-void spoiler_blanklines(int n, std::ofstream &ofs)
+void spoiler_blanklines(int n, std::ostream &os)
 {
-    spoiler_out_n_chars(n, '\n', ofs);
+    spoiler_out_n_chars(n, '\n', os);
 }
 
 /*!
- * @brief ファイルポインタ先に複数のハイフンで装飾した文字列を出力する /
+ * @brief 出力先に複数のハイフンで装飾した文字列を出力する /
  * Write a line to the spoiler file and then "underline" it with hypens
  * @param str 出力したい文字列
+ * @param os 出力先
  */
-void spoiler_underline(std::string_view str, std::ofstream &ofs)
+void spoiler_underline(std::string_view str, std::ostream &os)
 {
-    ofs << str.data() << '\n';
-    spoiler_out_n_chars(str.length(), '-', ofs);
-    ofs << '\n';
+    os << str.data() << '\n';
+    spoiler_out_n_chars(str.length(), '-', os);
+    os << '\n';
 }
 
 /*!
