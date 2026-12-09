@@ -32,10 +32,10 @@ concptr desc_moan2[MAX_MOANS] = {
 
 /*! ミスミメッセージテーブル  */
 concptr desc_moan3[MAX_MOANS] = {
-    "「今日より明日なんじゃ！」",
-    "「あ…明日が……明日が……」",
-    "「種モミじゃ～種モミじゃ～」",
-    "「は…半年、半年の間探し回ってようやくこれだけ…」",
+    _("「今日より明日なんじゃ！」", "says, 'Tomorrow matters more than today!'"),
+    _("「あ…明日が……明日が……」", "mutters, 'Ah... tomorrow... tomorrow...'"),
+    _("「種モミじゃ～種モミじゃ～」", "murmurs, 'The rice seeds... the precious rice seeds...'"),
+    _("「は…半年、半年の間探し回ってようやくこれだけ…」", "says, 'Half a year... I searched half a year, and this is all I could gather...'"),
 };
 
 /*! 撮り鉄メッセージテーブル / Trainspotter moan messages */
