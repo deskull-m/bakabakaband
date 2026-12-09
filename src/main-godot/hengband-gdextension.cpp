@@ -790,6 +790,10 @@ void HengbandGame::set_game_font(const Ref<Font> &font, int size)
             tiles->set_tile_size(tw, th);
         }
     }
+    // Original32 のタイルの上に描く文字も端末と同じフォントにする
+    if (tiles && font_.is_valid()) {
+        tiles->set_glyph_font(font_, font_size_);
+    }
 }
 
 void HengbandGame::set_bigtile_enabled(bool enabled)
@@ -848,6 +852,30 @@ bool HengbandGame::load_tileset(const String &tileset_path,
         apply_tile_mode(true, gname.c_str());
     }
     return ok;
+}
+
+bool HengbandGame::load_original32(const String &image_path)
+{
+    auto *tiles = term_data_[0].tile_layer;
+    if (!tiles) {
+        return false;
+    }
+
+    // 描画先の大きさは 8×8 / 16×16 と同じく端末のセルの大きさに合わせる
+    if (const auto *term = term_data_[0].terminal; term && (term->get_cell_width() > 0) && (term->get_cell_height() > 0)) {
+        tiles->set_tile_size(term->get_cell_width(), term->get_cell_height());
+    }
+    if (!tiles->load_original32(image_path.utf8().get_data())) {
+        return false;
+    }
+
+    if (font_.is_valid()) {
+        tiles->set_glyph_font(font_, font_size_);
+    }
+    tiles->clear_all();
+    tiles->set_visible(true);
+    apply_tile_mode(true, "original32");
+    return true;
 }
 
 void HengbandGame::setup_terminal(int idx, GodotTerminal *term,
@@ -1144,6 +1172,7 @@ void HengbandGame::_bind_methods()
     ClassDB::bind_method(
         D_METHOD("load_tileset", "tileset_path", "mask_path", "cell_w", "cell_h", "graf_name"),
         &HengbandGame::load_tileset);
+    ClassDB::bind_method(D_METHOD("load_original32", "image_path"), &HengbandGame::load_original32);
     ClassDB::bind_method(
         D_METHOD("set_sub_window_visible", "idx", "visible"),
         &HengbandGame::set_sub_window_visible);

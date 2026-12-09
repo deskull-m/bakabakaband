@@ -400,6 +400,9 @@ void apply_tile_mode(bool enabled, const char *graf_name)
         ANGBAND_GRAF = "new";
     } else if (strcmp(graf_name, "ne2") == 0) {
         ANGBAND_GRAF = "ne2";
+    } else if (strcmp(graf_name, "original32") == 0) {
+        // 32×32 のタイル。記号はゲーム本体の original_tiles が地形・アクター・アイテムごとに作る
+        ANGBAND_GRAF = "original32";
     } else {
         ANGBAND_GRAF = "old"; // "old" またはデフォルト
     }

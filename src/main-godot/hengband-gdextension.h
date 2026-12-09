@@ -237,6 +237,9 @@ private:
         int cell_w, int cell_h,
         const godot::String &graf_name = godot::String());
 
+    /// Original32 (32×32) のタイルの画像 (original32.png) を読み込んでタイル表示にする (GDScript から呼び出す)
+    bool load_original32(const godot::String &image_path);
+
     /// ターミナルを初期化して term_type フックを設定する
     void setup_terminal(int idx, GodotTerminal *term,
         GodotTileLayer *tiles, int cols, int rows);

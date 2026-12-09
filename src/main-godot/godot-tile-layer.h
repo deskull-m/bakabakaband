@@ -22,6 +22,7 @@
  */
 
 #include <cstdint>
+#include <godot_cpp/classes/font.hpp>
 #include <godot_cpp/classes/image.hpp>
 #include <godot_cpp/classes/image_texture.hpp>
 #include <godot_cpp/classes/node2d.hpp>
@@ -38,6 +39,10 @@ struct TileCell {
     uint8_t fg_col{ 0 }; ///< 前景タイルの列 (cp & 0x7F)
     uint8_t bg_row{ 0 }; ///< 背景タイルの行 (tap & 0x7F)
     uint8_t bg_col{ 0 }; ///< 背景タイルの列 (tcp & 0x7F)
+    uint8_t fg_attr{ 0 }; ///< 前景の属性 (ap そのまま。Original32 のタイルの位置の復号に使う)
+    char fg_char{ 0 }; ///< 前景の文字 (cp そのまま)
+    uint8_t bg_attr{ 0 }; ///< 背景の属性 (tap そのまま)
+    char bg_char{ 0 }; ///< 背景の文字 (tcp そのまま)
     bool valid{ false }; ///< true = タイル描画あり
 };
 
@@ -73,6 +78,24 @@ public:
         const std::string &mask_path,
         int cell_w, int cell_h,
         int tile_w, int tile_h);
+
+    /*!
+     * @brief Original32 (32×32) のタイルの画像を読み込む
+     * @param image_path original32.png のパス
+     * @return true = 成功。Original32 の画像でなければ false で、それまでのタイルセットのまま
+     * @details セルの記号から画像上の位置を求める処理は端末版 (Windows / X11) と共通の original_tiles を使う。
+     * 画像は Godot のテクスチャの大きさの上限を超えうるので、縦に分けて複数のテクスチャにする。
+     */
+    bool load_original32(const std::string &image_path);
+
+    /// Original32 のタイルを描いているか
+    bool is_original32() const
+    {
+        return original32_;
+    }
+
+    /// Original32 でタイルの上に描く文字のフォント (端末と同じもの)
+    void set_glyph_font(const godot::Ref<godot::Font> &font, int font_size);
 
     /// グリッドサイズを設定する
     void set_grid_size(int cols, int rows);
@@ -113,7 +136,7 @@ public:
 
     bool is_tileset_loaded() const
     {
-        return texture_.is_valid();
+        return original32_ ? !original32_pages_.empty() : texture_.is_valid();
     }
     int get_cell_width() const
     {
@@ -138,6 +161,11 @@ private:
 
     godot::Ref<godot::ImageTexture> texture_; ///< マスク合成済みのタイルセットテクスチャ
 
+    bool original32_{ false }; ///< Original32 のタイルを描いているか
+    std::vector<godot::Ref<godot::ImageTexture>> original32_pages_; ///< Original32 の画像を縦に分けたテクスチャ (透過色は透明)
+    godot::Ref<godot::Font> glyph_font_; ///< Original32 でタイルの上に描く文字のフォント
+    int glyph_font_size_{ 16 };
+
     std::vector<TileCell> grid_; ///< タイルバッファ
     mutable std::mutex grid_mutex_; ///< スレッド安全グリッドアクセス用
 
@@ -151,6 +179,12 @@ private:
     static godot::Ref<godot::Image> apply_mask(
         godot::Ref<godot::Image> src,
         godot::Ref<godot::Image> mask);
+
+    /// Original32 のセルを描く (地形の上にアクターやアイテム、または文字を重ねる)
+    void draw_original32_cell(int x, int y, const TileCell &cell, int dst_w);
+
+    /// Original32 の画像上のタイル (列・行) を描く
+    void draw_original32_tile(const godot::Rect2 &dst, int column, int row);
 
     /// 単一タイルを draw_texture_rect_region で描画する
     void draw_one_tile(int dst_x, int dst_y,
