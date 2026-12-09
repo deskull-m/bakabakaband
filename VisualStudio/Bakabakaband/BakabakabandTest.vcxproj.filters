@@ -187,6 +187,9 @@
     <ClCompile Include="..\..\src\test\definitions-reader\test-baseitem-reader.cpp">
       <Filter>definitions-reader</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\src\test\definitions-reader\test-spell-reader.cpp">
+      <Filter>definitions-reader</Filter>
+    </ClCompile>
     <ClCompile Include="..\..\src\test\definitions-reader\test-json-reader-util.cpp">
       <Filter>definitions-reader</Filter>
     </ClCompile>

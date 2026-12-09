@@ -3939,6 +3939,9 @@
     <ClInclude Include="..\..\src\spell\spells-describer.h">
       <Filter>spell</Filter>
     </ClInclude>
+    <ClInclude Include="..\..\src\spell\magic-type.h">
+      <Filter>spell</Filter>
+    </ClInclude>
     <ClInclude Include="..\..\src\spell\range-calc.h">
       <Filter>spell</Filter>
     </ClInclude>
