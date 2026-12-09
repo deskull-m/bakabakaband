@@ -132,9 +132,9 @@
                                             },
                                             "learn_level": {
                                                 "type": "integer",
-                                                "description": "基準の習得レベル。整数1～50",
+                                                "description": "基準の習得レベル。整数1～60 (PY_MAX_LEVEL)",
                                                 "minimum": 1,
-                                                "maximum": 50
+                                                "maximum": 60
                                             },
                                             "mana_cost": {
                                                 "type": "integer",
