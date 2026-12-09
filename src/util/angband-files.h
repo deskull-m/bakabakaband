@@ -39,15 +39,8 @@ extern int usleep(ulong usecs);
 
 constexpr auto FILE_READ_BUFF_SIZE = 65535;
 
-enum class FileOpenMode {
-    READ,
-    WRITE,
-    APPEND,
-};
-
 std::filesystem::path path_parse(const std::filesystem::path &path);
 std::filesystem::path path_build(const std::filesystem::path &path, std::string_view file);
-FILE *angband_fopen(const std::filesystem::path &path, const FileOpenMode mode, const bool is_binary = false);
 std::ofstream open_ofstream(const std::filesystem::path &path, std::ios::openmode mode = std::ios::out);
 std::ifstream open_ifstream(const std::filesystem::path &path, std::ios::openmode mode = std::ios::in);
 
@@ -67,9 +60,7 @@ private:
     tl::optional<std::uintmax_t> size_before; //!< 追記する前の大きさ。あったのに調べられなければ nullopt
 };
 
-tl::optional<std::string> angband_fgets(FILE *fp, size_t n = std::string::npos);
 tl::optional<std::string> angband_fgets(std::istream &is, size_t n = std::string::npos);
-errr angband_fclose(FILE *fff);
 void fd_kill(const std::filesystem::path &path);
 void fd_move(const std::filesystem::path &path_from, const std::filesystem::path &path_to);
 int fd_make(const std::filesystem::path &path, bool can_write_group = false);

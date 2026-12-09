@@ -222,8 +222,8 @@ ParseErrorType parse_fixed_map(CreatureEntity &creature, std::string_view name, 
     }
 
     const auto path = path_build(ANGBAND_DIR_EDIT, name);
-    auto *fp = angband_fopen(path, FileOpenMode::READ);
-    if (fp == nullptr) {
+    auto ifs = open_ifstream(path);
+    if (!ifs) {
         return ParseErrorType::GENERIC;
     }
 
@@ -234,11 +234,7 @@ ParseErrorType parse_fixed_map(CreatureEntity &creature, std::string_view name, 
     int y = ymin;
     qtwg_type tmp_qg;
     qtwg_type *qg_ptr = initialize_quest_generator_type(&tmp_qg, ymin, xmin, ymax, xmax, &y, &x);
-    while (true) {
-        auto line_str = angband_fgets(fp);
-        if (!line_str) {
-            break;
-        }
+    while (auto line_str = angband_fgets(ifs)) {
         num++;
         if (line_str->empty() || iswspace(line_str->front()) || line_str->starts_with(('#'))) {
             continue;
@@ -263,6 +259,5 @@ ParseErrorType parse_fixed_map(CreatureEntity &creature, std::string_view name, 
         }
     }
 
-    angband_fclose(fp);
     return err;
 }

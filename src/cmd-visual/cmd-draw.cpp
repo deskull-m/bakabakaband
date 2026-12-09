@@ -127,10 +127,9 @@ static tl::optional<int> input_status_command(CreatureEntity &creature, int page
         if (!filename.empty()) {
             AngbandWorld::get_instance().play_time.update();
             const auto path = path_build(ANGBAND_DIR_USER, filename);
-            FILE *fff = angband_fopen(path, FileOpenMode::WRITE);
-            if (fff) {
-                dump_player_status_json_to_file(creature, fff);
-                angband_fclose(fff);
+            auto ofs = open_ofstream(path);
+            if (ofs) {
+                dump_player_status_json_to_file(creature, ofs);
                 msg_print(_("ステータスを {} に書き出しました。", "Character status dumped to {}."), filename);
             } else {
                 msg_print(_("ファイル {} を開けませんでした。", "Failed to open {}."), filename);
