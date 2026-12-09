@@ -40,10 +40,12 @@
 #include "system/inner-game-data.h"
 #include "system/monrace/monrace-list.h"
 #include "util/angband-files.h"
+#include "util/finalizer.h"
 #include "view/display-messages.h"
 #include "world/world-collapsion.h"
 #include "world/world.h"
 #include <algorithm>
+#include <fstream>
 #include <sstream>
 #include <string>
 
@@ -245,7 +247,7 @@ static bool wr_savefile_new(CreatureEntity &creature)
 
     wr_u32b(v_stamp);
     wr_u32b(x_stamp);
-    return !ferror(saving_savefile) && (fflush(saving_savefile) != EOF);
+    return true;
 }
 
 /*!
@@ -262,18 +264,20 @@ static bool save_player_aux(CreatureEntity &creature, const std::filesystem::pat
     safe_setuid_drop();
 
     bool is_save_successful = false;
-    saving_savefile = nullptr;
     if (fd >= 0) {
         (void)fd_close(fd);
         safe_setuid_grab();
-        saving_savefile = angband_fopen(path, FileOpenMode::WRITE, true);
+        auto ofs = open_ofstream(path, std::ios::binary);
         safe_setuid_drop();
-        if (saving_savefile) {
-            if (wr_savefile_new(creature)) {
-                is_save_successful = true;
-            }
+        if (ofs) {
+            saving_savefile = &ofs;
+            // 例外で抜けても破棄した ofs を指したままにしない
+            const auto restore_stream = util::make_finalizer([] { saving_savefile = nullptr; });
+            is_save_successful = wr_savefile_new(creature);
 
-            if (angband_fclose(saving_savefile)) {
+            // 書けなかったバイトがあれば sf_put() が失敗の状態にしている。閉じるときの書き出しの失敗もここで分かる
+            ofs.close();
+            if (!ofs) {
                 is_save_successful = false;
             }
         }

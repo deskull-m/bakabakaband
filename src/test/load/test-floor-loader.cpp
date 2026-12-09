@@ -15,9 +15,9 @@
 #include "util/finalizer.h"
 #include "util/point-2d.h"
 #include <array>
-#include <cstdio>
 #include <doctest/doctest.h>
 #include <memory>
+#include <sstream>
 #include <utility>
 
 TEST_CASE("An empty monster slot in a saved floor is kept without a grid, a count or a population")
@@ -49,21 +49,18 @@ TEST_CASE("An empty monster slot in a saved floor is kept without a grid, a coun
     floor.m_max = 4;
     floor.m_cnt = 2;
 
-    auto *file = std::tmpfile();
-    REQUIRE(file != nullptr);
-    const auto close_file = util::make_finalizer([file] { std::fclose(file); });
+    std::stringstream file;
     const auto restore_io = test::preserve_save_io();
     const auto restore_version = test::scoped_restore(loading_savefile_version);
     auto &system = AngbandSystem::get_instance();
     const auto restore_system_version = util::make_finalizer([&system, old_version = system.get_version()] { system.set_version(old_version); });
 
-    saving_savefile = file;
+    saving_savefile = &file;
     save_xor_byte = 0;
     v_stamp = x_stamp = 0;
     wr_saved_floor(player, nullptr);
 
-    std::rewind(file);
-    loading_savefile = file;
+    loading_savefile = &file;
     load_xor_byte = 0;
     v_check = x_check = 0;
     loading_savefile_version = SAVEFILE_VERSION;
@@ -108,15 +105,13 @@ TEST_CASE("Scent trails round-trip through a saved floor")
         floor.get_grid(pos).when = when;
     }
 
-    auto *file = std::tmpfile();
-    REQUIRE(file != nullptr);
-    const auto close_file = util::make_finalizer([file] { std::fclose(file); });
+    std::stringstream file;
     const auto restore_io = test::preserve_save_io();
     const auto restore_version = test::scoped_restore(loading_savefile_version);
     auto &system = AngbandSystem::get_instance();
     const auto restore_system_version = util::make_finalizer([&system, old_version = system.get_version()] { system.set_version(old_version); });
 
-    saving_savefile = file;
+    saving_savefile = &file;
     save_xor_byte = 0;
     v_stamp = x_stamp = 0;
     wr_saved_floor(player, nullptr);
@@ -131,8 +126,7 @@ TEST_CASE("Scent trails round-trip through a saved floor")
     loaded_floor.o_list.resize(1);
     loaded_floor.scent_when = 42;
 
-    std::rewind(file);
-    loading_savefile = file;
+    loading_savefile = &file;
     load_xor_byte = 0;
     v_check = x_check = 0;
     loading_savefile_version = SAVEFILE_VERSION;
