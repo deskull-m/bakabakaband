@@ -92,13 +92,11 @@ static std::vector<std::unique_ptr<std::string>> read_text_lines(std::string_vie
         return {};
     }
 
-    // ゲームが設定ファイルを読むとき (angband_fgets()) と同じく文字コードを変換する。
-    // エディタでそのまま編集するので、タブの展開や表示できない文字の置き換え、長さの制限はしない
     auto num_lines = 0;
     std::vector<std::unique_ptr<std::string>> lines(MAX_LINES);
     std::string line;
     while (std::getline(ifs, line)) {
-        lines[num_lines++] = std::make_unique<std::string>(convert_read_line(std::move(line)));
+        lines[num_lines++] = std::make_unique<std::string>(std::move(line));
         if (is_greater_autopick_max_line(num_lines)) {
             break;
         }
