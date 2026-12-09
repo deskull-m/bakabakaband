@@ -2232,6 +2232,7 @@
     <ClInclude Include="..\..\src\spell\spells-status.h" />
     <ClInclude Include="..\..\src\spell\spells-summon.h" />
     <ClInclude Include="..\..\src\floor\floor-streams.h" />
+    <ClInclude Include="..\..\src\spell\magic-type.h" />
     <ClInclude Include="..\..\src\spell\range-calc.h" />
     <ClInclude Include="..\..\src\store\store.h" />
     <ClInclude Include="..\..\src\target\target-checker.h" />

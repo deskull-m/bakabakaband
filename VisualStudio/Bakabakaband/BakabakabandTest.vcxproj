@@ -92,6 +92,7 @@
     <ClCompile Include="..\..\src\test\definitions-reader\test-definitions-reader-util.cpp" />
     <ClCompile Include="..\..\src\test\definitions-reader\test-item-flag-reader.cpp" />
     <ClCompile Include="..\..\src\test\definitions-reader\test-baseitem-reader.cpp" />
+    <ClCompile Include="..\..\src\test\definitions-reader\test-spell-reader.cpp" />
     <ClCompile Include="..\..\src\test\definitions-reader\test-json-reader-util.cpp" />
     <ClCompile Include="..\..\src\test\definitions-reader\test-jsonc-document-loader.cpp" />
     <ClCompile Include="..\..\src\test\definitions-reader\test-monster-flag-reader.cpp" />
