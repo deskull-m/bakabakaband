@@ -15,6 +15,7 @@
 #include "view/display-messages.h"
 #include <algorithm>
 #include <fmt/format.h>
+#include <fstream>
 #include <sstream>
 #include <string>
 #include <string_view>
@@ -149,39 +150,39 @@ bool FileDisplayer::try_display(bool show_version, std::string_view name_with_ta
     auto &name = stripped_names[0];
     auto tag = stripped_names.size() > 1 ? stripped_names[1] : "";
     std::filesystem::path path_reopen("");
-    FILE *fff = nullptr;
+    std::ifstream ifs;
     std::stringstream caption;
     if (!what.empty()) {
         caption << what;
         path_reopen = name;
-        fff = angband_fopen(path_reopen, FileOpenMode::READ);
+        ifs = open_ifstream(path_reopen);
     }
 
-    if (!fff) {
+    if (!ifs.is_open()) {
         caption.clear();
         caption << _("ヘルプ・ファイル'", "Help file '");
         caption << name << "'";
         path_reopen = path_build(ANGBAND_DIR_HELP, name);
-        fff = angband_fopen(path_reopen, FileOpenMode::READ);
+        ifs = open_ifstream(path_reopen);
     }
 
-    if (!fff) {
+    if (!ifs.is_open()) {
         caption.clear();
         caption << _("スポイラー・ファイル'", "Info file '");
         caption << name << "'";
         path_reopen = path_build(ANGBAND_DIR_INFO, name);
-        fff = angband_fopen(path_reopen, FileOpenMode::READ);
+        ifs = open_ifstream(path_reopen);
     }
 
-    if (!fff) {
+    if (!ifs.is_open()) {
         caption.clear();
         path_reopen = path_build(ANGBAND_DIR, name);
         caption << _("スポイラー・ファイル'", "Info file '");
         caption << name << "'";
-        fff = angband_fopen(path_reopen, FileOpenMode::READ);
+        ifs = open_ifstream(path_reopen);
     }
 
-    if (!fff) {
+    if (!ifs.is_open()) {
         return false;
     }
 
@@ -193,7 +194,7 @@ bool FileDisplayer::try_display(bool show_version, std::string_view name_with_ta
     auto reverse = initial_line < 0;
     auto line = initial_line;
     while (true) {
-        auto line_str = angband_fgets(fff);
+        auto line_str = angband_fgets(ifs);
         if (!line_str) {
             break;
         }
@@ -249,9 +250,8 @@ bool FileDisplayer::try_display(bool show_version, std::string_view name_with_ta
         }
 
         if (next > line) {
-            angband_fclose(fff);
-            fff = angband_fopen(path_reopen, FileOpenMode::READ);
-            if (!fff) {
+            ifs = open_ifstream(path_reopen);
+            if (!ifs) {
                 THROW_EXCEPTION(std::runtime_error, make_open_error_message(name));
             }
 
@@ -259,7 +259,7 @@ bool FileDisplayer::try_display(bool show_version, std::string_view name_with_ta
         }
 
         while (next < line) {
-            const auto line_str = angband_fgets(fff);
+            const auto line_str = angband_fgets(ifs);
             if (!line_str) {
                 break;
             }
@@ -274,7 +274,7 @@ bool FileDisplayer::try_display(bool show_version, std::string_view name_with_ta
             if (!row_count) {
                 line = next;
             }
-            const auto line_str = angband_fgets(fff);
+            const auto line_str = angband_fgets(ifs);
             if (!line_str) {
                 break;
             }
@@ -500,11 +500,10 @@ bool FileDisplayer::try_display(bool show_version, std::string_view name_with_ta
                 continue;
             }
 
-            angband_fclose(fff);
-            fff = angband_fopen(path_reopen, FileOpenMode::READ);
+            ifs = open_ifstream(path_reopen);
             const auto path_xtemp = path_build(ANGBAND_DIR_USER, *xtmp);
             auto ofs = open_ofstream(path_xtemp);
-            if (!fff || !ofs) {
+            if (!ifs || !ofs) {
                 msg_print(_("ファイルを開けません。", "Failed to open file."));
                 msg_erase();
                 skey = ESCAPE;
@@ -512,16 +511,10 @@ bool FileDisplayer::try_display(bool show_version, std::string_view name_with_ta
             }
 
             ofs << this->player_name << ": " << (!what.empty() ? what : caption_str) << '\n';
-            while (true) {
-                const auto line_str = angband_fgets(fff);
-                if (!line_str) {
-                    break;
-                }
-
+            while (const auto line_str = angband_fgets(ifs)) {
                 ofs << *line_str << '\n';
             }
 
-            angband_fclose(fff);
             ofs.close();
             if (!ofs) {
                 // 次の描き直しでタイトルに上書きされないよう、キーを押すまで表示する
@@ -529,7 +522,7 @@ bool FileDisplayer::try_display(bool show_version, std::string_view name_with_ta
                 msg_erase();
             }
 
-            fff = angband_fopen(path_reopen, FileOpenMode::READ);
+            ifs = open_ifstream(path_reopen);
         }
 
         if ((skey == ESCAPE) || (skey == '<')) {
@@ -545,7 +538,6 @@ bool FileDisplayer::try_display(bool show_version, std::string_view name_with_ta
         }
     }
 
-    angband_fclose(fff);
     this->is_terminated = skey == 'q';
     return true;
 }
