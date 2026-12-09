@@ -35,8 +35,8 @@ static bool clear_auto_register(std::string_view player_base_name)
     if (path_pref.empty()) {
         return true;
     }
-    auto *pref_fff = angband_fopen(path_pref, FileOpenMode::READ);
-    if (!pref_fff) {
+    auto ifs = open_ifstream(path_pref);
+    if (!ifs) {
         return true;
     }
 
@@ -44,12 +44,7 @@ static bool clear_auto_register(std::string_view player_base_name)
     std::vector<std::string> kept_lines;
     auto autoregister = false;
     auto num = 0;
-    while (true) {
-        auto buf = angband_fgets(pref_fff, MAX_LINELEN);
-        if (!buf) {
-            break;
-        }
-
+    while (auto buf = angband_fgets(ifs, MAX_LINELEN)) {
         if (autoregister) {
             if (!buf->starts_with('#') && !buf->starts_with('?')) {
                 num++;
@@ -64,7 +59,7 @@ static bool clear_auto_register(std::string_view player_base_name)
         }
     }
 
-    angband_fclose(pref_fff);
+    ifs.close();
 
     bool okay = true;
     if (num) {
@@ -141,30 +136,18 @@ bool autopick_autoregister(CreatureEntity &creature, const ItemEntity *o_ptr)
     }
 
     const auto path_pref = search_pickpref_path(creature.base_name);
-    auto *pref_fff = !path_pref.empty() ? angband_fopen(path_pref, FileOpenMode::READ) : nullptr;
-
-    if (pref_fff) {
-        while (true) {
-            const auto buf = angband_fgets(pref_fff, MAX_LINELEN);
-            if (!buf) {
-                creature.set_autopick_autoregister(false);
-                break;
-            }
-
-            if (streq(*buf, autoregister_header)) {
-                creature.set_autopick_autoregister(true);
-                break;
-            }
+    // 読めなければ (ファイルが無ければ)、見出しは無いものとする
+    creature.set_autopick_autoregister(false);
+    auto ifs = open_ifstream(path_pref);
+    while (const auto buf = angband_fgets(ifs, MAX_LINELEN)) {
+        if (streq(*buf, autoregister_header)) {
+            creature.set_autopick_autoregister(true);
+            break;
         }
-
-        fclose(pref_fff);
-    } else {
-        /*
-         * File could not be opened for reading.  Assume header not
-         * present.
-         */
-        creature.set_autopick_autoregister(false);
     }
+
+    // 追記のために開き直す前に閉じる
+    ifs.close();
 
     /* ファイルが存在しなかった場合はプレイヤー個別の新規ファイルを作成する */
     const auto path_pref_append = !path_pref.empty() ? path_pref : path_build(ANGBAND_DIR_USER, pickpref_filename(creature.base_name, PickType::WITH_PNAME));
