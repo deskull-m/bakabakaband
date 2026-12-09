@@ -18,8 +18,11 @@
 #include "util/angband-files.h"
 #include "view/display-messages.h"
 #include "view/display-symbol.h"
+#include <algorithm>
 #include <fmt/format.h>
 #include <fmt/ostream.h>
+#include <fstream>
+#include <istream>
 #include <string>
 #include <string_view>
 #include <tl/optional.hpp>
@@ -39,19 +42,15 @@ constexpr std::string_view html_foot = "</pre>\n</body>\n</html>\n";
 /*!
  * @brief 一時ファイルを読み込み、ファイルに書き出す
  * @param os 記念撮影ファイルの出力先
- * @param tmpfff 一時ファイルへの参照ポインタ
+ * @param is 一時ファイルの入力のストリーム
  * @param num_tag タグ番号
  * @todo io/ 以下に移したいところだが、このファイルの行数も大したことがないので一旦保留
  */
-static void read_temporary_file(std::ostream &os, FILE *tmpfff, int num_tag)
+static void read_temporary_file(std::ostream &os, std::istream &is, int num_tag)
 {
     bool is_first_line = true;
     int next_tag = num_tag + 1;
-    while (true) {
-        const auto buf = angband_fgets(tmpfff);
-        if (!buf) {
-            break;
-        }
+    while (const auto buf = angband_fgets(is)) {
         if (is_first_line) {
             if (strncmp(buf->data(), tags[num_tag], strlen(tags[num_tag])) == 0) {
                 is_first_line = false;
@@ -176,13 +175,13 @@ static void print_screen_dump_result(const std::ostream &os, std::string_view fi
 
 /*!
  * @brief HTMLヘッダを書き込む
- * @param tmpfff 一時ファイルへの参照ポインタ
+ * @param tmp_ifs 一時ファイルの入力のストリーム (開けなかったら既定のヘッダを書く)
  * @param os 記念撮影ファイルの出力先
  */
-static void write_html_header(FILE *tmpfff, std::ostream &os)
+static void write_html_header(std::ifstream &tmp_ifs, std::ostream &os)
 {
-    if (tmpfff) {
-        read_temporary_file(os, tmpfff, 0);
+    if (tmp_ifs.is_open()) {
+        read_temporary_file(os, tmp_ifs, 0);
         return;
     }
 
@@ -191,18 +190,19 @@ static void write_html_header(FILE *tmpfff, std::ostream &os)
 
 /*!
  * @brief HTMLフッタを書き込む
- * @param tmpfff 一時ファイルへの参照ポインタ
+ * @param tmp_ifs 一時ファイルの入力のストリーム (開けなかったら既定のフッタを書く)
  * @param os 記念撮影ファイルの出力先
  */
-static void write_html_footer(FILE *tmpfff, std::ostream &os)
+static void write_html_footer(std::ifstream &tmp_ifs, std::ostream &os)
 {
     os << "</font>";
-    if (!tmpfff) {
+    if (!tmp_ifs.is_open()) {
         os << html_foot;
     } else {
-        rewind(tmpfff);
-        read_temporary_file(os, tmpfff, 2);
-        angband_fclose(tmpfff);
+        // ヘッダを読んだときに終端に達していることがあるので、状態を戻してから先頭に戻る
+        tmp_ifs.clear();
+        tmp_ifs.seekg(0);
+        read_temporary_file(os, tmp_ifs, 2);
     }
 
     os << '\n';
@@ -221,10 +221,10 @@ void exe_cmd_save_screen_html(const std::filesystem::path &path, bool need_messa
     }
 
     const auto path_prf = path_build(ANGBAND_DIR_USER, "htmldump.prf");
-    auto *tmpfff = angband_fopen(path_prf, FileOpenMode::READ);
-    write_html_header(tmpfff, ofs);
+    auto tmp_ifs = open_ifstream(path_prf);
+    write_html_header(tmp_ifs, ofs);
     screen_dump_lines(wid, hgt, ofs);
-    write_html_footer(tmpfff, ofs);
+    write_html_footer(tmp_ifs, ofs);
     ofs.close();
     if (!need_message) {
         return;
@@ -363,34 +363,30 @@ void do_cmd_save_screen(CreatureEntity &creature)
 
 /*!
  * @brief 白文字だけ画面に描画する
- * @param buf 描画用バッファ
- * @param fff 記念撮影ファイルへの参照ポインタ
+ * @param is 記念撮影ファイルの入力のストリーム
  * @param wid 幅
  * @param hgt 高さ
  * @todo 目的は不明瞭
- * @return ファイルが読み込めなくなったらFALSEで抜ける
+ * @return 区切りの空行まで読めて続きを読めるならtrue、ストリームの終端に達したらfalse
  */
-static bool draw_white_characters(FILE *fff, int wid, int hgt)
+static bool draw_white_characters(std::istream &is, int wid, int hgt)
 {
     bool okay = true;
     for (TERM_LEN y = 0; okay; y++) {
-        char buf[1024]{};
-        if (!fgets(buf, sizeof(buf), fff)) {
+        std::string buf;
+        if (!std::getline(is, buf)) {
             okay = false;
         }
 
-        if (buf[0] == '\n' || buf[0] == '\0') {
+        if (buf.empty()) {
             break;
         }
         if (y >= hgt) {
             continue;
         }
 
-        for (TERM_LEN x = 0; x < wid; x++) {
-            if (buf[x] == '\n' || buf[x] == '\0') {
-                break;
-            }
-
+        const auto len = std::min(std::ssize(buf), static_cast<std::ptrdiff_t>(wid));
+        for (TERM_LEN x = 0; x < len; x++) {
             term_draw(x, y, { TERM_WHITE, buf[x] });
         }
     }
@@ -400,33 +396,30 @@ static bool draw_white_characters(FILE *fff, int wid, int hgt)
 
 /*!
  * @brief 白以外の文字を画面に描画する
- * @param fff 記念撮影ファイルへの参照ポインタ
+ * @param is 記念撮影ファイルの入力のストリーム
  * @param wid 幅
  * @param hgt 高さ
- * @param 白文字が途中で読み込めなくなっていたらTRUE
+ * @param okay 白文字の部分を読み終えて続きを読めるならtrue (draw_white_characters() の結果)
  * @todo 目的は不明瞭
  */
-static void draw_colored_characters(FILE *fff, int wid, int hgt, bool okay)
+static void draw_colored_characters(std::istream &is, int wid, int hgt, bool okay)
 {
     DisplaySymbol ds(TERM_DARK, ' ');
     for (auto y = 0; okay; y++) {
-        char buf[1024]{};
-        if (!fgets(buf, sizeof(buf), fff)) {
+        std::string buf;
+        if (!std::getline(is, buf)) {
             okay = false;
         }
 
-        if (buf[0] == '\n' || buf[0] == '\0') {
+        if (buf.empty()) {
             break;
         }
         if (y >= hgt) {
             continue;
         }
 
-        for (auto x = 0; x < wid; x++) {
-            if (buf[x] == '\n' || buf[x] == '\0') {
-                break;
-            }
-
+        const auto len = std::min(std::ssize(buf), static_cast<std::ptrdiff_t>(wid));
+        for (auto x = 0; x < len; x++) {
             ds = term_what(x, y, ds);
             for (uint8_t i = 0; i < 16; i++) {
                 if (hack[i] == buf[x]) {
@@ -447,8 +440,8 @@ void do_cmd_load_screen(void)
 {
     const auto &[wid, hgt] = term_get_size();
     const auto path = path_build(ANGBAND_DIR_USER, "dump.txt");
-    auto *fff = angband_fopen(path, FileOpenMode::READ);
-    if (!fff) {
+    auto ifs = open_ifstream(path);
+    if (!ifs) {
         const auto filename = path.string();
         msg_print(_("{} を開くことができませんでした。", "Failed to open {}."), filename);
         msg_erase();
@@ -457,10 +450,9 @@ void do_cmd_load_screen(void)
 
     screen_save();
     term_clear();
-    bool okay = draw_white_characters(fff, wid, hgt);
-    draw_colored_characters(fff, wid, hgt, okay);
-
-    angband_fclose(fff);
+    bool okay = draw_white_characters(ifs, wid, hgt);
+    draw_colored_characters(ifs, wid, hgt, okay);
+    ifs.close();
     constexpr auto prompt = _("ファイルに書き出された画面(記念撮影)をロードしました。", "Screen dump loaded.");
     prt(prompt, 0, 0);
     flush();
