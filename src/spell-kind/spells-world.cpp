@@ -287,7 +287,7 @@ bool tele_town(CreatureEntity &creature)
             continue;
         }
 
-        const auto buf = fmt::format("{:c}) {:<20}", I2A(i - 1), fmt::bytes(TownList::get_instance().get_town(i).get_name()));
+        const auto buf = fmt::format("{:c}) {:<20}", I2A(i - 1), TownList::get_instance().get_town(i).get_name());
         prt(buf, 5 + i, 5);
         num++;
     }

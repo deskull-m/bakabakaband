@@ -181,7 +181,7 @@ void print_depth(CreatureEntity &creature)
     const auto row_depth = hgt + ROW_DEPTH;
     const auto &floor = *creature.get_floor();
     if (!floor.is_underground()) {
-        c_prt(attr, fmt::format("{:>7}", fmt::bytes(_("地上", "Surf."))), row_depth, col_depth);
+        c_prt(attr, fmt::format("{:>7}", _("地上", "Surf.")), row_depth, col_depth);
         return;
     }
 
@@ -227,7 +227,7 @@ void print_depth(CreatureEntity &creature)
         break; /* Boring place */
     }
 
-    c_prt(attr, fmt::format("{:>7}", fmt::bytes(depths)), row_depth, col_depth);
+    c_prt(attr, fmt::format("{:>7}", depths), row_depth, col_depth);
 #endif // GODOT_RICH_UI
 }
 
