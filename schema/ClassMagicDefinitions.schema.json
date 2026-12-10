@@ -23,6 +23,24 @@
                     "armour_weight_limit",
                     "realms"
                 ],
+                "allOf": [
+                    {
+                        "if": {
+                            "properties": {
+                                "spell_type": {
+                                    "not": {
+                                        "const": "NONE"
+                                    }
+                                }
+                            }
+                        },
+                        "then": {
+                            "required": [
+                                "first_spell_level"
+                            ]
+                        }
+                    }
+                ],
                 "properties": {
                     "name": {
                         "type": "string",
@@ -101,7 +119,7 @@
                         "type": "integer",
                         "description": "初めて呪文行使可能となるレベル。魔法を使わない職業は省略する",
                         "minimum": 0,
-                        "maximum": 50
+                        "maximum": 60
                     },
                     "armour_weight_limit": {
                         "type": "integer",
@@ -173,7 +191,7 @@
                                                 "type": "integer",
                                                 "description": "呪文習得可能レベル。習得できない魔法は unlearnable に書く",
                                                 "minimum": 1,
-                                                "maximum": 50
+                                                "maximum": 60
                                             },
                                             "mana_cost": {
                                                 "type": "integer",
