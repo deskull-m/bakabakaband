@@ -49,7 +49,8 @@ TEST_CASE("derive_magic_by_aptitude keeps the base values at aptitude 0")
 TEST_CASE("derive_magic_by_aptitude moves the learn level most around level 30")
 {
     // 仕様の早見表 (段階 -3〜+3、PY_MAX_LEVEL == 60)
-    constexpr std::array<std::pair<PLAYER_LEVEL, std::array<PLAYER_LEVEL, 7>>, 6> table{ {
+    // MSVC は std::pair の int → PLAYER_LEVEL(int16_t) 変換を C4242 (/WX で失敗) にするため、int で持つ
+    constexpr std::array<std::pair<int, std::array<int, 7>>, 6> table{ {
         { 5, { 9, 8, 6, 5, 4, 2, 1 } },
         { 10, { 18, 15, 13, 10, 7, 5, 2 } },
         { 20, { 32, 28, 24, 20, 16, 12, 8 } },
@@ -61,7 +62,7 @@ TEST_CASE("derive_magic_by_aptitude moves the learn level most around level 30")
         for (auto aptitude = -3; aptitude <= 3; aptitude++) {
             CAPTURE(base_level);
             CAPTURE(aptitude);
-            CHECK(derive_level(base_level, aptitude) == expected[aptitude + 3]);
+            CHECK(derive_level(static_cast<PLAYER_LEVEL>(base_level), aptitude) == expected[aptitude + 3]);
         }
     }
 
