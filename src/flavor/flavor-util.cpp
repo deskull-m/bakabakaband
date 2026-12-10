@@ -1,5 +1,6 @@
 #include "flavor/flavor-util.h"
 #include "flavor/flag-inscriptions-table.h"
+#include "locale/multibyte-char.h"
 #include "object-enchant/tr-flags.h"
 #include "object-enchant/tr-types.h"
 #include "object/tval-types.h"
@@ -7,7 +8,6 @@
 #include "system/artifact-type-definition.h"
 #include "system/baseitem/baseitem-definition.h"
 #include "system/item-entity.h"
-#include "util/string-processor.h"
 #include <sstream>
 
 static bool has_lite_flag(const TrFlags &flags)

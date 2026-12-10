@@ -5,6 +5,7 @@
 #include "flavor/tval-description-switcher.h"
 #include "game-option/text-display-options.h"
 #include "locale/english.h"
+#include "locale/multibyte-char.h"
 #include "mind/mind-weaponsmith.h"
 #include "object-enchant/object-ego.h"
 #include "object-enchant/special-object-flags.h"

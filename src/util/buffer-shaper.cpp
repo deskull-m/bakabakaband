@@ -1,6 +1,6 @@
 #include "util/buffer-shaper.h"
 #include "locale/japanese.h"
-#include "util/string-processor.h"
+#include "locale/multibyte-char.h"
 #include <algorithm>
 
 namespace {

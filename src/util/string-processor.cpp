@@ -600,38 +600,6 @@ std::set<int> str_find_all_multibyte_chars([[maybe_unused]] std::string_view str
 }
 
 /*!
- * @brief 文字列の指定した位置から、後半バイトまでそろった2バイト文字が始まるかを返す
- * @param sv 文字列
- * @param pos 位置(バイト)
- * @return pos が2バイト文字の前半バイトを指し、その後ろに後半バイトがあれば true (英語版では常に false)
- * @details
- * 2バイト文字の後半バイトは前半バイトと同じ範囲の値もとるため、pos は文字の先頭を指していること。
- */
-bool is_multibyte_char_at([[maybe_unused]] std::string_view sv, [[maybe_unused]] size_t pos)
-{
-#ifdef JP
-    // pos + 1 は pos が大きいと桁あふれするので、残りの長さで確かめる
-    return (pos < sv.length()) && (sv.length() - pos >= 2) && iskanji(sv[pos]);
-#else
-    return false;
-#endif
-}
-
-/*!
- * @brief NUL 終端の文字列の先頭が、後半バイトまでそろった2バイト文字かを返す
- * @param s NUL 終端の文字列
- * @return s が2バイト文字の前半バイトを指し、その後ろに後半バイトがあれば true (英語版では常に false)
- */
-bool is_multibyte_char_at([[maybe_unused]] const char *s)
-{
-#ifdef JP
-    return iskanji(s[0]) && (s[1] != '\0');
-#else
-    return false;
-#endif
-}
-
-/*!
  * @brief 文字列から指定した文字以降の部分文字列を抽出する
  * @param str 抽出対象の文字列
  * @param find 検索する文字

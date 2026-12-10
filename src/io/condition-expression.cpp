@@ -3,6 +3,7 @@
  */
 
 #include "io/condition-expression.h"
+#include "locale/multibyte-char.h"
 #include "system/h-basic.h"
 #include "util/string-processor.h"
 #include <cctype>

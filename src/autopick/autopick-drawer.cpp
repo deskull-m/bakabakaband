@@ -12,10 +12,10 @@
 #include "autopick/autopick-util.h"
 #include "io/pref-file-expressor.h"
 #include "io/read-pref-file.h"
+#include "locale/multibyte-char.h"
 #include "system/creature-entity.h"
 #include "term/screen-processor.h"
 #include "term/term-color-types.h"
-#include "util/string-processor.h"
 #include "view/display-util.h"
 #include <algorithm>
 #include <fmt/format.h>
