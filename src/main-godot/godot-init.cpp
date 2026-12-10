@@ -17,6 +17,7 @@
 #include "term/screen-processor.h"
 #include "term/z-term.h"
 #include "term/z-util.h"
+#include "view/map-tile-layout.h"
 
 #include <godot_cpp/classes/engine.hpp>
 #include <godot_cpp/classes/os.hpp>
@@ -152,6 +153,8 @@ void run_game_thread(const std::filesystem::path &lib_path,
     game_events_install_sink();
     // 3D 表示の上に一覧 (持ち物・装備など) を写すため、地図の上に重ねた範囲を求められるようにする
     set_main_screen_overlay_tracking(true);
+    // Original32 の地図では、タイルの無い文字 (死体の '~' 等) も地形の上に縁取り付きで描く
+    original_tiles::encode_map_glyphs = true;
 
     term_activate(term_screen);
 

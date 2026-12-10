@@ -15,7 +15,7 @@ var font_name: String = "MS Gothic"
 ## フォントサイズ (pt)
 var font_size: int = 16
 
-## タイル表示モード: 0=なし / 1=8×8 / 2=16×16
+## タイル表示モード: 0=なし / 1=8×8 / 2=16×16 / 3=Original32 (32×32, lib/xtra/graf/original32.png)
 var tile_mode: int = 0
 
 ## タイルを2倍幅で表示するかどうか

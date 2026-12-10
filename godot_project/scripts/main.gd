@@ -20,7 +20,10 @@ const FONT_PRESETS: Array[String] = [
 ]
 
 ## タイルモード選択肢: インデックスが GameState.tile_mode に対応
-const TILE_ITEMS: Array[String] = ["なし", "8×8.bmp", "16×16.bmp"]
+const TILE_ITEMS: Array[String] = ["なし", "8×8.bmp", "16×16.bmp", "Original32 (32×32)"]
+
+## Original32 (32×32) のタイルの画像。lib/xtra/graf/ に置く (端末版の X11 / Windows と同じ場所)
+const ORIGINAL32_IMAGE := "/xtra/graf/original32.png"
 
 ## 下部ツールバーの高さ (px) — main.tscn の LayoutRoot offset_bottom と合わせること
 const BOTTOM_BAR_HEIGHT: int = 45
@@ -260,6 +263,17 @@ func _apply_tiles(game: Node) -> void:
 				push_warning("タイルセットの読み込みに失敗しました: " + tileset)
 				GameState.tile_mode = 0
 				_sync_tile_ui()
+			else:
+				game.set_bigtile_enabled(GameState.use_bigtile)
+		3:
+			var image := _lib_path + ORIGINAL32_IMAGE
+			var ok: bool = FileAccess.file_exists(image) and game.load_original32(image)
+			if not ok:
+				push_warning("Original32 のタイルの画像を読み込めませんでした (無いか、Original32 の画像ではありません): " + image)
+				GameState.tile_mode = 0
+				_sync_tile_ui()
+				game.set_tile_rendering_enabled(false)
+				game.set_bigtile_enabled(false)
 			else:
 				game.set_bigtile_enabled(GameState.use_bigtile)
 		_:

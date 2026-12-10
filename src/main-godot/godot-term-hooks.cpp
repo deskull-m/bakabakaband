@@ -24,11 +24,13 @@
 #include "target/target-checker.h"
 #include "term/gameterm.h"
 #include "term/z-term.h"
+#include "view/original-tiles.h"
 #include "window/main-window-util.h"
 
 #include <algorithm>
 #include <atomic>
 #include <chrono>
+#include <memory>
 #include <mutex>
 #include <thread>
 #include <vector>
@@ -59,6 +61,25 @@ static std::atomic<bool> s_graphics_mode_changed{ false };
 /// ビッグタイルの ON/OFF が変化したことをゲームスレッドに伝えるフラグ
 /// apply_bigtile_mode() がセット → TERM_XTRA_REACT がクリアして resize_map() を呼ぶ
 static std::atomic<bool> s_bigtile_mode_changed{ false };
+
+namespace {
+/// request_original32_catalog() で渡された、ゲームスレッドがまだ公開していない追加画像の状態
+std::mutex s_catalog_mutex;
+std::unique_ptr<original_tiles::CatalogState> s_pending_catalog;
+
+/// 渡された追加画像の状態があれば公開する (ゲームスレッドから呼ぶ)
+void publish_pending_original32_catalog()
+{
+    std::unique_ptr<original_tiles::CatalogState> pending;
+    {
+        std::lock_guard<std::mutex> lock(s_catalog_mutex);
+        pending = std::move(s_pending_catalog);
+    }
+    if (pending) {
+        original_tiles::publish_catalog_state(*pending);
+    }
+}
+}
 
 void set_input_handler(GodotInputHandler *handler)
 {
@@ -266,6 +287,7 @@ errr term_xtra_godot(int n, int v)
         //   1. タイルモードが変化していれば prf ファイルを再ロード (reset_visuals)
         //      ※ このケースは必ずゲームスレッドから呼ばれるので安全
         //   2. 全ターミナルのサイズ同期
+        publish_pending_original32_catalog();
         if (s_graphics_mode_changed.exchange(false)) {
             reset_visuals(PlayerType::get_instance());
         }
@@ -386,6 +408,13 @@ void apply_bigtile_mode(bool enabled)
     s_graphics_mode_changed.store(true);
 }
 
+void request_original32_catalog(const original_tiles::CatalogState &state)
+{
+    auto pending = std::make_unique<original_tiles::CatalogState>(state);
+    std::lock_guard<std::mutex> lock(s_catalog_mutex);
+    s_pending_catalog = std::move(pending);
+}
+
 void apply_tile_mode(bool enabled, const char *graf_name)
 {
     // フラグ類の設定は Godot メインスレッドから呼ばれても安全な単純代入のみ行う。
@@ -400,6 +429,9 @@ void apply_tile_mode(bool enabled, const char *graf_name)
         ANGBAND_GRAF = "new";
     } else if (strcmp(graf_name, "ne2") == 0) {
         ANGBAND_GRAF = "ne2";
+    } else if (strcmp(graf_name, "original32") == 0) {
+        // 32×32 のタイル。記号はゲーム本体の original_tiles が地形・アクター・アイテムごとに作る
+        ANGBAND_GRAF = "original32";
     } else {
         ANGBAND_GRAF = "old"; // "old" またはデフォルト
     }
