@@ -1086,28 +1086,27 @@ ParseErrorType RaceReader::set_mon_skills(const nlohmann::json &skill_data, Monr
         monrace.freq_spell = 100 / denominator;
     }
 
-    const auto &shoot_dice = skill_data.find("shoot");
-    const auto shoot = (shoot_dice != skill_data.end());
+    const auto shoot = skill_data.contains("shoot");
     if (shoot) {
-        if (const auto ret = info_set_dice(shoot_dice->get<std::string>(), monrace.shoot_damage_dice, true); !ret) {
+        if (const auto ret = info_set_dice(get_json_value(skill_data, "shoot").get<std::string>(), monrace.shoot_damage_dice, true); !ret) {
             return ret.error();
         }
         monrace.ability_flags.set(MonsterAbilityType::SHOOT);
     }
 
-    const auto &skill_list = skill_data.find("list");
-    if ((skill_list == skill_data.end()) || skill_list->is_null()) {
+    const auto &skill_list = get_json_value(skill_data, "list");
+    if (skill_list.is_null()) {
         if (!shoot) {
             return ParseErrorType::TOO_FEW_ARGUMENTS;
         }
         return ParseErrorType::NONE;
     }
 
-    if (!skill_list->is_array()) {
+    if (!skill_list.is_array()) {
         return ParseErrorType::INVALID_TYPE;
     }
 
-    for (auto &skill : skill_list->items()) {
+    for (auto &skill : skill_list.items()) {
         if (!skill.value().is_string()) {
             return ParseErrorType::INVALID_TYPE;
         }
@@ -1218,12 +1217,8 @@ ParseErrorType RaceReader::set_mon_message(const nlohmann::json &message_data, M
         }
 
         bool use_name = true;
-        const auto use_name_iter = message.find("use_name");
-        if (use_name_iter != message.end()) {
-            const auto &use_name_data = use_name_iter.value();
-            if (const auto err = info_set_bool(use_name_data, use_name, false); !err) {
-                return err.error();
-            }
+        if (const auto err = info_set_bool(get_json_value(message, "use_name"), use_name, false); !err) {
+            return err.error();
         }
 
         std::string str;
