@@ -31,7 +31,7 @@
 #include "player/player-skill.h"
 #include "player/player-status-flags.h"
 #include "player/player-status-table.h"
-#include "spell/technic-info-table.h"
+#include "spell/magic-type.h"
 #include "store/pricing.h"
 #include "store/store-screen.h"
 #include "store/store-util.h"

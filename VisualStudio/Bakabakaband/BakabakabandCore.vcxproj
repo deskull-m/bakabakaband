@@ -934,7 +934,6 @@
     <ClCompile Include="..\..\src\spell-realm\spells-song.cpp" />
     <ClCompile Include="..\..\src\effect\effect-processor.cpp" />
     <ClCompile Include="..\..\src\spell\spells-execution.cpp" />
-    <ClCompile Include="..\..\src\spell\technic-info-table.cpp" />
     <ClCompile Include="..\..\src\combat\aura-counterattack.cpp" />
     <ClCompile Include="..\..\src\window\main-window-equipments.cpp" />
     <ClCompile Include="..\..\src\wizard\artifact-analyzer.cpp" />
@@ -2108,7 +2107,6 @@
     <ClInclude Include="..\..\src\spell\spells-execution.h" />
     <ClInclude Include="..\..\src\spell-realm\spells-crusade.h" />
     <ClInclude Include="..\..\src\spell-kind\magic-item-recharger.h" />
-    <ClInclude Include="..\..\src\spell\technic-info-table.h" />
     <ClInclude Include="..\..\src\view\display-characteristic.h" />
     <ClInclude Include="..\..\src\view\display-fruit.h" />
     <ClInclude Include="..\..\src\view\display-player-middle.h" />

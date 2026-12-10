@@ -259,9 +259,6 @@
     <ClCompile Include="..\..\src\effect\spells-effect-util.cpp">
       <Filter>effect</Filter>
     </ClCompile>
-    <ClCompile Include="..\..\src\spell\technic-info-table.cpp">
-      <Filter>spell</Filter>
-    </ClCompile>
     <ClCompile Include="..\..\src\spell\spells-execution.cpp">
       <Filter>spell</Filter>
     </ClCompile>
@@ -3233,9 +3230,6 @@
     </ClInclude>
     <ClInclude Include="..\..\src\effect\spells-effect-util.h">
       <Filter>effect</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\src\spell\technic-info-table.h">
-      <Filter>spell</Filter>
     </ClInclude>
     <ClInclude Include="..\..\src\spell\spells-execution.h">
       <Filter>spell</Filter>

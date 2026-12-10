@@ -6,9 +6,9 @@
 #include "mind/mind-types.h"
 #include "player-base/player-class.h"
 #include "player-info/class-info.h"
+#include "player/player-realm.h"
 #include "player/player-status-table.h"
 #include "spell/spells-execution.h"
-#include "spell/technic-info-table.h"
 #include "system/creature-entity.h"
 #include "term/gameterm.h"
 #include "term/screen-processor.h"
@@ -141,7 +141,7 @@ static void display_spell_list(CreatureEntity &creature)
             byte a = TERM_WHITE;
 
             if (!is_magic((j < 1) ? creature.get_realm1() : creature.get_realm2())) {
-                s_ptr = &technic_info[((j < 1) ? creature.get_realm1() : creature.get_realm2()) - MIN_TECHNIC][i % 32];
+                s_ptr = &PlayerRealm::get_spell_info((j < 1) ? creature.get_realm1() : creature.get_realm2(), i % 32);
             } else {
                 const auto *mp_ptr = &class_info[enum2i(creature.get_pclass())];
                 s_ptr = &mp_ptr->info[((j < 1) ? creature.get_realm1() : creature.get_realm2()) - 1][i % 32];
