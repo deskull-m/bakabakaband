@@ -72,11 +72,10 @@ ParseErrorType MessageReader::set_mon_message() const
     }
     auto id_list = std::vector<int>();
 
-    const auto id_list_iter = group_data.find("id_list");
-    const auto has_id_list = (id_list_iter != group_data.end());
+    const auto has_id_list = group_data.contains("id_list");
 
     if (has_id_list) {
-        ParseErrorType id_err = set_id_list(id_list_iter.value(), id_list);
+        ParseErrorType id_err = set_id_list(get_json_value(group_data, "id_list"), id_list);
         if (id_err != ParseErrorType::NONE) {
             return id_err;
         }
@@ -102,23 +101,18 @@ ParseErrorType MessageReader::set_mon_message() const
             return action.error();
         }
 
-        const auto chance_iter = message.find("chance");
-        if (chance_iter == message.end() || !chance_iter->is_number()) {
+        const auto &chance_data = get_json_value(message, "chance");
+        if (!chance_data.is_number()) {
             return ParseErrorType::TOO_FEW_ARGUMENTS;
         }
-        const auto &chance_data = chance_iter.value();
         int chance{};
         if (const auto err = info_set_integer(chance_data, chance, true, Range(1, 100)); !err) {
             return err.error();
         }
 
         bool use_name = true;
-        const auto use_name_iter = message.find("use_name");
-        if (use_name_iter != message.end()) {
-            const auto &use_name_data = use_name_iter.value();
-            if (const auto err = info_set_bool(use_name_data, use_name, false); !err) {
-                return err.error();
-            }
+        if (const auto err = info_set_bool(get_json_value(message, "use_name"), use_name, false); !err) {
+            return err.error();
         }
 
         const auto &language_list = get_json_value(message, "message");
