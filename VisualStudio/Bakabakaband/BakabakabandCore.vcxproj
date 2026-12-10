@@ -537,6 +537,7 @@
     <ClCompile Include="..\..\src\spell-kind\spells-curse-removal.cpp" />
     <ClCompile Include="..\..\src\spell-kind\spells-perception.cpp" />
     <ClCompile Include="..\..\src\spell-realm\spells-chaos.cpp" />
+    <ClCompile Include="..\..\src\spell\magic-aptitude.cpp" />
     <ClCompile Include="..\..\src\spell\magic-type.cpp" />
     <ClCompile Include="..\..\src\spell\spell-info.cpp" />
     <ClCompile Include="..\..\src\status\element-resistance.cpp" />
@@ -2231,6 +2232,7 @@
     <ClInclude Include="..\..\src\spell\spells-status.h" />
     <ClInclude Include="..\..\src\spell\spells-summon.h" />
     <ClInclude Include="..\..\src\floor\floor-streams.h" />
+    <ClInclude Include="..\..\src\spell\magic-aptitude.h" />
     <ClInclude Include="..\..\src\spell\magic-type.h" />
     <ClInclude Include="..\..\src\spell\range-calc.h" />
     <ClInclude Include="..\..\src\store\store.h" />
