@@ -106,3 +106,22 @@ TEST_CASE("PlayerRealm reads technic spells from the base values copied to the c
         CHECK(missing.smana == 0);
     }
 }
+
+TEST_CASE("PlayerRealm::get_max_book returns the per-realm book count")
+{
+    const auto restore = test::scoped_restore(class_magics_info, mp_ptr);
+    class_magics_info.assign(1, {});
+    auto &magic = class_magics_info[0];
+    magic.max_book[enum2i(RealmType::LIFE)] = 2; // 2 冊目まで
+    // DEATH は既定のまま (全 4 冊)
+    mp_ptr = &magic;
+
+    // 職業を渡した場合
+    CHECK(PlayerRealm::get_max_book(RealmType::LIFE, PlayerClassType::WARRIOR) == 2);
+    CHECK(PlayerRealm::get_max_book(RealmType::DEATH, PlayerClassType::WARRIOR) == MAX_BOOKS_IN_REALM);
+    // 省略時は mp_ptr の職業
+    CHECK(PlayerRealm::get_max_book(RealmType::LIFE) == 2);
+    // 技能領域は職業によらず全 4 冊
+    CHECK(PlayerRealm::get_max_book(RealmType::MUSIC) == MAX_BOOKS_IN_REALM);
+    CHECK(PlayerRealm::get_max_book(RealmType::HISSATSU, PlayerClassType::WARRIOR) == MAX_BOOKS_IN_REALM);
+}
