@@ -3,6 +3,7 @@
 #include "core/asking-player.h"
 #include "game-option/birth-options.h"
 #include "io/files-util.h"
+#include "locale/multibyte-char.h"
 #include "player/player-personality.h"
 #include "system/creature-entity.h"
 #include "system/deferred-update-requests.h"

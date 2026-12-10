@@ -25,6 +25,7 @@
 
 #include "util/string-processor.h"
 
+#include "locale/multibyte-char.h"
 #include "system/h-basic.h"
 
 #include <doctest/doctest.h>
