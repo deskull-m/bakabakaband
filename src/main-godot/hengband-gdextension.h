@@ -201,6 +201,9 @@ protected:
     static void _bind_methods();
 
 private:
+    /// 地図のタイル層が読み込んだ Original32 の追加画像の状態 (Original32 でなければ nullptr)
+    const original_tiles::CatalogState *original32_catalog() const;
+
     /// 各ターミナルの term_data_godot
     std::array<term_data_godot, HENGBAND_TERM_COUNT> term_data_{};
 

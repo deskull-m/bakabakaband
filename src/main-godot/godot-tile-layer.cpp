@@ -176,14 +176,14 @@ void GodotTileLayer::draw_original32_cell(int x, int y, const TileCell &cell, in
 
     const Rect2 dst(static_cast<float>(x * tile_w_), static_cast<float>(y * tile_h_), static_cast<float>(dst_w), static_cast<float>(tile_h_));
     draw_rect(dst, Color(0, 0, 0));
-    if (const auto source = original_tiles::tile_source(background)) {
+    if (const auto source = original_tiles::tile_source(background, original32_catalog_)) {
         draw_original32_tile(dst, source->column, source->row);
     }
 
-    const auto is_catalog_monster = original_tiles::monster_catalog_available && original_tiles::decode_monster_catalog_tile(foreground).has_value();
+    const auto is_catalog_monster = original32_catalog_.monster_catalog_available && original_tiles::decode_monster_catalog_tile(foreground).has_value();
     const auto glyph_color = is_catalog_monster ? tl::optional<int>{} : original_tiles::decode_glyph_color(foreground);
     if (is_catalog_monster || (!glyph_color && (foreground != background))) {
-        if (const auto source = original_tiles::tile_source(foreground)) {
+        if (const auto source = original_tiles::tile_source(foreground, original32_catalog_)) {
             draw_original32_tile(dst, source->column, source->row);
         }
     }
@@ -220,15 +220,17 @@ bool GodotTileLayer::load_original32(const std::string &image_path)
     }
 
     // 端末版と同じく、追加の画像の有無を決めてからモンスターとプレイヤーの画像を見やすく補正する。
-    // 補正できないのは Original32 の画像でないものなので、それまでの表示のままにする
-    original_tiles::detect_catalogs(width, height);
-    if (!original_tiles::make_image_readable(pixels, width, height)) {
-        original_tiles::detect_catalogs(0, 0);
+    // 補正できないのは Original32 の画像でないものなので、それまでの表示のままにする。
+    // 追加画像の状態はゲームスレッドが地図の記号を作るのに使っているので、ここでは手元で求めるだけにし、
+    // ゲームスレッドへは呼出元が request_original32_catalog() で渡す (失敗しても元の状態に触れない)
+    auto catalog = original_tiles::detect_catalog_state(width, height);
+    if (!original_tiles::make_image_readable(pixels, width, height, catalog)) {
         return false;
     }
 
     // 透過色 (マゼンタ) は透明にする。アクターやアイテムのタイルはそのまま地形の上に重ねられ、
-    // 地形のタイルは先に黒で塗った上に描くので、端末版と同じ見た目になる
+    // 地形のタイルは先に黒で塗った上に描く。画像全体で透明にするので、地形のタイルにマゼンタの画素が
+    // あるとそこは黒く見える (端末版は地形を透過なしで描くのでマゼンタのまま)
     std::vector<Ref<ImageTexture>> pages;
     std::vector<Ref<Image>> page_images;
     const auto page_height = ORIGINAL32_PAGE_ROWS * ORIGINAL32_TILE_SIZE;
@@ -254,6 +256,7 @@ bool GodotTileLayer::load_original32(const std::string &image_path)
 
     original32_pages_ = std::move(pages);
     original32_page_images_ = std::move(page_images);
+    original32_catalog_ = std::move(catalog);
     original32_array_.unref();
     original32_ = true;
     cell_w_ = ORIGINAL32_TILE_SIZE;

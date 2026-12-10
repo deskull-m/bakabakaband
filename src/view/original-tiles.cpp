@@ -24,6 +24,14 @@
 namespace original_tiles {
 bool double_map_size = false;
 
+/*!
+ * @brief 2 倍表示でなくても、地図の文字の記号をタイルの層で描く記号にするか
+ * @details 端末の文字の層はセルを黒で塗るので、そのままでは文字の下の地形が消える。
+ * 文字もタイルの層で描くフロントエンド (Godot 版) がゲームスレッドの開始時に true にする。
+ * Windows 版・X11 版は 2 倍表示のときだけ文字をタイルの層で描くので false のまま。
+ */
+bool encode_map_glyphs = false;
+
 int map_tile_scale()
 {
     return double_map_size && is_enabled() && use_bigtile && game_term && game_term == angband_terms[0] ? 2 : 1;
@@ -42,7 +50,7 @@ bool queue_map_tile(int x, int y, DisplaySymbolPair symbols)
 {
     const auto scale = map_tile_scale();
     auto &foreground = symbols.symbol_foreground;
-    if (scale == 2 && foreground.is_ascii_graphics() && foreground.character > ' ') {
+    if ((scale == 2 || (encode_map_glyphs && is_enabled())) && foreground.is_ascii_graphics() && foreground.character > ' ') {
         foreground = { static_cast<uint8_t>(0x80 + GLYPH_ROW + (foreground.color & 15)), static_cast<char>(0x80 | (foreground.character & 0x7f)) };
     }
     return term_queue_scaled_bigchar(x, y, symbols, scale);
@@ -189,6 +197,57 @@ bool is_enabled()
     return use_graphics && ANGBAND_GRAF == "original32";
 }
 
+namespace {
+    tl::optional<TileSource> tile_source_with(DisplaySymbol symbol, bool has_catalog, bool has_monster_catalog)
+    {
+        const auto at = [](int base_row, int index, bool transparent) {
+            return TileSource{ index % COLUMNS, base_row + index / COLUMNS, transparent };
+        };
+        if (has_monster_catalog) {
+            if (const auto index = decode_monster_catalog_tile(symbol)) {
+                return at(MONSTER_CATALOG_BASE_ROW, *index, true);
+            }
+        }
+        if (has_catalog) {
+            if (const auto index = decode_catalog_tile(symbol)) {
+                return at(CATALOG_BASE_ROW, *index, true);
+            }
+        }
+        if (const auto index = decode_player_tile(symbol)) {
+            return at(PLAYER_BASE_ROW, *index, true);
+        }
+        if (const auto index = decode_monster_tile(symbol)) {
+            return at(MONSTER_BASE_ROW, *index, true);
+        }
+        if (const auto index = decode_item_tile(symbol)) {
+            return at(ITEM_BASE_ROW, *index, true);
+        }
+
+        const auto color = symbol.color;
+        const auto character = static_cast<unsigned char>(symbol.character);
+        if (!(color & 0x80) || !(character & 0x80)) {
+            return tl::nullopt;
+        }
+        const auto row = color & 0x7f;
+        const auto column = character & 0x7f;
+        if (row >= SUPPLEMENT_ROW && row <= SUPPLEMENT_ROW + (SUPPLEMENT_TILES * 3 - 1) / 128) {
+            const auto index = (row - SUPPLEMENT_ROW) * 128 + column;
+            return index < SUPPLEMENT_TILES * 3 ? tl::make_optional(at(SUPPLEMENT_BASE_ROW, index, false)) : tl::nullopt;
+        }
+        if (row >= EXPANDED_FLOOR_ROW && row <= EXPANDED_FLOOR_ROW + (EXPANDED_FLOOR_TILES * 3 - 1) / 128) {
+            const auto index = (row - EXPANDED_FLOOR_ROW) * 128 + column;
+            return index < EXPANDED_FLOOR_TILES * 3 ? tl::make_optional(at(EXPANDED_FLOOR_BASE_ROW, index, false)) : tl::nullopt;
+        }
+        if (const auto connected = decode_connected_floor(symbol)) {
+            return at(CRACK_TILE_BASE_ROW, connected_floor_tile_index(*connected), false);
+        }
+        if (row < LIGHTING_ROWS * 3 && column < COLUMNS) {
+            return TileSource{ column, row, false };
+        }
+        return tl::nullopt;
+    }
+}
+
 /*!
  * @brief 端末に書かれた記号から、描くタイルの画像上の位置を求める
  * @param symbol 端末のセルの属性と文字
@@ -197,51 +256,19 @@ bool is_enabled()
  */
 tl::optional<TileSource> tile_source(DisplaySymbol symbol)
 {
-    const auto at = [](int base_row, int index, bool transparent) {
-        return TileSource{ index % COLUMNS, base_row + index / COLUMNS, transparent };
-    };
-    if (monster_catalog_available) {
-        if (const auto index = decode_monster_catalog_tile(symbol)) {
-            return at(MONSTER_CATALOG_BASE_ROW, *index, true);
-        }
-    }
-    if (catalog_available) {
-        if (const auto index = decode_catalog_tile(symbol)) {
-            return at(CATALOG_BASE_ROW, *index, true);
-        }
-    }
-    if (const auto index = decode_player_tile(symbol)) {
-        return at(PLAYER_BASE_ROW, *index, true);
-    }
-    if (const auto index = decode_monster_tile(symbol)) {
-        return at(MONSTER_BASE_ROW, *index, true);
-    }
-    if (const auto index = decode_item_tile(symbol)) {
-        return at(ITEM_BASE_ROW, *index, true);
-    }
+    return tile_source_with(symbol, catalog_available, monster_catalog_available);
+}
 
-    const auto color = symbol.color;
-    const auto character = static_cast<unsigned char>(symbol.character);
-    if (!(color & 0x80) || !(character & 0x80)) {
-        return tl::nullopt;
-    }
-    const auto row = color & 0x7f;
-    const auto column = character & 0x7f;
-    if (row >= SUPPLEMENT_ROW && row <= SUPPLEMENT_ROW + (SUPPLEMENT_TILES * 3 - 1) / 128) {
-        const auto index = (row - SUPPLEMENT_ROW) * 128 + column;
-        return index < SUPPLEMENT_TILES * 3 ? tl::make_optional(at(SUPPLEMENT_BASE_ROW, index, false)) : tl::nullopt;
-    }
-    if (row >= EXPANDED_FLOOR_ROW && row <= EXPANDED_FLOOR_ROW + (EXPANDED_FLOOR_TILES * 3 - 1) / 128) {
-        const auto index = (row - EXPANDED_FLOOR_ROW) * 128 + column;
-        return index < EXPANDED_FLOOR_TILES * 3 ? tl::make_optional(at(EXPANDED_FLOOR_BASE_ROW, index, false)) : tl::nullopt;
-    }
-    if (const auto connected = decode_connected_floor(symbol)) {
-        return at(CRACK_TILE_BASE_ROW, connected_floor_tile_index(*connected), false);
-    }
-    if (row < LIGHTING_ROWS * 3 && column < COLUMNS) {
-        return TileSource{ column, row, false };
-    }
-    return tl::nullopt;
+/*!
+ * @brief 端末に書かれた記号から、描くタイルの画像上の位置を求める (追加画像の有無を指定する版)
+ * @param symbol 端末のセルの属性と文字
+ * @param state 追加のアイテム画像・モンスター画像の使える状態
+ * @return タイルの位置。何も描かない記号なら tl::nullopt
+ * @details ゲームスレッド以外で描くフロントエンドが、自分の持つ状態で求めるために使う。
+ */
+tl::optional<TileSource> tile_source(DisplaySymbol symbol, const CatalogState &state)
+{
+    return tile_source_with(symbol, state.catalog_available, state.monster_catalog_available);
 }
 
 /*!
@@ -265,8 +292,9 @@ tl::optional<int> decode_glyph_color(DisplaySymbol symbol)
  */
 void detect_catalogs(int width, int height)
 {
-    catalog_available = width == 512 && height >= CATALOG_NATIVE_HEIGHT;
-    monster_catalog_available = catalog_available && height >= MONSTER_CATALOG_NATIVE_HEIGHT;
+    const auto state = detect_catalog_state(width, height);
+    catalog_available = state.catalog_available;
+    monster_catalog_available = state.monster_catalog_available;
 }
 
 /*!
@@ -280,12 +308,46 @@ void detect_catalogs(int width, int height)
  */
 bool make_image_readable(std::span<uint32_t> pixels, int width, int height)
 {
-    if (!make_actor_region_readable(pixels, width, height, MONSTER_BASE_ROW, MONSTER_TILES, false, true) ||
-        !make_actor_region_readable(pixels, width, height, PLAYER_BASE_ROW, PLAYER_TILES, true) ||
-        (monster_catalog_available && !make_actor_region_readable(pixels, width, height, MONSTER_CATALOG_BASE_ROW, MONSTER_CATALOG_FRAMES, false))) {
+    CatalogState state{ catalog_available, monster_catalog_available, monster_catalog_missing_frames };
+    if (!make_image_readable(pixels, width, height, state)) {
         return false;
     }
-    if (monster_catalog_available) {
+    monster_catalog_missing_frames = state.monster_catalog_missing_frames;
+    return true;
+}
+
+/*!
+ * @brief 読み込んだ画像の大きさから、追加のアイテム画像とモンスター画像を使えるかを求める
+ * @param width 画像の幅 (画素)
+ * @param height 画像の高さ (画素)
+ * @return 追加画像の使える状態 (空き枠は make_image_readable() で埋める)
+ * @details 表示に使っている状態には触れない
+ */
+CatalogState detect_catalog_state(int width, int height)
+{
+    CatalogState state;
+    state.catalog_available = width == 512 && height >= CATALOG_NATIVE_HEIGHT;
+    state.monster_catalog_available = state.catalog_available && height >= MONSTER_CATALOG_NATIVE_HEIGHT;
+    return state;
+}
+
+/*!
+ * @brief 読み込んだ画像のモンスターとプレイヤーの画素を見やすく補正し、追加のモンスター画像の空き枠を state に記録する
+ * @param pixels 画像の画素 (0x00RRGGBB、上の行から順)
+ * @param width 画像の幅 (画素)
+ * @param height 画像の高さ (画素)
+ * @param state detect_catalog_state() で求めた状態。補正できたときだけ空き枠を書き込む
+ * @return 補正できたか
+ * @details 表示に使っている状態には触れない
+ */
+bool make_image_readable(std::span<uint32_t> pixels, int width, int height, CatalogState &state)
+{
+    if (!make_actor_region_readable(pixels, width, height, MONSTER_BASE_ROW, MONSTER_TILES, false, true) ||
+        !make_actor_region_readable(pixels, width, height, PLAYER_BASE_ROW, PLAYER_TILES, true) ||
+        (state.monster_catalog_available && !make_actor_region_readable(pixels, width, height, MONSTER_CATALOG_BASE_ROW, MONSTER_CATALOG_FRAMES, false))) {
+        return false;
+    }
+    if (state.monster_catalog_available) {
         // 古いPNGの未使用枠は透明色なので、追加画像がない種族は汎用画像へ戻す。
         for (auto frame = 0; frame < MONSTER_CATALOG_FRAMES; ++frame) {
             auto missing = true;
@@ -298,10 +360,22 @@ bool make_image_readable(std::span<uint32_t> pixels, int width, int height)
                     }
                 }
             }
-            monster_catalog_missing_frames[frame] = missing;
+            state.monster_catalog_missing_frames[frame] = missing;
         }
     }
     return true;
+}
+
+/*!
+ * @brief 求めた追加画像の状態を、地図の記号を作る処理 (ゲームスレッド) が使う状態として公開する
+ * @param state 公開する状態
+ * @details ゲームスレッドから呼ぶこと
+ */
+void publish_catalog_state(const CatalogState &state)
+{
+    catalog_available = state.catalog_available;
+    monster_catalog_available = state.monster_catalog_available;
+    monster_catalog_missing_frames = state.monster_catalog_missing_frames;
 }
 
 int supplemental_tile_index(std::string_view tag)

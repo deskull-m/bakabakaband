@@ -21,6 +21,7 @@
  *  - (tap[i], tcp[i]) … 背景タイル (terrain)
  */
 
+#include "view/original-tiles.h"
 #include <cstdint>
 #include <godot_cpp/classes/font.hpp>
 #include <godot_cpp/classes/image.hpp>
@@ -102,6 +103,15 @@ public:
      */
     godot::Ref<godot::Texture2DArray> get_original32_texture_array();
 
+    /**
+     * @brief 読み込んだ Original32 の画像の追加画像の状態 (Godot のメインスレッド用)
+     * @details 地図の記号を作るゲームスレッドの状態とは別に持つ。Original32 でなければ nullptr
+     */
+    const original_tiles::CatalogState *get_original32_catalog() const
+    {
+        return original32_ ? &original32_catalog_ : nullptr;
+    }
+
     /// get_original32_texture_array() の 1 層あたりのタイルの行数
     static int get_original32_page_rows();
 
@@ -175,6 +185,7 @@ private:
     bool original32_{ false }; ///< Original32 のタイルを描いているか
     std::vector<godot::Ref<godot::ImageTexture>> original32_pages_; ///< Original32 の画像を縦に分けたテクスチャ (透過色は透明)
     std::vector<godot::Ref<godot::Image>> original32_page_images_; ///< original32_pages_ の元の画像 (3D 表示用のテクスチャ配列を作るのに使う)
+    original_tiles::CatalogState original32_catalog_; ///< 読み込んだ画像の追加画像の状態 (描画用。ゲームスレッドへは別途渡す)
     godot::Ref<godot::Texture2DArray> original32_array_; ///< 3D 表示用のテクスチャ配列 (get_original32_texture_array() で作る)
     godot::Ref<godot::Font> glyph_font_; ///< Original32 でタイルの上に描く文字のフォント
     int glyph_font_size_{ 16 };

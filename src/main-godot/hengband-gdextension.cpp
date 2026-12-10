@@ -528,16 +528,16 @@ namespace {
  * @details Original32 を使っていない・タイルの無い記号・文字で描く記号なら -1。
  * 文字で描く記号の扱いは 2D の地図 (GodotTileLayer::draw_original32_cell()) と同じ
  */
-int original32_tile_index(DisplaySymbol symbol)
+int original32_tile_index(const original_tiles::CatalogState *catalog, DisplaySymbol symbol)
 {
-    if (!original_tiles::is_enabled()) {
+    if (!catalog || !original_tiles::is_enabled()) {
         return -1;
     }
-    const auto is_catalog_monster = original_tiles::monster_catalog_available && original_tiles::decode_monster_catalog_tile(symbol).has_value();
+    const auto is_catalog_monster = catalog->monster_catalog_available && original_tiles::decode_monster_catalog_tile(symbol).has_value();
     if (!is_catalog_monster && original_tiles::decode_glyph_color(symbol)) {
         return -1;
     }
-    const auto source = original_tiles::tile_source(symbol);
+    const auto source = original_tiles::tile_source(symbol, *catalog);
     if (!source) {
         return -1;
     }
@@ -545,13 +545,13 @@ int original32_tile_index(DisplaySymbol symbol)
 }
 
 /// グリッドの前景 (クリーチャー・プレイヤーがいればその姿) の Original32 のタイルの番号
-int original32_foreground_tile_index(const ObservableWorld &world, const Pos2D &pos)
+int original32_foreground_tile_index(const original_tiles::CatalogState *catalog, const ObservableWorld &world, const Pos2D &pos)
 {
     if ((pos.y < 0) || (pos.y >= world.height) || (pos.x < 0) || (pos.x >= world.width)) {
         return -1;
     }
     const auto &grid = world.get_grid(pos);
-    return original32_tile_index(DisplaySymbol(grid.fg_color, static_cast<char>(grid.fg_char)));
+    return original32_tile_index(catalog, DisplaySymbol(grid.fg_color, static_cast<char>(grid.fg_char)));
 }
 
 godot::Dictionary observed_creature_to_dict(const ObservedCreature &creature, int tile)
@@ -575,7 +575,7 @@ godot::Dictionary observed_creature_to_dict(const ObservedCreature &creature, in
  * @brief グリッドの観測結果を詰めた配列を作る
  * @param indices 詰めるグリッドの添字。nullptr なら全グリッド
  */
-void pack_observed_grids(godot::Dictionary &d, const ObservableWorld &world, const std::vector<int32_t> *indices)
+void pack_observed_grids(godot::Dictionary &d, const original_tiles::CatalogState *catalog, const ObservableWorld &world, const std::vector<int32_t> *indices)
 {
     const auto count = indices ? static_cast<int64_t>(indices->size()) : static_cast<int64_t>(world.grids.size());
     godot::PackedInt32Array terrain;
@@ -585,7 +585,7 @@ void pack_observed_grids(godot::Dictionary &d, const ObservableWorld &world, con
     godot::PackedByteArray object_tvals;
     godot::PackedByteArray object_symbols; // 1 グリッドあたり床アイテムの color, char の 2 バイト (無ければ 0)
     // Original32 のタイルを使っているときだけ: 1 グリッドあたり背景 (地形)・床アイテムのタイルの番号 (無ければ -1)
-    const auto with_tiles = original_tiles::is_enabled();
+    const auto with_tiles = (catalog != nullptr) && original_tiles::is_enabled();
     godot::PackedInt32Array tiles;
     if (with_tiles) {
         tiles.resize(count * 2);
@@ -610,9 +610,9 @@ void pack_observed_grids(godot::Dictionary &d, const ObservableWorld &world, con
         object_symbols.set(i * 2, grid.object_color);
         object_symbols.set(i * 2 + 1, grid.object_char);
         if (with_tiles) {
-            tiles.set(i * 2, original32_tile_index(DisplaySymbol(grid.bg_color, static_cast<char>(grid.bg_char))));
+            tiles.set(i * 2, original32_tile_index(catalog, DisplaySymbol(grid.bg_color, static_cast<char>(grid.bg_char))));
             const auto has_object = grid.object_char != 0;
-            tiles.set(i * 2 + 1, has_object ? original32_tile_index(DisplaySymbol(grid.object_color, static_cast<char>(grid.object_char))) : -1);
+            tiles.set(i * 2 + 1, has_object ? original32_tile_index(catalog, DisplaySymbol(grid.object_color, static_cast<char>(grid.object_char))) : -1);
         }
     }
     if (with_tiles) {
@@ -627,7 +627,10 @@ void pack_observed_grids(godot::Dictionary &d, const ObservableWorld &world, con
     d["symbols"] = symbols;
 }
 
-godot::Dictionary make_world_snapshot_dict(const GodotWorldSnapshot &snapshot, const std::vector<int32_t> *indices)
+/*!
+ * @param catalog Original32 の追加画像の状態 (Godot のメインスレッドが持つもの)。Original32 でなければ nullptr
+ */
+godot::Dictionary make_world_snapshot_dict(const GodotWorldSnapshot &snapshot, const original_tiles::CatalogState *catalog, const std::vector<int32_t> *indices)
 {
     const auto &world = *snapshot.world;
     godot::Dictionary d;
@@ -652,14 +655,14 @@ godot::Dictionary make_world_snapshot_dict(const GodotWorldSnapshot &snapshot, c
         }
         d["indices"] = packed_indices;
     }
-    pack_observed_grids(d, world, indices);
+    pack_observed_grids(d, catalog, world, indices);
 
     godot::Array creatures;
     for (const auto &creature : world.creatures) {
-        creatures.push_back(observed_creature_to_dict(creature, original32_foreground_tile_index(world, creature.pos)));
+        creatures.push_back(observed_creature_to_dict(creature, original32_foreground_tile_index(catalog, world, creature.pos)));
     }
     d["creatures"] = creatures;
-    d["player_tile"] = original32_foreground_tile_index(world, world.player_pos);
+    d["player_tile"] = original32_foreground_tile_index(catalog, world, world.player_pos);
     return d;
 }
 }
@@ -673,6 +676,12 @@ godot::Dictionary HengbandGame::get_player_status()
     return snapshot_to_dict(snap);
 }
 
+const original_tiles::CatalogState *HengbandGame::original32_catalog() const
+{
+    const auto *tiles = term_data_[0].tile_layer;
+    return tiles ? tiles->get_original32_catalog() : nullptr;
+}
+
 godot::Dictionary HengbandGame::get_world_snapshot()
 {
     const auto snapshot = world_snapshot_get();
@@ -680,7 +689,7 @@ godot::Dictionary HengbandGame::get_world_snapshot()
         return godot::Dictionary();
     }
 
-    return make_world_snapshot_dict(snapshot, nullptr);
+    return make_world_snapshot_dict(snapshot, original32_catalog(), nullptr);
 }
 
 godot::Dictionary HengbandGame::get_world_snapshot_changes(int64_t since_version)
@@ -692,7 +701,7 @@ godot::Dictionary HengbandGame::get_world_snapshot_changes(int64_t since_version
 
     // 基準の版がフロアを作り直す前なら、差分ではなく全体を返す
     if ((since_version <= 0) || (static_cast<uint64_t>(since_version) < snapshot.floor_version)) {
-        return make_world_snapshot_dict(snapshot, nullptr);
+        return make_world_snapshot_dict(snapshot, original32_catalog(), nullptr);
     }
 
     std::vector<int32_t> indices;
@@ -703,7 +712,7 @@ godot::Dictionary HengbandGame::get_world_snapshot_changes(int64_t since_version
         }
     }
 
-    return make_world_snapshot_dict(snapshot, &indices);
+    return make_world_snapshot_dict(snapshot, original32_catalog(), &indices);
 }
 
 godot::Dictionary HengbandGame::get_original32_atlas()
@@ -934,6 +943,8 @@ bool HengbandGame::load_original32(const String &image_path)
     if (!tiles->load_original32(image_path.utf8().get_data())) {
         return false;
     }
+    // 追加画像の状態は地図の記号を作るゲームスレッドで公開する (apply_tile_mode() の通知で反映される)
+    request_original32_catalog(*tiles->get_original32_catalog());
 
     if (font_.is_valid()) {
         tiles->set_glyph_font(font_, font_size_);

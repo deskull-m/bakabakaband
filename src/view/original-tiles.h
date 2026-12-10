@@ -2,6 +2,7 @@
 
 #include "util/point-2d.h"
 #include "view/display-symbol.h"
+#include "view/original-monster-catalog.h"
 #include <cstdint>
 #include <span>
 #include <string_view>
@@ -66,11 +67,26 @@ struct TileSource {
     bool transparent; //!< 透過色 (マゼンタ) の画素を描かずに重ねるか
 };
 
+/*!
+ * @brief 読み込んだ画像から決まる、追加のアイテム画像・モンスター画像の使える状態
+ * @details 画像の読込をゲームスレッド以外で行うフロントエンド (Godot 版) は、これを手元で作ってから
+ * ゲームスレッドで publish_catalog_state() により公開する。
+ */
+struct CatalogState {
+    bool catalog_available = false; //!< 追加のアイテム画像があるか
+    bool monster_catalog_available = false; //!< 追加のモンスター画像があるか
+    std::bitset<MONSTER_CATALOG_FRAMES> monster_catalog_missing_frames; //!< 追加のモンスター画像の空き枠
+};
+
 bool is_enabled();
 tl::optional<TileSource> tile_source(DisplaySymbol symbol);
+tl::optional<TileSource> tile_source(DisplaySymbol symbol, const CatalogState &state);
 tl::optional<int> decode_glyph_color(DisplaySymbol symbol);
 void detect_catalogs(int width, int height);
 bool make_image_readable(std::span<uint32_t> pixels, int width, int height);
+CatalogState detect_catalog_state(int width, int height);
+bool make_image_readable(std::span<uint32_t> pixels, int width, int height, CatalogState &state);
+void publish_catalog_state(const CatalogState &state);
 int item_tile_index(ItemKindType type, int subtype, int appearance);
 DisplaySymbol item_tile_symbol(int icon, int color);
 tl::optional<int> decode_item_tile(DisplaySymbol symbol);
