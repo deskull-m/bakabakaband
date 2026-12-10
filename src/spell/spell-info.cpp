@@ -164,7 +164,8 @@ PERCENTAGE spell_chance(CreatureEntity &creature, SPELL_IDX spell_id, RealmType 
         return 0;
     }
 
-    const auto &spell = PlayerRealm::get_spell_info(use_realm, spell_id);
+    PlayerRealm pr(creature);
+    const auto &spell = PlayerRealm::get_spell_info(use_realm, spell_id, pr.position_of(use_realm));
 
     PERCENTAGE chance = spell.sfail;
     chance -= 3 * (creature.get_level() - spell.slevel);
@@ -180,7 +181,6 @@ PERCENTAGE spell_chance(CreatureEntity &creature, SPELL_IDX spell_id, RealmType 
     }
 
     CreatureClass pc(creature);
-    PlayerRealm pr(creature);
     if (!pr.realm1().equals(use_realm) && (pc.equals(PlayerClassType::MAGE) || pc.equals(PlayerClassType::PRIEST))) {
         chance += 5;
     }
@@ -294,7 +294,7 @@ void print_spells(CreatureEntity &creature, SPELL_IDX target_spell_id, const SPE
     std::vector<BotSpellListRow> bot_rows;
     for (i = 0; i < num; i++) {
         const auto spell_id = spell_ids[i];
-        const auto &spell = PlayerRealm::get_spell_info(use_realm, spell_id);
+        const auto &spell = PlayerRealm::get_spell_info(use_realm, spell_id, pr.position_of(use_realm));
 
         MANA_POINT need_mana;
         if (use_realm == RealmType::HISSATSU) {

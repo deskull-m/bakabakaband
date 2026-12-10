@@ -266,7 +266,8 @@ std::string info_weight(WEIGHT weight)
 static bool spell_okay(CreatureEntity &creature, int spell_id, bool learned, bool study_pray, RealmType use_realm)
 {
     /* Access the spell */
-    const auto &spell = PlayerRealm::get_spell_info(use_realm, spell_id);
+    PlayerRealm pr(creature);
+    const auto &spell = PlayerRealm::get_spell_info(use_realm, spell_id, pr.position_of(use_realm));
 
     /* Spell is illegal */
     if (spell.slevel > creature.get_level()) {
@@ -274,7 +275,6 @@ static bool spell_okay(CreatureEntity &creature, int spell_id, bool learned, boo
     }
 
     /* Spell is forgotten */
-    PlayerRealm pr(creature);
     PlayerSpellStatus pss(creature);
     const auto realm_status = pr.realm2().equals(use_realm) ? pss.realm2() : pss.realm1();
     if (realm_status.is_forgotten(spell_id)) {
@@ -997,7 +997,7 @@ bool do_cmd_cast(CreatureEntity &creature)
     const auto tval = item->bi_key.tval();
     const auto sval = *item->bi_key.sval();
     const auto use_realm = PlayerRealm::get_realm_of_book(tval);
-    if (!is_every_magic && PlayerRealm(creature).realm2().equals(use_realm)) {
+    if (!is_every_magic && pr.realm2().equals(use_realm)) {
         increment = 32;
     }
 
@@ -1033,7 +1033,7 @@ bool do_cmd_cast(CreatureEntity &creature)
         }
     }
 
-    const auto &spell = PlayerRealm::get_spell_info(use_realm, spell_id);
+    const auto &spell = PlayerRealm::get_spell_info(use_realm, spell_id, pr.position_of(use_realm));
 
     /* Extract mana consumption rate */
     need_mana = mod_need_mana(creature, spell.smana, spell_id, use_realm);

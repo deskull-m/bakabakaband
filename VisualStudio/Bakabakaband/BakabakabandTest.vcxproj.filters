@@ -308,6 +308,7 @@
       <Filter>player-status</Filter>
     </ClCompile>
     <ClCompile Include="..\..\src\test\player\test-personality-sex-restriction.cpp" />
+    <ClCompile Include="..\..\src\test\player\test-player-realm.cpp" />
     <ClCompile Include="..\..\src\test\player\test-player-status-flags.cpp" />
     <ClCompile Include="..\..\src\test\player\test-player-status-resist.cpp" />
     <ClCompile Include="..\..\src\test\player\test-player-status-table.cpp" />
