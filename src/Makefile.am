@@ -1344,6 +1344,8 @@ hengband_test_SOURCES = \
 	\
 	test/bot/test-bot-json-output.cpp \
 	\
+	test/cmd-action/test-cmd-hissatsu.cpp \
+	\
 	test/cmd-io/test-cmd-autopick.cpp \
 	\
 	test/combat/test-ac-damage-reduction.cpp \
