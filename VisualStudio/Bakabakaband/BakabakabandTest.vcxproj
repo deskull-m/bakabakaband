@@ -79,6 +79,7 @@
     <ClCompile Include="..\..\src\test\world\test-world-revive-turn.cpp" />
     <ClCompile Include="..\..\src\test\autopick\test-autopick-editor-util.cpp" />
     <ClCompile Include="..\..\src\test\bot\test-bot-json-output.cpp" />
+    <ClCompile Include="..\..\src\test\cmd-action\test-cmd-hissatsu.cpp" />
     <ClCompile Include="..\..\src\test\game-option\test-runtime-arguments.cpp" />
     <ClCompile Include="..\..\src\test\cmd-io\test-cmd-autopick.cpp" />
     <ClCompile Include="..\..\src\test\combat\test-ac-damage-reduction.cpp" />
