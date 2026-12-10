@@ -812,14 +812,14 @@ void check_no_flowed(CreatureEntity &creature)
     CreatureClass pc(creature);
     if (has_sw && (pr.realm1().equals(RealmType::NATURE) || pr.realm2().equals(RealmType::NATURE) || pc.equals(PlayerClassType::SORCERER))) {
         const auto &spell = PlayerRealm::get_spell_info(RealmType::NATURE, SPELL_SW, pr.position_of(RealmType::NATURE));
-        if (creature.get_level() >= spell.slevel) {
+        if (spell.can_learn_at(creature.get_level())) {
             creature.set_no_flowed(true);
         }
     }
 
     if (has_kabe && (pr.realm1().equals(RealmType::CRAFT) || pr.realm2().equals(RealmType::CRAFT) || pc.equals(PlayerClassType::SORCERER))) {
         const auto &spell = PlayerRealm::get_spell_info(RealmType::CRAFT, SPELL_WALL, pr.position_of(RealmType::CRAFT));
-        if (creature.get_level() >= spell.slevel) {
+        if (spell.can_learn_at(creature.get_level())) {
             creature.set_no_flowed(true);
         }
     }

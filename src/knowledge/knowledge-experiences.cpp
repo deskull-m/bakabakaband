@@ -82,7 +82,7 @@ void do_cmd_knowledge_spell_exp(CreatureEntity &creature)
         for (SPELL_IDX i = 0; i < 32; i++) {
             const auto &spell = pr.realm1().get_spell_info(i);
 
-            if (spell.slevel >= 99) {
+            if (!spell.is_learnable()) {
                 continue;
             }
             SUB_EXP spell_exp = creature.get_spell_exp(i);
@@ -118,7 +118,7 @@ void do_cmd_knowledge_spell_exp(CreatureEntity &creature)
         for (SPELL_IDX i = 0; i < 32; i++) {
             const auto &spell = pr.realm2().get_spell_info(i);
 
-            if (spell.slevel >= 99) {
+            if (!spell.is_learnable()) {
                 continue;
             }
 

@@ -464,7 +464,7 @@ static void update_num_of_spells(CreatureEntity &creature)
     }
 
     const auto spell_category = spell_category_name(mp_ptr->spell_book);
-    int levels = creature.get_level() - mp_ptr->spell_first + 1;
+    int levels = creature.get_level() - *mp_ptr->spell_first + 1;
     if (levels < 0) {
         levels = 0;
     }
@@ -512,7 +512,7 @@ static void update_num_of_spells(CreatureEntity &creature)
         const auto &realm = is_realm1 ? pr.realm1() : pr.realm2();
         const auto &spell = realm.get_spell_info(spell_id);
 
-        if (spell.slevel <= creature.get_level()) {
+        if (spell.can_learn_at(creature.get_level())) {
             continue;
         }
 
@@ -564,7 +564,7 @@ static void update_num_of_spells(CreatureEntity &creature)
         const auto &realm = is_realm1 ? pr.realm1() : pr.realm2();
         const auto &spell = realm.get_spell_info(spell_id);
 
-        if (spell.slevel > creature.get_level()) {
+        if (!spell.can_learn_at(creature.get_level())) {
             continue;
         }
 
@@ -586,7 +586,7 @@ static void update_num_of_spells(CreatureEntity &creature)
         for (int j = 0; j < 32; j++) {
             const auto &spell = pr.realm1().get_spell_info(j);
 
-            if (spell.slevel > creature.get_level()) {
+            if (!spell.can_learn_at(creature.get_level())) {
                 continue;
             }
 
@@ -660,7 +660,7 @@ static int calc_innate_baseline_mana(CreatureEntity &creature)
 static void update_max_mana(CreatureEntity &creature)
 {
     const auto baseline_max_mp = calc_innate_baseline_mana(creature);
-    if ((mp_ptr->spell_book == ItemKindType::NONE) && mp_ptr->spell_first == SPELL_FIRST_NO_SPELL) {
+    if (!mp_ptr->spell_first) {
         // 無魔法職でも常に基礎 MP を持たせる (種族固有能力の行使等に使用)。
         if (creature.get_max_mp() != baseline_max_mp) {
             if (creature.get_current_mp() > baseline_max_mp) {
@@ -682,13 +682,13 @@ static void update_max_mana(CreatureEntity &creature)
     if (use_direct_level) {
         levels = creature.get_level();
     } else {
-        if (mp_ptr->spell_first > creature.get_level()) {
+        if (*mp_ptr->spell_first > creature.get_level()) {
             creature.set_max_mp(baseline_max_mp);
             DeferredUpdateRequests::get_instance().set_flag(MainWindowRedrawingFlag::MP);
             return;
         }
 
-        levels = (creature.get_level() - mp_ptr->spell_first) + 1;
+        levels = (creature.get_level() - *mp_ptr->spell_first) + 1;
     }
 
     int max_mp;

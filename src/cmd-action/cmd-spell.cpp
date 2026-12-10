@@ -270,7 +270,7 @@ static bool spell_okay(CreatureEntity &creature, int spell_id, bool learned, boo
     const auto &spell = PlayerRealm::get_spell_info(use_realm, spell_id, pr.position_of(use_realm));
 
     /* Spell is illegal */
-    if (spell.slevel > creature.get_level()) {
+    if (!spell.can_learn_at(creature.get_level())) {
         return false;
     }
 
@@ -1161,7 +1161,7 @@ bool do_cmd_cast(CreatureEntity &creature)
             /* The spell worked */
             realm_status.set_worked(spell_id);
 
-            gain_exp(creature, e * spell.slevel);
+            gain_exp(creature, e * *spell.slevel);
 
             switch (use_realm) {
             case RealmType::LIFE:

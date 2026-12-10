@@ -537,6 +537,7 @@
     <ClCompile Include="..\..\src\spell-kind\spells-curse-removal.cpp" />
     <ClCompile Include="..\..\src\spell-kind\spells-perception.cpp" />
     <ClCompile Include="..\..\src\spell-realm\spells-chaos.cpp" />
+    <ClCompile Include="..\..\src\spell\magic-type.cpp" />
     <ClCompile Include="..\..\src\spell\spell-info.cpp" />
     <ClCompile Include="..\..\src\status\element-resistance.cpp" />
     <ClCompile Include="..\..\src\status\shape-changer.cpp" />
