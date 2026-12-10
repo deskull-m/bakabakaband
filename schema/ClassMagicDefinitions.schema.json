@@ -19,7 +19,7 @@
             "properties": {
                 "learn_level_percent": {
                     "type": "integer",
-                    "description": "習得レベルの動き。基準 × (50 − 基準) / 50 に対する百分率。整数0～100",
+                    "description": "習得レベルの動き。基準 × (PY_MAX_LEVEL − 基準) / PY_MAX_LEVEL に対する百分率 (PY_MAX_LEVEL は 60)。整数0～100",
                     "minimum": 0,
                     "maximum": 100
                 },
@@ -52,6 +52,24 @@
                     "is_spell_trainable",
                     "armour_weight_limit",
                     "realms"
+                ],
+                "allOf": [
+                    {
+                        "if": {
+                            "properties": {
+                                "spell_type": {
+                                    "not": {
+                                        "const": "NONE"
+                                    }
+                                }
+                            }
+                        },
+                        "then": {
+                            "required": [
+                                "first_spell_level"
+                            ]
+                        }
+                    }
                 ],
                 "properties": {
                     "name": {
@@ -131,7 +149,7 @@
                         "type": "integer",
                         "description": "初めて呪文行使可能となるレベル。魔法を使わない職業は省略する",
                         "minimum": 0,
-                        "maximum": 50
+                        "maximum": 60
                     },
                     "armour_weight_limit": {
                         "type": "integer",
