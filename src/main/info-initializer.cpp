@@ -79,7 +79,7 @@ concept HasShrinkToFit = requires(T t) {
  * even if the string happens to be empty (everyone has a unique '\0').
  */
 template <typename InfoType>
-static void init_json(std::string_view filename, std::string_view keyname, DefinitionHashDataType dhdt, InfoType &info, JSONParser parser, std::function<void()> retouch = nullptr, bool allow_empty = true)
+static void init_json(std::string_view filename, std::string_view keyname, DefinitionHashDataType dhdt, InfoType &info, JSONParser parser, std::function<void()> retouch = nullptr, bool allow_empty = true, std::function<ParseErrorType(const nlohmann::json &)> validate_root = nullptr)
 {
     const auto path = path_build(ANGBAND_DIR_EDIT, filename);
     auto loaded = JsoncDocumentLoader::load(path);
@@ -98,6 +98,15 @@ static void init_json(std::string_view filename, std::string_view keyname, Defin
     }
     if (!allow_empty && array_it->empty()) {
         quit(fmt::format(_("'{}'ファイルの配列 '{}' が空です。", "Array '{}' in '{}' file is empty."), keyname, filename));
+    }
+
+    if (validate_root) {
+        // ルートの検証 (版や配列の外にある項目) で出した診断も、終了理由にまとめる。
+        ScopedMessageCapture diagnostics;
+        const auto error_code = validate_root(json_object);
+        if (error_code != ParseErrorType::NONE) {
+            quit(format_definition_load_error(diagnostics.messages(), fmt::format(_("'{}'ファイルのルート定義が不正です。", "Invalid root definition in '{}' file."), filename)));
+        }
     }
 
     auto &elements = json_object[keyname];
@@ -168,9 +177,12 @@ void init_class_magics_info()
     for (auto &magic : class_magics_info) {
         magic.set_technic_base_values();
     }
+    // 段階 1 つあたりの動きはルートに 1 つだけあり、職業の定義を読む前に読む
+    AptitudeSteps steps;
+    auto validate_root = [&steps](const nlohmann::json &root) { return MagicReader::read_aptitude_steps(root, steps); };
     auto previous_id = -1;
-    auto parser = [&previous_id](nlohmann::json &element) { return MagicReader(element, previous_id).read(); };
-    init_json("ClassMagicDefinitions.jsonc", "classes", DefinitionHashDataType::CLASS_MAGICS, class_magics_info, parser);
+    auto parser = [&previous_id, &steps](nlohmann::json &element) { return MagicReader(element, previous_id, steps).read(); };
+    init_json("ClassMagicDefinitions.jsonc", "classes", DefinitionHashDataType::CLASS_MAGICS, class_magics_info, parser, nullptr, true, validate_root);
 }
 
 /*!
