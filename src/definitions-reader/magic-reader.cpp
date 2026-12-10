@@ -186,6 +186,14 @@ ParseErrorType MagicReader::set_realm_data(player_magic &magics_info) const
         }
 
         const auto realm_id = *realm_name;
+        // 省略時は全巻を習得できる
+        auto &max_book = magics_info.max_book[enum2i(realm_id)];
+        max_book = MAX_BOOKS_IN_REALM;
+        if (const auto err = info_set_integer(get_json_value(realm, "max_book"), max_book, false, Range(1, MAX_BOOKS_IN_REALM)); !err) {
+            msg_print(_("習得できる巻数読込失敗。", "Failed to load max_book."));
+            return err.error();
+        }
+
         const auto &spells_info_obj = get_json_value(realm, "spells_info");
         if (spells_info_obj.is_null()) {
             return ParseErrorType::TOO_FEW_ARGUMENTS;
