@@ -9,7 +9,7 @@
 TEST_CASE("hissatsu_spell_id_of_choice reads a spell id from the menu line")
 {
     // 定義に抜けた枠 (1, 3, 4) があり、定義のある技を詰めた一覧と技の ID がずれる
-    constexpr std::array selections{ 0, 2, 5 };
+    constexpr std::array<int, 3> selections{ { 0, 2, 5 } };
     // メニュー表示はカーソルが技の ID を指すので、一覧の添字として読み替えない
     CHECK(hissatsu_spell_id_of_choice(selections, true, 5) == 5);
     CHECK(hissatsu_spell_id_of_choice(selections, true, 2) == 2);
@@ -21,7 +21,7 @@ TEST_CASE("hissatsu_spell_id_of_choice reads a spell id from the menu line")
 
 TEST_CASE("hissatsu_spell_id_of_choice reads a spell id from the list label")
 {
-    constexpr std::array selections{ 0, 2, 5 };
+    constexpr std::array<int, 3> selections{ { 0, 2, 5 } };
     // 記号は定義のある技を詰めた一覧の添字 (a が 0)
     CHECK(hissatsu_spell_id_of_choice(selections, false, 0) == 0);
     CHECK(hissatsu_spell_id_of_choice(selections, false, 1) == 2);
