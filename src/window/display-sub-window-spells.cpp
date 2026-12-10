@@ -150,7 +150,7 @@ static void display_spell_list(CreatureEntity &creature)
             const auto spell_name = exe_spell(creature, (j < 1) ? creature.get_realm1() : creature.get_realm2(), i % 32, SpellProcessType::NAME);
             strcpy(name, spell_name->data());
 
-            if (s_ptr->slevel >= 99) {
+            if (!s_ptr->is_learnable()) {
                 strcpy(name, _("(判読不能)", "(illegible)"));
                 a = TERM_L_DARK;
             } else if (creature.has_forgotten_spell(j, i % 32)) {

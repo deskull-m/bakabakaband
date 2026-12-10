@@ -1384,6 +1384,9 @@
     <ClCompile Include="..\..\src\mind\mind-mage.cpp">
       <Filter>mind</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\src\spell\magic-type.cpp">
+      <Filter>spell</Filter>
+    </ClCompile>
     <ClCompile Include="..\..\src\spell\spell-info.cpp">
       <Filter>spell</Filter>
     </ClCompile>

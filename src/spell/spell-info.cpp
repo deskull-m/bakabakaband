@@ -166,9 +166,12 @@ PERCENTAGE spell_chance(CreatureEntity &creature, SPELL_IDX spell_id, RealmType 
 
     PlayerRealm pr(creature);
     const auto &spell = PlayerRealm::get_spell_info(use_realm, spell_id, pr.position_of(use_realm));
+    if (!spell.is_learnable()) {
+        return 100;
+    }
 
     PERCENTAGE chance = spell.sfail;
-    chance -= 3 * (creature.get_level() - spell.slevel);
+    chance -= 3 * (creature.get_level() - *spell.slevel);
     chance -= 3 * (adj_mag_stat[creature.get_stat_index(mp_ptr->spell_stat)] - 1);
     if (creature.get_riding()) {
         const auto &riding_monrace = creature.get_floor()->get_monster(creature.get_riding()).get_monrace();
@@ -303,7 +306,7 @@ void print_spells(CreatureEntity &creature, SPELL_IDX target_spell_id, const SPE
             auto exp = PlayerSkill(creature).exp_of_spell(use_realm, spell_id);
             need_mana = mod_need_mana(creature, spell.smana, spell_id, use_realm);
             PlayerSkillRank skill_rank;
-            if ((increment == 64) || (spell.slevel >= 99)) {
+            if ((increment == 64) || !spell.is_learnable()) {
                 skill_rank = PlayerSkillRank::UNSKILLED;
             } else {
                 skill_rank = PlayerSkill::spell_skill_rank(exp);
@@ -314,7 +317,7 @@ void print_spells(CreatureEntity &creature, SPELL_IDX target_spell_id, const SPE
                 max = true;
             } else if ((increment == 32) && (skill_rank >= PlayerSkillRank::EXPERT)) {
                 max = true;
-            } else if (spell.slevel >= 99) {
+            } else if (!spell.is_learnable()) {
                 max = true;
             } else if (pc.equals(PlayerClassType::RED_MAGE) && (skill_rank >= PlayerSkillRank::SKILLED)) {
                 max = true;
@@ -338,7 +341,7 @@ void print_spells(CreatureEntity &creature, SPELL_IDX target_spell_id, const SPE
 
         BotSpellListRow bot_row{};
         bot_row.spell_id = spell_id;
-        if (spell.slevel >= 99) {
+        if (!spell.is_learnable()) {
             out_val.append(fmt::format("{:<30}", fmt::bytes(_("(判読不能)", "(illegible)"))));
             c_prt(TERM_L_DARK, out_val, y + i + 1, x);
             bot_row.status = "illegible";
@@ -353,11 +356,11 @@ void print_spells(CreatureEntity &creature, SPELL_IDX target_spell_id, const SPE
         PlayerSpellStatus pss(creature);
         const auto realm_status = pr.realm1().equals(use_realm) ? pss.realm1() : pss.realm2();
         if (pc.is_every_magic()) {
-            if (spell.slevel > creature.get_max_plv()) {
+            if (!spell.can_learn_at(creature.get_max_plv())) {
                 comment = _("未知", "unknown");
                 line_attr = TERM_L_BLUE;
                 bot_row.status = "unknown";
-            } else if (spell.slevel > creature.get_level()) {
+            } else if (!spell.can_learn_at(creature.get_level())) {
                 comment = _("忘却", "forgotten");
                 line_attr = TERM_YELLOW;
                 bot_row.status = "forgotten";
@@ -382,13 +385,13 @@ void print_spells(CreatureEntity &creature, SPELL_IDX target_spell_id, const SPE
 
         const auto &spell_name = PlayerRealm::get_spell_name(use_realm, spell_id);
         bot_row.name = spell_name;
-        bot_row.level = spell.slevel;
+        bot_row.level = *spell.slevel;
         bot_row.mana = need_mana;
         if (use_realm == RealmType::HISSATSU) {
-            out_val.append(fmt::format("{:<25} {:2} {:4}", fmt::bytes(spell_name), spell.slevel, need_mana));
+            out_val.append(fmt::format("{:<25} {:2} {:4}", fmt::bytes(spell_name), *spell.slevel, need_mana));
         } else {
             const auto chance = spell_chance(creature, spell_id, use_realm);
-            out_val.append(fmt::format("{:<25}{:c}{:<4} {:2} {:4} {:3}% {}", fmt::bytes(spell_name), (max ? '!' : ' '), fmt::bytes(ryakuji), spell.slevel, need_mana, chance, comment));
+            out_val.append(fmt::format("{:<25}{:c}{:<4} {:2} {:4} {:3}% {}", fmt::bytes(spell_name), (max ? '!' : ' '), fmt::bytes(ryakuji), *spell.slevel, need_mana, chance, comment));
             bot_row.fail = chance;
             bot_row.proficiency = ryakuji;
             bot_row.proficiency_mark = max;
