@@ -33,6 +33,8 @@
 #include "term/gameterm.h"
 #include "term/z-term.h"
 #include "view/observable-world.h"
+#include "view/original-monster-catalog.h"
+#include "view/original-tiles.h"
 
 #include <godot_cpp/classes/config_file.hpp>
 #include <godot_cpp/classes/os.hpp>
@@ -521,7 +523,38 @@ bool HengbandGame::is_world_snapshot_enabled() const
 }
 
 namespace {
-godot::Dictionary observed_creature_to_dict(const ObservedCreature &creature)
+/*!
+ * @brief 表示シンボルに当たる Original32 のタイルの番号 (画像上の行 × 列数 + 列)
+ * @details Original32 を使っていない・タイルの無い記号・文字で描く記号なら -1。
+ * 文字で描く記号の扱いは 2D の地図 (GodotTileLayer::draw_original32_cell()) と同じ
+ */
+int original32_tile_index(DisplaySymbol symbol)
+{
+    if (!original_tiles::is_enabled()) {
+        return -1;
+    }
+    const auto is_catalog_monster = original_tiles::monster_catalog_available && original_tiles::decode_monster_catalog_tile(symbol).has_value();
+    if (!is_catalog_monster && original_tiles::decode_glyph_color(symbol)) {
+        return -1;
+    }
+    const auto source = original_tiles::tile_source(symbol);
+    if (!source) {
+        return -1;
+    }
+    return source->row * original_tiles::COLUMNS + source->column;
+}
+
+/// グリッドの前景 (クリーチャー・プレイヤーがいればその姿) の Original32 のタイルの番号
+int original32_foreground_tile_index(const ObservableWorld &world, const Pos2D &pos)
+{
+    if ((pos.y < 0) || (pos.y >= world.height) || (pos.x < 0) || (pos.x >= world.width)) {
+        return -1;
+    }
+    const auto &grid = world.get_grid(pos);
+    return original32_tile_index(DisplaySymbol(grid.fg_color, static_cast<char>(grid.fg_char)));
+}
+
+godot::Dictionary observed_creature_to_dict(const ObservedCreature &creature, int tile)
 {
     godot::Dictionary d;
     d["id"] = static_cast<int64_t>(creature.display_id);
@@ -534,6 +567,7 @@ godot::Dictionary observed_creature_to_dict(const ObservedCreature &creature)
     d["symbol"] = creature.symbol_char != 0 ? godot::String::chr(static_cast<char32_t>(static_cast<unsigned char>(creature.symbol_char))) : godot::String();
     d["symbol_color"] = creature.symbol_color;
     d["light_radius"] = creature.light_radius;
+    d["tile"] = tile;
     return d;
 }
 
@@ -550,6 +584,12 @@ void pack_observed_grids(godot::Dictionary &d, const ObservableWorld &world, con
     godot::PackedByteArray symbols; // 1 グリッドあたり fg_color, fg_char, bg_color, bg_char の 4 バイト
     godot::PackedByteArray object_tvals;
     godot::PackedByteArray object_symbols; // 1 グリッドあたり床アイテムの color, char の 2 バイト (無ければ 0)
+    // Original32 のタイルを使っているときだけ: 1 グリッドあたり背景 (地形)・床アイテムのタイルの番号 (無ければ -1)
+    const auto with_tiles = original_tiles::is_enabled();
+    godot::PackedInt32Array tiles;
+    if (with_tiles) {
+        tiles.resize(count * 2);
+    }
     terrain.resize(count);
     object_tvals.resize(count);
     object_symbols.resize(count * 2);
@@ -569,6 +609,14 @@ void pack_observed_grids(godot::Dictionary &d, const ObservableWorld &world, con
         object_tvals.set(i, grid.object_tval);
         object_symbols.set(i * 2, grid.object_color);
         object_symbols.set(i * 2 + 1, grid.object_char);
+        if (with_tiles) {
+            tiles.set(i * 2, original32_tile_index(DisplaySymbol(grid.bg_color, static_cast<char>(grid.bg_char))));
+            const auto has_object = grid.object_char != 0;
+            tiles.set(i * 2 + 1, has_object ? original32_tile_index(DisplaySymbol(grid.object_color, static_cast<char>(grid.object_char))) : -1);
+        }
+    }
+    if (with_tiles) {
+        d["tiles"] = tiles;
     }
 
     d["terrain"] = terrain;
@@ -608,9 +656,10 @@ godot::Dictionary make_world_snapshot_dict(const GodotWorldSnapshot &snapshot, c
 
     godot::Array creatures;
     for (const auto &creature : world.creatures) {
-        creatures.push_back(observed_creature_to_dict(creature));
+        creatures.push_back(observed_creature_to_dict(creature, original32_foreground_tile_index(world, creature.pos)));
     }
     d["creatures"] = creatures;
+    d["player_tile"] = original32_foreground_tile_index(world, world.player_pos);
     return d;
 }
 }
@@ -655,6 +704,23 @@ godot::Dictionary HengbandGame::get_world_snapshot_changes(int64_t since_version
     }
 
     return make_world_snapshot_dict(snapshot, &indices);
+}
+
+godot::Dictionary HengbandGame::get_original32_atlas()
+{
+    godot::Dictionary d;
+    auto *tiles = term_data_[0].tile_layer;
+    if (!tiles || !tiles->is_original32()) {
+        return d;
+    }
+    const auto texture = tiles->get_original32_texture_array();
+    if (!texture.is_valid()) {
+        return d;
+    }
+    d["texture"] = texture;
+    d["columns"] = original_tiles::COLUMNS;
+    d["page_rows"] = GodotTileLayer::get_original32_page_rows();
+    return d;
 }
 
 godot::Color HengbandGame::get_term_color(int color_idx) const
@@ -1173,6 +1239,7 @@ void HengbandGame::_bind_methods()
         D_METHOD("load_tileset", "tileset_path", "mask_path", "cell_w", "cell_h", "graf_name"),
         &HengbandGame::load_tileset);
     ClassDB::bind_method(D_METHOD("load_original32", "image_path"), &HengbandGame::load_original32);
+    ClassDB::bind_method(D_METHOD("get_original32_atlas"), &HengbandGame::get_original32_atlas);
     ClassDB::bind_method(
         D_METHOD("set_sub_window_visible", "idx", "visible"),
         &HengbandGame::set_sub_window_visible);

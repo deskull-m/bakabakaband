@@ -26,6 +26,7 @@
 #include <godot_cpp/classes/image.hpp>
 #include <godot_cpp/classes/image_texture.hpp>
 #include <godot_cpp/classes/node2d.hpp>
+#include <godot_cpp/classes/texture2d_array.hpp>
 #include <godot_cpp/variant/color.hpp>
 #include <mutex>
 #include <string>
@@ -93,6 +94,16 @@ public:
     {
         return original32_;
     }
+
+    /*!
+     * @brief Original32 のタイルの画像を 3D 表示用にまとめたテクスチャ配列を返す
+     * @details 画像を縦に ORIGINAL32_PAGE_ROWS タイル行ずつ分けた 1 枚を 1 層にする (最後の層は透明で埋める)。
+     * 初めて呼んだときに作る。Original32 を読み込んでいなければ空の参照を返す
+     */
+    godot::Ref<godot::Texture2DArray> get_original32_texture_array();
+
+    /// get_original32_texture_array() の 1 層あたりのタイルの行数
+    static int get_original32_page_rows();
 
     /// Original32 でタイルの上に描く文字のフォント (端末と同じもの)
     void set_glyph_font(const godot::Ref<godot::Font> &font, int font_size);
@@ -163,6 +174,8 @@ private:
 
     bool original32_{ false }; ///< Original32 のタイルを描いているか
     std::vector<godot::Ref<godot::ImageTexture>> original32_pages_; ///< Original32 の画像を縦に分けたテクスチャ (透過色は透明)
+    std::vector<godot::Ref<godot::Image>> original32_page_images_; ///< original32_pages_ の元の画像 (3D 表示用のテクスチャ配列を作るのに使う)
+    godot::Ref<godot::Texture2DArray> original32_array_; ///< 3D 表示用のテクスチャ配列 (get_original32_texture_array() で作る)
     godot::Ref<godot::Font> glyph_font_; ///< Original32 でタイルの上に描く文字のフォント
     int glyph_font_size_{ 16 };
 

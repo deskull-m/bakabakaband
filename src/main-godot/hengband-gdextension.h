@@ -240,6 +240,13 @@ private:
     /// Original32 (32×32) のタイルの画像 (original32.png) を読み込んでタイル表示にする (GDScript から呼び出す)
     bool load_original32(const godot::String &image_path);
 
+    /*!
+     * @brief 3D 表示で Original32 のタイルを貼るためのテクスチャ配列と並び (GDScript から呼び出す)
+     * @return {texture: Texture2DArray, columns: 1 行のタイルの数, page_rows: 1 層のタイルの行数}。
+     * Original32 を読み込んでいなければ空。タイルの番号 (スナップショットの tiles 等) は「画像上の行 × columns + 列」
+     */
+    godot::Dictionary get_original32_atlas();
+
     /// ターミナルを初期化して term_type フックを設定する
     void setup_terminal(int idx, GodotTerminal *term,
         GodotTileLayer *tiles, int cols, int rows);

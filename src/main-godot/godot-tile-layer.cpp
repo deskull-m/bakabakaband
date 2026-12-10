@@ -15,7 +15,10 @@
 #include <godot_cpp/classes/file_access.hpp>
 #include <godot_cpp/core/class_db.hpp>
 #include <godot_cpp/variant/rect2.hpp>
+#include <godot_cpp/variant/rect2i.hpp>
+#include <godot_cpp/variant/typed_array.hpp>
 #include <godot_cpp/variant/vector2.hpp>
+#include <godot_cpp/variant/vector2i.hpp>
 
 using namespace godot;
 using namespace hengband_godot;
@@ -227,6 +230,7 @@ bool GodotTileLayer::load_original32(const std::string &image_path)
     // 透過色 (マゼンタ) は透明にする。アクターやアイテムのタイルはそのまま地形の上に重ねられ、
     // 地形のタイルは先に黒で塗った上に描くので、端末版と同じ見た目になる
     std::vector<Ref<ImageTexture>> pages;
+    std::vector<Ref<Image>> page_images;
     const auto page_height = ORIGINAL32_PAGE_ROWS * ORIGINAL32_TILE_SIZE;
     for (auto top = 0; top < height; top += page_height) {
         const auto rows = std::min(page_height, height - top);
@@ -245,14 +249,54 @@ bool GodotTileLayer::load_original32(const std::string &image_path)
         }
         const auto page = Image::create_from_data(width, rows, false, Image::FORMAT_RGBA8, page_data);
         pages.push_back(ImageTexture::create_from_image(page));
+        page_images.push_back(page);
     }
 
     original32_pages_ = std::move(pages);
+    original32_page_images_ = std::move(page_images);
+    original32_array_.unref();
     original32_ = true;
     cell_w_ = ORIGINAL32_TILE_SIZE;
     cell_h_ = ORIGINAL32_TILE_SIZE;
     call_deferred("queue_redraw");
     return true;
+}
+
+int GodotTileLayer::get_original32_page_rows()
+{
+    return ORIGINAL32_PAGE_ROWS;
+}
+
+Ref<Texture2DArray> GodotTileLayer::get_original32_texture_array()
+{
+    if (!original32_ || original32_page_images_.empty()) {
+        return Ref<Texture2DArray>();
+    }
+    if (original32_array_.is_valid()) {
+        return original32_array_;
+    }
+
+    // テクスチャ配列の層は全て同じ大きさでなければならないので、最後の (短い) 層は透明で埋める
+    const auto width = original32_page_images_.front()->get_width();
+    const auto height = ORIGINAL32_PAGE_ROWS * ORIGINAL32_TILE_SIZE;
+    TypedArray<Image> layers;
+    for (const auto &page : original32_page_images_) {
+        if (page->get_height() == height) {
+            layers.push_back(page);
+            continue;
+        }
+        const auto padded = Image::create_empty(width, height, false, Image::FORMAT_RGBA8);
+        padded->blit_rect(page, Rect2i(0, 0, page->get_width(), page->get_height()), Vector2i(0, 0));
+        layers.push_back(padded);
+    }
+
+    Ref<Texture2DArray> array;
+    array.instantiate();
+    if (array->create_from_images(layers) != OK) {
+        return Ref<Texture2DArray>();
+    }
+    original32_array_ = array;
+    return original32_array_;
 }
 
 void GodotTileLayer::set_glyph_font(const Ref<Font> &font, int font_size)
@@ -295,6 +339,8 @@ bool GodotTileLayer::load_tileset(const std::string &tileset_path,
     if (texture_.is_valid()) {
         original32_ = false;
         original32_pages_.clear();
+        original32_page_images_.clear();
+        original32_array_.unref();
     }
     return texture_.is_valid();
 }
