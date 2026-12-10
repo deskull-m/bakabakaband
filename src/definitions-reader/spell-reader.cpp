@@ -116,7 +116,7 @@ ParseErrorType SpellReader::set_spell_data(const nlohmann::json &spell_data, Rea
         msg_print(_("呪文の基準習得レベル読込失敗。ID: '{}'。", "Failed to load spell base learn_level. ID: '{}'."), this->session.record_index);
         return err.error();
     }
-    info.base.slevel = learn_level;
+    info.base.set_learn_level(learn_level);
     if (const auto err = info_set_integer(get_json_value(spell_data, "mana_cost"), info.base.smana, true, Range(1, MAX_SPELL_BASE_VALUE)); !err) {
         msg_print(_("呪文の基準コスト読込失敗。ID: '{}'。", "Failed to load spell base mana_cost. ID: '{}'."), this->session.record_index);
         return err.error();

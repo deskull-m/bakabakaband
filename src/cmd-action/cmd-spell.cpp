@@ -1161,7 +1161,7 @@ bool do_cmd_cast(CreatureEntity &creature)
             /* The spell worked */
             realm_status.set_worked(spell_id);
 
-            gain_exp(creature, e * *spell.slevel);
+            gain_exp(creature, e * spell.get_learn_level());
 
             switch (use_realm) {
             case RealmType::LIFE:

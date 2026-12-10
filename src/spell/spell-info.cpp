@@ -171,7 +171,7 @@ PERCENTAGE spell_chance(CreatureEntity &creature, SPELL_IDX spell_id, RealmType 
     }
 
     PERCENTAGE chance = spell.sfail;
-    chance -= 3 * (creature.get_level() - *spell.slevel);
+    chance -= 3 * (creature.get_level() - spell.get_learn_level());
     chance -= 3 * (adj_mag_stat[creature.get_stat_index(mp_ptr->spell_stat)] - 1);
     if (creature.get_riding()) {
         const auto &riding_monrace = creature.get_floor()->get_monster(creature.get_riding()).get_monrace();
@@ -385,13 +385,13 @@ void print_spells(CreatureEntity &creature, SPELL_IDX target_spell_id, const SPE
 
         const auto &spell_name = PlayerRealm::get_spell_name(use_realm, spell_id);
         bot_row.name = spell_name;
-        bot_row.level = *spell.slevel;
+        bot_row.level = spell.get_learn_level();
         bot_row.mana = need_mana;
         if (use_realm == RealmType::HISSATSU) {
-            out_val.append(fmt::format("{:<25} {:2} {:4}", fmt::bytes(spell_name), *spell.slevel, need_mana));
+            out_val.append(fmt::format("{:<25} {:2} {:4}", fmt::bytes(spell_name), spell.get_learn_level(), need_mana));
         } else {
             const auto chance = spell_chance(creature, spell_id, use_realm);
-            out_val.append(fmt::format("{:<25}{:c}{:<4} {:2} {:4} {:3}% {}", fmt::bytes(spell_name), (max ? '!' : ' '), fmt::bytes(ryakuji), *spell.slevel, need_mana, chance, comment));
+            out_val.append(fmt::format("{:<25}{:c}{:<4} {:2} {:4} {:3}% {}", fmt::bytes(spell_name), (max ? '!' : ' '), fmt::bytes(ryakuji), spell.get_learn_level(), need_mana, chance, comment));
             bot_row.fail = chance;
             bot_row.proficiency = ryakuji;
             bot_row.proficiency_mark = max;

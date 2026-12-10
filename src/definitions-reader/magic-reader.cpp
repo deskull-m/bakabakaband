@@ -170,7 +170,7 @@ ParseErrorType MagicReader::set_spell_data(const nlohmann::json &spell_data, pla
         msg_print(_("呪文学習レベル読込失敗。ID: '{}'。", "Failed to load spell learn_level. ID: '{}'."), this->previous_id);
         return err.error();
     }
-    info.slevel = learn_level;
+    info.set_learn_level(learn_level);
     if (const auto err = info_set_integer(get_json_value(spell_data, "mana_cost"), info.smana, true, Range(0, MAX_CLASS_MAGIC_VALUE)); !err) {
         msg_print(_("呪文コスト読込失敗。ID: '{}'。", "Failed to load spell mana_cost. ID: '{}'."), this->previous_id);
         return err.error();
