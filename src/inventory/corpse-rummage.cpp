@@ -21,6 +21,7 @@
 #include "util/candidate-selector.h"
 #include "view/display-messages.h"
 #include <fmt/format.h>
+#include <string>
 #include <vector>
 
 namespace {
@@ -41,6 +42,25 @@ std::vector<int> collect_item_slots(const MonsterCorpse &corpse)
     }
 
     return slots;
+}
+
+/*!
+ * @brief 足元の死体を伝える文を作る
+ * @details 漁って取り出せる品 (金銭を含む) の数を添える。1 つも無ければ「めぼしいもののない」と添える。
+ *          数はスタック単位で数える (漁る一覧の行数と一致する)。
+ */
+std::string describe_corpse_on_floor(const MonsterCorpse &corpse)
+{
+    const auto loot_count = collect_item_slots(corpse).size();
+    if (loot_count == 0) {
+        return fmt::format(_("めぼしいもののない{}がある。", "You see {} with nothing worth taking."), corpse.describe());
+    }
+
+#ifdef JP
+    return fmt::format("{}つの戦利品を持っている{}がある。", loot_count, corpse.describe());
+#else
+    return fmt::format("You see {} with {} piece{} of loot.", corpse.describe(), loot_count, (loot_count == 1) ? "" : "s");
+#endif
 }
 
 /*!
@@ -223,7 +243,7 @@ bool rummage_corpses_here(CreatureEntity &creature, bool pickup)
 
     if (!pickup) {
         for (const auto corpse_idx : corpse_indices) {
-            msg_print(_("{}がある。", "You see {}."), floor.get_corpse(corpse_idx).describe());
+            msg_print(describe_corpse_on_floor(floor.get_corpse(corpse_idx)));
         }
 
         return false;
