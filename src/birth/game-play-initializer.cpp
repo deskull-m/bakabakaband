@@ -48,9 +48,6 @@ void player_wipe_without_name(CreatureEntity &creature)
 
     // TODO: キャラ作成からゲーム開始までに  current_floor_ptr を参照しなければならない処理は今後整理して外す。
     creature.set_floor(&FloorList::get_instance().get_floor(0));
-    for (int i = 0; i < 4; i++) {
-        creature.history[i][0] = '\0';
-    }
 
     QuestList::get_instance().reset_all();
     for (const auto i_idx : INVEN_ALL_SLOTS) {

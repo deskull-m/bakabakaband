@@ -9,6 +9,7 @@
 #include "player-info/class-specific-data.h"
 #include "player-info/class-types.h"
 #include "player-info/race-types.h"
+#include "player/player-history.h"
 #include "player/player-personality-types.h"
 #include "player/player-sex.h"
 #include "player/player-skill.h"
@@ -3328,7 +3329,7 @@ private:
 
 public:
     std::string last_message = ""; /* Last message on death or retirement */
-    char history[4][60]{}; /* Textual "history" for the Player */
+    PlayerHistory history{}; /* Textual "history" for the Player */
 
     bool is_dead_{}; /* Player is dead */
 

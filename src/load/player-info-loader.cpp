@@ -10,6 +10,7 @@
 #include "load/player-attack-loader.h"
 #include "load/player-class-specific-data-loader.h"
 #include "load/world-loader.h"
+#include "locale/multibyte-char.h"
 #include "market/arena-entry.h"
 #include "mind/mind-elementalist.h"
 #include "monster-race/race-ability-flags.h"
@@ -19,6 +20,7 @@
 #include "player-info/mane-data-type.h"
 #include "player-info/sniper-data-type.h"
 #include "player/attack-defense-types.h"
+#include "player/player-history.h"
 #include "player/player-realm.h"
 #include "player/player-skill.h"
 #include "spell-realm/spells-song.h"
@@ -80,11 +82,8 @@ void rd_base_info(CreatureEntity &creature)
     creature.last_message = rd_string();
 
     load_quick_start();
-    const int max_history_lines = 4;
-    for (int i = 0; i < max_history_lines; i++) {
-        const auto history = rd_string();
-        const auto history_len = history.copy(creature.history[i], sizeof(creature.history[i]) - 1);
-        creature.history[i][history_len] = '\0';
+    for (auto &line : creature.history) {
+        line = str_prefix_by_width(rd_string(), PLAYER_HISTORY_WIDTH);
     }
 
     // prace / pclass は v54 以降 rd_creature_common() で読込済み

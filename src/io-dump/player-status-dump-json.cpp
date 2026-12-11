@@ -207,9 +207,9 @@ static void add_death_info_to_json(nlohmann::json &j, CreatureEntity &creature)
 static void add_history_to_json(nlohmann::json &j, CreatureEntity &creature)
 {
     nlohmann::json history = nlohmann::json::array();
-    for (int i = 0; i < 4; i++) {
-        if (creature.history[i][0] != '\0') {
-            history.push_back(to_utf8_safe(creature.history[i]));
+    for (const auto &line : creature.history) {
+        if (!line.empty()) {
+            history.push_back(to_utf8_safe(line));
         }
     }
     j["history"] = history;

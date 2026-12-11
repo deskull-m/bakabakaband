@@ -114,9 +114,7 @@ void save_prev_data(CreatureEntity &creature, birther *birther_ptr)
     birther_ptr->patron = creature.get_patron();
     birther_ptr->virtues = creature.virtues;
 
-    for (int i = 0; i < 4; i++) {
-        strcpy(birther_ptr->history[i], creature.history[i]);
-    }
+    birther_ptr->history = creature.history;
 }
 
 /*!
@@ -171,9 +169,7 @@ void load_prev_data(CreatureEntity &creature, bool swap)
 
     CreatureClass(creature).init_specific_data();
 
-    for (int i = 0; i < 4; i++) {
-        strcpy(creature.history[i], previous_char.history[i]);
-    }
+    creature.history = previous_char.history;
 
     if (swap) {
         previous_char = temp;
