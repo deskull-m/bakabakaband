@@ -4101,6 +4101,9 @@
     <ClInclude Include="..\..\src\definitions-reader\dungeon-tokens-table.h">
       <Filter>definitions-reader</Filter>
     </ClInclude>
+    <ClInclude Include="..\..\src\term\term-char.h">
+      <Filter>term</Filter>
+    </ClInclude>
     <ClInclude Include="..\..\src\term\term-color-types.h">
       <Filter>term</Filter>
     </ClInclude>
