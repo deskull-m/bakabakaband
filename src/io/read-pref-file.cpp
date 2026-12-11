@@ -14,10 +14,10 @@
 #include "io/pref-file-expressor.h"
 #include "player-info/class-info.h"
 #include "player-info/race-info.h"
+#include "player/player-history.h"
 #include "player/player-realm.h"
 #include "system/creature-entity.h"
 #include "util/angband-files.h"
-#include "util/buffer-shaper.h"
 #include "util/finalizer.h"
 #include "util/string-processor.h"
 #include "view/display-messages.h"
@@ -375,30 +375,6 @@ bool read_histpref(CreatureEntity &creature)
         return false;
     }
 
-    for (auto i = 0; i < 4; i++) {
-        creature.history[i][0] = '\0';
-    }
-
-    histpref_buf = str_trim(*histpref_buf);
-    constexpr auto max_line_len = sizeof(creature.history[0]);
-    const auto history_lines = shape_buffer(*histpref_buf, max_line_len);
-    const auto max_lines = std::min<int>(4, history_lines.size());
-    for (auto l = 0; l < max_lines; ++l) {
-        angband_strcpy(creature.history[l], history_lines[l], max_line_len);
-    }
-
-    for (auto i = 0; i < 4; i++) {
-        /* loop */
-        int j;
-        for (j = 0; creature.history[i][j]; j++) {
-            ;
-        }
-
-        for (; j < 59; j++) {
-            creature.history[i][j] = ' ';
-        }
-        creature.history[i][59] = '\0';
-    }
-
+    creature.history = shape_player_history(str_trim(*histpref_buf));
     return true;
 }

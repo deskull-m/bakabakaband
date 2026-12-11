@@ -133,8 +133,8 @@ void wr_player(CreatureEntity &creature)
     wr_string(creature.last_message);
 
     save_quick_start();
-    for (int i = 0; i < 4; i++) {
-        wr_string(creature.history[i]);
+    for (const auto &line : creature.history) {
+        wr_string(line);
     }
 
     // prace / pclass は wr_creature_common() の全時限効果後 (v54 拡張) に集約済み

@@ -10,6 +10,7 @@
 #include "load/player-attack-loader.h"
 #include "load/player-class-specific-data-loader.h"
 #include "load/world-loader.h"
+#include "locale/multibyte-char.h"
 #include "market/arena-entry.h"
 #include "mind/mind-elementalist.h"
 #include "monster-race/race-ability-flags.h"
@@ -19,6 +20,7 @@
 #include "player-info/mane-data-type.h"
 #include "player-info/sniper-data-type.h"
 #include "player/attack-defense-types.h"
+#include "player/player-history.h"
 #include "player/player-realm.h"
 #include "player/player-skill.h"
 #include "spell-realm/spells-song.h"
@@ -80,11 +82,11 @@ void rd_base_info(CreatureEntity &creature)
     creature.last_message = rd_string();
 
     load_quick_start();
-    const int max_history_lines = 4;
-    for (int i = 0; i < max_history_lines; i++) {
-        const auto history = rd_string();
-        const auto history_len = history.copy(creature.history[i], sizeof(creature.history[i]) - 1);
-        creature.history[i][history_len] = '\0';
+    for (auto &line : creature.history) {
+        // rd_string() の文字コード変換が不正なバイト列に NUL を差し込むと、std::string の長さは縮まず NUL 以降のバイトが残る。
+        // 旧来の char[] 経路は最初の NUL で切れていたので、同じく NUL 以降を捨ててから保持する (ASCII・日本語はそのまま)。
+        auto saved = rd_string();
+        line = str_prefix_by_width(saved.substr(0, saved.find('\0')), PLAYER_HISTORY_WIDTH);
     }
 
     // prace / pclass は v54 以降 rd_creature_common() で読込済み

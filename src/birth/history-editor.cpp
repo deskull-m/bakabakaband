@@ -4,12 +4,31 @@
 #include "io/input-key-acceptor.h"
 #include "io/read-pref-file.h"
 #include "locale/character-encoding.h"
+#include "locale/multibyte-char.h"
+#include "player/player-history.h"
 #include "system/creature-entity.h"
 #include "term/screen-processor.h"
 #include "term/term-color-types.h"
 #include "util/int-char-converter.h"
-#include "util/string-processor.h"
 #include "view/display-player.h" // 暫定。後で消す.
+
+namespace {
+/*!
+ * @brief 生い立ちの各行を表示幅 PLAYER_HISTORY_WIDTH 桁まで空白で埋める
+ * @param history 生い立ち
+ * @details 編集中はどの桁にも文字があるように埋めておく。
+ */
+void pad_history_lines(PlayerHistory &history)
+{
+    constexpr auto max_width = static_cast<size_t>(PLAYER_HISTORY_WIDTH);
+    for (auto &line : history) {
+        const auto width = str_display_width(line);
+        if (width < max_width) {
+            line.append(max_width - width, ' ');
+        }
+    }
+}
+}
 
 /*!
  * @brief 生い立ちメッセージを編集する。/Character background edit-mode
@@ -17,23 +36,8 @@
  */
 void edit_history(CreatureEntity &creature)
 {
-    char old_history[4][60];
-    for (int i = 0; i < 4; i++) {
-        sprintf(old_history[i], "%s", creature.history[i]);
-    }
-
-    for (int i = 0; i < 4; i++) {
-        /* loop */
-        int j;
-        for (j = 0; creature.history[i][j]; j++) {
-            ;
-        }
-
-        for (; j < 59; j++) {
-            creature.history[i][j] = ' ';
-        }
-        creature.history[i][59] = '\0';
-    }
+    const auto old_history = creature.history;
+    pad_history_lines(creature.history);
 
     (void)display_player(creature, 1);
     c_put_str(TERM_L_GREEN, _("(キャラクターの生い立ち - 編集モード)", "(Character Background - Edit Mode)"), 11, 20);
@@ -44,11 +48,11 @@ void edit_history(CreatureEntity &creature)
     while (true) {
         char c;
 
-        for (int i = 0; i < 4; i++) {
+        for (int i = 0; i < PLAYER_HISTORY_LINES; i++) {
             put_str(creature.history[i], i + 12, 10);
         }
 #ifdef JP
-        const auto char_len = iskanji2(creature.history[y], x) ? 2 : 1;
+        const auto char_len = iskanji2(creature.history[y].data(), x) ? 2 : 1;
 #else
         const auto char_len = 1;
 #endif
@@ -68,7 +72,7 @@ void edit_history(CreatureEntity &creature)
                 y = 3;
             }
 #ifdef JP
-            if ((x > 0) && (iskanji2(creature.history[y], x - 1))) {
+            if ((x > 0) && (iskanji2(creature.history[y].data(), x - 1))) {
                 x--;
             }
 #endif
@@ -78,13 +82,13 @@ void edit_history(CreatureEntity &creature)
                 y = 0;
             }
 #ifdef JP
-            if ((x > 0) && (iskanji2(creature.history[y], x - 1))) {
+            if ((x > 0) && (iskanji2(creature.history[y].data(), x - 1))) {
                 x--;
             }
 #endif
         } else if (skey == SKEY_RIGHT || c == KTRL('f')) {
 #ifdef JP
-            if (iskanji2(creature.history[y], x)) {
+            if (iskanji2(creature.history[y].data(), x)) {
                 x++;
             }
 #endif
@@ -107,7 +111,7 @@ void edit_history(CreatureEntity &creature)
             }
 
 #ifdef JP
-            if ((x > 0) && (iskanji2(creature.history[y], x - 1))) {
+            if ((x > 0) && (iskanji2(creature.history[y].data(), x - 1))) {
                 x--;
             }
 #endif
@@ -119,16 +123,17 @@ void edit_history(CreatureEntity &creature)
         } else if (c == ESCAPE) {
             clear_from(11);
             put_str(_("(キャラクターの生い立ち)", "(Character Background)"), 11, 25);
-            for (int i = 0; i < 4; i++) {
-                angband_strcpy(creature.history[i], old_history[i], sizeof(creature.history[i]));
+            creature.history = old_history;
+            for (int i = 0; i < PLAYER_HISTORY_LINES; i++) {
                 put_str(creature.history[i], i + 12, 10);
             }
 
             break;
         } else if (c == KTRL('A')) {
             if (read_histpref(creature)) {
+                pad_history_lines(creature.history);
 #ifdef JP
-                if ((x > 0) && (iskanji2(creature.history[y], x - 1))) {
+                if ((x > 0) && (iskanji2(creature.history[y].data(), x - 1))) {
                     x--;
                 }
 #endif
@@ -146,19 +151,31 @@ void edit_history(CreatureEntity &creature)
 
             creature.history[y][x] = ' ';
 #ifdef JP
-            if ((x > 0) && (iskanji2(creature.history[y], x - 1))) {
+            if ((x > 0) && (iskanji2(creature.history[y].data(), x - 1))) {
                 x--;
                 creature.history[y][x] = ' ';
             }
 #endif
         }
 #ifdef JP
-        else if (iskanji(c) || isprint(c)) {
+        else if (iskanji(c) || isprint(c))
 #else
-        else if (isprint(c)) { /* BUGFIX */
+        else if (isprint(c)) /* BUGFIX */
 #endif
+        {
 #ifdef JP
-            if (iskanji2(creature.history[y], x)) {
+            auto trail = '\0';
+            if (iskanji(c)) {
+                // 後続のバイトに ASCII の制御文字が来たら (入力が途中で切れたなど)、行に NUL などを入れないよう文字ごと捨てる。
+                // iscntrl() は Windows の日本語のロケールで Shift_JIS の後続のバイトの 0x80 も制御文字とみなすので使わない
+                trail = inkey();
+                const auto trail_byte = static_cast<unsigned char>(trail);
+                if ((trail_byte < 0x20) || (trail_byte == 0x7f)) {
+                    continue;
+                }
+            }
+
+            if (iskanji2(creature.history[y].data(), x)) {
                 creature.history[y][x + 1] = ' ';
             }
 
@@ -171,13 +188,13 @@ void edit_history(CreatureEntity &creature)
                     }
                 }
 
-                if (iskanji2(creature.history[y], x + 1)) {
+                if (iskanji2(creature.history[y].data(), x + 1)) {
                     creature.history[y][x + 2] = ' ';
                 }
 
                 creature.history[y][x++] = c;
 
-                c = inkey();
+                c = trail;
             }
 #endif
             creature.history[y][x++] = c;

@@ -2,7 +2,9 @@
 #include "avatar/avatar.h"
 #include "birth/quick-start.h"
 #include "load/load-util.h"
+#include "locale/multibyte-char.h"
 #include "player-ability/player-ability-types.h"
+#include "player/player-history.h"
 #include "system/angband.h"
 #include "system/system-variables.h"
 
@@ -52,10 +54,11 @@ void load_quick_start(void)
         }
     }
 
-    for (int i = 0; i < 4; i++) {
-        const auto history = rd_string();
-        const auto len = history.copy(previous_char.history[i], sizeof(previous_char.history[i]) - 1);
-        previous_char.history[i][len] = '\0';
+    for (auto &line : previous_char.history) {
+        // rd_string() の文字コード変換が不正なバイト列に NUL を差し込むと、std::string の長さは縮まず NUL 以降のバイトが残る。
+        // 旧来の char[] 経路は最初の NUL で切れていたので、同じく NUL 以降を捨ててから保持する (ASCII・日本語はそのまま)。
+        auto saved = rd_string();
+        line = str_prefix_by_width(saved.substr(0, saved.find('\0')), PLAYER_HISTORY_WIDTH);
     }
 
     strip_bytes(1);
