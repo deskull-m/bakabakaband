@@ -301,7 +301,6 @@ static bool check_screen_text_can_open(const std::ostream &os, const std::string
  */
 static void do_cmd_save_screen_text(int wid, int hgt)
 {
-    DisplaySymbol ds(0, ' ');
     const auto path = path_build(ANGBAND_DIR_USER, "dump.txt");
     auto ofs = open_ofstream(path);
     if (!check_screen_text_can_open(ofs, path.string())) {
@@ -330,12 +329,17 @@ static void do_cmd_save_screen_text(int wid, int hgt)
     }
 
     ofs << '\n';
+    TERM_COLOR color = 0;
     for (TERM_LEN y = 0; y < hgt; y++) {
         TERM_LEN x;
         char buf[1024]{};
         for (x = 0; x < wid; x++) {
-            ds = term_what(x, y, ds);
-            buf[x] = hack[ds.color & 0x0F];
+            // 画面の外のマスは直前のマスの色にする
+            if (const auto cell = term_what_cell(x, y)) {
+                color = cell->color;
+            }
+
+            buf[x] = hack[color & 0x0F];
         }
 
         buf[x] = '\0';
@@ -415,7 +419,7 @@ static bool draw_white_characters(std::istream &is, int wid, int hgt)
  */
 static void draw_colored_characters(std::istream &is, int wid, int hgt, bool okay)
 {
-    DisplaySymbol ds(TERM_DARK, ' ');
+    TermCellSymbol cell{ TERM_DARK, TermChar::from_byte(' ') };
     for (auto y = 0; okay; y++) {
         std::string buf;
         if (!std::getline(is, buf)) {
@@ -431,14 +435,19 @@ static void draw_colored_characters(std::istream &is, int wid, int hgt, bool oka
 
         const auto len = std::min(std::ssize(buf), static_cast<std::ptrdiff_t>(wid));
         for (auto x = 0; x < len; x++) {
-            ds = term_what(x, y, ds);
+            cell = term_what_cell(x, y).value_or(cell);
             for (uint8_t i = 0; i < 16; i++) {
                 if (hack[i] == buf[x]) {
-                    ds.color = i;
+                    cell.color = i;
                 }
             }
 
-            term_draw(x, y, ds);
+            // 全角文字は左のマスの色で文字全体を書き直し、右のマスは飛ばす
+            if (cell.character.is_wide_lead()) {
+                term_putstr(x, y, 2, cell.color, cell.character.view());
+            } else if (!cell.character.is_wide_trail()) {
+                term_draw(x, y, { cell.color, cell.character.front() });
+            }
         }
     }
 }
