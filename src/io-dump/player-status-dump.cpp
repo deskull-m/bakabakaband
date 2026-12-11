@@ -2,7 +2,6 @@
 #include "system/creature-entity.h"
 #include "term/z-term.h"
 #include "view/display-player.h"
-#include "view/display-symbol.h"
 #include <fmt/format.h>
 #include <fmt/ostream.h>
 #include <ostream>
@@ -33,11 +32,27 @@ void collect_status_screen(CreatureEntity &creature, std::vector<PlayerStatusDum
     for (auto y = start_y; y < end_y; y++) {
         PlayerStatusDumpLine line;
         for (TERM_LEN x = 0; x < DUMP_WIDTH; x++) {
-            DisplaySymbol ds;
-            ds = term_what(x, y, ds);
-            const auto is_text = !change_color || (ds.color < 128);
-            line.text.push_back(is_text ? ds.character : ' ');
-            line.colors.push_back(is_text ? ds.color : 0);
+            const auto cell = term_what_cell(x, y).value_or(TermCellSymbol{ 0, TermChar::from_byte('\0') });
+
+            // 全角文字は左のマスで文字全体を書き、右のマスは飛ばす
+            if (cell.character.is_wide_trail()) {
+                continue;
+            }
+
+            // タイルのマス (色が 128 以上) は色変更ダンプでは空白にする。
+            // 右のマスが読み取り範囲の外にはみ出す全角文字も空白にする
+            const auto is_blank = (change_color && (cell.color >= 128)) || (cell.character.is_wide_lead() && (x + 1 >= DUMP_WIDTH));
+            if (is_blank) {
+                line.text.push_back(' ');
+                line.colors.push_back(0);
+                continue;
+            }
+
+            const auto color = static_cast<uint8_t>(cell.color);
+            for (const auto byte : cell.character.view()) {
+                line.text.push_back(byte);
+                line.colors.push_back(color);
+            }
         }
 
         // 従来どおり C 文字列として書くので、NUL があればそこで終わる

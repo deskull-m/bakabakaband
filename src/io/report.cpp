@@ -19,6 +19,7 @@
 #include "system/system-variables.h"
 #include "term/gameterm.h"
 #include "term/screen-processor.h"
+#include "term/z-term.h"
 #include "view/display-messages.h"
 #include "view/display-symbol.h"
 #include <cstdlib>
@@ -123,28 +124,35 @@ nlohmann::json make_screen_row(int y, int width)
         text.clear();
     };
 
-    DisplaySymbol ds(0, ' ');
+    TermCellSymbol cell{ 0, TermChar::from_byte(' ') };
     for (auto x = 0; x < width; x++) {
-        ds = term_what(x, y, ds);
+        cell = term_what_cell(x, y).value_or(cell);
+
+        // 全角文字は左のマスで文字全体を書き、右のマスは飛ばす
+        if (cell.character.is_wide_trail()) {
+            continue;
+        }
+
+        std::string_view ch = cell.character.view();
 #ifdef WINDOWS
-        switch (ds.character) {
+        switch (cell.character.front()) {
         case 0x1f:
-            ds.character = '.';
+            ch = ".";
             break;
         case 0x7f:
-            ds.character = (ds.color == 0x09) ? '%' : '#';
+            ch = (cell.color == 0x09) ? "%" : "#";
             break;
         default:
             break;
         }
 #endif
-        const auto color = static_cast<uint8_t>(ds.color & 0x0F);
+        const auto color = static_cast<uint8_t>(cell.color & 0x0F);
         if (x > 0 && color != run_color) {
             push_run(false);
         }
 
         run_color = color;
-        text.push_back(ds.character);
+        text.append(ch);
     }
 
     push_run(true);
