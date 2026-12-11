@@ -223,7 +223,9 @@ static std::vector<DisplaySymbol> last_cells_of_line(int x, int y)
         return cells;
     }
 
-    const auto is_full_width = (term_what(x - 1, y, {}).color & 0x20) != 0;
+    // 全角文字の判定は属性の印 (0x20) ではなくマスの文字で行う。再描画用のマスの収集は従来どおり term_what() で読む
+    const auto cell_before = term_what_cell(x - 1, y);
+    const auto is_full_width = cell_before && cell_before->character.is_wide_trail();
     const auto start = is_full_width ? (x - 2) : (x - 1);
     for (auto col = start; col < x; col++) {
         cells.push_back(term_what(col, y, {}));
@@ -259,13 +261,13 @@ static std::vector<DisplaySymbol> c_roff_wrap(int x, int y, int w, std::string_v
     } else if (ch.length() == 1) {
         /* 現在が半角文字の場合 */
         for (auto i = 0; i < x; i++) {
-            DisplaySymbol ds;
-            ds = term_what(i, y, ds);
+            // 再描画用のマスは従来どおり term_what() で読み、全角文字の判定は属性の印ではなくマスの文字で行う
+            const auto ds = term_what(i, y, {});
 
             if (ds.character == ' ') {
                 wrap_col = i + 1;
                 wrap_chars.clear();
-            } else if (_(iskanji(ds.character), false)) {
+            } else if (const auto cell = term_what_cell(i, y); cell && cell->character.is_wide_lead()) {
                 wrap_col = i + 2;
                 i++;
                 wrap_chars.clear();
