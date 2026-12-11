@@ -35,7 +35,9 @@ public:
     static constexpr TermChar wide(std::string_view ch)
     {
         TermChar tc;
-        tc.length = static_cast<uint8_t>(std::min(ch.length(), tc.bytes.size()));
+        // ヘッダで std::min を素で書くと、windows.h を先に読んだ MSVC の TU で min マクロが展開されて壊れる。
+        // 括弧で囲んでマクロ展開を抑止する (CLAUDE.md「ヘッダでの std::numeric_limits<T>::max()」と同じ対処)。
+        tc.length = static_cast<uint8_t>((std::min)(ch.length(), tc.bytes.size()));
         std::copy_n(ch.begin(), tc.length, tc.bytes.begin());
         tc.kind = Kind::WIDE_LEAD;
         return tc;
