@@ -666,7 +666,7 @@ struct ResistGroupDef {
 
 static void roff_cell(byte color, std::string_view s, int width)
 {
-    std::string out = fmt::format("{:<{}}", fmt::bytes(s), width);
+    std::string out = fmt::format("{:<{}}", s, width);
     hook_c_roff(color, out);
 }
 

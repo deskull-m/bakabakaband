@@ -261,7 +261,7 @@ static int get_mane_power(CreatureEntity &creature, int *sn, bool baigaesi)
                     const auto comment = mane_info(creature, mane.spell, (baigaesi ? mane.damage * 2 : mane.damage));
 
                     /* Dump the spell --(-- */
-                    prt(fmt::format("  {:c}) {:<30} {:3}%{}", I2A(i), fmt::bytes(spell.name), chance, comment), y + i + 1, x);
+                    prt(fmt::format("  {:c}) {:<30} {:3}%{}", I2A(i), spell.name, chance, comment), y + i + 1, x);
                 }
 
                 /* Clear the bottom line */

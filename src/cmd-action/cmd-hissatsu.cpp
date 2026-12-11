@@ -270,7 +270,7 @@ static int get_hissatsu_power(CreatureEntity &creature, SPELL_IDX *sn)
 
                     /* Dump the spell --(-- */
                     const auto &spell_name = PlayerRealm::get_spell_name(RealmType::HISSATSU, i);
-                    psi_desc.append(fmt::format(" {:<18}{:2} {:3}", fmt::bytes(spell_name), spell.get_learn_level(), spell.smana));
+                    psi_desc.append(fmt::format(" {:<18}{:2} {:3}", spell_name, spell.get_learn_level(), spell.smana));
                     prt(psi_desc, y + (line % 17) + (line >= 17), x + (line / 17) * 30);
                     prt("", y + (line % 17) + (line >= 17) + 1, x + (line / 17) * 30);
                 }

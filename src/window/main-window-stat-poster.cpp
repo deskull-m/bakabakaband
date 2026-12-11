@@ -157,7 +157,7 @@ void print_state(CreatureEntity &creature)
             text = fmt::format("  {:2}", command_rep);
         }
 
-        c_put_str(attr, fmt::format("{:>5}", fmt::bytes(str_substr(text, 0, 5))), ROW_STATE, COL_STATE);
+        c_put_str(attr, fmt::format("{:>5}", str_substr(text, 0, 5)), ROW_STATE, COL_STATE);
         return;
     }
 
@@ -239,7 +239,7 @@ void print_state(CreatureEntity &creature)
     }
     }
 
-    c_put_str(attr, fmt::format("{:>5}", fmt::bytes(str_substr(text, 0, 5))), ROW_STATE, COL_STATE);
+    c_put_str(attr, fmt::format("{:>5}", str_substr(text, 0, 5)), ROW_STATE, COL_STATE);
 }
 
 /*!
@@ -303,7 +303,7 @@ void print_speed(CreatureEntity &creature)
         strcpy(buf, _("乗馬中", "Riding"));
     }
 
-    c_put_str(attr, fmt::format("{:<9}", fmt::bytes(buf)), row_speed, col_speed);
+    c_put_str(attr, fmt::format("{:<9}", buf), row_speed, col_speed);
 #endif // GODOT_RICH_UI
 }
 
