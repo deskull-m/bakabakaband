@@ -77,9 +77,21 @@ TEST_CASE("HUMANOID allows every equipment slot")
     }
 }
 
-TEST_CASE("INCORPOREAL allows no equipment slot")
+TEST_CASE("INCORPOREAL allows only the light slot")
 {
-    CHECK(collect_allowed_slots(BodyStructureType::INCORPOREAL).empty());
+    const auto allowed = collect_allowed_slots(BodyStructureType::INCORPOREAL);
+    REQUIRE(allowed.size() == 1);
+    CHECK(allowed.front() == INVEN_LITE);
+}
+
+TEST_CASE("every body structure can hold a light source")
+{
+    // モンスターとしてプレイすると光源が無ければ暗がりを進めない。
+    // 手足の無い体でも最低限光源だけは身に着けられなければならない。
+    for (const auto type : ALL_BODY_STRUCTURES) {
+        CAPTURE(enum2i(type));
+        CHECK(get_body_slot_policy(type).is_allowed(INVEN_LITE));
+    }
 }
 
 TEST_CASE("only humanoid-grade and draconic bodies have normal equipment slots")
@@ -94,7 +106,7 @@ TEST_CASE("only humanoid-grade and draconic bodies have normal equipment slots")
         BodyStructureType::DRACONIC,
     };
 
-    SUBCASE("every other body structure has no normal slot at all")
+    SUBCASE("every other body structure has no normal slot but the light")
     {
         for (const auto type : ALL_BODY_STRUCTURES) {
             const auto has_slots = std::find(std::begin(WITH_SLOTS), std::end(WITH_SLOTS), type) != std::end(WITH_SLOTS);
@@ -103,7 +115,9 @@ TEST_CASE("only humanoid-grade and draconic bodies have normal equipment slots")
             }
 
             CAPTURE(enum2i(type));
-            CHECK(collect_allowed_slots(type).empty());
+            const auto allowed = collect_allowed_slots(type);
+            REQUIRE(allowed.size() == 1);
+            CHECK(allowed.front() == INVEN_LITE);
         }
     }
 
@@ -208,11 +222,13 @@ TEST_CASE("WING_ARMED_HUMANOID is HUMANOID minus both hands")
     }
 }
 
-TEST_CASE("SPHERE allows no equipment slot at all")
+TEST_CASE("SPHERE allows only the light slot")
 {
-    // 球体は手足も頭も首も無いため、装備できる部位が 1 つも存在しない。
+    // 球体は手足も頭も首も無いため、全体構造共通の光源以外に装備できる部位が無い。
     // INCORPOREAL / FORMLESS / GASEOUS / VORTEX / XAREN と同じ構成 (意味論のみ異なる)。
-    CHECK(collect_allowed_slots(BodyStructureType::SPHERE).empty());
+    const auto allowed = collect_allowed_slots(BodyStructureType::SPHERE);
+    REQUIRE(allowed.size() == 1);
+    CHECK(allowed.front() == INVEN_LITE);
     CHECK(get_body_slot_policy(BodyStructureType::SPHERE).get_extended_slots().empty());
 }
 
@@ -253,13 +269,13 @@ TEST_CASE("only humanoid-grade bodies outfit themselves with armament")
         }
     }
 
-    SUBCASE("a body with no slot at all is never armament capable")
+    SUBCASE("a body with only the light slot is never armament capable")
     {
-        // スロットが 1 つも無い体構造が充填対象になっていると、
+        // 光源スロットしか無い体構造が充填対象になっていると、
         // 予算を消費するだけで何も装備できない無駄な走査になる。
         for (const auto type : ALL_BODY_STRUCTURES) {
             CAPTURE(enum2i(type));
-            if (collect_allowed_slots(type).empty()) {
+            if (collect_allowed_slots(type).size() <= 1) {
                 CHECK_FALSE(get_body_slot_policy(type).is_armament_capable());
             }
         }

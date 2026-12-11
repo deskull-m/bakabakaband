@@ -35,7 +35,8 @@ BodySlotPolicy::SlotMask make_all_mask_except(std::initializer_list<inventory_sl
  * @details docs/monster-body-structure-equipment-slots.md の表に対応。
  *
  *          **通常装備スロット (INVEN_MAIN_HAND..INVEN_TOTAL-1) を持つのは
- *          人型系 3 種と竜体だけ**で、それ以外の体構造は 1 つも持たない。
+ *          人型系 3 種と竜体だけ**で、それ以外の体構造は光源スロットしか持たない
+ *          (光源は BodySlotPolicy のコンストラクタが全体構造に一律で許可する)。
  *          人間用の装具は人型の体に合わせた形をしているので、獣・鳥・蟲・蠕虫に
  *          「首と胴と頭だけ」のような部分的な人型スロットを与えるのは不整合
  *          (倒して身ぐるみを剥げるのは人型が主、という方針)。獣側の装飾は
