@@ -83,7 +83,10 @@ void rd_base_info(CreatureEntity &creature)
 
     load_quick_start();
     for (auto &line : creature.history) {
-        line = str_prefix_by_width(rd_string(), PLAYER_HISTORY_WIDTH);
+        // rd_string() の文字コード変換が不正なバイト列に NUL を差し込むと、std::string の長さは縮まず NUL 以降のバイトが残る。
+        // 旧来の char[] 経路は最初の NUL で切れていたので、同じく NUL 以降を捨ててから保持する (ASCII・日本語はそのまま)。
+        auto saved = rd_string();
+        line = str_prefix_by_width(saved.substr(0, saved.find('\0')), PLAYER_HISTORY_WIDTH);
     }
 
     // prace / pclass は v54 以降 rd_creature_common() で読込済み
