@@ -714,7 +714,7 @@ void PlayerType::on_death(std::string_view cause)
         str2 = angband_strstr(str, " ");
         size_t len = (str2 == nullptr) ? strlen(str) : str2 - str;
         if (len != 0) {
-            term_putstr_v(w * 3 / 4 - 2 - msg_positions[i].x * 2, msg_positions[i].y, len, TERM_WHITE, str);
+            term_putstr_v(w * 3 / 4 - 2 - msg_positions[i].x * 2, msg_positions[i].y, TERM_WHITE, { str, len });
             i++;
         }
 
