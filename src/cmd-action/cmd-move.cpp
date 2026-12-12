@@ -391,51 +391,50 @@ void do_cmd_walk(CreatureEntity &creature, bool pickup)
 {
     set_command_repeat_from_arg();
 
-    auto more = false;
     const auto is_wild_mode = AngbandWorld::get_instance().is_wild_mode();
-    if (const auto dir = get_rep_dir(creature)) {
-        PlayerEnergy energy(creature);
-        energy.set_player_turn_energy(100);
-        if (dir.has_direction()) {
-            CreatureClass(creature).break_samurai_stance({ SamuraiStanceType::MUSOU });
-        }
-
-        if (is_wild_mode) {
-            energy.mul_player_turn_energy((MAX_HGT + MAX_WID) / 2);
-        }
-
-        if (creature.get_action() == ACTION_HAYAGAKE) {
-            auto energy_use = (ENERGY)(creature.get_energy_use() * (45 - (creature.get_level() / 2)) / 100);
-            energy.set_player_turn_energy(energy_use);
-        }
-
-        exe_movement(creature, dir, pickup, false);
-        more = true;
+    const auto dir = get_rep_dir(creature);
+    if (!dir) {
+        disturb(creature, false, false);
+        return;
     }
 
+    PlayerEnergy energy(creature);
+    energy.set_player_turn_energy(100);
+    if (dir.has_direction()) {
+        CreatureClass(creature).break_samurai_stance({ SamuraiStanceType::MUSOU });
+    }
+
+    if (is_wild_mode) {
+        energy.mul_player_turn_energy((MAX_HGT + MAX_WID) / 2);
+    }
+
+    if (creature.get_action() == ACTION_HAYAGAKE) {
+        auto energy_use = (ENERGY)(creature.get_energy_use() * (45 - (creature.get_level() / 2)) / 100);
+        energy.set_player_turn_energy(energy_use);
+    }
+
+    exe_movement(creature, dir, pickup, false);
+
+    // 移動を拒否されると行動エネルギーの消費は 0 に戻る。広域マップを進んでいないので襲撃判定をしない。
     const auto &floor = *creature.get_floor();
     const auto p_pos = creature.get_position();
-    if (is_wild_mode && !floor.has_terrain_characteristics(p_pos, TerrainCharacteristics::TOWN)) {
-        const auto wild_level = WildernessGrids::get_instance().get_player_grid().get_level();
-        auto tmp = 120 + creature.get_level() * 10 - wild_level + 5;
-        if (tmp < 1) {
-            tmp = 1;
-        }
-
-        if (((wild_level + 5) > (creature.get_level() / 2)) && randint0(tmp) < (21 - creature.get_skill_stealth())) {
-            // TODO: 広域マップの領域ごとのアライアンス情報を取得する機能が未実装のため、
-            // 今回はデフォルトメッセージを使用。将来的にはアライアンス固有のメッセージを表示予定
-            msg_print(_("襲撃だ！", "You are ambushed !"));
-            creature.oldpy = randint1(MAX_HGT - 2);
-            creature.oldpx = randint1(MAX_WID - 2);
-            change_wild_mode(creature, true);
-            PlayerEnergy(creature).set_player_turn_energy(100);
-        }
+    if (!is_wild_mode || (creature.get_energy_use() <= 0) || floor.has_terrain_characteristics(p_pos, TerrainCharacteristics::TOWN)) {
+        return;
     }
 
-    if (!more) {
-        disturb(creature, false, false);
+    const auto wild_level = WildernessGrids::get_instance().get_player_grid().get_level();
+    const auto ambush_chance = std::max(120 + creature.get_level() * 10 - wild_level + 5, 1);
+    if (((wild_level + 5) <= (creature.get_level() / 2)) || (randint0(ambush_chance) >= (21 - creature.get_skill_stealth()))) {
+        return;
     }
+
+    // TODO: 広域マップの領域ごとのアライアンス情報を取得する機能が未実装のため、
+    // 今回はデフォルトメッセージを使用。将来的にはアライアンス固有のメッセージを表示予定
+    msg_print(_("襲撃だ！", "You are ambushed !"));
+    creature.oldpy = randint1(MAX_HGT - 2);
+    creature.oldpx = randint1(MAX_WID - 2);
+    change_wild_mode(creature, true);
+    PlayerEnergy(creature).set_player_turn_energy(100);
 }
 
 /*!
