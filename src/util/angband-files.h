@@ -43,6 +43,7 @@ std::filesystem::path path_parse(const std::filesystem::path &path);
 std::filesystem::path path_build(const std::filesystem::path &path, std::string_view file);
 std::ofstream open_ofstream(const std::filesystem::path &path, std::ios::openmode mode = std::ios::out);
 std::ifstream open_ifstream(const std::filesystem::path &path, std::ios::openmode mode = std::ios::in);
+std::ofstream open_ofstream_to_append_lines(const std::filesystem::path &path);
 
 /*!
  * @brief 追記する前のファイルの大きさを覚えておき、追記に失敗したときに元に戻す
