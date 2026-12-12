@@ -102,18 +102,20 @@ static void display_basic_stat_name(CreatureEntity &creature, int stat_num, int 
  * @brief 能力値を、基本・種族補正・職業補正・性格補正・装備補正・合計・現在 (一時的減少のみ) の順で表示する
  * @param creature クリーチャーへの参照
  * @param stat_num 能力値番号
- * @param r_adj 補正後の基礎パラメータ
- * @param e_adj 種族補正値
+ * @param r_adj 種族補正値
+ * @param c_adj 職業補正値
+ * @param a_adj 性格補正値
+ * @param e_adj 装備補正値
  * @param row 行数
  * @param stat_col 列数
  */
-static void display_basic_stat_value(CreatureEntity &creature, int stat_num, int r_adj, int e_adj, int row, int stat_col)
+static void display_basic_stat_value(CreatureEntity &creature, int stat_num, int r_adj, int c_adj, int a_adj, int e_adj, int row, int stat_col)
 {
     c_put_str(TERM_L_BLUE, fmt::format("{:3}", r_adj), row + stat_num + 1, stat_col + 13);
 
-    c_put_str(TERM_L_BLUE, fmt::format("{:3}", cp_ptr->c_adj[stat_num]), row + stat_num + 1, stat_col + 16);
+    c_put_str(TERM_L_BLUE, fmt::format("{:3}", c_adj), row + stat_num + 1, stat_col + 16);
 
-    c_put_str(TERM_L_BLUE, fmt::format("{:3}", (*creature.get_personality_info()).a_adj[stat_num]), row + stat_num + 1, stat_col + 19);
+    c_put_str(TERM_L_BLUE, fmt::format("{:3}", a_adj), row + stat_num + 1, stat_col + 19);
 
     c_put_str(TERM_L_BLUE, fmt::format("{:3}", e_adj), row + stat_num + 1, stat_col + 22);
 
@@ -133,20 +135,26 @@ static void display_basic_stat_value(CreatureEntity &creature, int stat_num, int
 static void process_stats(CreatureEntity &creature, int row, int stat_col)
 {
     for (int i = 0; i < A_MAX; i++) {
+        // 種族・職業・性格・装備の補正はプレイヤーの能力値計算でだけ適用される。
+        // モンスターの能力値は生成時に決まった本来の値そのものなので、補正欄は全て 0 にする
         int r_adj = 0;
-        if (creature.get_mimic_form() != MimicKindType::NONE) {
-            r_adj = mimic_info.at(creature.get_mimic_form()).r_adj[i];
-        } else if (creature.race != nullptr) {
-            r_adj = creature.get_race_info()->r_adj[i];
-        }
-        int e_adj = calc_basic_stat(creature, i);
-        r_adj += compensate_special_race(creature, i);
-        e_adj -= r_adj;
-        if (creature.pclass_ref != nullptr) {
-            e_adj -= (*creature.get_class_info()).c_adj[i];
-        }
-        if (creature.personality != nullptr) {
-            e_adj -= (*creature.get_personality_info()).a_adj[i];
+        int c_adj = 0;
+        int a_adj = 0;
+        int e_adj = 0;
+        if (creature.is_player()) {
+            if (creature.get_mimic_form() != MimicKindType::NONE) {
+                r_adj = mimic_info.at(creature.get_mimic_form()).r_adj[i];
+            } else if (creature.race != nullptr) {
+                r_adj = creature.get_race_info()->r_adj[i];
+            }
+            r_adj += compensate_special_race(creature, i);
+            if (creature.pclass_ref != nullptr) {
+                c_adj = (*creature.get_class_info()).c_adj[i];
+            }
+            if (creature.personality != nullptr) {
+                a_adj = (*creature.get_personality_info()).a_adj[i];
+            }
+            e_adj = calc_basic_stat(creature, i) - r_adj - c_adj - a_adj;
         }
 
         display_basic_stat_name(creature, i, row, stat_col);
@@ -157,7 +165,7 @@ static void process_stats(CreatureEntity &creature, int row, int stat_col)
         const auto stat_str = cnv_stat(creature.get_stat_max(i));
         c_put_str(TERM_BLUE, stat_str, row + i + 1, stat_col + 13 - stat_str.length());
 
-        display_basic_stat_value(creature, i, r_adj, e_adj, row, stat_col);
+        display_basic_stat_value(creature, i, r_adj, c_adj, a_adj, e_adj, row, stat_col);
     }
 }
 

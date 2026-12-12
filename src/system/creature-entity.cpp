@@ -3190,6 +3190,12 @@ int16_t CreatureEntity::get_stat_use(int idx) const
 
 int16_t CreatureEntity::get_stat_top(int idx) const
 {
+    // stat_top はプレイヤーの能力値計算 (update_creature() 経由) でだけ求まる派生値。
+    // モンスターは種族・職業・性格・装備の補正を受けないので、本来の最大値がそのまま上限になる。
+    if (!this->is_player()) {
+        return this->stat_max[idx];
+    }
+
     return this->stat_top[idx];
 }
 
