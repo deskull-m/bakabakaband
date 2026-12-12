@@ -16,6 +16,7 @@
 #include "monster-race/race-ability-mask.h"
 #include "mspell/monster-power-table.h"
 #include "player-status/player-energy.h"
+#include "racial/racial-util.h"
 #include "realm/realm-types.h"
 #include "spell/spell-info.h"
 #include "status/bad-status-setter.h"
@@ -24,9 +25,9 @@
 #include "system/deferred-update-requests.h"
 #include "system/enums/monrace/monrace-id.h"
 #include "system/monrace/monrace-definition.h"
-#include "util/candidate-selector.h"
+#include "term/screen-processor.h"
+#include "util/enum-converter.h"
 #include "view/display-messages.h"
-#include <fmt/format.h>
 #include <vector>
 
 namespace {
@@ -48,40 +49,45 @@ std::vector<MonsterAbilityType> collect_usable_abilities(const CreatureEntity &c
 }
 }
 
-bool can_use_monster_ability(const CreatureEntity &creature)
+std::vector<MonsterAbilityType> collect_monster_abilities(const CreatureEntity &creature)
 {
     if (creature.get_r_idx() == MonraceId::PLAYER) {
-        return false;
+        return {};
     }
-    return !collect_usable_abilities(creature).empty();
+    return collect_usable_abilities(creature);
 }
 
-bool do_cmd_use_monster_ability(CreatureEntity &creature)
+int calc_monster_ability_mana(CreatureEntity &creature, MonsterAbilityType ability)
+{
+    return mod_need_mana(creature, monster_powers.at(ability).smana, 0, RealmType::NONE);
+}
+
+PERCENTAGE calc_monster_ability_failure(CreatureEntity &creature, MonsterAbilityType ability)
+{
+    return calculate_blue_magic_failure_probability(creature, monster_powers.at(ability), calc_monster_ability_mana(creature, ability));
+}
+
+int make_monster_ability_racial_number(MonsterAbilityType ability)
+{
+    return static_cast<int>(RC_IDX_MONSTER_ABILITY_BASE) - enum2i(ability);
+}
+
+tl::optional<MonsterAbilityType> parse_monster_ability_racial_number(int number)
+{
+    if (number > RC_IDX_MONSTER_ABILITY_BASE) {
+        return tl::nullopt;
+    }
+    return i2enum<MonsterAbilityType>(static_cast<int>(RC_IDX_MONSTER_ABILITY_BASE) - number);
+}
+
+bool use_monster_ability(CreatureEntity &creature, MonsterAbilityType ability)
 {
     if (cmd_limit_confused(creature)) {
         return false;
     }
 
-    const auto abilities = collect_usable_abilities(creature);
-    if (abilities.empty()) {
-        msg_print(_("行使できる能力がない。", "You have no innate ability to use."));
-        return false;
-    }
-
-    auto describer = [&creature](MonsterAbilityType ability) {
-        const auto &power = monster_powers.at(ability);
-        const auto need_mana = mod_need_mana(creature, power.smana, 0, RealmType::NONE);
-        return fmt::format("{:<30} MP:{:2}", fmt::bytes(power.name), need_mana);
-    };
-    CandidateSelector cs(_("どの能力を行使しますか？", "Use which ability? "), 15);
-    const auto choice = cs.select(abilities, describer);
-    if (choice == abilities.end()) {
-        return false;
-    }
-
-    const auto selected_ability = *choice;
-    const auto &power = monster_powers.at(selected_ability);
-    const auto need_mana = mod_need_mana(creature, power.smana, 0, RealmType::NONE);
+    const auto &power = monster_powers.at(ability);
+    const auto need_mana = calc_monster_ability_mana(creature, ability);
     if (need_mana > creature.get_current_mp()) {
         msg_print(_("ＭＰが足りません。", "You do not have enough mana to use this power."));
         if (!over_exert) {
@@ -101,12 +107,12 @@ bool do_cmd_use_monster_ability(CreatureEntity &creature)
 
         msg_print(_("うまく能力を行使できなかった。", "You failed to concentrate hard enough!"));
         sound(SoundKind::FAIL);
-        if (RF_ABILITY_SUMMON_MASK.has(selected_ability)) {
-            cast_learned_spell(creature, selected_ability, false);
+        if (RF_ABILITY_SUMMON_MASK.has(ability)) {
+            cast_learned_spell(creature, ability, false);
         }
     } else {
         sound(SoundKind::ZAP);
-        if (!cast_learned_spell(creature, selected_ability, true)) {
+        if (!cast_learned_spell(creature, ability, true)) {
             return false;
         }
     }

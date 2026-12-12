@@ -9,6 +9,7 @@
 #include "core/asking-player.h"
 #include "game-option/disturbance-options.h"
 #include "inventory/inventory-slot-types.h"
+#include "mind/monster-ability-caster.h"
 #include "player-base/player-class.h"
 #include "player-info/race-info.h"
 #include "player-status/player-energy.h"
@@ -46,6 +47,11 @@ bool exe_racial_power(CreatureEntity &creature, const int32_t command)
  */
 PERCENTAGE racial_chance(CreatureEntity &creature, rpi_type *rpi_ptr)
 {
+    // モンスター化プレイヤーの固有能力は青魔法と同じ式で判定する
+    if (const auto ability = parse_monster_ability_racial_number(rpi_ptr->number)) {
+        return creature.is_confused() ? 0 : 100 - calc_monster_ability_failure(creature, *ability);
+    }
+
     if ((creature.get_level() < rpi_ptr->min_level) || creature.is_confused()) {
         return 0;
     }

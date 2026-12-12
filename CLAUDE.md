@@ -1220,6 +1220,31 @@ per-turn で発火しない（切り傷・毒の inflict 経路が無い）」�
   tick 量 (1) で調整可能。cut DoT は近接由来で inflict 経路が別のため今回は poison のみ。
 - スキーマに `suffers_poison_dot` を登録済。
 
+### モンスタープレイの固有能力はレイシャルパワーで使う
+
+モンスターとしてゲームを始めた場合 (`player_birth_as_monster`)、その種族の固有能力
+(monrace の `ability_flags` のうち青魔法として発動できるもの) は**レイシャルパワーの一覧**
+(`U` / `O`、`do_cmd_racial_power()`) に種族・職業・突然変異のパワーと並んで出る。
+**`m` キーは職業の呪文 (領域魔法・必殺剣・歌等) のために空けてある**ので、領域魔法を
+使える職業のモンスターは `m` で従来どおり呪文を唱えられる。
+
+- 以前は `m` の処理が職業判定より前に固有能力を横取りしており、メイジ等でも
+  固有能力しか使えなかった。
+- 実装は `src/mind/monster-ability-caster.{h,cpp}`。一覧は `collect_monster_abilities()`、
+  1 つの行使は `use_monster_ability()` (MP 判定・失敗判定・MP 消費・MP 不足時の気絶・
+  行動エネルギーの設定まで行う)。
+- レイシャルパワーの呼び出し番号は `RC_IDX_MONSTER_ABILITY_BASE` (= -1000) から
+  能力番号を引いた負数 (`make_monster_ability_racial_number()`)。種族・職業の -1〜-4、
+  突然変異の 0 以上とは重ならない。`racial_power_cast_power()` はこの番号を
+  `check_racial_level()` より先に振り分けるので、**レイシャルパワーの失敗判定と
+  コスト (`racial_cost`) は課さない**。消費 MP・失敗率は青魔法と同じ式
+  (`mod_need_mana()` / `calculate_blue_magic_failure_probability()`) で、一覧の
+  「MP」「失率」もこの式で出す (`racial_chance()` が同じく振り分ける)。
+- 一覧の Lv は 1 固定 (固有能力にレベル制限は無い)。固有能力を使ってもインシデント
+  `USE_RACIAL` は記録しない (`racial_cost` が 0 のため)。
+- 職業の呪文を持たない職業 (戦士等) で `m` を押すと「呪文を唱えられない！」になる。
+  固有能力はレイシャルパワーから使うこと。
+
 ### モンスターの体構造 (`body_structure`) と装備枠
 
 `MonraceDefinition::body_structure` (`BodyStructureType`) が、その種族が
