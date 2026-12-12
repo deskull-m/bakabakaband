@@ -152,7 +152,7 @@ bool autopick_autoregister(CreatureEntity &creature, const ItemEntity *o_ptr)
     /* ファイルが存在しなかった場合はプレイヤー個別の新規ファイルを作成する */
     const auto path_pref_append = !path_pref.empty() ? path_pref : path_build(ANGBAND_DIR_USER, pickpref_filename(creature.base_name, PickType::WITH_PNAME));
     const AppendRollback rollback(path_pref_append);
-    auto ofs = open_ofstream(path_pref_append, std::ios::app);
+    auto ofs = open_ofstream_to_append_lines(path_pref_append);
     if (!ofs) {
         msg_print(_("{} を開くことができませんでした。", "Failed to open {}."), path_pref_append.string());
         msg_erase();
