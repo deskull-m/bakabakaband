@@ -2211,7 +2211,8 @@ public:
      * @details JSON `stat_modifiers` で個別指定された能力値はその値を、指定の無い
      *          能力値は種族レベル比例の既定補正 (`DEFAULT_STAT_MODIFIER_PER_LEVEL`) を
      *          `stat_max` / `stat_cur` / `stat_use` へ加算し `[30, 2000]` にクランプする
-     *          (`stat_max_max` は必要に応じて引き上げる)。
+     *          (`stat_max_max` は必要に応じて引き上げる)。JSON `fixed_stats` の指定がある
+     *          能力値は、ロール結果も補正も使わずその値にする。
      *          モンスター生成 (`place_monster_one`) とモンスターとしてのゲーム開始
      *          (`player_birth_as_monster`) の双方から呼び、両者の能力値を揃える。
      */

@@ -6,6 +6,7 @@
  * テレポートが必ず効かないかの判定 (is_teleport_immune()) を検証する。
  */
 
+#include "system/creature-entity.h"
 #include "system/monrace/monrace-definition.h"
 
 #include <doctest/doctest.h>
@@ -111,4 +112,26 @@ TEST_CASE("MonraceDefinition::is_teleport_immune() uses the given flags instead 
     known_flags.set(MonsterResistanceType::RESIST_TELEPORT);
     CHECK_FALSE(monrace.is_teleport_immune(known_flags));
     CHECK(monrace.is_teleport_immune(monrace.resistance_flags));
+}
+
+TEST_CASE("CreatureEntity::apply_monrace_stat_modifiers は fixed_stats を優先する")
+{
+    MonraceDefinition monrace;
+    monrace.level = 6;
+    monrace.fixed_stats[A_STR] = 120;
+    monrace.stat_modifiers[A_STR] = 50;
+    monrace.stat_modifiers[A_INT] = 50;
+
+    CreatureEntity creature;
+    for (auto stat = 0; stat < A_MAX; stat++) {
+        creature.set_stat_max(stat, 150);
+        creature.set_stat_max_max(stat, 150);
+    }
+    creature.apply_monrace_stat_modifiers(monrace);
+
+    CHECK(creature.get_stat_max(A_STR) == 120);
+    CHECK(creature.get_stat_cur(A_STR) == 120);
+    CHECK(creature.get_stat_use(A_STR) == 120);
+    CHECK(creature.get_stat_max(A_INT) == 200);
+    CHECK(creature.get_stat_max(A_CON) == 210);
 }

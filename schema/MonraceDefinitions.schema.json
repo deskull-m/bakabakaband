@@ -260,6 +260,19 @@
                         "type": "boolean",
                         "description": "付与された player_race のテレパシー(TR_TELEPATHY)を AI 索敵へ反映するか (提案C3第1弾)。既定false=オプトイン。trueかつ種族がテレパシーを持つ個体のみ、忍者の超隠密状態を無視して常にプレイヤーに気付く。"
                     },
+                    "fixed_stats": {
+                        "type": "object",
+                        "description": "能力値の固定指定 (表示単位、0.1刻み)。指定した能力値は生成時のロール・stat_modifiers・種族レベル比例補正を使わず、この値になる。",
+                        "additionalProperties": false,
+                        "properties": {
+                            "STR": { "type": "number", "minimum": 3, "maximum": 200 },
+                            "INT": { "type": "number", "minimum": 3, "maximum": 200 },
+                            "WIS": { "type": "number", "minimum": 3, "maximum": 200 },
+                            "DEX": { "type": "number", "minimum": 3, "maximum": 200 },
+                            "CON": { "type": "number", "minimum": 3, "maximum": 200 },
+                            "CHR": { "type": "number", "minimum": 3, "maximum": 200 }
+                        }
+                    },
                     "grows_melee_proficiency": {
                         "type": "boolean",
                         "description": "レベルアップで得た戦闘習熟を近接命中へ反映するか (提案C2第2弾)。既定false=オプトイン。trueの個体は、生成時レベルを超えて成長した分だけ近接攻撃の命中判定が向上する。"

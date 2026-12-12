@@ -366,6 +366,9 @@ public:
     //! 値がある場合は get_stats() で振った結果に加算する。
     std::array<tl::optional<int>, A_MAX> stat_modifiers{};
 
+    //! 6 能力値の生成時固定値 (内部 10 単位)。指定があればロール結果・stat_modifiers・レベル比例補正を使わずこの値にする。
+    std::array<tl::optional<int>, A_MAX> fixed_stats{};
+
     //! 材質 (副種族)。生成時にモンスター (CreatureEntity) へ複製される。
     //! 各材質は能力値修正と AC 修正を持ち、複数同時指定できる。
     std::vector<CreatureMaterialType> materials{};
