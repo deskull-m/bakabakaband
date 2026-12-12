@@ -6,43 +6,90 @@
 #include "player/player-personality-types.h"
 #include "player/player-sex.h"
 #include "system/creature-entity.h"
+#include "term/z-rand.h"
+
+namespace {
+/*!
+ * @brief 性別ごとの身長・体重の基準値
+ */
+struct BodySpec {
+    int base_height; //!< 身長の平均値
+    int mod_height; //!< 身長の振れ幅
+    int base_weight; //!< 体重の平均値
+    int mod_weight; //!< 体重の振れ幅
+};
+
+BodySpec male_body_spec(const player_race_info &race)
+{
+    return { race.m_b_ht, race.m_m_ht, race.m_b_wt, race.m_m_wt };
+}
+
+BodySpec female_body_spec(const player_race_info &race)
+{
+    return { race.f_b_ht, race.f_m_ht, race.f_b_wt, race.f_m_wt };
+}
+
+/*!
+ * @brief 性別から身長・体重の基準値を選ぶ
+ * @details 両性は男女どちらかの体格を無作為に、無性 (および未設定) は男女の中間の体格を用いる。
+ */
+BodySpec decide_body_spec(const player_race_info &race, player_sex sex)
+{
+    switch (sex) {
+    case SEX_MALE:
+        return male_body_spec(race);
+    case SEX_FEMALE:
+        return female_body_spec(race);
+    case SEX_BISEXUAL:
+        return one_in_(2) ? male_body_spec(race) : female_body_spec(race);
+    default: {
+        const auto male = male_body_spec(race);
+        const auto female = female_body_spec(race);
+        return {
+            (male.base_height + female.base_height) / 2,
+            (male.mod_height + female.mod_height) / 2,
+            (male.base_weight + female.base_weight) / 2,
+            (male.mod_weight + female.mod_weight) / 2,
+        };
+    }
+    }
+}
+}
 
 /*!
  * @brief クリーチャーの身長体重を決める / Get creature's height and weight
  * @param creature クリーチャーへの参照
  * @details 種族情報に基づいて身長・体重を設定する。PlayerTypeもCreatureEntityを継承しているため、プレイヤーにも使用可能。
+ * 種族が定まっていないクリーチャーには何もしない。
  */
 void get_height_weight(CreatureEntity &creature)
 {
-    // 種族情報が設定されていない場合は何もしない
     if (creature.race == nullptr) {
         return;
     }
 
-    int deviation;
-    switch (creature.psex) {
-    case SEX_MALE:
-        creature.set_ht(randnor(creature.get_race_info()->m_b_ht, creature.get_race_info()->m_m_ht));
-        deviation = (int)(creature.get_ht()) * 100 / (int)(creature.get_race_info()->m_b_ht);
-        creature.set_wt(randnor((int)(creature.get_race_info()->m_b_wt) * deviation / 100, (int)(creature.get_race_info()->m_m_wt) * deviation / 300));
-        return;
-    case SEX_FEMALE:
-        creature.set_ht(randnor(creature.get_race_info()->f_b_ht, creature.get_race_info()->f_m_ht));
-        deviation = (int)(creature.get_ht()) * 100 / (int)(creature.get_race_info()->f_b_ht);
-        creature.set_wt(randnor((int)(creature.get_race_info()->f_b_wt) * deviation / 100, (int)(creature.get_race_info()->f_m_wt) * deviation / 300));
-        return;
-    default:
+    const auto spec = decide_body_spec(*creature.race, creature.psex);
+    if (spec.base_height <= 0) {
         return;
     }
+
+    creature.set_ht(randnor(spec.base_height, spec.mod_height));
+    const auto deviation = creature.get_ht() * 100 / spec.base_height;
+    creature.set_wt(randnor(spec.base_weight * deviation / 100, spec.mod_weight * deviation / 300));
 }
 
 /*!
- * @brief プレイヤーの年齢を決める。 / Computes character's age, height, and weight by henkma
- * @details 内部でget_height_weight()も呼び出している。
+ * @brief クリーチャーの年齢・身長・体重を決める。 / Computes character's age, height, and weight by henkma
+ * @details 内部でget_height_weight()も呼び出している。種族が定まっていないクリーチャーには何もしない。
  */
 void get_ahw(CreatureEntity &creature)
 {
-    creature.set_age(creature.get_race_info()->b_age + randint1(creature.get_race_info()->m_age));
+    if (creature.race == nullptr) {
+        return;
+    }
+
+    const auto &race = *creature.race;
+    creature.set_age(race.b_age + (race.m_age > 0 ? randint1(race.m_age) : 0));
     get_height_weight(creature);
 }
 

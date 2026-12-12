@@ -768,6 +768,27 @@ void teleport_creature_to(CreatureEntity &target, const Pos2D &pos, teleport_fla
 `get_psex()` / `get_ppersonality()` は `CreatureEntity` の virtual アクセサ
 (将来モンスター固有のオーバーライド余地)。
 
+### モンスターの年齢・身長・体重 (`get_ahw`)
+
+**種族が定まっているモンスターは、プレイヤーと同じ式で年齢・身長・体重を無作為に決める**
+(`get_ahw()`、`src/birth/birth-body-spec.cpp`)。呼出は敵としての生成
+(`place_monster_one()`) とモンスターとしてのゲーム開始 (`player_birth_as_monster()`) の 2 箇所。
+
+- 「種族が定まっている」= `CreatureEntity::race` が非 null。`kind_flags` から対応する
+  プレイヤー種族が引けた個体 (`initialize_equivalent_player_races()`。オーク → オーク、
+  ハウンド → 犬 等) と、JSON `player_race` (C1) で固定指定された個体が該当する。
+  種族が引けない個体 (ドラゴン・ダークエルフ等) は従来どおり 0 のままで、`c` の画面では `----`。
+- **`assign_fixed_player_race_and_class()` は `race` ポインタも指定種族へ揃える**。
+  以前は `prace` だけを書き換えて `race` は `kind_flags` 由来の種族のまま食い違っていた
+  (`CreatureRace` は `prace` を読むので能力・耐性の判定は元から指定種族どおり)。
+- 体格の基準は性別で選ぶ: 男性・女性はそれぞれの値、**両性は男女どちらかを無作為に、
+  無性・未設定は男女の中間値**。以前は男女以外を扱わず、無性の個体
+  (およびプレイヤーの両性・無性) は身長・体重が 0 のままだった。
+- 年齢はモンスターの能力に一切影響しない (表示とダンプのみ)。`c` の画面は年齢が 0 より
+  大きければ表示する (以前はモンスターの年齢を常に `----` にしていた)。
+- 実測: 洞窟オーク 15才 / 170cm / 69kg、エナジー・ハウンド (犬・無性) 4才 / 55cm / 9kg、
+  ブランドの息子『リナルド』(`player_race: AMBERITE`) 62才 / 185cm / 77kg。
+
 ### モンスターの性格指定 (`personality`)
 
 `MonraceDefinition` に `player_personality_type personality`
