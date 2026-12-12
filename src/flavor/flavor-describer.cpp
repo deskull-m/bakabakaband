@@ -13,6 +13,7 @@
 #include "game-option/text-display-options.h"
 #include "grid/trap.h"
 #include "inventory/inventory-slot-types.h"
+#include "locale/multibyte-char.h"
 #include "mind/mind-sniper.h"
 #include "mind/mind-weaponsmith.h"
 #include "object-enchant/object-ego.h"
@@ -586,7 +587,7 @@ std::string describe_flavor(CreatureEntity &creature, const ItemEntity &item, BI
     ss << describe_named_item(creature, item, opt);
 
     if (any_bits(mode, OD_NAME_ONLY) || !item.is_valid()) {
-        return str_substr(ss.str(), 0, max_length);
+        return str_prefix_by_width(ss.str(), max_length);
     }
 
     ss << describe_chest(item, opt)
@@ -605,14 +606,14 @@ std::string describe_flavor(CreatureEntity &creature, const ItemEntity &item, BI
 
     ss << describe_ac(item, opt);
     if (any_bits(mode, OD_NAME_AND_ENCHANT)) {
-        return str_substr(ss.str(), 0, max_length);
+        return str_prefix_by_width(ss.str(), max_length);
     }
 
     ss << describe_remaining(item, opt);
     if (any_bits(mode, OD_OMIT_INSCRIPTION)) {
-        return str_substr(ss.str(), 0, max_length);
+        return str_prefix_by_width(ss.str(), max_length);
     }
 
     ss << describe_inscription(item, opt);
-    return str_substr(ss.str(), 0, max_length);
+    return str_prefix_by_width(ss.str(), max_length);
 }

@@ -2,6 +2,7 @@
 #include "floor/dungeon-feeling.h"
 #include "game-option/special-options.h"
 #include "game-option/text-display-options.h"
+#include "locale/multibyte-char.h"
 #include "monster/monster-timed-effects.h"
 #include "player-base/player-race.h"
 #include "player-info/class-info.h"
@@ -249,7 +250,7 @@ void print_frame_basic(CreatureEntity &creature)
     } else {
         title = _("なし", "None");
     }
-    print_field(title, ROW_RACE, COL_RACE);
+    print_field(str_prefix_by_width(title, 12), ROW_RACE, COL_RACE);
     print_title(creature);
     print_level(creature);
     print_exp(creature);

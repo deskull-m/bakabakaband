@@ -1,5 +1,6 @@
 #include "wizard/monster-info-spoiler.h"
 #include "io/files-util.h"
+#include "locale/multibyte-char.h"
 #include "system/monrace/monrace-definition.h"
 #include "system/monrace/monrace-list.h"
 #include "term/term-color-types.h"
@@ -123,7 +124,7 @@ SpoilerOutputResultType spoil_mon_desc(std::string_view filename, std::function<
         }
 
         const auto symbol = fmt::format("{} '{:c}'", attr_to_text(monrace), monrace.symbol_definition.character);
-        const auto line = fmt::format(fmt_line, str_substr(nam, 0, 45), lev, rar, spd, hp, ac, str_substr(symbol, 0, 19));
+        const auto line = fmt::format(fmt_line, str_prefix_by_width(nam, 45), lev, rar, spd, hp, ac, str_prefix_by_width(symbol, 19));
         ofs << line;
 
         for (auto i = 1U; i < name.size(); ++i) {
