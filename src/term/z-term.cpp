@@ -1969,31 +1969,12 @@ std::pair<int, int> term_locate()
     return { x, y };
 }
 
-/*
- * At a given location, determine the "current" attr and char
- * Note that this refers to what will be on the window after the
- * next call to "term_fresh()".  It may or may not already be there.
- */
-DisplaySymbol term_what(int x, int y, const DisplaySymbol &ds)
-{
-    const auto width = game_term->wid;
-    const auto height = game_term->hgt;
-    x += game_term->offset_x;
-    y += game_term->offset_y;
-
-    if ((x < 0) || (x >= width) || (y < 0) || (y >= height)) {
-        return ds;
-    }
-
-    return { game_term->scr->a[y][x], game_term->scr->c[y][x] };
-}
-
 /*!
  * @brief 現在の端末の1マスの色と文字を返す
  * @param x 桁 (端末のオフセットを加える前)
  * @param y 行 (端末のオフセットを加える前)
  * @return マスの色と文字 (term_win::get_cell() を参照)。画面の外なら tl::nullopt
- * @details term_what() と同じく、次の term_fresh() の後に画面に出る内容を返す。
+ * @details 次の term_fresh() の後に画面に出る内容を返す。
  */
 tl::optional<TermCellSymbol> term_what_cell(int x, int y)
 {
