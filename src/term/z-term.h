@@ -246,7 +246,6 @@ void term_redraw_section(int x1, int y1, int x2, int y2);
 int term_get_cursor();
 std::pair<int, int> term_get_size();
 std::pair<int, int> term_locate();
-DisplaySymbol term_what(int x, int y, const DisplaySymbol &ds);
 tl::optional<TermCellSymbol> term_what_cell(int x, int y);
 
 void term_flush();
