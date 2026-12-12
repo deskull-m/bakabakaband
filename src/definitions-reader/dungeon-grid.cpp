@@ -266,9 +266,9 @@ ParseErrorType parse_line_building(std::string_view buf)
         const auto tokens = tokenize(args, 3);
         if (tokens.size() == 3) {
             auto &building = buildings[index];
-            angband_strcpy(building.name, tokens[0], sizeof(building.name));
-            angband_strcpy(building.owner_name, tokens[1], sizeof(building.owner_name));
-            angband_strcpy(building.owner_race, tokens[2], sizeof(building.owner_race));
+            building.name = tokens[0];
+            building.owner_name = tokens[1];
+            building.owner_race = tokens[2];
             break;
         }
 
@@ -279,7 +279,7 @@ ParseErrorType parse_line_building(std::string_view buf)
         if (tokens.size() >= 7) {
             const auto action_index = std::stoi(tokens[0]);
             auto &building = buildings[index];
-            angband_strcpy(building.act_names[action_index], tokens[1], sizeof(building.act_names[action_index]));
+            building.act_names[action_index] = tokens[1];
             building.member_costs[action_index] = std::stoi(tokens[2]);
             building.other_costs[action_index] = std::stoi(tokens[3]);
             building.letters[action_index] = tokens[4][0];
