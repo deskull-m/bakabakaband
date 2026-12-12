@@ -14,6 +14,7 @@ enum rc_index : int {
     RC_IDX_RACE_1 = -2, //!< 種族1
     RC_IDX_CLASS_0 = -3, //!< 職業0
     RC_IDX_CLASS_1 = -4, //!< 職業1
+    RC_IDX_MONSTER_ABILITY_BASE = -1000, //!< モンスター化プレイヤーの固有能力 (この値から能力番号を引いた値)
 };
 
 /*!

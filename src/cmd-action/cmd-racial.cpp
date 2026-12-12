@@ -16,6 +16,8 @@
 #include "io/input-context.h"
 #include "io/input-key-requester.h"
 #include "main/sound-of-music.h"
+#include "mind/monster-ability-caster.h"
+#include "mspell/monster-power-table.h"
 #include "mutation/mutation-flag-types.h"
 #include "player-base/player-class.h"
 #include "player-info/race-info.h"
@@ -415,6 +417,12 @@ static void racial_power_cast_power(CreatureEntity &creature, rc_type *rc_ptr)
 {
     auto *rpi_ptr = &rc_ptr->power_desc[rc_ptr->command_code];
 
+    // モンスター化プレイヤーの固有能力は青魔法と同じ MP・失敗判定で行使する
+    if (const auto ability = parse_monster_ability_racial_number(rpi_ptr->number)) {
+        rc_ptr->cast = use_monster_ability(creature, *ability);
+        return;
+    }
+
     switch (check_racial_level(creature, rpi_ptr)) {
     case RACIAL_SUCCESS:
         if (rpi_ptr->number < 0) {
@@ -462,6 +470,24 @@ static bool racial_power_reduce_mana(CreatureEntity &creature, rc_type *rc_ptr)
 }
 
 /*!
+ * @brief モンスター化プレイヤーの固有能力をレイシャルパワーの一覧へ加える
+ * @param creature クリーチャーへの参照
+ * @param rc_ptr レイシャルパワー情報への参照ポインタ
+ * @details 消費 MP と失敗判定は青魔法と同じ式を使い、レイシャルパワー側のコストは課さない (racial_cost は 0 のまま)。
+ */
+static void set_monster_ability_racial_command(CreatureEntity &creature, rc_type *rc_ptr)
+{
+    for (const auto ability : collect_monster_abilities(creature)) {
+        rpi_type rpi(monster_powers.at(ability).name);
+        rpi.text = _("モンスターとしての固有能力を行使する。", "Uses an innate ability of your monster form.");
+        rpi.min_level = 1;
+        rpi.cost = calc_monster_ability_mana(creature, ability);
+        rpi.stat = monster_powers.at(ability).use_stat;
+        rc_ptr->add_power(rpi, make_monster_ability_racial_number(ability));
+    }
+}
+
+/*!
  * @brief レイシャル・パワーコマンドのメインルーチン / Allow user to choose a power (racial / mutation) to activate
  * @param creature クリーチャーへの参照
  */
@@ -491,6 +517,7 @@ void do_cmd_racial_power(CreatureEntity &creature)
     }
 
     select_mutation_racial(creature, rc_ptr);
+    set_monster_ability_racial_command(creature, rc_ptr);
 
     if (rc_ptr->power_count() == 0) {
         msg_print(_("特殊能力はありません。", "You have no special powers."));
