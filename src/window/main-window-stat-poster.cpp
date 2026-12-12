@@ -707,7 +707,7 @@ void print_status(CreatureEntity &creature)
     TERM_LEN col = 0, num = 0;
     for (int i = 0; stat_bars[i].sstr; i++) {
         if (IS_BAR_FLAG(i)) {
-            col += strlen(stat_bars[i].lstr) + 1;
+            col += str_display_width(stat_bars[i].lstr) + 1;
             num++;
         }
     }
@@ -719,7 +719,7 @@ void print_status(CreatureEntity &creature)
 
         for (int i = 0; stat_bars[i].sstr; i++) {
             if (IS_BAR_FLAG(i)) {
-                col += strlen(stat_bars[i].sstr);
+                col += str_display_width(stat_bars[i].sstr);
             }
         }
 
@@ -743,7 +743,7 @@ void print_status(CreatureEntity &creature)
         }
 
         c_put_str(stat_bars[i].attr, str, row_statbar, col);
-        col += strlen(str);
+        col += str_display_width(str);
         if (space > 0) {
             col++;
         }

@@ -2,6 +2,7 @@
 #include "birth/birth-util.h"
 #include "io/input-context.h"
 #include "io/input-key-acceptor.h"
+#include "locale/multibyte-char.h"
 #include "player-info/race-info.h"
 #include "player/race-info-table.h"
 #include "system/creature-entity.h"
@@ -70,7 +71,7 @@ static std::string display_race_stat(CreatureEntity &creature, int cs, int *os, 
         creature.race = &race_info[playables[cs]];
         c_put_str(TERM_L_BLUE, creature.get_race_info()->title, 3, 40);
         put_str(_("腕力 知能 賢さ 器用 耐久 魅力 経験 ", "Str  Int  Wis  Dex  Con  Chr   EXP "), 4, 40);
-        put_str(_("の種族修正", ": Race modification"), 3, 40 + creature.get_race_info()->title->length());
+        put_str(_("の種族修正", ": Race modification"), 3, 40 + str_display_width(creature.get_race_info()->title));
 
         const auto stats = fmt::format("{:+3}  {:+3}  {:+3}  {:+3}  {:+3}  {:+3} {:+4}% ", creature.get_race_info()->r_adj[0], creature.get_race_info()->r_adj[1], creature.get_race_info()->r_adj[2], creature.get_race_info()->r_adj[3], creature.get_race_info()->r_adj[4], creature.get_race_info()->r_adj[5], (creature.get_race_info()->r_exp - 100));
         c_put_str(TERM_L_BLUE, stats, 5, 40);

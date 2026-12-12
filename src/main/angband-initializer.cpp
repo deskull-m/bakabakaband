@@ -21,6 +21,7 @@
 #include "io/input-key-acceptor.h"
 #include "io/read-pref-file.h"
 #include "io/uid-checker.h"
+#include "locale/multibyte-char.h"
 #include "main/game-data-initializer.h"
 #include "main/info-initializer.h"
 #include "market/building-initializer.h"
@@ -125,7 +126,8 @@ static void put_title()
     const auto title_path = path_build(ANGBAND_DIR, "graphics/title.png");
     (void)register_png_image(title_path.string(), PngVAlign::TOP, PngHAlign::CENTER, 0, -20);
     const auto title = AngbandSystem::get_instance().build_version_expression(VersionExpression::FULL);
-    const auto col = (title.length() <= MAIN_TERM_MIN_COLS) ? (MAIN_TERM_MIN_COLS - title.length()) / 2 : 0;
+    const auto title_width = static_cast<int>(str_display_width(title));
+    const auto col = (title_width <= MAIN_TERM_MIN_COLS) ? (MAIN_TERM_MIN_COLS - title_width) / 2 : 0;
     constexpr auto row_version_info = 3; //!< タイトル表記(行)
     prt(title, row_version_info, col);
 }

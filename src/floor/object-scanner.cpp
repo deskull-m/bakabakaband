@@ -4,6 +4,7 @@
 #include "inventory/inventory-util.h"
 #include "io/input-key-requester.h"
 #include "locale/japanese.h"
+#include "locale/multibyte-char.h"
 #include "object/item-tester-hooker.h"
 #include "system/creature-entity.h"
 #include "system/floor/floor-info.h"
@@ -107,7 +108,7 @@ COMMAND_CODE show_floor_items(CreatureEntity &creature, int target_item, POSITIO
         const auto tval = item.bi_key.tval();
         out_color[k] = tval_to_attr[enum2i(tval) & 0x7F];
         descriptions[k] = item_name;
-        l = descriptions[k].length() + 5;
+        l = str_display_width(descriptions[k]) + 5;
         if (show_weights) {
             l += 9;
         }

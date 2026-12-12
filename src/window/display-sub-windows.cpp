@@ -364,7 +364,6 @@ static void display_equipment(CreatureEntity &creature, const ItemTester &item_t
             attr = tval_to_attr[enum2i(item.bi_key.tval()) % 128];
         }
 
-        int n = item_name.length();
         if (item.timeout) {
             attr = TERM_L_DARK;
         }
@@ -379,7 +378,7 @@ static void display_equipment(CreatureEntity &creature, const ItemTester &item_t
             cur_col += 2;
         }
 
-        term_putstr(cur_col, cur_row, n, attr, item_name);
+        term_putstr(cur_col, cur_row, -1, attr, item_name);
         if (show_weights) {
             prt(format_item_weight(item.weight * item.number), cur_row, wid - (show_labels ? 28 : 9));
         }

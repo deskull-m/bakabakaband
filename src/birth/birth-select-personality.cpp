@@ -2,6 +2,7 @@
 #include "birth/birth-util.h"
 #include "io/input-context.h"
 #include "io/input-key-acceptor.h"
+#include "locale/multibyte-char.h"
 #include "player/player-personality.h"
 #include "system/creature-entity.h"
 #include "term/screen-processor.h"
@@ -66,7 +67,7 @@ static std::string display_personality_stat(int cs, int *os, const std::string &
     } else {
         const auto *personality_ptr = &personality_info[cs];
         c_put_str(TERM_L_BLUE, personality_ptr->title, 3, 40);
-        put_str(_("の性格修正", ": Personality modification"), 3, 40 + personality_ptr->title->length());
+        put_str(_("の性格修正", ": Personality modification"), 3, 40 + str_display_width(personality_ptr->title));
         put_str(_("腕力 知能 賢さ 器用 耐久 魅力      ", "Str  Int  Wis  Dex  Con  Chr       "), 4, 40);
         const auto stats = fmt::format("{:+3}  {:+3}  {:+3}  {:+3}  {:+3}  {:+3}       ", personality_ptr->a_adj[0], personality_ptr->a_adj[1], personality_ptr->a_adj[2], personality_ptr->a_adj[3], personality_ptr->a_adj[4], personality_ptr->a_adj[5]);
         c_put_str(TERM_L_BLUE, stats, 5, 40);
