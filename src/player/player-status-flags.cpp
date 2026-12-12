@@ -38,6 +38,7 @@
 #include "spell-realm/spells-song.h"
 #include "sv-definition/sv-weapon-types.h"
 #include "system/creature-entity.h"
+#include "system/enums/monrace/monrace-id.h"
 #include "system/floor/floor-info.h"
 #include "system/grid-type-definition.h"
 #include "system/item-entity.h"
@@ -846,9 +847,25 @@ BIT_FLAGS has_reflect(CreatureEntity &creature)
     return result;
 }
 
+/*!
+ * @brief 暗視 (視界内の暗いグリッドも見通せる) を持つかを判定する
+ * @details 忍者の職業特性に加え、モンスター種族 (モンスターとしてプレイしている場合を含む) は
+ *          原則として暗がりで目が利くものとして種族由来の暗視を持つ。
+ *          モンスターは光源を持たずに暗いダンジョンで暮らしているため、
+ *          モンスターとしてプレイした際に暗がりで何も見えないのは不自然であるため。
+ */
 BIT_FLAGS has_see_nocto(CreatureEntity &creature)
 {
-    return CreatureClass(creature).equals(PlayerClassType::NINJA) ? FLAG_CAUSE_CLASS : FLAG_CAUSE_NONE;
+    BIT_FLAGS result = FLAG_CAUSE_NONE;
+    if (CreatureClass(creature).equals(PlayerClassType::NINJA)) {
+        result |= FLAG_CAUSE_CLASS;
+    }
+
+    if (creature.get_r_idx() != MonraceId::PLAYER) {
+        result |= FLAG_CAUSE_RACE;
+    }
+
+    return result;
 }
 
 BIT_FLAGS has_warning(CreatureEntity &creature)
