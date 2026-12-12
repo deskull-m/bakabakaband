@@ -547,6 +547,21 @@ JSON `lib/edit/MonraceDefinitions.jsonc` で個別モンスターの 6 能力値
 (`fewer monsters... but tougher` ではなく flavor 重視のバランス)。これらは Lv0 が
 中心のため既定補正もほぼ 0 で、従来どおりの弱さを保つ。
 
+### モンスター能力値の固定指定 (`fixed_stats`)
+
+`stat_modifiers` がロール結果への加算なのに対し、`fixed_stats` は**生成時の能力値そのもの**を
+表示単位 (3.0〜200.0、0.1 刻み) で指定する。
+
+```jsonc
+"fixed_stats": { "STR": 12.0, "INT": 12.0, "WIS": 12.0, "DEX": 12.0, "CON": 12.0, "CHR": 12.0 }
+```
+
+- 指定した能力値では、ロール結果・`stat_modifiers`・種族レベル比例の既定補正をいずれも使わない。
+  キーごとに独立で、省略した能力値は従来どおり。未知のキーは読込時エラー。
+- 適用は `CreatureEntity::apply_monrace_stat_modifiers()` なので、敵としての生成と
+  モンスターとしてのゲーム開始の双方に効く。後段の材質・突然変異の補正は固定値に加算される。
+- **適用済み**: 「見習〜」の 16 体 (全能力 12.0)。
+
 ### UNIQUE モンスターの個体名
 
 UNIQUE フラグ付きモンスターは生成時に `creature.name = monrace.name.string()` で

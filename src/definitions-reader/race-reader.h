@@ -25,6 +25,7 @@ private:
     ParseErrorType set_mon_symbol(const nlohmann::json &symbol_data, MonraceDefinition &monrace);
     ParseErrorType set_mon_speed(const nlohmann::json &speed_data, MonraceDefinition &monrace);
     ParseErrorType set_mon_stat_modifiers(const nlohmann::json &stat_data, MonraceDefinition &monrace);
+    ParseErrorType set_mon_fixed_stats(const nlohmann::json &stat_data, MonraceDefinition &monrace);
     ParseErrorType set_mon_evolve(nlohmann::json &evolve_data, MonraceDefinition &monrace);
     ParseErrorType set_mon_transform(nlohmann::json &transform_data, MonraceDefinition &monrace);
     ParseErrorType set_mon_sex(const nlohmann::json &sex_data, MonraceDefinition &monrace);

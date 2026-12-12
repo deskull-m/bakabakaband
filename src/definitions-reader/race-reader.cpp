@@ -21,9 +21,21 @@
 #include "util/string-processor.h"
 #include "view/display-messages.h"
 #include <algorithm>
+#include <cmath>
 #include <nlohmann/json.hpp>
 #include <set>
 #include <string>
+
+namespace {
+constexpr std::array<std::pair<std::string_view, int>, A_MAX> STAT_KEYS = { {
+    { "STR", A_STR },
+    { "INT", A_INT },
+    { "WIS", A_WIS },
+    { "DEX", A_DEX },
+    { "CON", A_CON },
+    { "CHR", A_CHR },
+} };
+}
 
 /*!
  * @brief テキストトークンを走査してフラグを一つ得る(モンスター用1) /
@@ -158,16 +170,7 @@ ParseErrorType RaceReader::set_mon_stat_modifiers(const nlohmann::json &stat_dat
         return ParseErrorType::TOO_FEW_ARGUMENTS;
     }
 
-    constexpr std::array<std::pair<std::string_view, int>, A_MAX> stat_keys = { {
-        { "STR", A_STR },
-        { "INT", A_INT },
-        { "WIS", A_WIS },
-        { "DEX", A_DEX },
-        { "CON", A_CON },
-        { "CHR", A_CHR },
-    } };
-
-    for (const auto &[key, idx] : stat_keys) {
+    for (const auto &[key, idx] : STAT_KEYS) {
         const auto key_str = std::string(key);
         if (!stat_data.contains(key_str)) {
             continue;
@@ -178,6 +181,45 @@ ParseErrorType RaceReader::set_mon_stat_modifiers(const nlohmann::json &stat_dat
         }
         // 表示単位 (1.0) → 内部 10 単位
         monrace.stat_modifiers[idx] = modifier * 10;
+    }
+
+    return ParseErrorType::NONE;
+}
+
+/*!
+ * @brief JSON Objectからモンスターの能力値固定指定をセットする
+ * @param stat_data 能力値情報の格納されたJSON Object
+ * @param monrace 保管先のモンスター種族構造体
+ * @return エラーコード
+ * @details
+ * "fixed_stats": { "STR": 12.0, "CON": 14.5 }
+ *
+ * 各値は表示単位 (3.0〜200.0、0.1 刻み) の能力値そのもの。
+ */
+ParseErrorType RaceReader::set_mon_fixed_stats(const nlohmann::json &stat_data, MonraceDefinition &monrace)
+{
+    if (stat_data.is_null()) {
+        return ParseErrorType::NONE;
+    }
+    if (!stat_data.is_object()) {
+        return ParseErrorType::INVALID_TYPE;
+    }
+
+    for (const auto &[key, value] : stat_data.items()) {
+        const auto it = std::find_if(STAT_KEYS.begin(), STAT_KEYS.end(), [&key](const auto &stat_key) { return stat_key.first == key; });
+        if (it == STAT_KEYS.end()) {
+            return ParseErrorType::INVALID_FLAG;
+        }
+        if (!value.is_number()) {
+            return ParseErrorType::INVALID_TYPE;
+        }
+
+        // 表示単位 (1.0) → 内部 10 単位。丸める前に範囲を確かめる
+        const auto internal_value = value.get<double>() * 10;
+        if ((internal_value < STAT_MIN_VALUE) || (internal_value > STAT_MAX_VALUE)) {
+            return ParseErrorType::INVALID_VALUE;
+        }
+        monrace.fixed_stats[it->second] = static_cast<int>(std::lround(internal_value));
     }
 
     return ParseErrorType::NONE;
@@ -2037,6 +2079,11 @@ ParseErrorType RaceReader::read()
     err = set_mon_stat_modifiers(mon_data["stat_modifiers"], monrace);
     if (err != ParseErrorType::NONE) {
         msg_print(_("モンスター能力値補正読込失敗。ID: '{}'。", "Failed to load monster stat modifiers. ID: '{}'."), monrace_id_int);
+        return err;
+    }
+    err = set_mon_fixed_stats(mon_data["fixed_stats"], monrace);
+    if (err != ParseErrorType::NONE) {
+        msg_print(_("モンスター能力値固定指定読込失敗。ID: '{}'。", "Failed to load monster fixed stats. ID: '{}'."), monrace_id_int);
         return err;
     }
     err = set_mon_materials(mon_data["materials"], monrace);
