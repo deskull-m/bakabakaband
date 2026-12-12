@@ -2,9 +2,11 @@
 
 #include "system/angband.h"
 #include <filesystem>
+#include <istream>
 #include <string>
 #include <string_view>
 #include <tl/optional.hpp>
+#include <vector>
 #include <xoshiro.h>
 
 extern std::filesystem::path savefile; //!< セーブファイルのフルパス
@@ -37,3 +39,5 @@ tl::optional<std::string> get_random_line_ja_only(concptr file_name, int entry, 
 #endif
 errr counts_write(CreatureEntity &creature, int where, uint32_t count);
 uint32_t counts_read(CreatureEntity &creature, int where);
+tl::optional<std::vector<std::string>> read_lines_to_write_back_or_report(std::istream &is, const std::filesystem::path &path);
+bool write_back_lines_or_report(const std::filesystem::path &path, const std::vector<std::string> &lines);
