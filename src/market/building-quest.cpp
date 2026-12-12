@@ -83,6 +83,11 @@ void castle_quest(CreatureEntity &creature)
         quest.status = QuestStatusType::REWARDED;
         print_questinfo(creature, quest_id, false);
         reinit_wilderness = true;
+
+        // 施設のループはコマンドごとに画面を消して描き直すので、報酬のメッセージを読むまで待つ
+        prt(_("何かキーを押して下さい。", "Hit any key."), 0, 0);
+        (void)inkey();
+        prt("", 0, 0);
         return;
     }
 
