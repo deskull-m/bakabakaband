@@ -172,6 +172,7 @@ bool set_tim_sh_force(CreatureEntity &creature, TIME_EFFECT v, bool do_dec)
     } else {
         if (creature.get_timed_effect(CreatureTimedEffect::TIM_SH_TOUKI)) {
             msg_print(_("闘気が消えた。", "The aura of the Force disappeared."));
+            sound(SoundKind::BUFF_EXPIRE);
             notice = true;
         }
     }
