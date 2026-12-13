@@ -4151,7 +4151,7 @@ if (md.leaves_corpse) {
 
 | 要素 | 内容 |
 |---|---|
-| ベースアイテム | id 832 「の鱗」/ `Scale~` (`ItemKindType::MONSTER_REMAINS` = tval 10, **sval 7 = `SV_SCALE`**)。重量 10 (0.5kg)・価値 0・**`allocations` なし** |
+| ベースアイテム | id 832 「の鱗」/ `Scale~` (`ItemKindType::MONSTER_REMAINS` = tval 10, **sval 8 = `SV_SCALE`**。当初 7 にしていたが糞便 (id 763) と重複し、糞便の生成時に `generate_corpse()` が鱗を持つ種族を探し続けてフリーズしていた (#9670)。**`MONSTER_REMAINS` の sval を足す時は既存の 0〜7 と重ならないこと**)。重量 10 (0.5kg)・価値 0・**`allocations` なし** |
 | 個体識別 | `ItemEntity::pval` = monrace ID。死体/骨/ソウル/血/脳/生き肝/がらくたと同じ機構 |
 | 種族への割当 | モンスタードロップフラグ **`DROP_SCALE`** (`MonsterDropType`、`flags` 配列に書く) |
 
@@ -4191,6 +4191,7 @@ if (md.leaves_corpse) {
   `DROP_SKELETON` を持たない個体に `DROP_SCALE` を書いても無効
   (闘技場・クローン体・その日のペットも同様)。
 - 死体が作れなかったとき (`MAX_FLOOR_CORPSES` 到達等) は他の遺物と同じく床へ逃がす。
+- `generate_corpse()` の種族抽選は**最大 10000 回で打ち切り**、条件を満たす種族が居なければ最後に引いた種族を使う (同種のデータ不整合でフリーズさせないため)。
 - `OtherItemsEnchanter::generate_corpse()` の sval→フラグ対応表にも
   `SV_SCALE` → `DROP_SCALE` を登録済。通常生成はしないが、ウィザードの
   アイテム生成等でこの経路を通ったときに鱗を持たない種族が選ばれないようにするため。
