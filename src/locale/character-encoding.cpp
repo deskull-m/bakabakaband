@@ -520,8 +520,9 @@ tl::optional<std::string> sys_to_utf8(std::string_view str)
  */
 tl::optional<std::string> utf8_to_sys(std::string_view str)
 {
-    // UTF-8 -> SJIS or EUC でバイト長が増えることはないので、終端文字分を含めて元の文字列と同じ長さを確保しておけばよい
-    std::vector<char> sys_str_buf(str.length() + 1);
+    // UTF-8 -> EUC-JP では一部の文字が長くなる (例: U+00A1 は c2 a1 の 2 バイトが JIS X 0212 の 8f a2 c2 の 3 バイトになる)。
+    // 1 文字あたり高々 3 バイトなので、終端文字分も含めて元の 2 倍 + 1 を確保しておけば足りる。
+    std::vector<char> sys_str_buf(str.length() * 2 + 1);
 
     if (!utf8_to_sys(str, sys_str_buf.data(), sys_str_buf.size())) {
         return tl::nullopt;

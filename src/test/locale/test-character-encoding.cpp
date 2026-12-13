@@ -172,4 +172,15 @@ TEST_CASE("utf8_to_local converts both wave dash and fullwidth tilde to the same
 }
 #endif
 
+#if defined(EUC)
+TEST_CASE("utf8_to_sys keeps the whole batch when the EUC-JP conversion expands the byte length")
+{
+    // U+00A1 は UTF-8 の c2 a1 (2 バイト) が EUC-JP (JIS X 0212) の 8f a2 c2 (3 バイト) に伸びる。
+    // 出力バッファを入力長ちょうどで確保すると iconv が E2BIG になり、後続の ASCII ごと丸ごと失われる。
+    const auto result = utf8_to_sys(cat("\xc2\xa1", "A"));
+    REQUIRE(result.has_value());
+    CHECK(*result == cat("\x8f\xa2\xc2", "A"));
+}
+#endif
+
 #endif
