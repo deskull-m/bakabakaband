@@ -89,12 +89,11 @@ void user_name(char *buf, int id)
         constexpr auto name_bufsize = 17;
         angband_strcpy(buf, pw->pw_name, name_bufsize);
 
-#ifdef JP
-        if (!iskanji(buf[0]))
-#endif
+        if (!is_mb_char_lead(buf[0])) {
             if (islower(buf[0])) {
                 buf[0] = toupper(buf[0]);
             }
+        }
 
         return;
     }

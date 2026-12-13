@@ -36,16 +36,13 @@ void process_player_name(CreatureEntity &creature, bool is_new_savefile)
 
     const auto name_c_str = creature.name.c_str();
     for (size_t i = 0; i < creature.name.length(); i++) {
-#ifdef JP
-        if (iskanji(name_c_str[i])) {
-            i++;
+        if (const auto mb_len = mb_char_byte_length(name_c_str[i]); mb_len > 1) {
+            // 多バイト文字は丸ごと読み飛ばす
+            i += mb_len - 1;
             continue;
         }
 
-        if (iscntrl((unsigned char)name_c_str[i])) {
-#else
-        if (iscntrl(name_c_str[i])) {
-#endif
+        if (iscntrl(static_cast<unsigned char>(name_c_str[i]))) {
             quit(fmt::format(_("'{}' という名前は不正なコントロールコードを含んでいます。", "The name '{}' contains control chars!"), creature.name));
         }
     }
@@ -59,14 +56,16 @@ void process_player_name(CreatureEntity &creature, bool is_new_savefile)
 #endif
 
 #ifdef JP
-        if (iskanji(c)) {
-            if (creature.base_name.length() + 2 >= 40 || i + 1 >= creature.name.length()) {
+        if (const auto mb_len = mb_char_byte_length(static_cast<char>(c)); mb_len > 1) {
+            // 多バイト文字は全バイトをまとめて写す
+            if (creature.base_name.length() + mb_len >= 40 || i + mb_len - 1 >= creature.name.length()) {
                 break;
             }
 
-            creature.base_name += c;
-            i++;
-            creature.base_name += name_c_str[i];
+            for (size_t k = 0; k < mb_len; k++) {
+                creature.base_name += name_c_str[i + k];
+            }
+            i += mb_len - 1;
         }
 #ifdef SJIS
         else if (iskana(c))

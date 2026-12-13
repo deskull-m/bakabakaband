@@ -16,6 +16,7 @@
 #include "io-dump/character-dump.h"
 #include "io/input-key-acceptor.h"
 #include "io/uid-checker.h"
+#include "locale/multibyte-char.h"
 #include "system/angband-exceptions.h"
 #include "system/creature-entity.h"
 #include "system/monrace/monrace-definition.h"
@@ -204,7 +205,7 @@ tl::optional<std::string> get_random_line_ja_only(concptr file_name, int entry, 
 
         auto is_kanji = false;
         for (const auto c : line.value()) {
-            is_kanji |= iskanji(c);
+            is_kanji |= is_mb_char_lead(c);
         }
 
         if (is_kanji) {

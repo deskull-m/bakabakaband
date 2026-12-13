@@ -20,11 +20,10 @@ constexpr auto CLOSE_BRACKET = ']';
  */
 bool is_word_char(char c)
 {
-#ifdef JP
-    if (iskanji(c)) {
+    if (is_mb_char_lead(c)) {
         return true;
     }
-#endif
+
     return isprint(static_cast<unsigned char>(c)) && (std::string_view(" []").find(c) == std::string_view::npos);
 }
 
