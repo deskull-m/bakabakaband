@@ -1,5 +1,6 @@
 #include "util/angband-files.h"
 #include "locale/character-encoding.h"
+#include "locale/multibyte-char.h"
 #include "system/angband-exceptions.h"
 #include "util/string-processor.h"
 #ifdef _WIN32
@@ -349,33 +350,37 @@ static std::string format_read_line(const std::string &line, size_t n)
     --n;
 
     std::string str;
+    size_t width = 0; // str の表示幅。タブは表示幅で 8 桁ごとにそろえる
 
-    for (const auto *s = line.data(); *s; s++) {
-        if (*s == '\t') {
+    const std::string_view sv(line);
+    for (size_t i = 0; i < sv.length();) {
+        const auto c = sv[i];
+        if (c == '\t') {
             constexpr auto tab_width = 8;
             if (str.length() + tab_width >= n) {
                 break;
             }
 
-            const auto space_count = tab_width - (str.length() % tab_width);
+            const auto space_count = tab_width - (width % tab_width);
             str.append(space_count, ' ');
-        }
-#ifdef JP
-        else if (iskanji(*s)) {
-            if (str.length() + 1 >= n || s[1] == '\0') {
+            width += space_count;
+            i++;
+        } else if (is_mb_char_lead(c)) {
+            // 後続のバイトが欠けた文字や、n バイトに収まらない文字は取り込まずに終える
+            const auto char_length = mb_char_length_at(sv, i);
+            if ((char_length == 1) || (str.length() + char_length > n)) {
                 break;
             }
-            str.push_back(*s++);
-            str.push_back(*s);
-        } else if (iskana(*s)) {
-            /* 半角かなに対応 */
-            str.push_back(*s);
-        }
-#endif
-        else if (isprint((unsigned char)*s)) {
-            str.push_back(*s);
+
+            const auto ch = sv.substr(i, char_length);
+            str.append(ch);
+            width += str_display_width(ch);
+            i += char_length;
         } else {
-            str.push_back('?');
+            // 表示できない 1 バイトの文字は ? に置き換える (Shift_JIS の半角かなは表示できる文字として取り込む)
+            str.push_back(is_printable_single_byte_char(c) ? c : '?');
+            width++;
+            i++;
         }
 
         if (str.length() >= n) {
