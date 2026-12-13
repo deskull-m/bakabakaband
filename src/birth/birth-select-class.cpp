@@ -2,6 +2,7 @@
 #include "birth/birth-util.h"
 #include "io/input-context.h"
 #include "io/input-key-acceptor.h"
+#include "locale/multibyte-char.h"
 #include "player-info/class-info.h"
 #include "player-info/race-info.h"
 #include "system/creature-entity.h"
@@ -101,7 +102,7 @@ static std::string display_class_stat(CreatureEntity &creature, int cs, int *os,
 
         const auto &class_ref = *creature.pclass_ref;
         c_put_str(TERM_L_BLUE, class_ref.title, 3, 40);
-        put_str(_("の職業修正", ": Class modification"), 3, 40 + class_ref.title->length());
+        put_str(_("の職業修正", ": Class modification"), 3, 40 + str_display_width(class_ref.title));
         put_str(_("腕力 知能 賢さ 器用 耐久 魅力 経験 ", "Str  Int  Wis  Dex  Con  Chr   EXP "), 4, 40);
         const auto stats = fmt::format("{:+3}  {:+3}  {:+3}  {:+3}  {:+3}  {:+3} {:+4}% ", class_ref.c_adj[0], class_ref.c_adj[1], class_ref.c_adj[2], class_ref.c_adj[3], class_ref.c_adj[4], class_ref.c_adj[5], class_ref.c_exp);
         c_put_str(TERM_L_BLUE, stats, 5, 40);
