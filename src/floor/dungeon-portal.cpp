@@ -20,7 +20,7 @@
 /*!
  * @brief ポータルの行き先を抽選する
  * @param current_dungeon_id 現在のダンジョン (行き先から除く)
- * @param level 現在の階層。この階層まで潜れるダンジョンだけが行き先になる
+ * @param level 現在の階層。ポータルは同じ階層へ転移するので、この階層を含むダンジョンだけが行き先になる
  * @return 行き先。候補が無ければ tl::nullopt
  */
 tl::optional<DungeonId> choose_portal_destination(DungeonId current_dungeon_id, int level)
@@ -32,7 +32,7 @@ tl::optional<DungeonId> choose_portal_destination(DungeonId current_dungeon_id, 
             continue;
         }
 
-        if (level <= dungeons.get_dungeon(d_idx).maxdepth) {
+        if (dungeons.get_dungeon(d_idx).is_in_depth_range(level)) {
             candidates.push_back(d_idx);
         }
     }
@@ -95,6 +95,11 @@ std::string describe_portal_destination(const Grid &grid, int level)
         return _("行き先の定まらないポータル", "portal to an unknown dungeon");
     }
 
+    // 以前の版で階層範囲外のダンジョンが選ばれていた場合、入る時に抽選し直すので行き先未定として扱う
     const auto &dungeon = DungeonList::get_instance().get_dungeon(*destination);
+    if (!dungeon.is_in_depth_range(level)) {
+        return _("行き先の定まらないポータル", "portal to an unknown dungeon");
+    }
+
     return fmt::format(_("{}へのポータル(地下{}階)", "portal to {} (level {})"), dungeon.name, level);
 }

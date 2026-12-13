@@ -148,6 +148,15 @@ std::string DungeonDefinition::build_entrance_message() const
     return fmt::format(fmt, this->name, this->mindepth);
 }
 
+/*!
+ * @brief 指定した階層がこのダンジョンの階層範囲に含まれるか
+ * @param level 階層
+ */
+bool DungeonDefinition::is_in_depth_range(int level) const
+{
+    return (this->mindepth <= level) && (level <= this->maxdepth);
+}
+
 std::string DungeonDefinition::describe_depth() const
 {
     return fmt::format(_("{}({}階相当)", "{}(level {})"), this->text, this->mindepth);
