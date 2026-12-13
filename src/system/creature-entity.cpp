@@ -4346,22 +4346,22 @@ void CreatureEntity::set_has_transformed(bool transformed)
     }
 }
 
-int CreatureEntity::get_death_count() const
+int CreatureEntity::get_suicide_countdown() const
 {
-    return this->has_monster_profile() ? this->get_monster_profile().death_count : 0;
+    return this->has_monster_profile() ? this->get_monster_profile().suicide_countdown : 0;
 }
 
-void CreatureEntity::set_death_count(int new_count)
+void CreatureEntity::set_suicide_countdown(int new_count)
 {
     if (this->has_monster_profile()) {
-        this->get_monster_profile().death_count = new_count;
+        this->get_monster_profile().suicide_countdown = new_count;
     }
 }
 
-int CreatureEntity::decrement_death_count()
+int CreatureEntity::decrement_suicide_countdown()
 {
     if (this->has_monster_profile()) {
-        return --this->get_monster_profile().death_count;
+        return --this->get_monster_profile().suicide_countdown;
     }
     return 0;
 }

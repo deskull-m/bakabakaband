@@ -1260,18 +1260,18 @@ public:
     /*!
      * @brief 自壊までの残りターン数を取得する (提案 19)
      */
-    virtual int get_death_count() const;
+    virtual int get_suicide_countdown() const;
 
     /*!
      * @brief 自壊までの残りターン数を設定する (提案 19)
      */
-    virtual void set_death_count(int new_count);
+    virtual void set_suicide_countdown(int new_count);
 
     /*!
      * @brief 自壊までの残りターン数を 1 減らす (提案 19)
      * @return 減算後の値
      */
-    virtual int decrement_death_count();
+    virtual int decrement_suicide_countdown();
 
     /*!
      * @brief MonsterConstantFlagType (mflag2) のチェック共通ヘルパ
@@ -2916,7 +2916,7 @@ private:
     int16_t prestige{}; /*!< 名声 / Prestige */
 
 public:
-    int32_t death_count{}; /*!< 死亡カウント / Death count */
+    int32_t death_count{}; /*!< プレイヤーの死亡回数 (スコアの除数)。モンスターの自壊カウンタは get_suicide_countdown() / Number of player deaths */
 
     // ステータス関連
     // [提案 32b] private 化済。get_stat_*(idx) / set_stat_*(idx, val) / add_stat_cur(idx, delta) 経由。

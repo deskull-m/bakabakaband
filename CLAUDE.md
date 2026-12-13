@@ -334,7 +334,7 @@ API 経由に統一された。一部フィールド (r_idx / ap_r_idx / riding)
   get_all/set_all を virtual 化
 - **提案 16 / 20**: `mflag` (一時フラグ) を virtual 化
 - **提案 9b / 17 / 19 / 22**: `alliance_idx`/`sub_align`/`parent_m_idx`/
-  `smart`/`inventory`/`transform_*`/`death_count`/`r_idx`/`ap_r_idx`/
+  `smart`/`inventory`/`transform_*`/`suicide_countdown` (旧 `death_count`)/`r_idx`/`ap_r_idx`/
   `riding` の write-side virtual
 - **提案 21**: `MonsterProfile` を class 化、全メンバ private 化、
   `friend` は `CreatureEntity` / `MonsterLoader50` / `MonsterWriter`
@@ -5760,7 +5760,7 @@ bakabakaband 側と上流側でよくある構造的差異を以下のルール�
 | `monster.get_monster_profile().mflag.clear()` / `mflag2.clear()` 一括クリア | `clear_temporary_flags()` / `clear_constant_flags()` (提案 20) |
 | `monster.get_monster_profile().alliance_idx = X` / `.sub_align = X` / `.parent_m_idx = X` 書込 | `set_alliance_idx(X)` / `set_sub_align(X)` / `add_sub_align(mask)` / `set_parent_m_idx(X)` (提案 9b) |
 | `monster.get_monster_profile().smart.set(...)` / `.clear()` | `monster.add_smart_flag(flag)` / `monster.clear_smart_flags()` (提案 9b) |
-| `monster.get_monster_profile().transform_r_idx = X` / `.transform_hp_threshold = X` / `.has_transformed = X` / `.death_count = X` | `set_transform_r_idx(X)` / `set_transform_hp_threshold(X)` / `set_has_transformed(X)` / `set_death_count(X)`、減算は `decrement_death_count()`、読取は `get_transform_r_idx()` / `get_transform_hp_threshold()` / `has_transformed()` / `get_death_count()` (提案 19) |
+| `monster.get_monster_profile().transform_r_idx = X` / `.transform_hp_threshold = X` / `.has_transformed = X` / `.death_count = X` | `set_transform_r_idx(X)` / `set_transform_hp_threshold(X)` / `set_has_transformed(X)` / `set_suicide_countdown(X)`、減算は `decrement_suicide_countdown()`、読取は `get_transform_r_idx()` / `get_transform_hp_threshold()` / `has_transformed()` / `get_suicide_countdown()` (提案 19。自壊カウンタは旧 `get_death_count()` 等から改名済み。**プレイヤーの死亡回数 `creature.death_count` とは別物**) |
 | `monster.r_idx = X` / `monster.ap_r_idx = X` 書込 | `monster.set_r_idx(X)` / `monster.set_ap_r_idx(X)`、両方同期は `monster.polymorph_to(X)` (提案 22) |
 | `monster.r_idx == X` / `monster.ap_r_idx` 読取り (`m_ptr->r_idx` 含む) | `monster.get_r_idx() == X` / `monster.get_ap_r_idx()` / `m_ptr->get_r_idx()` 等の getter 経由 (提案 28 / 28b) |
 | `creature.riding = X` 書込 (compaction/floor 切替等の付替え) | `creature.set_riding(X)` (提案 22)。通常の騎乗開始/終了は `creature.ride_monster(X)` |

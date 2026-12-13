@@ -1123,7 +1123,7 @@ virtual 化したが、`mflag2.set/reset(...)` 直書きはまだ 60+ 箇所残�
   - `get_transform_r_idx` / `set_transform_r_idx`
   - `get_transform_hp_threshold` / `set_transform_hp_threshold`
   - `has_transformed` / `set_has_transformed`
-  - `get_death_count` / `set_death_count` / `decrement_death_count`
+  - `get_death_count` / `set_death_count` / `decrement_death_count` (後にプレイヤーの死亡回数との取り違え防止のため `*_suicide_countdown` へ改名)
 - 5 ファイルで 20 箇所を virtual 経由に変換 (one-monster-placer /
   monster-damage / monster-processor / monster-loader-savefile50 /
   monster-writer)

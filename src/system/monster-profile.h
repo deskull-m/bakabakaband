@@ -35,7 +35,7 @@ private:
     AllianceType alliance_idx{}; /*!< 現在の所属アライアンス */
     std::vector<PlayerRaceType> equivalent_player_races{}; /*!< モンスターのフラグに基づいて対応するプレイヤー種族IDリスト */
     std::vector<PlayerClassType> equivalent_player_classes{}; /*!< モンスターのフラグに基づいて対応するプレイヤー職業IDリスト */
-    int death_count{}; /*!< 自壊するまでの残りターン数 */
+    int suicide_countdown{}; /*!< 自壊するまでの残りターン数 (プレイヤーの死亡回数 CreatureEntity::death_count とは別物) */
     EnumClassFlagGroup<MonsterTemporaryFlagType> mflag{}; /*!< モンスター個体に与えられた特殊フラグ1 (セーブ不要) / Extra monster flags */
     EnumClassFlagGroup<MonsterConstantFlagType> mflag2{}; /*!< モンスター個体に与えられた特殊フラグ2 (セーブ必要) / Extra monster flags */
     bool ml{}; /*!< モンスターがプレイヤーにとって視認できるか(処理のためのテンポラリ変数) Monster is "visible" */
