@@ -1199,11 +1199,14 @@ static errr Infofnt_text_std(int x, int y, concptr str, int len)
 
     if (!Infofnt->mono) {
 #ifdef JP
-        char utf8_buf[1024];
-        int utf8_len = euc_to_utf8(str, len, utf8_buf, sizeof(utf8_buf));
-        if (utf8_len < 0) {
+        // str は画面バッファへのポインタで NUL 終端ではないため、マス数 len (バイト) で区切って変換する
+        const auto utf8 = sys_to_utf8(std::string_view(str, len));
+        if (!utf8) {
             return -1;
         }
+
+        const auto *utf8_buf = utf8->data();
+        const auto utf8_len = static_cast<int>(utf8->length());
 #endif
 
         if (use_xft_runtime) {
@@ -1366,13 +1369,14 @@ static void react_keypress(XKeyEvent *xev)
 #ifdef USE_XIM
     if (!valid_keysym) { /* XIMからの入力時のみ false になる */
 #ifdef JP
-        char euc_buf[sizeof(buf)];
-        /* strlen + 1 を渡して文字列終端('\0')を含めて変換する */
-        if (utf8_to_euc(buf, strlen(buf) + 1, euc_buf, sizeof(euc_buf)) < 0) {
+        const auto sys_str = utf8_to_sys(buf);
+        if (!sys_str) {
             return;
         }
+        send_keys(sys_str->data());
+#else
+        send_keys(buf);
 #endif
-        send_keys(_(euc_buf, buf));
         return;
     }
 #endif
@@ -1467,13 +1471,18 @@ static void draw_cursor_xft(int x, int y, int len)
     const std::span<const char> cursor_chars(&game_term->scr->c[y][x], len);
 
 #ifdef JP
-    char utf8_buf[16];
-    const auto utf8_len = euc_to_utf8(cursor_chars.data(), cursor_chars.size(), utf8_buf, sizeof(utf8_buf));
-    if (utf8_len < 0) {
+    // cursor_chars は画面バッファへの span で NUL 終端ではないため、その長さで区切って変換する。
+    // 変換結果は std::string で受け、従来の 16 バイト固定配列の上限を無くす。
+    const auto utf8 = sys_to_utf8(std::string_view(cursor_chars.data(), cursor_chars.size()));
+    if (!utf8) {
         return;
     }
+
+    const auto &text = *utf8;
+#else
+    const auto &text = cursor_chars;
 #endif
-    Infofnt_text_std_xft(x, y, len, Infoclr->bg.xft, Infoclr->fg.xft, _(utf8_buf, cursor_chars.data()), _(utf8_len, len));
+    Infofnt_text_std_xft(x, y, len, Infoclr->bg.xft, Infoclr->fg.xft, text.data(), static_cast<int>(text.size()));
 }
 #endif
 
@@ -1639,11 +1648,17 @@ static std::string read_selection_text()
         }
 
 #ifdef JP
-        char utf8_buf[2048];
-        const int len = euc_to_utf8(line.data(), line.length(), utf8_buf, sizeof(utf8_buf));
+        const auto utf8 = sys_to_utf8(line);
+        if (!utf8) {
+            continue;
+        }
+
+        const auto &text = *utf8;
+#else
+        const auto &text = line;
 #endif
-        if (_(len, std::ssize(line)) > 0) {
-            selection.append(_(utf8_buf, line.data()), static_cast<size_t>(_(len, std::ssize(line))));
+        if (!text.empty()) {
+            selection.append(text.data(), text.size());
         }
     }
 
