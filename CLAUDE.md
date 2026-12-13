@@ -762,6 +762,25 @@ void teleport_creature_to(CreatureEntity &target, const Pos2D &pos, teleport_fla
   開始 (`apply_monrace_personality()` で対話選択をスキップ) でも同一。
 - 性格適用は `CreatureEntity::set_personality(player_personality_type)` に集約。
 
+**`EMPTY_MIND` 持ちは JSON 指定より優先して「なし」になる。** 判定の優先順位は
+**(1) `EMPTY_MIND` → `PERSONALITY_EMPTY`、(2) JSON の `personality` 指定、
+(3) ランダム (いかさま除外)** で、`assign_random_personality()`
+(`src/system/creature-entity.cpp`) と `apply_monrace_personality()`
+(`src/birth/monster-birth.cpp`) の**両方で同じ順序**になっている。
+
+- `PERSONALITY_EMPTY` (= 16、表示名「なし」/ `None`) は
+  **`MAX_SELECTABLE_PERSONALITIES` (= 16) の外側**にあるため、ランダム抽選
+  (`randint0(MAX_SELECTABLE_PERSONALITIES)`) でも対話選択でも選ばれない。
+  `EMPTY_MIND` モンスター専用の値。
+- **`personality_info[16]` (「なし」) の補正値は全て 0** で、
+  `PERSONALITY_ORDINARY` (「ふつう」) と**数値的に完全に同一**。違うのは
+  表示名だけなので、`EMPTY_MIND` が性格由来の有利不利を受けないことを表す。
+- `player_birth_as_monster` で `EMPTY_MIND` 持ちを選んだ場合も、
+  `apply_monrace_personality()` が `PERSONALITY_EMPTY` を設定して
+  `return true` するため**性格選択画面がスキップされる**。
+- 実データでは `EMPTY_MIND` が 352 体 / 明示的な `personality` 指定が 1 体で、
+  **両方を持つ個体は存在しない**ため、現状この優先順位が実際に競合することはない。
+
 ### モンスターの種族・職業指定 (`player_race` / `player_class`) — 提案 C1
 
 `MonraceDefinition` に `PlayerRaceType player_race` / `PlayerClassType player_class`
