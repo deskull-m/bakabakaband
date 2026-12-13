@@ -7,6 +7,7 @@
 #include "player/player-sex.h"
 #include "system/creature-entity.h"
 #include "term/z-rand.h"
+#include <algorithm>
 
 namespace {
 /*!
@@ -73,9 +74,10 @@ void get_height_weight(CreatureEntity &creature)
         return;
     }
 
-    creature.set_ht(randnor(spec.base_height, spec.mod_height));
+    // 正規分布の裾で 0 以下が出ることがあるため、身長・体重は 1 以上に切り上げる
+    creature.set_ht(std::max<int>(1, randnor(spec.base_height, spec.mod_height)));
     const auto deviation = creature.get_ht() * 100 / spec.base_height;
-    creature.set_wt(randnor(spec.base_weight * deviation / 100, spec.mod_weight * deviation / 300));
+    creature.set_wt(std::max<int>(1, randnor(spec.base_weight * deviation / 100, spec.mod_weight * deviation / 300)));
 }
 
 /*!
