@@ -21,7 +21,8 @@ std::string utf8_to_local(std::string_view str_utf8);
 
 void sjis2euc(char *str);
 void euc2sjis(char *str);
-CharacterEncoding codeconv(char *str);
+CharacterEncoding guess_legacy_encoding(std::string_view str);
+tl::optional<std::string> legacy_to_sys(std::string_view str, CharacterEncoding encoding);
 bool iskanji2(const char *s, int x);
 tl::optional<std::string> sys_to_utf8(std::string_view str);
 tl::optional<std::string> utf8_to_sys(std::string_view utf8_str);
