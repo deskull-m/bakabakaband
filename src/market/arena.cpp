@@ -36,7 +36,8 @@ static tl::optional<int> process_ostensible_arena_victory()
         return tl::nullopt;
     }
 
-    clear_bldg(5, 19);
+    // 施設のメニュー (19 行目以降) は消さない。施設はコマンドごとに画面を描き直さないため、消すと出入りし直すまで見えなくなる
+    clear_bldg(5, 18);
     prt(_("アリーナの優勝者！", "               Arena Victor!"), 5, 0);
     prt(_("おめでとう！あなたは全ての敵を倒しました。", "Congratulations!  You have defeated all before you."), 7, 0);
     prt(_("賞金として $1,000,000 が与えられます。", "For that, receive the prize: 1,000,000 gold pieces"), 8, 0);
