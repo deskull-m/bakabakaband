@@ -819,6 +819,29 @@ void teleport_creature_to(CreatureEntity &target, const Pos2D &pos, teleport_fla
 - スキーマ `schema/MonraceDefinitions.schema.json` に `player_race`/`player_class`
   を登録済（CI の JSON 検証を通す）。
 
+#### 種族・職業の抜けの補完
+
+名前や解説文から種族・職業が明らかなのに、対応する kind_flags も `player_race` も
+持たない個体を補完した (例: ダークエルフ・ドルイド僧が種族なし・職業なしだった)。
+
+- **種族は kind_flags で付ける** (`ELF` / `HUMAN` / `ROBOT` / `VORTEX` / `BIRD` 等)。
+  `initialize_equivalent_player_races()` が kind_flags から `race` / `prace` を決めるので、
+  `c` の画面の種族・年齢・身長・体重もこれで決まる。付与 265 体。
+- **同じ kind_flags に複数の種族が対応する場合は `player_race` で細分する**。`ELF` は
+  エルフ・ハーフエルフ・ハイエルフ・ダークエルフのうち先頭のエルフになるため、
+  ダークエルフ 11 体に `DARK_ELF` を指定した。ほかにハーフオーク・ハーフトロル・
+  ハーフオーガ・ハーフジャイアント・ハーフタイタン・サイクロプス・ドゥネダイン
+  (ヌメノール装甲歩兵)・クター・ニーベルング (4 体)・バルログ (4 体)。計 27 体。
+- **職業は kind_flags で付ける** (`PRIEST` / `MAGE` / `KARATEKA` / `WARRIOR` 等)。
+  名前が職業を名指ししている個体だけを対象にした (シャーマン・司祭・修行僧・
+  戦士・騎士・魔法使い・盗賊・貴族の称号等)。付与 66 体。
+  **職業 kind_flags は武装度充填と役割装備の条件でもある**ため、人型系・竜体の
+  これらの個体は装備を持つようになる (意図した変更。「武装度による装備枠の充填」参照)。
+- **付けなかったもの**: 神格・抽象的な存在・球体・機械兵器・アイテムの姿の怪物など
+  種族を決めにくいもの、`Lord` の称号を持つだけの悪魔・神格 (`NOBLE` を付けない)、
+  河童・雪女・キスキン等の対応する種族フラグが無いもの。種族を持たない個体は
+  残り 257 体で、大半はこの類。
+
 ### モンスターの種族属性耐性の反映 (`applies_player_race_resistances`) — 提案 C1第2弾
 
 `MonraceDefinition` に `bool applies_player_race_resistances`
