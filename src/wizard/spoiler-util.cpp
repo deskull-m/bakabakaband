@@ -1,5 +1,6 @@
 #include "wizard/spoiler-util.h"
 #include "locale/japanese.h"
+#include "locale/multibyte-char.h"
 #include "system/item-entity.h"
 #include <ostream>
 
@@ -60,7 +61,7 @@ void spoiler_blanklines(int n, std::ostream &os)
 void spoiler_underline(std::string_view str, std::ostream &os)
 {
     os << str.data() << '\n';
-    spoiler_out_n_chars(str.length(), '-', os);
+    spoiler_out_n_chars(str_display_width(str), '-', os);
     os << '\n';
 }
 

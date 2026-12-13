@@ -103,7 +103,7 @@ static void dump_winner_classes(std::ostream &fff)
         return;
     }
 
-    size_t max_len = 75;
+    constexpr size_t max_len = 75; // 1 行の表示幅の上限
     std::string s = "";
     std::string l = "";
     for (int c = 0; c < PLAYER_CLASS_TYPE_MAX; c++) {
@@ -118,17 +118,17 @@ static void dump_winner_classes(std::ostream &fff)
             t = "(" + t + ")";
         }
 
-        if (l.size() + t.size() + 2 > max_len) {
+        if (str_display_width(l) + str_display_width(t) + 2 > max_len) {
             fmt::println(fff, " {}", str_rtrim(l));
             l = "";
         }
-        if (l.size() > 0) {
+        if (!l.empty()) {
             l += ", ";
         }
         l += t;
     }
 
-    if (l.size() > 0) {
+    if (!l.empty()) {
         fmt::println(fff, " {}", str_rtrim(l));
     }
 }
