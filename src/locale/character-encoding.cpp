@@ -712,8 +712,10 @@ tl::optional<std::string> utf8_to_sys(std::string_view str)
 #ifdef UTF8
     return is_utf8_str(str) ? tl::make_optional<std::string>(str) : tl::nullopt;
 #else
-    // UTF-8 -> SJIS or EUC でバイト長が増えることはないので、終端文字分を含めて元の文字列と同じ長さを確保しておけばよい
-    std::vector<char> sys_str_buf(str.length() + 1);
+    // UTF-8 -> SJIS or EUC では概ねバイト長は増えないが、EUC-JP の補助漢字 (JIS X 0212) は
+    // UTF-8 で 2 バイトの文字 (例: U+00A1 '¡') が 3 バイト (0x8F + 2 バイト) になる。
+    // 1 文字あたりの伸びは高々 1.5 倍なので、余裕をみて 2 倍 + 終端文字分を確保する。
+    std::vector<char> sys_str_buf(str.length() * 2 + 1);
 
     if (!utf8_to_sys(str, sys_str_buf.data(), sys_str_buf.size())) {
         return tl::nullopt;
@@ -751,7 +753,12 @@ static tl::optional<std::string> convert_to_system_encoding(std::string_view str
 #ifdef UTF8
     return legacy_to_sys_replacing_invalid(str, guess_legacy_encoding(str));
 #else
-    return utf8_to_sys(str);
+    // EUC-JP の変換は 1 文字でも変換できないと全体が失敗するので、失敗時は変換できない文字だけを '?' に置き換える
+    if (auto sys_str = utf8_to_sys(str)) {
+        return sys_str;
+    }
+
+    return utf8_to_sys_replacing_unconvertible(str);
 #endif
 }
 
@@ -781,6 +788,29 @@ std::string guess_convert_to_system_encoding(std::string str)
 
     warn_conversion_failure();
     return str;
+}
+
+/*!
+ * @brief UTF-8からシステムの文字コードに変換し、変換できない文字は '?' に置き換える
+ * @param str UTF-8の文字列 (is_utf8_str() が true であること)
+ * @return システムの文字コードに変換した文字列
+ * @details
+ * Windows (CP932) の WideCharToMultiByte() は変換できない文字を既定で '?' に置き換えて成功を返すが、
+ * EUC-JP の変換は 1 文字でも変換できないと全体が失敗する。両者の振る舞いを揃えるため、1 文字ずつ変換して
+ * 変換できない文字だけを '?' にする。
+ */
+std::string utf8_to_sys_replacing_unconvertible(std::string_view str)
+{
+    std::string result;
+    while (!str.empty()) {
+        const auto byte_length = std::max(utf8_next_char_byte_length(str), 1);
+        const auto ch = str.substr(0, byte_length);
+        str.remove_prefix(byte_length);
+        const auto sys_ch = utf8_to_sys(ch);
+        result += sys_ch ? *sys_ch : "?";
+    }
+
+    return result;
 }
 
 /*!

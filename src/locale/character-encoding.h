@@ -62,6 +62,7 @@ std::string legacy_to_sys_replacing_invalid(std::string_view str, CharacterEncod
 tl::optional<std::string> sys_to_utf8(std::string_view str);
 tl::optional<std::string> utf8_to_sys(std::string_view utf8_str);
 std::string guess_convert_to_system_encoding(std::string str);
+std::string utf8_to_sys_replacing_unconvertible(std::string_view str);
 size_t guess_convert_to_system_encoding(char *strbuf, int buflen);
 
 #ifdef EUC
