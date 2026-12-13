@@ -623,8 +623,8 @@ tl::optional<MONSTER_IDX> place_monster_one(CreatureEntity &player, POSITION y, 
     // プレイヤーと同じ spell_learned データ構造へ登録し、詠唱は学習済みの書に応じて発火する。
     m_ptr->learn_realm_spellbooks(new_monrace.spellbook_realm, new_monrace.spellbook_mask);
 
-    // 種族が指定されている場合、身長・体重を設定
-    get_height_weight(*m_ptr);
+    // 種族が定まっている場合、プレイヤーと同様に年齢・身長・体重を無作為に決める
+    get_ahw(*m_ptr);
 
     // 所持金を初期化（能力値に基づいて計算）
     get_money_for_creature(*m_ptr);

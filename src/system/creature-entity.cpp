@@ -1752,6 +1752,8 @@ void CreatureEntity::assign_fixed_player_race_and_class()
     const auto &monrace = this->get_monrace();
     if (monrace.player_race != PlayerRaceType::NONE) {
         this->set_prace(monrace.player_race);
+        // 種族情報 (年齢・体格等の基準値) も指定した種族のものに揃える
+        this->race = &race_info[enum2i(monrace.player_race)];
     }
     if (monrace.player_class != PlayerClassType::NONE) {
         this->set_pclass(monrace.player_class);

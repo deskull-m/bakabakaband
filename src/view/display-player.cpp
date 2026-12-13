@@ -145,14 +145,14 @@ static void display_magic_realms(CreatureEntity &creature)
  * @param creature クリーチャーへの参照
  * @details
  * 日本語版では、身長はcmに、体重はkgに変更してある
- * モンスターは年齢・威信・死亡回数を持たないため、身長・体重・属性のみを出力する
+ * モンスターは威信・死亡回数を持たないため出力しない。年齢・身長・体重は種族が定まっていて値を持つ場合のみ出力する
  */
 static void display_phisique(CreatureEntity &creature)
 {
     const auto is_player = creature.is_player();
     constexpr auto unset_numeric = "----";
 #ifdef JP
-    if (is_player) {
+    if (is_player || creature.get_age() > 0) {
         display_player_one_line(ENTRY_AGE, fmt::format("{}才", creature.get_age()), TERM_L_BLUE);
     } else {
         display_player_one_line(ENTRY_AGE, unset_numeric, TERM_SLATE);
@@ -173,7 +173,7 @@ static void display_phisique(CreatureEntity &creature)
         display_player_one_line(ENTRY_SOCIAL, unset_numeric, TERM_SLATE);
     }
 #else
-    if (is_player) {
+    if (is_player || creature.get_age() > 0) {
         display_player_one_line(ENTRY_AGE, fmt::format("{}", creature.get_age()), TERM_L_BLUE);
     } else {
         display_player_one_line(ENTRY_AGE, unset_numeric, TERM_SLATE);

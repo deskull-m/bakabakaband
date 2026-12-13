@@ -7,6 +7,7 @@
 #include "artifact/random-art-generator.h"
 #include "autopick/autopick.h"
 #include "avatar/avatar.h"
+#include "birth/birth-body-spec.h"
 #include "birth/birth-explanations-table.h"
 #include "birth/birth-select-personality.h"
 #include "birth/birth-stat.h"
@@ -738,6 +739,9 @@ bool player_birth_as_monster(CreatureEntity &creature)
     // モンスター種族に対応するプレイヤー種族があれば反映する
     // (複数該当時は無難な種族を優先。能力値計算に影響するため先に確定させる)
     apply_monrace_race(creature, *monrace_id);
+
+    // 年齢・身長・体重を通常のキャラクター作成と同様に種族と性別から決める
+    get_ahw(creature);
 
     // モンスター種族に対応する職業があれば反映し、魔法領域を自動決定する
     // (HP/MP 計算に影響するため get_extra() より前に確定させる)
