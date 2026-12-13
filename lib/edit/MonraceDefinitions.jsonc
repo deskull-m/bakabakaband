@@ -43638,7 +43638,15 @@
         "NO_SLEEP",
       ],
       "skill": {
-        "list": ["HEAL", "MIND_BLAST", "BA_CHAO", "S_MONSTERS", "S_DEMON", "PSY_SPEAR"],
+        "list": [
+          "HEAL",
+          "MIND_BLAST",
+          "BA_CHAO",
+          "S_CHOASIANS",
+          "S_MONSTERS",
+          "S_DEMON",
+          "PSY_SPEAR",
+        ],
         "probability": "1_IN_2",
       },
     },
@@ -54583,6 +54591,7 @@
       "skill": {
         "list": [
           "S_MONSTERS",
+          "S_CHOASIANS",
           "BR_CHAO",
           "BA_CHAO",
           "ROCKET",

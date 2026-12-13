@@ -1047,7 +1047,7 @@ MonsterSpellResult spell_RF6_S_CHOASIANS(CreatureEntity &creature, POSITION y, P
 
     int count = 0;
     for (auto k = 0; k < S_NUM_4; k++) {
-        // S_AMBERITES と同じ理由で PM_ALLIANCE_LIMIT は渡さない (CHOASIAN 全 6 体が COCHAOS 所属)
+        // S_AMBERITES と同じ理由で PM_ALLIANCE_LIMIT は渡さない (CHOASIAN 全 7 体が COCHAOS 所属)
         count += summon_specific(creature, y, x, rlev, SUMMON_CHOASIANS, (PM_ALLOW_GROUP | PM_ALLOW_UNIQUE), m_idx) ? 1 : 0;
     }
 
