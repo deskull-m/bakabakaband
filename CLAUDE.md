@@ -791,6 +791,29 @@ void teleport_creature_to(CreatureEntity &target, const Pos2D &pos, teleport_fla
 - 実測: 洞窟オーク 15才 / 170cm / 69kg、エナジー・ハウンド (犬・無性) 4才 / 55cm / 9kg、
   ブランドの息子『リナルド』(`player_race: AMBERITE`) 62才 / 185cm / 77kg。
 
+#### 年齢・身長・体重の NaN 指定 (`age` / `height` / `weight` = -1)
+
+JSON `lib/edit/MonraceDefinitions.jsonc` で `age` / `height` / `weight` に **-1** を書くと、
+その値が「定義できない」ものとして**数値の代わりに `NaN` と表示**される。キーごとに独立。
+
+```jsonc
+"age": -1, "height": -1, "weight": -1,
+```
+
+- **現状指定できるのは -1 だけ** (リーダーが `Range(-1, -1)` で検査し、それ以外は読込時エラー。
+  スキーマも `"const": -1`)。省略時は従来どおり種族から無作為に決める。固定値の指定を足す場合は
+  単位 (身長はインチ、体重はポンドの内部値) を決めてから範囲を広げること。
+- 値は `MonraceDefinition::fixed_age` / `fixed_height` / `fixed_weight` (`tl::optional<int16_t>`) に入り、
+  `get_ahw()` の最後で `apply_monrace_fixed_ahw()` が個体の age / ht / wt へ -1
+  (`AGE_HEIGHT_WEIGHT_NAN`、`src/birth/birth-body-spec.h`) を書く。**種族を持たない個体にも効く**。
+  敵としての生成とモンスターとしてのゲーム開始の双方に効き、通常のプレイヤー
+  (種族 ID が `PLAYER`) には効かない。
+- 判定は `is_age_height_weight_nan(value)` (負なら NaN)。`c` の画面は NaN を `NaN` と出す
+  (種族なしの 0 は従来どおり `----`)。セーブデータは s16b なので -1 はそのまま往復する。
+- **ステータス JSON (`player-status-dump-json.cpp`、スコア送信で使用) では NaN の項目を出力しない**。
+  スコア送信スキーマはこれらを任意・0 以上としているため。ボット用 JSON は -1 のまま出す。
+- 実データでの指定はまだ無い。
+
 ### モンスターの性格指定 (`personality`)
 
 `MonraceDefinition` に `player_personality_type personality`

@@ -6,6 +6,8 @@
 #include "player/player-personality-types.h"
 #include "player/player-sex.h"
 #include "system/creature-entity.h"
+#include "system/enums/monrace/monrace-id.h"
+#include "system/monrace/monrace-definition.h"
 #include "term/z-rand.h"
 #include <algorithm>
 #include <cstdint>
@@ -56,6 +58,29 @@ BodySpec decide_body_spec(const player_race_info &race, player_sex sex)
     }
     }
 }
+
+/*!
+ * @brief モンスター種族定義で固定指定された年齢・身長・体重を反映する
+ * @param creature クリーチャーへの参照
+ * @details 通常のプレイヤー (種族 ID が PLAYER) には何もしない。モンスターとして開始したプレイヤーには効く。
+ */
+void apply_monrace_fixed_ahw(CreatureEntity &creature)
+{
+    if (creature.get_r_idx() == MonraceId::PLAYER) {
+        return;
+    }
+
+    const auto &monrace = creature.get_monrace();
+    if (monrace.fixed_age) {
+        creature.set_age(*monrace.fixed_age);
+    }
+    if (monrace.fixed_height) {
+        creature.set_ht(*monrace.fixed_height);
+    }
+    if (monrace.fixed_weight) {
+        creature.set_wt(*monrace.fixed_weight);
+    }
+}
 }
 
 /*!
@@ -83,17 +108,19 @@ void get_height_weight(CreatureEntity &creature)
 
 /*!
  * @brief クリーチャーの年齢・身長・体重を決める。 / Computes character's age, height, and weight by henkma
- * @details 内部でget_height_weight()も呼び出している。種族が定まっていないクリーチャーには何もしない。
+ * @details 内部でget_height_weight()も呼び出している。種族が定まっていないクリーチャーには無作為の値を与えない。
+ * モンスター種族定義で年齢・身長・体重が指定されていれば、無作為に決めた値の代わりにそれを用いる
+ * (-1 = AGE_HEIGHT_WEIGHT_NAN の指定は NaN 表記になる)。種族が定まっていなくても指定は効く。
  */
 void get_ahw(CreatureEntity &creature)
 {
-    if (creature.race == nullptr) {
-        return;
+    if (creature.race != nullptr) {
+        const auto &race = *creature.race;
+        creature.set_age(race.b_age + (race.m_age > 0 ? randint1(race.m_age) : 0));
+        get_height_weight(creature);
     }
 
-    const auto &race = *creature.race;
-    creature.set_age(race.b_age + (race.m_age > 0 ? randint1(race.m_age) : 0));
-    get_height_weight(creature);
+    apply_monrace_fixed_ahw(creature);
 }
 
 /*!

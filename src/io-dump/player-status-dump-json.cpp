@@ -1,4 +1,5 @@
 #include "io-dump/player-status-dump-json.h"
+#include "birth/birth-body-spec.h"
 #include "locale/character-encoding.h"
 #include "locale/localized-string.h"
 #include "player-base/player-class.h"
@@ -16,6 +17,7 @@
 #include "system/monrace/monrace-definition.h"
 #include "util/enum-converter.h"
 #include "world/world.h"
+#include <array>
 #include <nlohmann/json.hpp>
 #include <ostream>
 #include <sstream>
@@ -56,9 +58,18 @@ static void add_basic_info_to_json(nlohmann::json &j, CreatureEntity &creature)
     j["basic"]["level"] = creature.get_level();
     j["basic"]["experience"] = creature.get_exp();
     j["basic"]["max_experience"] = creature.get_max_exp();
-    j["basic"]["age"] = creature.get_age();
-    j["basic"]["height"] = creature.get_ht();
-    j["basic"]["weight"] = creature.get_wt();
+    // NaN 指定 (AGE_HEIGHT_WEIGHT_NAN) の値は数値として意味を持たないため出力しない
+    // (スコア送信スキーマはこれらを任意・0 以上としている)
+    const std::array<std::pair<const char *, int>, 3> body_values = { {
+        { "age", creature.get_age() },
+        { "height", creature.get_ht() },
+        { "weight", creature.get_wt() },
+    } };
+    for (const auto &[key, value] : body_values) {
+        if (!is_age_height_weight_nan(value)) {
+            j["basic"][key] = value;
+        }
+    }
     j["basic"]["prestige"] = creature.get_prestige();
 
     if (creature.race != nullptr) {

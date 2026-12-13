@@ -129,6 +129,21 @@
                         "minimum": 0,
                         "maximum": 127
                     },
+                    "age": {
+                        "type": "integer",
+                        "description": "年齢の指定。-1 で NaN 表記になる (現状 -1 のみ指定可)。省略時は種族から無作為に決める",
+                        "const": -1
+                    },
+                    "height": {
+                        "type": "integer",
+                        "description": "身長の指定。-1 で NaN 表記になる (現状 -1 のみ指定可)。省略時は種族から無作為に決める",
+                        "const": -1
+                    },
+                    "weight": {
+                        "type": "integer",
+                        "description": "体重の指定。-1 で NaN 表記になる (現状 -1 のみ指定可)。省略時は種族から無作為に決める",
+                        "const": -1
+                    },
                     "rarity": {
                         "type": "integer",
                         "description": "出現頻度。高いほど出にくい",

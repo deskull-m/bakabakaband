@@ -325,6 +325,9 @@ public:
     PERCENTAGE transform_hp_threshold{}; //!< 変身するHP閾値(最大HPの%)
     DEPTH level{}; //!< レベル / Level of creature
     tl::optional<DEPTH> max_level{}; //!< 生成上限階層 (この階層より深い階では通常生成されない。未指定なら無制限)
+    tl::optional<int16_t> fixed_age{}; //!< 年齢の固定指定 (AGE_HEIGHT_WEIGHT_NAN なら NaN 表記。未指定なら種族から無作為に決める)
+    tl::optional<int16_t> fixed_height{}; //!< 身長の固定指定 (同上)
+    tl::optional<int16_t> fixed_weight{}; //!< 体重の固定指定 (同上)
     RARITY rarity{}; //!< レアリティ / Rarity of creature
     DisplaySymbol symbol_definition{}; //!< 定義上のシンボル (色/文字).
     DisplaySymbol symbol_config{}; //!< 設定したシンボル (色/文字).

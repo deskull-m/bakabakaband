@@ -8,6 +8,7 @@
 
 #include "view/display-player.h"
 #include "alliance/alliance.h"
+#include "birth/birth-body-spec.h"
 #include "dungeon/quest.h"
 #include "floor/floor-util.h"
 #include "game-option/text-display-options.h"
@@ -145,49 +146,39 @@ static void display_magic_realms(CreatureEntity &creature)
  * @param creature クリーチャーへの参照
  * @details
  * 日本語版では、身長はcmに、体重はkgに変更してある
- * モンスターは威信・死亡回数を持たないため出力しない。年齢・身長・体重は種族が定まっていて値を持つ場合のみ出力する
+ * モンスターは威信・死亡回数を持たないため出力しない。年齢・身長・体重は種族が定まっていて値を持つ場合のみ出力する。
+ * 年齢・身長・体重が NaN 指定 (AGE_HEIGHT_WEIGHT_NAN) なら "NaN" と出す
  */
 static void display_phisique(CreatureEntity &creature)
 {
     const auto is_player = creature.is_player();
     constexpr auto unset_numeric = "----";
+    constexpr auto nan_numeric = "NaN";
+
+    // NaN 指定 (-1) は種族の有無に依らず NaN と出す。モンスターで 0 (種族なし) なら未設定として出す
+    const auto display_body_value = [&](int entry, int value, const std::string &formatted) {
+        if (is_age_height_weight_nan(value)) {
+            display_player_one_line(entry, nan_numeric, TERM_L_BLUE);
+        } else if (is_player || value > 0) {
+            display_player_one_line(entry, formatted, TERM_L_BLUE);
+        } else {
+            display_player_one_line(entry, unset_numeric, TERM_SLATE);
+        }
+    };
+
 #ifdef JP
-    if (is_player || creature.get_age() > 0) {
-        display_player_one_line(ENTRY_AGE, fmt::format("{}才", creature.get_age()), TERM_L_BLUE);
-    } else {
-        display_player_one_line(ENTRY_AGE, unset_numeric, TERM_SLATE);
-    }
-    if (is_player || creature.get_ht() > 0) {
-        display_player_one_line(ENTRY_HEIGHT, fmt::format("{}cm", inch_to_cm(creature.get_ht())), TERM_L_BLUE);
-    } else {
-        display_player_one_line(ENTRY_HEIGHT, unset_numeric, TERM_SLATE);
-    }
-    if (is_player || creature.get_wt() > 0) {
-        display_player_one_line(ENTRY_WEIGHT, fmt::format("{}kg", lb_to_kg(creature.get_wt())), TERM_L_BLUE);
-    } else {
-        display_player_one_line(ENTRY_WEIGHT, unset_numeric, TERM_SLATE);
-    }
+    display_body_value(ENTRY_AGE, creature.get_age(), fmt::format("{}才", creature.get_age()));
+    display_body_value(ENTRY_HEIGHT, creature.get_ht(), fmt::format("{}cm", inch_to_cm(creature.get_ht())));
+    display_body_value(ENTRY_WEIGHT, creature.get_wt(), fmt::format("{}kg", lb_to_kg(creature.get_wt())));
     if (is_player) {
         display_player_one_line(ENTRY_SOCIAL, fmt::format("{}  ", creature.get_prestige()), TERM_L_BLUE);
     } else {
         display_player_one_line(ENTRY_SOCIAL, unset_numeric, TERM_SLATE);
     }
 #else
-    if (is_player || creature.get_age() > 0) {
-        display_player_one_line(ENTRY_AGE, fmt::format("{}", creature.get_age()), TERM_L_BLUE);
-    } else {
-        display_player_one_line(ENTRY_AGE, unset_numeric, TERM_SLATE);
-    }
-    if (is_player || creature.get_ht() > 0) {
-        display_player_one_line(ENTRY_HEIGHT, fmt::format("{}", creature.get_ht()), TERM_L_BLUE);
-    } else {
-        display_player_one_line(ENTRY_HEIGHT, unset_numeric, TERM_SLATE);
-    }
-    if (is_player || creature.get_wt() > 0) {
-        display_player_one_line(ENTRY_WEIGHT, fmt::format("{}", creature.get_wt()), TERM_L_BLUE);
-    } else {
-        display_player_one_line(ENTRY_WEIGHT, unset_numeric, TERM_SLATE);
-    }
+    display_body_value(ENTRY_AGE, creature.get_age(), fmt::format("{}", creature.get_age()));
+    display_body_value(ENTRY_HEIGHT, creature.get_ht(), fmt::format("{}", creature.get_ht()));
+    display_body_value(ENTRY_WEIGHT, creature.get_wt(), fmt::format("{}", creature.get_wt()));
     if (is_player) {
         display_player_one_line(ENTRY_SOCIAL, fmt::format("{}", creature.get_prestige()), TERM_L_BLUE);
     } else {

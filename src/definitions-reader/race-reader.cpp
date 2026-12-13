@@ -1,6 +1,7 @@
 #include "definitions-reader/race-reader.h"
 #include "alliance/alliance.h"
 #include "artifact/fixed-art-types.h"
+#include "birth/birth-body-spec.h"
 #include "definitions-reader/definitions-reader-util.h"
 #include "definitions-reader/json-reader-util.h"
 #include "definitions-reader/monrace-tokens-table.h"
@@ -27,6 +28,35 @@
 #include <string>
 
 namespace {
+/*!
+ * @brief モンスターの年齢・身長・体重の固定指定を読み込む
+ * @details 現状は -1 (AGE_HEIGHT_WEIGHT_NAN = NaN 表記) のみ指定できる。省略時は種族から無作為に決める。
+ */
+tl::expected<void, ParseErrorType> set_mon_age_height_weight(const nlohmann::json &mon_data, MonraceDefinition &monrace)
+{
+    constexpr auto nan_value = AGE_HEIGHT_WEIGHT_NAN;
+    const std::array<std::pair<std::string_view, tl::optional<int16_t> *>, 3> keys = { {
+        { "age", &monrace.fixed_age },
+        { "height", &monrace.fixed_height },
+        { "weight", &monrace.fixed_weight },
+    } };
+    for (const auto &[key, target] : keys) {
+        const auto it = mon_data.find(key);
+        if (it == mon_data.end() || it->is_null()) {
+            continue;
+        }
+
+        int16_t value = 0;
+        if (const auto result = info_set_integer(*it, value, true, Range(nan_value, nan_value)); !result) {
+            return result;
+        }
+
+        *target = value;
+    }
+
+    return {};
+}
+
 constexpr std::array<std::pair<std::string_view, int>, A_MAX> STAT_KEYS = { {
     { "STR", A_STR },
     { "INT", A_INT },
@@ -1949,6 +1979,10 @@ ParseErrorType RaceReader::read()
             return ParseErrorType::INVALID_FLAG;
         }
         monrace.max_level = max_level;
+    }
+    if (const auto result = set_mon_age_height_weight(mon_data, monrace); !result) {
+        msg_print(_("モンスター年齢・身長・体重読込失敗。ID: '{}'。", "Failed to load monster age, height or weight. ID: '{}'."), monrace_id_int);
+        return result.error();
     }
     if (const auto result = info_set_integer(mon_data["rarity"], monrace.rarity, true, Range(0, 255)); !result) {
         msg_print(_("モンスター希少度読込失敗。ID: '{}'。", "Failed to load monster rarity. ID: '{}'."), monrace_id_int);
