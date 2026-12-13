@@ -191,4 +191,19 @@ TEST_CASE("utf8_to_sys_replacing_unconvertible replaces unconvertible characters
 }
 #endif
 
+#ifdef EUC
+TEST_CASE("utf8_to_sys converts characters whose EUC-JP form is longer than UTF-8")
+{
+    // U+00A1 (¡) は UTF-8 で 2 バイト、EUC-JP では補助漢字の 3 バイトになる
+    const auto inverted_exclamation = std::string("\xc2\xa1");
+    const auto euc_inverted_exclamation = std::string("\x8f\xa2\xc2");
+    CHECK(utf8_to_sys(inverted_exclamation) == euc_inverted_exclamation);
+
+    // 変換できない文字を含む場合も、表せる文字は '?' にならず変換される
+    const auto source = cat("\xe6\x97\xa5", inverted_exclamation, "\xe1\x95\x99"); // 日¡ᕙ
+    const auto expected = cat("\xc6\xfc", euc_inverted_exclamation, "?");
+    CHECK(utf8_to_sys_replacing_unconvertible(source) == expected);
+}
+#endif
+
 #endif
