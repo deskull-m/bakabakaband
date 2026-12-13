@@ -23469,7 +23469,16 @@
         "ja": "地中に棲み、その毒のある触手で地上の生物を捕らえて食べている。目に見えるのはその触手だけだ。地中に埋もれた部分はおそらく見ない方がいいだろう。",
         "en": "A creature who lives underground and eats surface dwellers whom it catches with its poisonous tentacle, which is the only part of the creature that is ever seen. Perhaps it is better not to see the part which remains underground...",
       },
-      "flags": ["WILD_GRASS", "INVISIBLE", "OPEN_DOOR", "BASH_DOOR", "EVIL", "NO_CONF", "NO_SLEEP", "PLANT"],
+      "flags": [
+        "WILD_GRASS",
+        "INVISIBLE",
+        "OPEN_DOOR",
+        "BASH_DOOR",
+        "EVIL",
+        "NO_CONF",
+        "NO_SLEEP",
+        "PLANT",
+      ],
     },
     {
       "id": 438,
@@ -61337,7 +61346,15 @@
         "ja": "馬は速く駆けることのできる四本足の獣で、古くから人間の乗り物として利用されてきた。",
         "en": "This four-legged beast is capable of running quickly.  Others like it have been used by humans as vehicles since ancient times.",
       },
-      "flags": ["WILD_WASTE", "BASH_DOOR", "ANIMAL", "DROP_SKELETON", "DROP_CORPSE", "RIDING", "HORSE"],
+      "flags": [
+        "WILD_WASTE",
+        "BASH_DOOR",
+        "ANIMAL",
+        "DROP_SKELETON",
+        "DROP_CORPSE",
+        "RIDING",
+        "HORSE",
+      ],
     },
     {
       "id": 957,
@@ -61793,7 +61810,15 @@
         "ja": "放置された箱に化けている奇妙な生物の像に化けている奇妙な生物で、愚かな冒険者がその毒のある爪の射程に入るのを待ち構えている。",
         "en": "This strange creature, transformed into an image of a strange creature that is transformed into an abandoned box, waits for a stupid adventurer to get close to its poisonous claws.",
       },
-      "flags": ["NEVER_MOVE", "EMPTY_MIND", "COLD_BLOOD", "NO_CONF", "NO_SLEEP", "NO_FEAR", "MIMIC"],
+      "flags": [
+        "NEVER_MOVE",
+        "EMPTY_MIND",
+        "COLD_BLOOD",
+        "NO_CONF",
+        "NO_SLEEP",
+        "NO_FEAR",
+        "MIMIC",
+      ],
       "skill": {
         "list": ["BLIND", "CONF", "SCARE", "CAUSE_2", "BA_POIS", "S_MONSTER"],
         "probability": "1_IN_5",
@@ -70748,7 +70773,15 @@
         "ja": "氷河期のあいだに繁栄を極めたこのワームは、キイェルドーのありとあらゆる人々にとって恐怖の的だった。その巨体と狂暴な性格が呼び起こした悪夢は数知れない―甲鱗のワームはまさに、氷河期の災厄の象徴だった。",
         "en": "Flourishing during the Ice Age, these Wurms were the bane of all Kjeldorans. Their great size and ferocity made them the subject of countless nightmares- they embodied the worst of the Ice Age",
       },
-      "flags": ["DROP_CORPSE", "FORCE_MAXHP", "DROP_GOOD", "DROP_3D2", "DROP_4D2", "RIDING", "WORM"],
+      "flags": [
+        "DROP_CORPSE",
+        "FORCE_MAXHP",
+        "DROP_GOOD",
+        "DROP_3D2",
+        "DROP_4D2",
+        "RIDING",
+        "WORM",
+      ],
     },
     {
       "id": 1101,
@@ -73908,7 +73941,16 @@
         "ja": "この機体は動力炉を剥き出しにしたままバクテリアン軍の本拠地を守っていた。最近暇を出されたようだ。",
         "en": "This aircraft protects the home of the Bacterian army with the power reactor exposed.  Recently this unit seemed to be fired.",
       },
-      "flags": ["UNIQUE", "FORCE_MAXHP", "EVIL", "NONLIVING", "DROP_90", "DROP_4D2", "ONLY_GOLD", "ROBOT"],
+      "flags": [
+        "UNIQUE",
+        "FORCE_MAXHP",
+        "EVIL",
+        "NONLIVING",
+        "DROP_90",
+        "DROP_4D2",
+        "ONLY_GOLD",
+        "ROBOT",
+      ],
     },
     {
       "id": 1150,
@@ -83536,7 +83578,16 @@
       "flavor": {
         "ja": "観葉植物くんは全てを見ていた！＊あなた＊の行為も包み隠さずにだ。",
       },
-      "flags": ["EMPTY_MIND", "NEVER_MOVE", "NO_CONF", "NO_SLEEP", "NO_FEAR", "RES_TELE", "NASTY", "PLANT"],
+      "flags": [
+        "EMPTY_MIND",
+        "NEVER_MOVE",
+        "NO_CONF",
+        "NO_SLEEP",
+        "NO_FEAR",
+        "RES_TELE",
+        "NASTY",
+        "PLANT",
+      ],
     },
     {
       "id": 1295,
@@ -95579,7 +95630,15 @@
         "ja": "睡眠薬入りのアイスティーに化けている奇妙な生物で、愚かなホモが野獣先輩に飲まされるのを待ち構えている。",
         "en": "This strange creature, transformed into an abandoned iced tea with sleeping pills,  waits for a stupid gay to drink itself by Yazyu Senior.",
       },
-      "flags": ["NEVER_MOVE", "EMPTY_MIND", "COLD_BLOOD", "NO_CONF", "NO_SLEEP", "NO_FEAR", "MIMIC"],
+      "flags": [
+        "NEVER_MOVE",
+        "EMPTY_MIND",
+        "COLD_BLOOD",
+        "NO_CONF",
+        "NO_SLEEP",
+        "NO_FEAR",
+        "MIMIC",
+      ],
     },
     {
       "id": 1485,
@@ -96747,7 +96806,16 @@
         "ja": "胸囲100ぴったり、痩せましたね、ええ、痩せました。",
       },
       "sex": "MALE",
-      "flags": ["UNIQUE", "FORCE_MAXHP", "DROP_60", "DROP_90", "DROP_GOOD", "NASTY", "HOMO_SEXUAL", "HUMAN"],
+      "flags": [
+        "UNIQUE",
+        "FORCE_MAXHP",
+        "DROP_60",
+        "DROP_90",
+        "DROP_GOOD",
+        "NASTY",
+        "HOMO_SEXUAL",
+        "HUMAN",
+      ],
       "equip_kind": [
         {
           "id": 682,
@@ -108912,7 +108980,16 @@
       "flavor": {
         "ja": "それは毒を持っている上に、自分と同じ顔をしたホモを執拗に刺そうとしてくる。",
       },
-      "flags": ["WEIRD_MIND", "FRIENDS", "CAN_FLY", "WILD_ALL", "ANIMAL", "NASTY", "HOMO_SEXUAL", "INSECT"],
+      "flags": [
+        "WEIRD_MIND",
+        "FRIENDS",
+        "CAN_FLY",
+        "WILD_ALL",
+        "ANIMAL",
+        "NASTY",
+        "HOMO_SEXUAL",
+        "INSECT",
+      ],
     },
     {
       "id": 1691,
@@ -127289,7 +127366,16 @@
       "flavor": {
         "ja": "それは種から育てた大切なものだ。あ（察し）",
       },
-      "flags": ["EMPTY_MIND", "NEVER_MOVE", "NO_CONF", "NO_SLEEP", "NO_FEAR", "RES_TELE", "NASTY", "PLANT"],
+      "flags": [
+        "EMPTY_MIND",
+        "NEVER_MOVE",
+        "NO_CONF",
+        "NO_SLEEP",
+        "NO_FEAR",
+        "RES_TELE",
+        "NASTY",
+        "PLANT",
+      ],
       "drop_kind": [
         {
           "id": 721,
@@ -132655,7 +132741,15 @@
         "ja": "それは狼と同じくらいの大きさがある。",
         "en": "It is as big as a wolf.",
       },
-      "flags": ["RAND_25", "DROP_CORPSE", "BASH_DOOR", "EAT_POISONOUS", "CAN_FLY", "ANIMAL", "INSECT"],
+      "flags": [
+        "RAND_25",
+        "DROP_CORPSE",
+        "BASH_DOOR",
+        "EAT_POISONOUS",
+        "CAN_FLY",
+        "ANIMAL",
+        "INSECT",
+      ],
       "skill": {
         "list": ["BR_POIS"],
         "probability": "1_IN_4",
@@ -134605,7 +134699,15 @@
       "flavor": {
         "ja": "アナニー用グローブに化けている奇妙な生物でそれはお前を…ケツイキへと誘う……",
       },
-      "flags": ["NEVER_MOVE", "EMPTY_MIND", "COLD_BLOOD", "NO_CONF", "NO_SLEEP", "NO_FEAR", "MIMIC"],
+      "flags": [
+        "NEVER_MOVE",
+        "EMPTY_MIND",
+        "COLD_BLOOD",
+        "NO_CONF",
+        "NO_SLEEP",
+        "NO_FEAR",
+        "MIMIC",
+      ],
       "drop_tval": [
         {
           "tval": 30,
