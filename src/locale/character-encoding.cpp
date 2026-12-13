@@ -9,7 +9,6 @@
 #ifdef JP
 #include "system/angband-exceptions.h"
 #include "system/angband.h"
-#include "view/display-messages.h"
 #include <vector>
 #ifdef WIN32
 #include <windows.h>
@@ -520,8 +519,9 @@ tl::optional<std::string> sys_to_utf8(std::string_view str)
  */
 tl::optional<std::string> utf8_to_sys(std::string_view str)
 {
-    // UTF-8 -> EUC-JP では一部の文字が長くなる (例: U+00A1 は c2 a1 の 2 バイトが JIS X 0212 の 8f a2 c2 の 3 バイトになる)。
-    // 1 文字あたり高々 3 バイトなので、終端文字分も含めて元の 2 倍 + 1 を確保しておけば足りる。
+    // UTF-8 -> SJIS or EUC では概ねバイト長は増えないが、EUC-JP の補助漢字 (JIS X 0212) は
+    // UTF-8 で 2 バイトの文字 (例: U+00A1 '¡') が 3 バイト (0x8F + 2 バイト) になる。
+    // 1 文字あたりの伸びは高々 1.5 倍なので、余裕をみて 2 倍 + 終端文字分を確保する。
     std::vector<char> sys_str_buf(str.length() * 2 + 1);
 
     if (!utf8_to_sys(str, sys_str_buf.data(), sys_str_buf.size())) {
@@ -529,6 +529,29 @@ tl::optional<std::string> utf8_to_sys(std::string_view str)
     }
 
     return tl::make_optional<std::string>(sys_str_buf.data());
+}
+
+/*!
+ * @brief UTF-8からシステムの文字コードに変換し、変換できない文字は '?' に置き換える
+ * @param str UTF-8の文字列 (is_utf8_str() が true であること)
+ * @return システムの文字コードに変換した文字列
+ * @details
+ * Windows (CP932) の WideCharToMultiByte() は変換できない文字を既定で '?' に置き換えて成功を返すが、
+ * EUC-JP の変換は 1 文字でも変換できないと全体が失敗する。両者の振る舞いを揃えるため、1 文字ずつ変換して
+ * 変換できない文字だけを '?' にする。
+ */
+std::string utf8_to_sys_replacing_unconvertible(std::string_view str)
+{
+    std::string result;
+    while (!str.empty()) {
+        const auto byte_length = std::max(utf8_next_char_byte_length(str), 1);
+        const auto ch = str.substr(0, byte_length);
+        str.remove_prefix(byte_length);
+        const auto sys_ch = utf8_to_sys(ch);
+        result += sys_ch ? *sys_ch : "?";
+    }
+
+    return result;
 }
 
 /*!
@@ -546,10 +569,12 @@ size_t guess_convert_to_system_encoding(char *strbuf, int buflen)
     }
 
     if (is_utf8_str(strbuf)) {
-        const auto sys_str = utf8_to_sys(strbuf);
-        if (!sys_str || std::ssize(*sys_str) >= buflen) {
-            msg_print("警告:文字コードの変換に失敗しました");
-            msg_erase();
+        auto sys_str = utf8_to_sys(strbuf);
+        if (!sys_str) {
+            sys_str = utf8_to_sys_replacing_unconvertible(strbuf);
+        }
+
+        if (std::ssize(*sys_str) >= buflen) {
             return std::string_view(strbuf).length();
         }
 

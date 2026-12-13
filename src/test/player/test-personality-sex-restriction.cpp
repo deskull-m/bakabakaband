@@ -4,6 +4,7 @@
 
 #include "player/player-personality.h"
 #include "player/player-sex.h"
+#include <algorithm>
 #include <doctest/doctest.h>
 
 TEST_CASE("is_personality_allowed_for_sex: 女性・男性は自分の性別に限定された性格だけを選べる")
@@ -40,4 +41,24 @@ TEST_CASE("is_personality_allowed_for_sex: 制限の無い性格はどの性別�
         CHECK(is_personality_allowed_for_sex(PERSONALITY_LAZY, psex));
         CHECK(is_personality_allowed_for_sex(PERSONALITY_PATIENT, psex));
     }
+}
+
+TEST_CASE("calc_personality_random_weight: 希少度の逆数で重み付けし、希少度 0 は選ばれない")
+{
+    CHECK(calc_personality_random_weight(personality_info[PERSONALITY_MUNCHKIN]) == 0);
+    CHECK(calc_personality_random_weight(personality_info[PERSONALITY_EMPTY]) == 0);
+
+    const auto ordinary = calc_personality_random_weight(personality_info[PERSONALITY_ORDINARY]);
+    CHECK(ordinary == PERSONALITY_RARITY_WEIGHT_BASE);
+    for (auto k = 0; k < MAX_SELECTABLE_PERSONALITIES; k++) {
+        const auto &personality = personality_info[k];
+        const auto weight = calc_personality_random_weight(personality);
+        CHECK(weight <= ordinary);
+        if (personality.rarity > 0) {
+            CHECK(weight == std::max(1, PERSONALITY_RARITY_WEIGHT_BASE / personality.rarity));
+        }
+    }
+
+    // 寿司を食べないと死ぬ (いかさま並みの補正) は「ふつう」より明確に出にくい
+    CHECK(calc_personality_random_weight(personality_info[PERSONALITY_SUSHI_EATER]) < ordinary / 10);
 }

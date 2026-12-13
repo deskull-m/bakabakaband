@@ -332,7 +332,16 @@ std::string inkey_multibyte_char(char lead)
     std::string ch(1, lead);
     while (ch.length() < mb_char_byte_length(lead)) {
         inkey_base = true;
-        ch.push_back(inkey());
+        const auto next = inkey();
+        ch.push_back(next);
+        if (next == RECORD_SEPARATOR) {
+            // マクロのアクションが多バイト文字の途中で尽きると、残りのバイトの代わりに
+            // RECORD_SEPARATOR が来る。inkey_base の生読みは inkey_aux() を迂回するため、
+            // RECORD_SEPARATOR のときに inkey_aux() が行うはずの parse_macro クリアを代わりに行い、
+            // 続くマクロトリガが展開されるようにする。不完全な文字はそのまま返し、呼出側が破棄する。
+            parse_macro = false;
+            break;
+        }
     }
 
     return ch;

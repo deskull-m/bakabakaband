@@ -26,6 +26,7 @@ tl::optional<std::string> legacy_to_sys(std::string_view str, CharacterEncoding 
 bool iskanji2(const char *s, int x);
 tl::optional<std::string> sys_to_utf8(std::string_view str);
 tl::optional<std::string> utf8_to_sys(std::string_view utf8_str);
+std::string utf8_to_sys_replacing_unconvertible(std::string_view str);
 size_t guess_convert_to_system_encoding(char *strbuf, int buflen);
 
 #ifdef EUC

@@ -61,6 +61,7 @@
 #include "timed-effect/player-stun.h"
 #include "util/bit-flags-calculator.h"
 #include "util/enum-converter.h"
+#include "util/probability-table.h"
 #include "util/string-processor.h"
 #include "view/display-messages.h"
 #include "view/view-event.h"
@@ -1712,12 +1713,16 @@ void CreatureEntity::assign_random_personality()
         }
     }
 
+    // 性格ごとの希少度の逆数で重み付けして抽選する (希少度 0 のいかさま・無心は選ばれない)
     const auto sex = this->get_psex();
-    int k;
-    do {
-        k = randint0(MAX_SELECTABLE_PERSONALITIES);
-    } while ((k == PERSONALITY_MUNCHKIN) || !is_personality_allowed_for_sex(k, sex));
+    ProbabilityTable<int> table;
+    for (auto k = 0; k < MAX_SELECTABLE_PERSONALITIES; k++) {
+        if (is_personality_allowed_for_sex(k, sex)) {
+            table.entry_item(k, calc_personality_random_weight(personality_info[k]));
+        }
+    }
 
+    const auto k = table.empty() ? static_cast<int>(PERSONALITY_ORDINARY) : table.pick_one_at_random();
     this->set_personality(static_cast<player_personality_type>(k));
 }
 
