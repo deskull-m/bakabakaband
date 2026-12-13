@@ -172,4 +172,23 @@ TEST_CASE("utf8_to_local converts both wave dash and fullwidth tilde to the same
 }
 #endif
 
+#if defined(EUC) || (defined(SJIS) && defined(WINDOWS))
+TEST_CASE("utf8_to_sys_replacing_unconvertible replaces unconvertible characters with question marks")
+{
+#ifdef EUC
+    const auto omega = std::string("\xa6\xd8");
+#else
+    const auto omega = std::string("\x83\xd6");
+#endif
+    // U+1559 / U+1557 (カナダ先住民音節文字) はシステムの文字コードに無い。U+03C9 (ω) はある。
+    const auto source = cat("\xe1\x95\x99", "('", "\xcf\x89", "')", "\xe1\x95\x97");
+    const auto expected = cat("?('", omega, "')?");
+    CHECK(utf8_to_sys_replacing_unconvertible(source) == expected);
+
+    std::string buf(source);
+    const auto len = guess_convert_to_system_encoding(buf.data(), buf.size() + 1);
+    CHECK(std::string_view(buf.data(), len) == expected);
+}
+#endif
+
 #endif

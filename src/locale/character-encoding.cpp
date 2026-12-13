@@ -9,7 +9,6 @@
 #ifdef JP
 #include "system/angband-exceptions.h"
 #include "system/angband.h"
-#include "view/display-messages.h"
 #include <vector>
 #ifdef WIN32
 #include <windows.h>
@@ -531,6 +530,29 @@ tl::optional<std::string> utf8_to_sys(std::string_view str)
 }
 
 /*!
+ * @brief UTF-8からシステムの文字コードに変換し、変換できない文字は '?' に置き換える
+ * @param str UTF-8の文字列 (is_utf8_str() が true であること)
+ * @return システムの文字コードに変換した文字列
+ * @details
+ * Windows (CP932) の WideCharToMultiByte() は変換できない文字を既定で '?' に置き換えて成功を返すが、
+ * EUC-JP の変換は 1 文字でも変換できないと全体が失敗する。両者の振る舞いを揃えるため、1 文字ずつ変換して
+ * 変換できない文字だけを '?' にする。
+ */
+std::string utf8_to_sys_replacing_unconvertible(std::string_view str)
+{
+    std::string result;
+    while (!str.empty()) {
+        const auto byte_length = std::max(utf8_next_char_byte_length(str), 1);
+        const auto ch = str.substr(0, byte_length);
+        str.remove_prefix(byte_length);
+        const auto sys_ch = utf8_to_sys(ch);
+        result += sys_ch ? *sys_ch : "?";
+    }
+
+    return result;
+}
+
+/*!
  * @brief 受け取った文字列の文字コードを推定し、システムの文字コードへ変換する
  * @param strbuf 変換する文字列を格納したバッファへのポインタ。
  *               バッファは変換した文字列で上書きされる。
@@ -545,10 +567,12 @@ size_t guess_convert_to_system_encoding(char *strbuf, int buflen)
     }
 
     if (is_utf8_str(strbuf)) {
-        const auto sys_str = utf8_to_sys(strbuf);
-        if (!sys_str || std::ssize(*sys_str) >= buflen) {
-            msg_print("警告:文字コードの変換に失敗しました");
-            msg_erase();
+        auto sys_str = utf8_to_sys(strbuf);
+        if (!sys_str) {
+            sys_str = utf8_to_sys_replacing_unconvertible(strbuf);
+        }
+
+        if (std::ssize(*sys_str) >= buflen) {
             return std::string_view(strbuf).length();
         }
 
