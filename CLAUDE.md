@@ -815,6 +815,32 @@ void teleport_creature_to(CreatureEntity &target, const Pos2D &pos, teleport_fla
   開始 (`apply_monrace_personality()` で対話選択をスキップ) でも同一。
 - 性格適用は `CreatureEntity::set_personality(player_personality_type)` に集約。
 
+#### 無作為に振る性格の希少度 (`player_personality::rarity`)
+
+固定指定の無いモンスターへ性格を無作為に振るとき (`assign_random_personality()`)、
+**性格テーブル (`personality_info`、`src/player/player-personality.cpp`) の `rarity` の逆数で
+重み付けして抽選する**。重みは `PERSONALITY_RARITY_WEIGHT_BASE / rarity` (= `100 / rarity`、下限 1) で、
+モンスター種族の出現テーブル・クリーチャーパーティと同じ換算 (`calc_personality_random_weight()`)。
+抽選は `ProbabilityTable` で、性別制限 (`is_personality_allowed_for_sex()`) に合わない性格は候補に入れない。
+
+| 希少度 | 性格 | 性別制限なしの個体での確率 |
+|---|---|---|
+| 1 | ふつう | 18.3% |
+| 2 | ちからじまん / きれもの / しあわせもの / すばしっこい / いのちしらず / コンバット / なまけもの / がまんづよい | 各 9.2% |
+| 3 | タフな | 6.1% |
+| 5 | セクシーギャル (女性) / メスガキ (女性) / ラッキーマン (男性) | 性別が合う個体のみ |
+| 10 | チャージマン | 1.8% |
+| 50 | 寿司を食べないと死ぬ | 0.4% |
+| 0 | いかさま / なし (無心) | 選ばれない |
+
+- **希少度 0 は無作為には選ばれない**。以前の `k == PERSONALITY_MUNCHKIN` の直書きの除外はこれに置き換えた。
+  「なし」(`PERSONALITY_EMPTY`) は `MAX_SELECTABLE_PERSONALITIES` の外なので元から抽選対象外
+  (`EMPTY_MIND` の個体だけが充てられる)。
+- **これは意図的なバランス変更**。以前は選べる性格から一様 (各 7% 前後) で、能力値補正が
+  いかさま並みの「寿司を食べないと死ぬ」も同じ確率で出ていた。調整はテーブルの `rarity` 列で行う。
+- **プレイヤーの性格選択には影響しない** (対話選択・`player_birth_as_monster` の固定指定とも無関係)。
+- 重みの規則は `src/test/player/test-personality-sex-restriction.cpp` で検証している。
+
 ### モンスターの種族・職業指定 (`player_race` / `player_class`) — 提案 C1
 
 `MonraceDefinition` に `PlayerRaceType player_race` / `PlayerClassType player_class`
