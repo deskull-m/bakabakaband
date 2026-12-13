@@ -8,6 +8,7 @@
 #include "io/input-key-acceptor.h"
 #include "io/input-key-requester.h"
 #include "io/macro-configurations-store.h"
+#include "locale/multibyte-char.h"
 #include "main/sound-of-music.h"
 #include "term/screen-processor.h"
 #include "util/enum-converter.h"
@@ -148,13 +149,12 @@ void insert_single_letter(AutopickTextBody *tb, int key)
     auto buf = line.substr(0, head_len);
 
 #ifdef JP
-    if (iskanji(key)) {
-        inkey_base = true;
-        const auto next = inkey();
-        if (buf.size() + 2 < MAX_LINELEN) {
-            buf.push_back(static_cast<char>(key));
-            buf.push_back(next);
-            tb->cx += 2;
+    if (is_mb_char_lead(static_cast<char>(key))) {
+        // 多バイト文字は先頭バイトに続く後続バイトも読み取ってまとめて挿入する
+        const auto ch = inkey_multibyte_char(static_cast<char>(key));
+        if (buf.size() + ch.length() < MAX_LINELEN) {
+            buf += ch;
+            tb->cx += static_cast<int>(ch.length());
         } else {
             bell();
         }

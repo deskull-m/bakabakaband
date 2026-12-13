@@ -359,12 +359,8 @@ ape_quittance do_editor_command(CreatureEntity &creature, AutopickTextBody *tb, 
             tb->dirty_flags |= DIRTY_ALL;
         }
 
-#ifdef JP
-        if (iskanji((*tb->lines_list[tb->cy])[tb->cx])) {
-            tb->cx++;
-        }
-#endif
-        tb->cx++;
+        // 多バイト文字は丸ごと進める
+        tb->cx += static_cast<int>(mb_char_byte_length((*tb->lines_list[tb->cy])[tb->cx]));
         const int len = tb->lines_list[tb->cy]->length();
         if (len >= tb->cx) {
             do_editor_command(creature, tb, EC_BACKSPACE);
