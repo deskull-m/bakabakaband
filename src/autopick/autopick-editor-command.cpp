@@ -92,15 +92,10 @@ ape_quittance do_editor_command(CreatureEntity &creature, AutopickTextBody *tb, 
     }
     case EC_LEFT: {
         if (0 < tb->cx) {
-            tb->cx--;
-            const int len = tb->lines_list[tb->cy]->length();
-            if (len < tb->cx) {
-                tb->cx = len;
-            }
-
-            if (tb->is_cursor_on_second_byte_of_kanji()) {
-                tb->cx--;
-            }
+            const auto &line = *tb->lines_list[tb->cy];
+            const int len = static_cast<int>(line.length());
+            // 多バイト文字を分断しないよう、1 文字分だけ左へ動かす (カーソルが行末を越えていれば行末へ)
+            tb->cx = (tb->cx > len) ? len : static_cast<int>(mb_prev_char_pos(line, static_cast<size_t>(tb->cx)));
         } else if (tb->cy > 0) {
             tb->cy--;
             tb->cx = tb->lines_list[tb->cy]->length();
@@ -124,11 +119,10 @@ ape_quittance do_editor_command(CreatureEntity &creature, AutopickTextBody *tb, 
         }
         break;
     case EC_RIGHT: {
-        const int len = tb->lines_list[tb->cy]->length();
-        if (is_multibyte_char_at(*tb->lines_list[tb->cy], tb->cx)) {
-            tb->cx++;
-        }
-        tb->cx++;
+        const auto &line = *tb->lines_list[tb->cy];
+        const int len = static_cast<int>(line.length());
+        // 多バイト文字を分断しないよう、1 文字分だけ右へ動かす (行末では次行へ送る)
+        tb->cx += (tb->cx < len) ? static_cast<int>(mb_char_length_at(line, static_cast<size_t>(tb->cx))) : 1;
 
         if (len < tb->cx) {
             tb->cx = len;
@@ -409,9 +403,12 @@ ape_quittance do_editor_command(CreatureEntity &creature, AutopickTextBody *tb, 
             break;
         }
 
-        const auto delete_bytes = is_second_byte_of_kanji(*tb->lines_list[tb->cy], tb->cx - 1) ? 2 : 1;
-        tb->cx -= delete_bytes;
-        tb->lines_list[tb->cy]->erase(tb->cx, delete_bytes);
+        auto &line = *tb->lines_list[tb->cy];
+        // 多バイト文字を分断しないよう、カーソルの直前の 1 文字を丸ごと消す
+        const auto cursor = std::min<size_t>(tb->cx, line.length());
+        const auto delete_start = mb_prev_char_pos(line, cursor);
+        line.erase(delete_start, cursor - delete_start);
+        tb->cx = static_cast<int>(delete_start);
         tb->dirty_line = tb->cy;
         check_expression_line(tb, tb->cy);
         tb->changed = true;

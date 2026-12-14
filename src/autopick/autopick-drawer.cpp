@@ -92,13 +92,10 @@ void draw_text_editor(CreatureEntity &creature, AutopickTextBody *tb)
      */
     tb->hgt -= 2 + DESCRIPT_HGT;
 
-    // カーソルを2バイト文字の2バイト目に置かないよう、左右どちらかの文字の境界へ動かす
-    if (tb->is_cursor_on_second_byte_of_kanji()) {
-        if (tb->cx & 1) {
-            tb->cx--;
-        } else {
-            tb->cx++;
-        }
+    // カーソルを多バイト文字の途中に置かないよう、その文字の先頭へ動かす
+    const auto &cursor_line = *tb->lines_list[tb->cy];
+    if (!is_mb_char_boundary(cursor_line, std::min<size_t>(tb->cx, cursor_line.length()))) {
+        tb->cx = static_cast<int>(mb_char_start_pos(cursor_line, static_cast<size_t>(tb->cx)));
     }
     if (tb->cy < tb->upper || tb->upper + tb->hgt <= tb->cy) {
         tb->upper = tb->cy - (tb->hgt) / 2;
@@ -197,13 +194,9 @@ void draw_text_editor(CreatureEntity &creature, AutopickTextBody *tb)
             const std::string_view line(*tb->lines_list[y]);
             const auto x0 = line.length() - msg.length();
             auto bx1 = std::max<size_t>(std::min(tb->mx, tb->cx), x0);
-            if (is_second_byte_of_kanji(line, static_cast<int>(bx1))) {
-                bx1--;
-            }
+            bx1 = mb_char_start_pos(line, bx1);
             auto bx2 = std::clamp<size_t>(std::max(tb->mx, tb->cx), bx1, line.length());
-            if (is_second_byte_of_kanji(line, static_cast<int>(bx2))) {
-                bx2++;
-            }
+            bx2 = mb_next_char_boundary(line, bx2);
 
             term_gotoxy(leftcol, i + 1);
             term_addstr(-1, color, line.substr(x0, bx1 - x0));
