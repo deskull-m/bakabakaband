@@ -620,7 +620,7 @@ static void term_queue_chars(TERM_LEN x, TERM_LEN y, int n, TERM_COLOR a, std::s
         /* 特殊文字としてMSBが立っている可能性がある */
         /* その場合attrのMSBも立っているのでこれで識別する */
         /* check */
-        if (!(a & AF_TILE1) && iskanji(*s)) {
+        if (!(a & AF_TILE1) && is_mb_char_lead(*s)) {
             char nc1 = *s++;
 
             // 後半バイトを描く余地が無いか、文字列が前半バイトで終わっている (view の終端か NUL) なら、前半バイトだけでは描かずに終える
@@ -776,7 +776,7 @@ static void term_fresh_row_pict(TERM_LEN y, TERM_LEN x1, TERM_LEN x2)
         /* 特殊文字としてMSBが立っている可能性がある */
         /* その場合attrのMSBも立っているのでこれで識別する */
         /* check */
-        kanji = (iskanji(nc) && !(na & AF_TILE1));
+        kanji = (is_mb_char_lead(nc) && !(na & AF_TILE1));
 #endif
 
         ota = old_taa[x];
@@ -787,7 +787,7 @@ static void term_fresh_row_pict(TERM_LEN y, TERM_LEN x1, TERM_LEN x2)
 
         /* Handle unchanged grids */
 #ifdef JP
-        if ((na == oa) && (nc == oc) && (nta == ota) && (ntc == otc) && (!kanji || (scr_aa[x + 1] == old_aa[x + 1] && scr_cc[x + 1] == old_cc[x + 1] && scr_taa[x + 1] == old_taa[x + 1] && scr_tcc[x + 1] == old_tcc[x + 1])))
+        if ((na == oa) && (nc == oc) && (nta == ota) && (ntc == otc) && (!kanji || (x + 1 < game_term->wid && scr_aa[x + 1] == old_aa[x + 1] && scr_cc[x + 1] == old_cc[x + 1] && scr_taa[x + 1] == old_taa[x + 1] && scr_tcc[x + 1] == old_tcc[x + 1])))
 #else
         if ((na == oa) && (nc == oc) && (nta == ota) && (ntc == otc))
 #endif
@@ -904,7 +904,7 @@ static void term_fresh_row_both(TERM_LEN y, int x1, int x2)
         /* その場合attrのMSBも立っているのでこれで識別する */
         /* check */
         /*		kanji = (iskanji(nc));  */
-        kanji = (iskanji(nc) && !(na & AF_TILE1));
+        kanji = (is_mb_char_lead(nc) && !(na & AF_TILE1));
 #endif
 
         ota = old_taa[x];
@@ -915,7 +915,7 @@ static void term_fresh_row_both(TERM_LEN y, int x1, int x2)
 
         /* Handle unchanged grids */
 #ifdef JP
-        if ((na == oa) && (nc == oc) && (nta == ota) && (ntc == otc) && (!kanji || (scr_aa[x + 1] == old_aa[x + 1] && scr_cc[x + 1] == old_cc[x + 1] && scr_taa[x + 1] == old_taa[x + 1] && scr_tcc[x + 1] == old_tcc[x + 1])))
+        if ((na == oa) && (nc == oc) && (nta == ota) && (ntc == otc) && (!kanji || (x + 1 < game_term->wid && scr_aa[x + 1] == old_aa[x + 1] && scr_cc[x + 1] == old_cc[x + 1] && scr_taa[x + 1] == old_taa[x + 1] && scr_tcc[x + 1] == old_tcc[x + 1])))
 #else
         if ((na == oa) && (nc == oc) && (nta == ota) && (ntc == otc))
 #endif
@@ -1082,7 +1082,7 @@ static void term_fresh_row_text(TERM_LEN y, TERM_LEN x1, TERM_LEN x2)
     int kanji = 0;
 
     for (TERM_LEN x = 0; x < x1; x++) {
-        if (!(old_aa[x] & AF_TILE1) && iskanji(old_cc[x])) {
+        if (!(old_aa[x] & AF_TILE1) && is_mb_char_lead(old_cc[x])) {
             if (x == x1 - 1) {
                 x1--;
                 break;
@@ -1114,11 +1114,11 @@ static void term_fresh_row_text(TERM_LEN y, TERM_LEN x1, TERM_LEN x2)
         /* 特殊文字としてMSBが立っている可能性がある */
         /* その場合attrのMSBも立っているのでこれで識別する */
         /* check */
-        kanji = (iskanji(nc) && !(na & AF_TILE1));
+        kanji = (is_mb_char_lead(nc) && !(na & AF_TILE1));
 #endif
         /* Handle unchanged grids */
 #ifdef JP
-        if ((na == oa) && (nc == oc) && (!kanji || (scr_aa[x + 1] == old_aa[x + 1] && scr_cc[x + 1] == old_cc[x + 1])))
+        if ((na == oa) && (nc == oc) && (!kanji || (x + 1 < game_term->wid && scr_aa[x + 1] == old_aa[x + 1] && scr_cc[x + 1] == old_cc[x + 1])))
 #else
         if ((na == oa) && (nc == oc))
 #endif
@@ -1305,7 +1305,7 @@ void term_fresh()
             pict_source = old.get();
             auto csize = 1;
 #ifdef JP
-            if (tx + 1 < game_term->wid && !(old_aa[tx] & AF_TILE1) && iskanji(old_cc[tx])) {
+            if (tx + 1 < game_term->wid && !(old_aa[tx] & AF_TILE1) && is_mb_char_lead(old_cc[tx])) {
                 csize = 2;
             }
 #endif
@@ -1405,7 +1405,7 @@ void term_fresh()
         /* Draw the cursor */
         if (!scr->cu && scr->cv) {
 #ifdef JP
-            if ((scr->cx + 1 < w) && ((old->a[scr->cy][scr->cx + 1] & AF_BIGTILE2) == AF_BIGTILE2 || (!(old->a[scr->cy][scr->cx] & AF_TILE1) && iskanji(old->c[scr->cy][scr->cx]))))
+            if ((scr->cx + 1 < w) && ((old->a[scr->cy][scr->cx + 1] & AF_BIGTILE2) == AF_BIGTILE2 || (!(old->a[scr->cy][scr->cx] & AF_TILE1) && is_mb_char_lead(old->c[scr->cy][scr->cx]))))
 #else
             if ((scr->cx + 1 < w) && (old->a[scr->cy][scr->cx + 1] & AF_BIGTILE2) == AF_BIGTILE2)
 #endif
