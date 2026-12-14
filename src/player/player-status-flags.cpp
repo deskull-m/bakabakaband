@@ -3,6 +3,8 @@
 #include "inventory/inventory-slot-types.h"
 #include "mind/mind-elementalist.h"
 #include "mind/mind-priest.h"
+#include "monster-race/race-feature-flags.h"
+#include "monster-race/race-flags-resistance.h"
 #include "mutation/mutation-flag-types.h"
 #include "object-enchant/object-ego.h"
 #include "object-enchant/tr-types.h"
@@ -47,6 +49,87 @@
 #include "util/string-processor.h"
 
 namespace {
+/*!
+ * @brief モンスターとしてゲームを始めたプレイヤーか
+ * @details 敵モンスターは除く (敵モンスターの種族由来の耐性は CreatureEntity の virtual が別に集計する)
+ */
+bool is_playing_as_monster(const CreatureEntity &creature)
+{
+    return creature.is_player() && (creature.get_r_idx() != MonraceId::PLAYER);
+}
+
+/*!
+ * @brief 特性フラグに対応するモンスター種族の耐性・弱点フラグを返す
+ * @details 対応は敵モンスターの耐性判定 (CreatureEntity::has_resist_fire() 等) と同じ
+ */
+EnumClassFlagGroup<MonsterResistanceType> get_monster_resistances_for(tr_type tr_flag)
+{
+    using Mrt = MonsterResistanceType;
+    switch (tr_flag) {
+    case TR_RES_ACID:
+        return { Mrt::RESIST_ACID, Mrt::IMMUNE_ACID };
+    case TR_RES_ELEC:
+        return { Mrt::RESIST_ELEC, Mrt::IMMUNE_ELEC };
+    case TR_RES_FIRE:
+        return { Mrt::RESIST_FIRE, Mrt::IMMUNE_FIRE };
+    case TR_RES_COLD:
+        return { Mrt::RESIST_COLD, Mrt::IMMUNE_COLD };
+    case TR_RES_POIS:
+        return { Mrt::RESIST_POISON, Mrt::IMMUNE_POISON };
+    case TR_RES_CONF:
+        return { Mrt::NO_CONF };
+    case TR_RES_FEAR:
+        return { Mrt::NO_FEAR };
+    case TR_RES_SOUND:
+        return { Mrt::RESIST_SOUND };
+    case TR_RES_LITE:
+        return { Mrt::RESIST_LITE };
+    case TR_RES_DARK:
+        return { Mrt::RESIST_DARK };
+    case TR_RES_CHAOS:
+        return { Mrt::RESIST_CHAOS };
+    case TR_RES_DISEN:
+        return { Mrt::RESIST_DISENCHANT };
+    case TR_RES_SHARDS:
+        return { Mrt::RESIST_SHARDS };
+    case TR_RES_NEXUS:
+        return { Mrt::RESIST_NEXUS };
+    case TR_RES_NETHER:
+        return { Mrt::RESIST_NETHER };
+    case TR_RES_TIME:
+        return { Mrt::RESIST_TIME };
+    case TR_RES_WATER:
+        return { Mrt::RESIST_WATER };
+    case TR_IM_ACID:
+        return { Mrt::IMMUNE_ACID };
+    case TR_IM_ELEC:
+        return { Mrt::IMMUNE_ELEC };
+    case TR_IM_FIRE:
+        return { Mrt::IMMUNE_FIRE };
+    case TR_IM_COLD:
+        return { Mrt::IMMUNE_COLD };
+    case TR_VUL_ACID:
+        return { Mrt::HURT_ACID };
+    case TR_VUL_ELEC:
+        return { Mrt::HURT_ELEC };
+    case TR_VUL_FIRE:
+        return { Mrt::HURT_FIRE };
+    case TR_VUL_COLD:
+        return { Mrt::HURT_COLD };
+    case TR_VUL_LITE:
+        return { Mrt::HURT_LITE };
+    default:
+        return {};
+    }
+}
+
+/*!
+ * @brief モンスターとしてゲームを始めたプレイヤーが、その種族の地形移動能力を持つか
+ */
+bool has_monster_feature_as_player(const CreatureEntity &creature, MonsterFeatureType feature)
+{
+    return is_playing_as_monster(creature) && creature.get_monrace().feature_flags.has(feature);
+}
 
 /*!
  * @brief 指定した特性フラグが得られている要因となる flag_cause 型のうち以下の基本的な物のフラグ集合を取得する
@@ -57,6 +140,11 @@ namespace {
 BIT_FLAGS common_cause_flags(CreatureEntity &creature, tr_type tr_flag)
 {
     BIT_FLAGS result = check_equipment_flags(creature, tr_flag);
+
+    // モンスターとしてゲームを始めたプレイヤーは、その種族が本来持つ耐性・弱点を種族由来として持つ
+    if (has_monster_resistance_as_player(creature, tr_flag)) {
+        set_bits(result, FLAG_CAUSE_RACE);
+    }
 
     if (CreatureRace(&creature).tr_flags().has(tr_flag)) {
         set_bits(result, FLAG_CAUSE_RACE);
@@ -73,6 +161,40 @@ BIT_FLAGS common_cause_flags(CreatureEntity &creature, tr_type tr_flag)
     return result;
 }
 
+}
+
+/*!
+ * @brief モンスターとしてゲームを始めたプレイヤーが、その種族が本来持つ耐性・弱点として特性フラグを持つか
+ * @param creature クリーチャーへの参照
+ * @param tr_flag 特性フラグ
+ * @return 持つなら true。通常のプレイヤーと敵モンスターは常に false
+ */
+bool has_monster_resistance_as_player(const CreatureEntity &creature, tr_type tr_flag)
+{
+    if (!is_playing_as_monster(creature)) {
+        return false;
+    }
+
+    const auto resistances = get_monster_resistances_for(tr_flag);
+    return resistances.any() && creature.get_monrace().resistance_flags.has_any_of(resistances);
+}
+
+/*!
+ * @brief モンスターとしてゲームを始めたプレイヤーが、その種族が本来持つ耐性・弱点として持つ特性フラグを全て返す
+ * @param creature クリーチャーへの参照
+ * @return 特性フラグの集合。通常のプレイヤーと敵モンスターは空
+ */
+TrFlags get_monster_resistance_flags_as_player(const CreatureEntity &creature)
+{
+    TrFlags flags;
+    for (auto i = 0; i < TR_FLAG_MAX; i++) {
+        const auto tr_flag = static_cast<tr_type>(i);
+        if (has_monster_resistance_as_player(creature, tr_flag)) {
+            flags.set(tr_flag);
+        }
+    }
+
+    return flags;
 }
 
 constexpr auto SPELL_SW = 22;
@@ -520,6 +642,11 @@ bool has_kill_wall(CreatureEntity &creature)
         return true;
     }
 
+    // 騎乗中は従来どおり乗騎の能力で決まる
+    if ((creature.get_riding() == 0) && has_monster_feature_as_player(creature, MonsterFeatureType::KILL_WALL)) {
+        return true;
+    }
+
     if (creature.get_riding() == 0) {
         return false;
     }
@@ -541,6 +668,7 @@ bool has_pass_wall(CreatureEntity &creature)
     auto can_player_pass_wall = creature.get_timed_effect(CreatureTimedEffect::WRAITH_FORM) > 0;
     can_player_pass_wall |= creature.get_timed_effect(CreatureTimedEffect::TIM_PASS_WALL) > 0;
     can_player_pass_wall |= CreatureRace(&creature).equals(PlayerRaceType::SPECTRE);
+    can_player_pass_wall |= has_monster_feature_as_player(creature, MonsterFeatureType::PASS_WALL);
     if (creature.get_riding() == 0) {
         return can_player_pass_wall;
     }
