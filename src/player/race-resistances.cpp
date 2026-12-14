@@ -6,6 +6,7 @@
 #include "player-base/player-race.h"
 #include "player-info/race-info.h"
 #include "player-info/samurai-data-type.h"
+#include "player/player-status-flags.h"
 #include "player/special-defense-types.h"
 #include "system/creature-entity.h"
 #include "util/bit-flags-calculator.h"
@@ -20,7 +21,8 @@ void player_immunity(CreatureEntity &creature, TrFlags &flags)
     flags.clear();
 
     const auto race = CreatureRace(&creature);
-    const auto p_flags = (race.tr_flags() | CreatureClass(creature).tr_flags());
+    // モンスターとしてゲームを始めた場合は、その種族が本来持つ免疫も含める
+    const auto p_flags = (race.tr_flags() | CreatureClass(creature).tr_flags() | get_monster_resistance_flags_as_player(creature));
 
     if (p_flags.has(TR_IM_ACID)) {
         flags.set(TR_RES_ACID);
@@ -88,7 +90,8 @@ void player_vulnerability_flags(CreatureEntity &creature, TrFlags &flags)
         flags.set(TR_RES_COLD);
     }
 
-    const auto p_flags = CreatureRace(&creature).tr_flags();
+    // モンスターとしてゲームを始めた場合は、その種族が本来持つ弱点も含める
+    const auto p_flags = CreatureRace(&creature).tr_flags() | get_monster_resistance_flags_as_player(creature);
 
     if (p_flags.has(TR_VUL_ACID)) {
         flags.set(TR_RES_ACID);
