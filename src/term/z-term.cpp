@@ -787,7 +787,7 @@ static void term_fresh_row_pict(TERM_LEN y, TERM_LEN x1, TERM_LEN x2)
 
         /* Handle unchanged grids */
 #ifdef JP
-        if ((na == oa) && (nc == oc) && (nta == ota) && (ntc == otc) && (!kanji || (scr_aa[x + 1] == old_aa[x + 1] && scr_cc[x + 1] == old_cc[x + 1] && scr_taa[x + 1] == old_taa[x + 1] && scr_tcc[x + 1] == old_tcc[x + 1])))
+        if ((na == oa) && (nc == oc) && (nta == ota) && (ntc == otc) && (!kanji || (x + 1 < game_term->wid && scr_aa[x + 1] == old_aa[x + 1] && scr_cc[x + 1] == old_cc[x + 1] && scr_taa[x + 1] == old_taa[x + 1] && scr_tcc[x + 1] == old_tcc[x + 1])))
 #else
         if ((na == oa) && (nc == oc) && (nta == ota) && (ntc == otc))
 #endif
@@ -915,7 +915,7 @@ static void term_fresh_row_both(TERM_LEN y, int x1, int x2)
 
         /* Handle unchanged grids */
 #ifdef JP
-        if ((na == oa) && (nc == oc) && (nta == ota) && (ntc == otc) && (!kanji || (scr_aa[x + 1] == old_aa[x + 1] && scr_cc[x + 1] == old_cc[x + 1] && scr_taa[x + 1] == old_taa[x + 1] && scr_tcc[x + 1] == old_tcc[x + 1])))
+        if ((na == oa) && (nc == oc) && (nta == ota) && (ntc == otc) && (!kanji || (x + 1 < game_term->wid && scr_aa[x + 1] == old_aa[x + 1] && scr_cc[x + 1] == old_cc[x + 1] && scr_taa[x + 1] == old_taa[x + 1] && scr_tcc[x + 1] == old_tcc[x + 1])))
 #else
         if ((na == oa) && (nc == oc) && (nta == ota) && (ntc == otc))
 #endif
@@ -1118,7 +1118,7 @@ static void term_fresh_row_text(TERM_LEN y, TERM_LEN x1, TERM_LEN x2)
 #endif
         /* Handle unchanged grids */
 #ifdef JP
-        if ((na == oa) && (nc == oc) && (!kanji || (scr_aa[x + 1] == old_aa[x + 1] && scr_cc[x + 1] == old_cc[x + 1])))
+        if ((na == oa) && (nc == oc) && (!kanji || (x + 1 < game_term->wid && scr_aa[x + 1] == old_aa[x + 1] && scr_cc[x + 1] == old_cc[x + 1])))
 #else
         if ((na == oa) && (nc == oc))
 #endif
