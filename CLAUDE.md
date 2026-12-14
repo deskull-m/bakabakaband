@@ -1332,6 +1332,26 @@ per-turn で発火しない（切り傷・毒の inflict 経路が無い）」�
 - 職業の呪文を持たない職業 (戦士等) で `m` を押すと「呪文を唱えられない！」になる。
   固有能力はレイシャルパワーから使うこと。
 
+### モンスタープレイでの種族本来の耐性・壁抜け (`has_monster_resistance_as_player`)
+
+モンスターとしてゲームを始めた場合 (`player_birth_as_monster`)、**その種族 (monrace) が本来持つ
+耐性・免疫・弱点と、壁抜け・壁破壊をプレイヤーにも反映する** (`src/player/player-status-flags.cpp`)。
+
+- 敵モンスターの耐性は `CreatureEntity::has_resist_fire()` 等の virtual が `has_monster_profile()` の
+  ときに monrace から集計するが、**プレイヤーは `monster_profile` を持たないのでその経路を通らない**。
+  そこで全ての耐性判定が通る `common_cause_flags()` で、`is_player()` かつ `get_r_idx() != PLAYER` の
+  ときに monrace の耐性を `FLAG_CAUSE_RACE` として加える。
+- 対応は敵モンスターの耐性判定と同じ (`get_monster_resistances_for()`):
+  `RESIST_*` / `IMMUNE_*` → 耐性、`IMMUNE_{ACID,ELEC,FIRE,COLD}` → **免疫**、`HURT_*` → 弱点、
+  `NO_CONF` / `NO_FEAR` → 耐混乱 / 耐恐怖。毒はプレイヤーに免疫が無いので `IMMUNE_POISON` も耐毒に留まる。
+- キャラクター画面の `@` 列 (`player_flags()` / `player_immunity()` / `player_vulnerability_flags()`) にも
+  `get_monster_resistance_flags_as_player()` で同じ特性を出す。
+- 壁抜け・壁破壊は `has_pass_wall()` / `has_kill_wall()` に monrace の `PASS_WALL` / `KILL_WALL` を加える
+  (騎乗中は従来どおり乗騎で決まる)。壁抜けは幽霊の種族と同じく、壁の中にいると HP が `level/5` に
+  下がるまで「体の分子が分解した気がする！」のダメージを受ける。
+- **意図的なバランス変更** (モンスタープレイのみ)。通常のプレイヤーと敵モンスターは変わらない。
+- 速度・テレパシーは未反映 (#9693、バランス判断待ち)。
+
 ### モンスター種族の暗視 (`has_see_nocto`)
 
 **モンスター種族は原則として暗がりで目が利く** (忍者の職業特性と同じ暗視を持つ)。

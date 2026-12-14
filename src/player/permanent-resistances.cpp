@@ -106,6 +106,9 @@ void player_flags(CreatureEntity &creature, TrFlags &flags)
 
     add_mutation_flags(creature, flags);
     add_personality_flags(creature, flags);
+
+    // モンスターとしてゲームを始めた場合は、その種族が本来持つ耐性・弱点も種族由来として表示する
+    flags.set(get_monster_resistance_flags_as_player(creature));
 }
 
 void riding_flags(CreatureEntity &creature, TrFlags &flags, TrFlags &negative_flags)

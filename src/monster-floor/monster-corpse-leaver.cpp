@@ -12,7 +12,48 @@
 #include "system/grid-type-definition.h"
 #include "system/item-entity.h"
 #include "system/monrace/monrace-list.h"
+#include "target/projection-path-calculator.h"
 #include "util/enum-converter.h"
+
+namespace {
+/*!
+ * @brief 死体を横たえる座標を決める
+ * @details 階段や壁のようにアイテムを置けないマスで死ぬと、死体が階段を覆い隠してしまう。
+ *          そのマスへは置かず、drop_near() と同じ範囲 (距離の 2 乗が 10 以内・見通しが通る) から
+ *          アイテムを置ける最も近いマスを選ぶ。乱数は使わない。見つからなければ死亡地点のまま。
+ */
+Pos2D decide_corpse_position(const FloorType &floor, const Pos2D &pos)
+{
+    if (floor.can_drop_item_at(pos)) {
+        return pos;
+    }
+
+    tl::optional<Pos2D> best_pos;
+    auto best_distance = 0;
+    for (auto dy = -3; dy <= 3; dy++) {
+        for (auto dx = -3; dx <= 3; dx++) {
+            const auto distance = (dy * dy) + (dx * dx);
+            if ((distance > 10) || (best_pos && (distance >= best_distance))) {
+                continue;
+            }
+
+            const auto pos_target = pos + Pos2DVec(dy, dx);
+            if (!floor.contains(pos_target, FloorBoundary::OUTER_WALL_EXCLUSIVE) || !floor.can_drop_item_at(pos_target)) {
+                continue;
+            }
+
+            if (!projectable(floor, pos, pos_target)) {
+                continue;
+            }
+
+            best_pos = pos_target;
+            best_distance = distance;
+        }
+    }
+
+    return best_pos.value_or(pos);
+}
+}
 
 /*!
  * @brief 死亡したモンスターの死体をフロアへ遺す
@@ -38,6 +79,7 @@ short leave_monster_corpse(CreatureEntity &creature, short m_idx)
 
     auto &corpse = floor.get_corpse(corpse_idx);
     corpse = MonsterCorpse(monster);
+    corpse.body.set_position(decide_corpse_position(floor, monster.get_position()));
 
     auto &grid = floor.get_grid(corpse.get_position());
     corpse.next_corpse_idx = grid.corpse_idx;
