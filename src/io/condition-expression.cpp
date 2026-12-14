@@ -216,7 +216,7 @@ std::string ConditionExpressionEvaluator::evaluate_word()
 {
     size_t length = 0;
     while ((length < this->rest.length()) && is_word_char(this->rest[length])) {
-        length += is_multibyte_char_at(this->rest, length) ? 2 : 1;
+        length += mb_char_length_at(this->rest, length);
     }
 
     const auto word = this->rest.substr(0, length);
