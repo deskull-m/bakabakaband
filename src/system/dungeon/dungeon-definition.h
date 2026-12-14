@@ -167,6 +167,7 @@ public:
     bool is_conquered() const;
     std::string build_entrance_message() const;
     std::string describe_depth() const;
+    bool is_in_depth_range(int level) const;
     int calc_cavern_terrains() const;
     tl::optional<std::pair<TerrainTag, TerrainTag>> decide_river_terrains(int threshold) const;
     DoorKind select_door_kind() const;

@@ -577,8 +577,13 @@ void do_cmd_go_portal(CreatureEntity &creature)
     msg_print(_("ポータルに足を踏み入れた。", "You step into the portal."));
     sound(SoundKind::STAIRWAY);
 
-    // 行き先はフロア生成時に決まっている。旧セーブ等で未決定なら今抽選する
+    // 行き先はフロア生成時に決まっている。旧セーブ等で未決定、または行き先にこの階層が無い
+    // (以前の版で階層範囲外のダンジョンが選ばれた) なら今抽選し直す
     auto destination = get_portal_destination(grid);
+    if (destination && !DungeonList::get_instance().get_dungeon(*destination).is_in_depth_range(floor.dun_level)) {
+        destination = tl::nullopt;
+    }
+
     if (!destination) {
         destination = choose_portal_destination(floor.dungeon_id, floor.dun_level);
     }
