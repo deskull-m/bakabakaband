@@ -12,6 +12,7 @@
 #include "io/files-util.h"
 #include "io/interpret-pref-file.h"
 #include "io/pref-file-expressor.h"
+#include "locale/multibyte-char.h"
 #include "player-info/class-info.h"
 #include "player-info/race-info.h"
 #include "player/player-history.h"
@@ -70,12 +71,11 @@ static errr process_pref_file_aux(CreatureEntity &creature, const std::filesyste
             continue;
         }
 
-#ifdef JP
-        if (!iskanji(line_str->front()))
-#endif
+        if (!is_mb_char_lead(line_str->front())) {
             if (iswspace(line_str->front())) {
                 continue;
             }
+        }
 
         if (line_str->starts_with('#')) {
             continue;

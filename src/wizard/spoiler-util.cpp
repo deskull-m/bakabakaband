@@ -121,7 +121,7 @@ void spoil_out(std::ostream &os, std::string_view sv, bool flush_buffer)
     for (auto str = sv.data(); *str != '\0'; ++str) {
 #ifdef JP
         char cbak;
-        bool k_flag = iskanji((unsigned char)(*str));
+        bool k_flag = is_mb_char_lead(*str);
 #endif
         char ch = *str;
         bool wrap = (ch == '\n');
@@ -178,7 +178,7 @@ void spoil_out(std::ostream &os, std::string_view sv, bool flush_buffer)
                     }
 
 #ifdef JP
-                    k_flag_local = iskanji((unsigned char)(*tail));
+                    k_flag_local = is_mb_char_lead(*tail);
                     if (isprint((unsigned char)*tail) || k_flag_local || iskanji_flag_local) {
                         break;
                     }

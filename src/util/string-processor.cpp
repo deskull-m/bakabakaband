@@ -40,13 +40,9 @@ constexpr auto trim_back = std::ranges::views::reverse | trim_front | std::range
  * 前半バイトだけで終わる場合に false を返す is_multibyte_char_at() とは意図して扱いを変えている。
  * str_substr() が前半バイトだけの末尾を部分文字列に含めないことなどは、この仕様を前提にしている。
  */
-size_t char_byte_length([[maybe_unused]] std::string_view sv, [[maybe_unused]] size_t i)
+size_t char_byte_length(std::string_view sv, size_t i)
 {
-#ifdef JP
-    return iskanji(sv[i]) ? 2 : 1;
-#else
-    return 1;
-#endif
+    return mb_char_byte_length(sv[i]);
 }
 
 /*!
@@ -558,12 +554,10 @@ std::string str_upcase_first(std::string_view str)
     std::string result_str(str);
 
     const auto first_char = static_cast<unsigned char>(result_str[0]);
-#ifdef JP
-    // 2バイト文字の前半バイトをロケール依存の変換にかけない
-    if (iskanji(first_char)) {
+    // 多バイト文字の先頭バイトをロケール依存の変換にかけない
+    if (is_mb_char_lead(static_cast<char>(first_char))) {
         return result_str;
     }
-#endif
 
     if (isalpha(first_char)) {
         result_str[0] = static_cast<char>(toupper(first_char));
