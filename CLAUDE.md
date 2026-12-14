@@ -125,6 +125,12 @@ clang++-18 (libstdc++) / g++-14 / MSVC** の 4 系統を回す。いずれも **
 (`-std=c++23` / MSVC `stdcpp23`) + `-Werror` 相当なので、手元のコンパイラで通っても
 CI だけで落ちるパターンがある。以下は実際に踏んだもの。
 
+**内部の文字コードを UTF-8 にする移行中は、日本語版を `--enable-utf8-internal` で
+ビルド・テストする 5 つ目のジョブ `build_test_japanese_utf8_internal` (g++-14) も回る**
+(変愚 #6140 相当)。既定の EUC では通っても UTF-8 でだけ落ちることがあるため、文字コードに
+関わるコード (`#ifdef EUC` / `#ifdef SJIS`・多バイト文字処理・テストが期待するバイト列) を
+変えたら、この構成でも確かめること。移行を終えたらジョブごと撤去する。
+
 #### `std::ranges` の全面採用と range-v3 の撤去 (hengband#6217 相当)
 
 **同梱していた range-v3 ライブラリ (`src/external-lib/include/{range,concepts,meta,std}` /
