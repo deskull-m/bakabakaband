@@ -41,12 +41,6 @@ constexpr std::string_view KANJI_YOU_SJIS = "\xe0\xfc"; //!< 珱 (Shift_JIS、EU
 constexpr std::string_view KANJI_SEN2_EUC = "\xf0\xa1"; //!< 陝 (EUC-JP、1バイト目が F0 以上なので EUC-JP に限られる)
 constexpr std::string_view KANJI_SEN2_SJIS = "\xe8\x9f"; //!< 陝 (Shift_JIS)
 
-constexpr std::string_view NIHON_UTF8 = "\xe6\x97\xa5\xe6\x9c\xac"; //!< 日本 (UTF-8)
-constexpr std::string_view KANJI_SEN_UTF8 = "\xe7\x87\xb9"; //!< 燹 (UTF-8)
-constexpr std::string_view KANJI_SHAKU_UTF8 = "\xe7\x88\x8d"; //!< 爍 (UTF-8)
-constexpr std::string_view KANJI_YOU_UTF8 = "\xe7\x8f\xb1"; //!< 珱 (UTF-8)
-constexpr std::string_view KANJI_SEN2_UTF8 = "\xe9\x99\x9d"; //!< 陝 (UTF-8)
-
 #ifdef EUC
 constexpr auto NIHON_SYS = NIHON_EUC;
 constexpr auto KANJI_SEN_SYS = KANJI_SEN_EUC;
@@ -54,11 +48,12 @@ constexpr auto KANJI_SHAKU_SYS = KANJI_SHAKU_EUC;
 constexpr auto KANJI_YOU_SYS = KANJI_YOU_EUC;
 constexpr auto KANJI_SEN2_SYS = KANJI_SEN2_EUC;
 #elif defined(UTF8)
-constexpr auto NIHON_SYS = NIHON_UTF8;
-constexpr auto KANJI_SEN_SYS = KANJI_SEN_UTF8;
-constexpr auto KANJI_SHAKU_SYS = KANJI_SHAKU_UTF8;
-constexpr auto KANJI_YOU_SYS = KANJI_YOU_UTF8;
-constexpr auto KANJI_SEN2_SYS = KANJI_SEN2_UTF8;
+// UTF-8 の内部コードでは変換先のバイト列が EUC-JP / Shift_JIS と異なるため、ここで定義する
+constexpr std::string_view NIHON_SYS = "\xe6\x97\xa5\xe6\x9c\xac"; //!< 日本 (UTF-8)
+constexpr std::string_view KANJI_SEN_SYS = "\xe7\x87\xb9"; //!< 燹 (UTF-8)
+constexpr std::string_view KANJI_SHAKU_SYS = "\xe7\x88\x8d"; //!< 爍 (UTF-8)
+constexpr std::string_view KANJI_YOU_SYS = "\xe7\x8f\xb1"; //!< 珱 (UTF-8)
+constexpr std::string_view KANJI_SEN2_SYS = "\xe9\x99\x9d"; //!< 陝 (UTF-8)
 #else
 constexpr auto NIHON_SYS = NIHON_SJIS;
 constexpr auto KANJI_SEN_SYS = KANJI_SEN_SJIS;
