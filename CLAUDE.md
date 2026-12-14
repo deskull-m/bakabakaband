@@ -1357,6 +1357,19 @@ per-turn で発火しない（切り傷・毒の inflict 経路が無い）」�
   立つと、変更前は部屋の中が全て未知 (真っ暗) で、変更後は部屋の床・アイテム・
   モンスターと東の通路が見える。
 
+### モンスタープレイでの種族本来の速度 (`PlayerSpeed::race_bonus`)
+
+モンスターとしてゲームを始めた場合 (`player_birth_as_monster`)、**その種族 (monrace) 本来の速度を
+種族の加速として使う** (`src/player-status/player-speed.cpp`)。`race_bonus()` が `is_player()` かつ
+`get_r_idx() != MonraceId::PLAYER` のとき `monrace.speed - STANDARD_SPEED` を返す。
+
+- 以前も `monster-birth.cpp` が開始時に `set_speed(monrace.speed)` していたが、速度は
+  `update_creature()` のたびに `PlayerSpeed` で計算し直されるため、すぐ 110 基準に戻っていた (#9693)。
+- **kind_flags 由来のプレイヤー種族の加速 (`CreatureRace::speed()`) とは重ねない**。monrace の速度が
+  種族の性質を既に織り込んでいるため、置き換える形にしてある。装備・時限効果・重量等の補正は従来どおり乗る。
+- 実測: ポルターガイスト (+20) で開始 → 加速(+20)、ぬりかべ (-15) → 加速(-15)。
+- 通常のプレイヤーと敵モンスターは変わらない。テレパシーは未反映。
+
 ### モンスターの体構造 (`body_structure`) と装備枠
 
 `MonraceDefinition::body_structure` (`BodyStructureType`) が、その種族が
