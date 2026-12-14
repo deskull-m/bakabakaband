@@ -13,11 +13,6 @@
 // 1つの項目に設定可能な最大ファイル数
 constexpr auto SAMPLE_MAX = 16;
 
-#ifdef JP
-// .cfg の値を内部文字コードへ変換する際に写すバッファの長さ
-constexpr auto MAIN_WIN_MAX_PATH = 1024;
-#endif
-
 /*!
  * @brief マップのキーを生成する
  * @details
@@ -90,11 +85,9 @@ CfgData CfgReader::read_sections(std::initializer_list<cfg_section> sections, co
                 continue;
             }
 #ifdef JP
-            // .cfg (UTF-8) を内部の文字コードにする
-            char buf[MAIN_WIN_MAX_PATH]{};
-            value.copy(buf, sizeof(buf) - 1);
-            guess_convert_to_system_encoding(buf, MAIN_WIN_MAX_PATH);
-            value = buf;
+            // .cfg (UTF-8) を内部の文字コードにする。UTF-8 の構成で旧版の文字コードから変換すると長くなるので、
+            // 固定長バッファに縛られない std::string 版で変換する
+            value = guess_convert_to_system_encoding(std::move(value));
 #endif
             cfg_values filenames;
             for (const auto token : tokenize_whitespace(value, SAMPLE_MAX)) {
