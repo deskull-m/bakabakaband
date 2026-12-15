@@ -57,12 +57,9 @@ bool insert_return_code(AutopickTextBody *tb)
         std::swap(tb->states[num_lines + 1], tb->states[num_lines]);
     }
 
-    // 2バイト文字の途中では分けず、その文字の後ろで分ける
+    // 多バイト文字の途中では分けず、その文字の後ろで分ける
     auto &line = *tb->lines_list[tb->cy];
-    auto split_pos = std::min(tb->cx, static_cast<int>(line.length()));
-    if (is_second_byte_of_kanji(line, split_pos)) {
-        split_pos++;
-    }
+    const auto split_pos = mb_next_char_boundary(line, std::min<size_t>(tb->cx, line.length()));
 
     tb->lines_list[tb->cy + 1] = std::make_unique<std::string>(line.substr(split_pos));
     line.erase(split_pos);
