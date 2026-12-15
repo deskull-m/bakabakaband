@@ -125,11 +125,25 @@ void get_money(CreatureEntity &creature)
         gold = minimum_deposit;
     }
 
+    creature.set_au(gold);
+    apply_personality_and_race_money_modifiers(creature);
+}
+
+/*!
+ * @brief 開始時の所持金に性格・種族の補正を掛ける
+ * @param creature クリーチャーへの参照
+ * @details なまけものは半分、いかさまは 10,000,000、アンドロイドは 1/5 にする。
+ * 通常のプレイヤーの get_money() とモンスターとしてのゲーム開始 (player_birth_as_monster) の双方から呼ぶ。
+ */
+void apply_personality_and_race_money_modifiers(CreatureEntity &creature)
+{
+    auto gold = creature.get_au();
     if (creature.ppersonality == PERSONALITY_LAZY) {
         gold /= 2;
     } else if (creature.ppersonality == PERSONALITY_MUNCHKIN) {
         gold = 10000000;
     }
+
     if (CreatureRace(&creature).equals(PlayerRaceType::ANDROID)) {
         gold /= 5;
     }

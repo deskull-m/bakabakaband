@@ -72,8 +72,27 @@ constexpr int MIN_WID_MULTIPLE = 15;
 /*! @brief 大型ダンジョン生成率(1/N) */
 constexpr int LARGE_DUNGEON_RATE = 4;
 
-/*! @brief アリーナ闘技場の横幅 */
+/*!
+ * @brief アリーナ闘技場 (挑戦時) のフロアの横幅
+ * @details SCREEN_WID の倍数にすること。闘技場は中央から縦横 15 マスの範囲に作る。
+ */
 constexpr int ARENA_WID = 33;
 
-/*! @brief アリーナ闘技場の縦幅 */
+/*!
+ * @brief アリーナ闘技場 (挑戦時) のフロアの縦幅
+ * @details SCREEN_HGT の倍数にすること。
+ */
 constexpr int ARENA_HGT = 33;
+
+/*!
+ * @brief モンスター闘技場 (カジノ) のフロアの横幅
+ * @details SCREEN_WID の倍数にすること。左右に厚さ 18 マスの観客席の壁を置くため、
+ * 闘技場は中央から左右 32 マスの範囲に作る (間に幅 29 マスの試合場が残る)。
+ */
+constexpr int MELEE_ARENA_WID = 69;
+
+/*!
+ * @brief モンスター闘技場 (カジノ) のフロアの縦幅
+ * @details SCREEN_HGT の倍数にすること。闘技場は中央から上下 15 マスの範囲に作る。
+ */
+constexpr int MELEE_ARENA_HGT = 33;
