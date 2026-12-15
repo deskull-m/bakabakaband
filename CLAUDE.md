@@ -3562,6 +3562,14 @@ MonraceId rightful_owner{};   // MonraceId::PLAYER (= 0) は「記録なし」
 引き起こす。発火点は `process_player_pickup_item()`
 (`src/inventory/player-inventory.cpp`) の `record_looted_rightful_property()` 1 箇所のみ。
 
+**自分の種族の刻印が付いた品は盗品として扱わない** (`is_property_of_others()`、#9715)。
+モンスターとしてゲームを始めると、初期所持品は敵として生成される時と同じ経路
+(`give_item_to_monster()`) で渡すため自分の種族の刻印が付く。これを置いて拾い直しても
+略奪にはならず、店での買い叩き・買取拒否も受けない。判定は刻印の種族と
+`creature.get_r_idx()` の比較で、通常のプレイヤー (`MonraceId::PLAYER`) には影響しない。
+略奪かどうかを判定する箇所 (記録・買い叩き・買取拒否) は `has_rightful_owner()` ではなく
+**必ず `is_property_of_others()` を使うこと**。`*鑑定*` の所有者表示は従来どおり出る。
+
 **状態は全てインシデントに持ち、効果はその集計値から都度算出する。**
 `CreatureEntity` にフィールドを増やしていないので、**セーブデータバージョンの更新は
 不要** (`incident_tree` は既に保存対象)。

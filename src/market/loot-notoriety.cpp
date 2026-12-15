@@ -180,9 +180,24 @@ void record_loot_bounty_level(CreatureEntity &creature, int level_before)
  *          累計価値は鑑定状態に依らない `object_value_real()` で量る (`calc_price()` は
  *          未鑑定だと当て推量になり、装備品は 0 と評価されてしまう)。
  */
+/*!
+ * @brief 他者の正当な所有物か (略奪・盗品として扱う品か) を返す
+ * @param creature 品を手にしたクリーチャー
+ * @param item 品
+ * @return 刻印があり、その種族が自分の種族でなければ true
+ * @details モンスターとしてゲームを始めると、初期所持品には自分の種族の刻印が付く
+ *          (敵として生成される時と同じ経路で品を与えるため)。自分の持ち物を置いて
+ *          拾い直したり売ったりしても略奪ではないので、自分の種族の刻印は除く (#9715)。
+ *          通常のプレイヤーの種族は MonraceId::PLAYER (= 刻印なし) なので影響しない。
+ */
+bool is_property_of_others(const CreatureEntity &creature, const ItemEntity &item)
+{
+    return item.has_rightful_owner() && (item.get_rightful_owner() != creature.get_r_idx());
+}
+
 void record_looted_rightful_property(CreatureEntity &creature, const ItemEntity &item, int number)
 {
-    if (!item.has_rightful_owner()) {
+    if (!is_property_of_others(creature, item)) {
         return;
     }
 
@@ -310,7 +325,7 @@ int get_loot_bounty_level_max()
  */
 int get_loot_store_sale_discount_percent(const CreatureEntity &creature, const ItemEntity &item)
 {
-    if (!item.has_rightful_owner()) {
+    if (!is_property_of_others(creature, item)) {
         return 0;
     }
 
@@ -330,7 +345,7 @@ int get_loot_store_sale_discount_percent(const CreatureEntity &creature, const I
  */
 bool store_refuses_stolen_goods(const CreatureEntity &creature, const ItemEntity &item, StoreSaleType store_num)
 {
-    if (!item.has_rightful_owner()) {
+    if (!is_property_of_others(creature, item)) {
         return false;
     }
 
