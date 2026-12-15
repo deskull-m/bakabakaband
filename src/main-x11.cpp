@@ -97,6 +97,7 @@
 #include "io/files-util.h"
 #include "locale/character-encoding.h"
 #include "locale/japanese.h"
+#include "locale/multibyte-char.h"
 #include "main-unix/unix-music.h"
 #include "main-unix/unix-sound.h"
 #include "main-unix/x11-type-string.h"
@@ -1180,11 +1181,25 @@ static errr Infofnt_text_std(int x, int y, concptr str, int len)
         len = strlen(str);
     }
 
+#ifdef JP
+    // len はバイト数。全角文字は UTF-8 では3バイトでも画面上は2桁なので、背景やダーティ矩形の幅には
+    // バイト数ではなく表示桁数を使う (さもないと全角文字の次のマスまで背景で塗り潰す。#9713 CodeRabbit)。
+    // EUC/SJIS では全角=2バイト=2桁で桁数とバイト数が一致するため従来と変わらない。
+    auto cols = 0;
+    for (size_t i = 0; i < static_cast<size_t>(len);) {
+        const auto char_length = mb_char_length_at(std::string_view(str, len), i);
+        cols += (char_length >= 2) ? 2 : 1;
+        i += char_length;
+    }
+#else
+    const auto cols = len;
+#endif
+
     /* If using bitmap/fontset at runtime, convert cell coords to pixels */
     if (!use_xft_runtime) {
         y = (y * Infofnt->hgt) + Infofnt->asc + Infowin->oy;
         x = (x * Infofnt->wid) + Infowin->ox;
-        Infowin_mark_dirty(x - Infofnt->ink_left, y - Infofnt->asc, len * Infofnt->wid + Infofnt->ink_left + Infofnt->ink_right, Infofnt->hgt);
+        Infowin_mark_dirty(x - Infofnt->ink_left, y - Infofnt->asc, cols * Infofnt->wid + Infofnt->ink_left + Infofnt->ink_right, Infofnt->hgt);
     }
 
     if (Infofnt->mono) {
@@ -1211,12 +1226,13 @@ static errr Infofnt_text_std(int x, int y, concptr str, int len)
 
         if (use_xft_runtime) {
 #ifdef USE_XFT
-            Infofnt_text_std_xft(x, y, len, Infoclr->fg.xft, Infoclr->bg.xft, _(utf8_buf, str), _(utf8_len, len));
+            // 背景矩形の幅は桁数 (cols)、描画する文字列の長さはバイト数 (utf8_len / len) を渡す
+            Infofnt_text_std_xft(x, y, cols, Infoclr->fg.xft, Infoclr->bg.xft, _(utf8_buf, str), _(utf8_len, len));
 #else
             /* unreachable when XFT not compiled */
 #endif
         } else {
-            fill_text_background(x, y - Infofnt->asc, len * Infofnt->wid);
+            fill_text_background(x, y - Infofnt->asc, cols * Infofnt->wid);
             XmbDrawString(Metadpy->dpy, Infowin->drawable, Infofnt->fontset_info, Infoclr->gc, x, y, _(utf8_buf, str), _(utf8_len, len));
         }
     }
@@ -1467,11 +1483,15 @@ static void sort_co_ord(co_ord *min, co_ord *max, const co_ord *b, const co_ord 
 #ifdef USE_XFT
 static void draw_cursor_xft(int x, int y, int len)
 {
-    // term_what() では中央寄せ時に座標がずれるので直接取得
-    const std::span<const char> cursor_chars(&game_term->scr->c[y][x], len);
+    // term_what() では中央寄せ時に座標がずれるので直接取得。
+    // 1 マスが可変長 (TermChar) になったため、各マスのバイト列を連結して取り出す。
+    std::string cursor_chars;
+    for (auto i = 0; i < len; i++) {
+        cursor_chars += game_term->scr->c[y][x + i].view();
+    }
 
 #ifdef JP
-    // cursor_chars は画面バッファへの span で NUL 終端ではないため、その長さで区切って変換する。
+    // cursor_chars は画面バッファのバイト列で NUL 終端ではないため、その長さで区切って変換する。
     // 変換結果は std::string で受け、従来の 16 バイト固定配列の上限を無くす。
     const auto utf8 = sys_to_utf8(std::string_view(cursor_chars.data(), cursor_chars.size()));
     if (!utf8) {

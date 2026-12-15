@@ -122,9 +122,9 @@ constexpr auto TEST_AF_TILE1 = 0x80;
 TEST_CASE("term_win::get_cell reads a single-byte character")
 {
     auto win = term_win::create(4, 1);
-    win->c[0][0] = 'a';
+    win->c[0][0] = TermChar::from_byte('a');
     win->a[0][0] = TERM_WHITE;
-    win->c[0][1] = 'b';
+    win->c[0][1] = TermChar::from_byte('b');
     win->a[0][1] = TERM_WHITE;
 
     CHECK(win->get_cell(0, 0).character == TermChar::from_byte('a'));
@@ -132,7 +132,7 @@ TEST_CASE("term_win::get_cell reads a single-byte character")
     CHECK(win->get_cell(1, 0).character == TermChar::from_byte('b'));
 
     // タイルのマス (最上位ビットの立ったバイト) も1バイトの文字として読む
-    win->c[0][2] = '\x81';
+    win->c[0][2] = TermChar::from_byte('\x81');
     win->a[0][2] = TERM_WHITE | TEST_AF_TILE1;
     CHECK(win->get_cell(2, 0).character == TermChar::from_byte('\x81'));
 }
@@ -140,9 +140,9 @@ TEST_CASE("term_win::get_cell reads a single-byte character")
 TEST_CASE("term_win::append_text concatenates single-byte characters")
 {
     auto win = term_win::create(4, 1);
-    win->c[0][0] = 'a';
+    win->c[0][0] = TermChar::from_byte('a');
     win->a[0][0] = TERM_WHITE;
-    win->c[0][1] = 'b';
+    win->c[0][1] = TermChar::from_byte('b');
     win->a[0][1] = TERM_WHITE;
 
     std::string text;
@@ -160,20 +160,21 @@ constexpr std::string_view KANJI_A = "\xe4\xba\x9c"; //!< 亜
 constexpr std::string_view KANJI_A = "\xb0\xa1"; //!< 亜
 #endif
 
-//! 現行のストレージの持ち方 (全角文字は左右2マスに1バイトずつ + 属性の左右の印) で1行に文字を書く
+//! 現行のストレージの持ち方 (全角文字は左のマスが文字全体・右のマスが続きの印 + 属性の左右の印) で1行に文字を書く
 void put_cells(term_win &win, int y, std::string_view s)
 {
     auto x = 0;
     for (size_t i = 0; i < s.size();) {
-        if ((mb_char_byte_length(s[i]) == 2) && (i + 1 < s.size())) {
-            win.c[y][x] = s[i];
+        const auto len = static_cast<size_t>(mb_char_byte_length(s[i]));
+        if ((len >= 2) && (i + len <= s.size())) {
+            win.c[y][x] = TermChar::wide(s.substr(i, len));
             win.a[y][x] = TERM_WHITE | TEST_AF_KANJI1;
-            win.c[y][x + 1] = s[i + 1];
+            win.c[y][x + 1] = TermChar::wide_trail();
             win.a[y][x + 1] = TERM_WHITE | TEST_AF_KANJI2;
             x += 2;
-            i += 2;
+            i += len;
         } else {
-            win.c[y][x] = s[i];
+            win.c[y][x] = TermChar::from_byte(s[i]);
             win.a[y][x] = TERM_WHITE;
             x += 1;
             i += 1;
@@ -200,7 +201,7 @@ TEST_CASE("term_win::get_cell reads a half-overwritten full-width character as s
     // 左右の印がそろわないので、左右とも1バイトの文字として読む。
     auto win = term_win::create(4, 1);
     put_cells(*win, 0, KANJI_A);
-    win->c[0][1] = 'x';
+    win->c[0][1] = TermChar::from_byte('x');
     win->a[0][1] = TERM_WHITE; // 右のマスを上書きして AF_KANJI2 を消す
 
     CHECK(win->get_cell(0, 0).character == TermChar::from_byte(KANJI_A[0]));

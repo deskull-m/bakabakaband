@@ -60,9 +60,9 @@ TEST_CASE("Original tiles zoom the main map without changing text or subwindows"
     CHECK(primary.scr->cx == 73);
     CHECK(primary.scr->cy == 21);
     term_putstr(0, 0, 3, 1, "ABC");
-    CHECK(primary.scr->c[0][0] == 'A');
-    CHECK(primary.scr->c[0][1] == 'B');
-    CHECK(primary.scr->c[0][2] == 'C');
+    CHECK(primary.scr->c[0][0] == TermChar::from_byte('A'));
+    CHECK(primary.scr->c[0][1] == TermChar::from_byte('B'));
+    CHECK(primary.scr->c[0][2] == TermChar::from_byte('C'));
     game_term = &secondary;
     CHECK(original_tiles::map_tile_scale() == 1);
     CHECK(get_screen_size() == std::pair<int, int>{ 33, 22 });
@@ -154,13 +154,13 @@ TEST_CASE("Original tiles zoom blocks repaint and erase safely from every covere
     term_set_cursor(false);
     term_putstr(6, 3, 1, 1, "X");
     CHECK_FALSE(term_tile_block_at(*terminal.scr, 4, 2).zoomed());
-    CHECK(terminal.scr->c[3][6] == 'X');
-    CHECK(terminal.scr->c[2][3] == 'L');
+    CHECK(terminal.scr->c[3][6] == TermChar::from_byte('X'));
+    CHECK(terminal.scr->c[2][3] == TermChar::from_byte('L'));
     original_tiles::queue_map_tile(4, 2, tile);
     term_erase(7, 3, 1);
     CHECK_FALSE(term_tile_block_at(*terminal.scr, 4, 2).zoomed());
-    CHECK(terminal.scr->c[2][4] == ' ');
-    CHECK(terminal.scr->c[2][3] == 'L');
+    CHECK(terminal.scr->c[2][4] == TermChar::from_byte(' '));
+    CHECK(terminal.scr->c[2][3] == TermChar::from_byte('L'));
     const auto before = terminal.scr->clone();
     CHECK_FALSE(original_tiles::queue_map_tile(13, 2, tile));
     CHECK_FALSE(original_tiles::queue_map_tile(4, 5, tile));
@@ -170,7 +170,7 @@ TEST_CASE("Original tiles zoom blocks repaint and erase safely from every covere
     original_tiles::double_map_size = false;
     original_tiles::queue_map_tile(4, 2, tile);
     CHECK_FALSE(term_tile_block_at(*terminal.scr, 4, 2).zoomed());
-    CHECK(terminal.scr->c[3][4] == ' ');
+    CHECK(terminal.scr->c[3][4] == TermChar::from_byte(' '));
 }
 
 TEST_CASE("Terminals remember whether they have drawn zoomed tiles")
@@ -644,13 +644,61 @@ TEST_CASE("Original tiles survive incremental terminal refresh without continuat
     CHECK(terminal.x1[1] == 4);
     term_fresh();
     term_putstr(4, 1, 1, 1, "X");
-    CHECK(terminal.scr->c[1][3] == 'L');
+    CHECK(terminal.scr->c[1][3] == TermChar::from_byte('L'));
     CHECK(terminal.scr->a[1][3] == 1);
     term_putstr(4, 1, 2, 1, "あ");
     term_putstr(5, 1, 1, 1, "X");
-    CHECK(terminal.scr->c[1][4] == ' ');
+    CHECK(terminal.scr->c[1][4] == TermChar::from_byte(' '));
 #endif
 }
+
+#ifdef JP
+TEST_CASE("term_queue_char clears the orphaned partner when a narrow write overwrites half of a full-width character")
+{
+    const auto restore = test::scoped_restore(game_term, angband_terms, use_bigtile, use_graphics, ANGBAND_GRAF);
+    term_type terminal;
+    term_init(&terminal, 80, 24, 16);
+    game_term = &terminal;
+    angband_terms[0] = &terminal;
+    use_bigtile = use_graphics = false;
+
+    const DisplaySymbolPair x_symbol{ { 1, 'x' }, {} };
+
+    // 全角文字の右のマスを1バイト文字で潰すと、取り残される左のマス (文字全体) が空白に戻る。
+    // これをしないと左のマスが全角文字全体を持ったまま相方の1バイトと連結され、2マスのランに
+    // バイト数が多い列ができて端末が範囲外まで描いてしまう (term_queue_char_aux の相方消去)。
+    term_putstr(0, 0, 2, 1, "亜");
+    REQUIRE(terminal.scr->c[0][0].is_wide_lead());
+    REQUIRE(terminal.scr->c[0][1].is_wide_trail());
+    term_queue_char(1, 0, x_symbol);
+    CHECK(terminal.scr->c[0][0] == TermChar::from_byte(' '));
+    CHECK(terminal.scr->c[0][1] == TermChar::from_byte('x'));
+
+    // 全角文字の左のマスを潰すと、取り残される右のマス (続きの印) が空白に戻る。
+    term_putstr(0, 0, 2, 1, "亜");
+    REQUIRE(terminal.scr->c[0][0].is_wide_lead());
+    term_queue_char(0, 0, x_symbol);
+    CHECK(terminal.scr->c[0][0] == TermChar::from_byte('x'));
+    CHECK(terminal.scr->c[0][1] == TermChar::from_byte(' '));
+}
+
+TEST_CASE("term_queue_bigchar does not read past the row when a full-width replacement starts in the last column")
+{
+    const auto restore = test::scoped_restore(game_term, angband_terms, use_bigtile, use_graphics, ANGBAND_GRAF);
+    term_type terminal;
+    term_init(&terminal, 80, 24, 16);
+    game_term = &terminal;
+    angband_terms[0] = &terminal;
+    use_bigtile = true;
+    use_graphics = false;
+
+    // bigtile 時は印字可能 ASCII が全角2マスに置換される。最終列から要求されても相方 (列 wid) を
+    // 読まず、全角を置けないので左のマスを空白にする (スナップショットの行外アクセス防止。#9713 CodeRabbit)。
+    const auto last = terminal.wid - 1;
+    term_queue_bigchar(last, 0, { { 1, 'A' }, {} });
+    CHECK(terminal.scr->c[0][last] == TermChar::from_byte(' '));
+}
+#endif
 
 TEST_CASE("Original tiles normalize diagonals to 47 connected shapes")
 {
