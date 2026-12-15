@@ -652,6 +652,37 @@ TEST_CASE("Original tiles survive incremental terminal refresh without continuat
 #endif
 }
 
+#ifdef JP
+TEST_CASE("term_queue_char clears the orphaned partner when a narrow write overwrites half of a full-width character")
+{
+    const auto restore = test::scoped_restore(game_term, angband_terms, use_bigtile, use_graphics, ANGBAND_GRAF);
+    term_type terminal;
+    term_init(&terminal, 80, 24, 16);
+    game_term = &terminal;
+    angband_terms[0] = &terminal;
+    use_bigtile = use_graphics = false;
+
+    const DisplaySymbolPair x_symbol{ { 1, 'x' }, {} };
+
+    // 全角文字の右のマスを1バイト文字で潰すと、取り残される左のマス (文字全体) が空白に戻る。
+    // これをしないと左のマスが全角文字全体を持ったまま相方の1バイトと連結され、2マスのランに
+    // バイト数が多い列ができて端末が範囲外まで描いてしまう (term_queue_char_aux の相方消去)。
+    term_putstr(0, 0, 2, 1, "亜");
+    REQUIRE(terminal.scr->c[0][0].is_wide_lead());
+    REQUIRE(terminal.scr->c[0][1].is_wide_trail());
+    term_queue_char(1, 0, x_symbol);
+    CHECK(terminal.scr->c[0][0] == TermChar::from_byte(' '));
+    CHECK(terminal.scr->c[0][1] == TermChar::from_byte('x'));
+
+    // 全角文字の左のマスを潰すと、取り残される右のマス (続きの印) が空白に戻る。
+    term_putstr(0, 0, 2, 1, "亜");
+    REQUIRE(terminal.scr->c[0][0].is_wide_lead());
+    term_queue_char(0, 0, x_symbol);
+    CHECK(terminal.scr->c[0][0] == TermChar::from_byte('x'));
+    CHECK(terminal.scr->c[0][1] == TermChar::from_byte(' '));
+}
+#endif
+
 TEST_CASE("Original tiles normalize diagonals to 47 connected shapes")
 {
     std::set<int> shapes;

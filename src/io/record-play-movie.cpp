@@ -548,6 +548,36 @@ static void update_term_size(int x, int y, int len)
     }
 }
 
+// 再生時に桁 x から1行ぶんのバイト列を画面バッファのマスへ格納する。
+// 全角文字は「左のマスに文字全体・右のマスに続きの印 (空)」の2マス (ライブ描画の term_queue_chars と同じ持ち方) に
+// 格納し、消費した桁数を返す。これをしないと3バイトの全角文字を3マスに書いてしまい、
+// 文字の次のマス (x+2) を潰し、2マス幅のカーソルも全角文字を組み立てられなくなる。
+// (movie の属性は従来どおり色のみで AF_KANJI の印は付けない。再描画の全角判定は TermChar::is_wide_lead() が行う)
+static int store_playback_text(int x, int y, std::string_view bytes, byte col)
+{
+    auto &scr = *game_term->scr;
+    const auto w = game_term->wid;
+    auto cx = x;
+    for (size_t i = 0; (i < bytes.size()) && (cx < w);) {
+        const auto char_length = mb_char_length_at(bytes, i);
+        if ((char_length >= 2) && (i + char_length <= bytes.size()) && (cx + 1 < w)) {
+            scr.c[y][cx] = TermChar::wide(bytes.substr(i, char_length));
+            scr.a[y][cx] = col;
+            scr.c[y][cx + 1] = TermChar::wide_trail();
+            scr.a[y][cx + 1] = col;
+            cx += 2;
+            i += char_length;
+        } else {
+            scr.c[y][cx] = TermChar::from_byte(bytes[i]);
+            scr.a[y][cx] = col;
+            cx += 1;
+            i += 1;
+        }
+    }
+
+    return cx - x;
+}
+
 static bool flush_ringbuf_client()
 {
     /* 書くデータなし */
@@ -596,12 +626,7 @@ static bool flush_ringbuf_client()
 #endif
             update_term_size(x, y, len);
             (void)((*angband_terms[0]->text_hook)(x, y, len, (byte)col, mesg));
-            for (auto i = 0; i < len; i++) {
-                game_term->scr->c[y][x + i] = TermChar::from_byte(mesg[i]);
-            }
-            for (auto i = x; i < x + len; i++) {
-                game_term->scr->a[y][i] = col;
-            }
+            store_playback_text(x, y, std::string_view(mesg, len), (byte)col);
 
             break;
         case 'n': /* 繰り返し */

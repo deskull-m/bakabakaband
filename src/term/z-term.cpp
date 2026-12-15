@@ -422,6 +422,11 @@ static bool term_queue_char_aux(TERM_LEN x, TERM_LEN y, const DisplaySymbolPair 
         return cleared_zoom;
     }
 
+#ifdef JP
+    // 上書き前の属性。全角文字の片側を1バイト文字で潰したときに取り残される相方を消すために使う。
+    const auto old_fg_color = *scr_aa;
+#endif
+
     /* Save the "literal" information */
     *scr_aa = symbol_foreground.color;
     *scr_cc = TermChar::from_byte(symbol_foreground.character);
@@ -463,6 +468,28 @@ static bool term_queue_char_aux(TERM_LEN x, TERM_LEN y, const DisplaySymbolPair 
             game_term->x1[y]--;
         }
 
+#ifdef JP
+    // 全角文字の片側を1バイト文字で上書きしたら、取り残される相方の全角マスを空白に戻す。
+    // これをしないと、描画時に左のマスが全角文字全体 (2〜3バイト) を持ったまま相方の1バイトと
+    // 連結され、2マスのランに対してバイト数が多い列ができて端末が範囲外まで描いてしまう。
+    // term_queue_chars が複数マス書き込みで行っている相方消去 (左右) と対になる単一マス版。タイルは対象外。
+    if (!(old_fg_color & AF_TILE1)) {
+        if ((old_fg_color & AF_KANJI1) && (x + 1 < game_term->wid)) {
+            scrn->c[y][x + 1] = TermChar::from_byte(' ');
+            scrn->a[y][x + 1] &= AF_KANJIC;
+            if ((x + 1) > game_term->x2[y]) {
+                game_term->x2[y] = x + 1;
+            }
+        } else if ((old_fg_color & AF_KANJI2) && (x > 0)) {
+            scrn->c[y][x - 1] = TermChar::from_byte(' ');
+            scrn->a[y][x - 1] &= AF_KANJIC;
+            if ((x - 1) < game_term->x1[y]) {
+                game_term->x1[y] = x - 1;
+            }
+        }
+    }
+#endif
+
     return true;
 }
 
@@ -496,6 +523,9 @@ void term_queue_char(TERM_LEN x, TERM_LEN y, const DisplaySymbolPair &symbol_pai
 {
     term_queue_char_aux(x + game_term->offset_x, y + game_term->offset_y, symbol_pair);
 }
+
+// 全角文字の格納 (左のマスに文字全体・右のマスに続きの印) を term_queue_bigchar から使うための前方宣言。
+static void term_queue_chars(TERM_LEN x, TERM_LEN y, int n, TERM_COLOR a, std::string_view sv);
 
 /*
  * Bigtile version of term_queue_char().
@@ -551,12 +581,24 @@ bool term_queue_bigchar(TERM_LEN x, TERM_LEN y, const DisplaySymbolPair &symbol_
      */
     else if (' ' <= symbol_pair_initial.symbol_foreground.character) /* isprint(c) */
     {
-        character = ascii_to_zenkaku[2 * (symbol_pair_initial.symbol_foreground.character - ' ') + 1];
-        symbol_pair.symbol_foreground.character = ascii_to_zenkaku[2 * (symbol_pair_initial.symbol_foreground.character - ' ')];
+        // 全角1文字の実バイト幅 (EUC/SJIS=2, UTF-8=3) で該当文字を取り出す。
+        // 固定表の全角文字はどれも同じ幅なので先頭文字の長さで割り出す。
+        const std::string_view zenkaku_table(ascii_to_zenkaku);
+        const auto zenkaku_width = mb_char_length_at(zenkaku_table, 0);
+        const auto zenkaku_offset = static_cast<size_t>(symbol_pair_initial.symbol_foreground.character - ' ') * zenkaku_width;
+        const auto zenkaku = zenkaku_table.substr(zenkaku_offset, zenkaku_width);
 
-        /* Mark it as a Kanji */
-        color = symbol_pair_initial.symbol_foreground.color | AF_KANJI2;
-        symbol_pair.symbol_foreground.color |= AF_KANJI1;
+        // 全角文字は左のマスに文字全体・右のマスに続きの印 (空) を置く必要がある。
+        // term_queue_chars がこの格納 (AF_KANJI1/AF_KANJI2 付き) を正しく行うので委譲し、
+        // 返り値 (変化の有無) は2マスのスナップショットで求める。1マスずつ term_queue_char_aux で
+        // 書くと左のマスが全角として読めず (is_wide_lead が偽)、UTF-8 では3バイト目も落ちる。
+        const auto &scr = game_term->scr;
+        const auto before_a0 = scr->a[ch_y][ch_x];
+        const auto before_c0 = scr->c[ch_y][ch_x];
+        const auto before_a1 = scr->a[ch_y][ch_x + 1];
+        const auto before_c1 = scr->c[ch_y][ch_x + 1];
+        term_queue_chars(ch_x, ch_y, 2, symbol_pair_initial.symbol_foreground.color, zenkaku);
+        return (scr->a[ch_y][ch_x] != before_a0) || !(scr->c[ch_y][ch_x] == before_c0) || (scr->a[ch_y][ch_x + 1] != before_a1) || !(scr->c[ch_y][ch_x + 1] == before_c1);
     }
 #endif
 
