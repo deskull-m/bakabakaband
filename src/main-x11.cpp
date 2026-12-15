@@ -1467,11 +1467,15 @@ static void sort_co_ord(co_ord *min, co_ord *max, const co_ord *b, const co_ord 
 #ifdef USE_XFT
 static void draw_cursor_xft(int x, int y, int len)
 {
-    // term_what() では中央寄せ時に座標がずれるので直接取得
-    const std::span<const char> cursor_chars(&game_term->scr->c[y][x], len);
+    // term_what() では中央寄せ時に座標がずれるので直接取得。
+    // 1 マスが可変長 (TermChar) になったため、各マスのバイト列を連結して取り出す。
+    std::string cursor_chars;
+    for (auto i = 0; i < len; i++) {
+        cursor_chars += game_term->scr->c[y][x + i].view();
+    }
 
 #ifdef JP
-    // cursor_chars は画面バッファへの span で NUL 終端ではないため、その長さで区切って変換する。
+    // cursor_chars は画面バッファのバイト列で NUL 終端ではないため、その長さで区切って変換する。
     // 変換結果は std::string で受け、従来の 16 バイト固定配列の上限を無くす。
     const auto utf8 = sys_to_utf8(std::string_view(cursor_chars.data(), cursor_chars.size()));
     if (!utf8) {

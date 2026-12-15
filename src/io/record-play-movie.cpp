@@ -596,7 +596,9 @@ static bool flush_ringbuf_client()
 #endif
             update_term_size(x, y, len);
             (void)((*angband_terms[0]->text_hook)(x, y, len, (byte)col, mesg));
-            std::copy_n(mesg, len, &game_term->scr->c[y][x]);
+            for (auto i = 0; i < len; i++) {
+                game_term->scr->c[y][x + i] = TermChar::from_byte(mesg[i]);
+            }
             for (auto i = x; i < x + len; i++) {
                 game_term->scr->a[y][i] = col;
             }
@@ -614,7 +616,9 @@ static bool flush_ringbuf_client()
 
             update_term_size(x, y, len);
             (void)((*angband_terms[0]->text_hook)(x, y, len, (byte)col, mesg));
-            std::copy_n(mesg, len, &game_term->scr->c[y][x]);
+            for (auto i = 0; i < len; i++) {
+                game_term->scr->c[y][x + i] = TermChar::from_byte(mesg[i]);
+            }
             for (auto i = x; i < x + len; i++) {
                 game_term->scr->a[y][i] = col;
             }
@@ -626,7 +630,7 @@ static bool flush_ringbuf_client()
         case 's': /* 一文字 */
             update_term_size(x, y, 1);
             (void)((*angband_terms[0]->text_hook)(x, y, 1, (byte)col, mesg));
-            std::copy_n(mesg, 1, &game_term->scr->c[y][x]);
+            game_term->scr->c[y][x] = TermChar::from_byte(mesg[0]);
             game_term->scr->a[y][x] = col;
             break;
         case 'w':

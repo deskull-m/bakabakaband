@@ -42,10 +42,10 @@ public:
     TERM_LEN cx{}, cy{}; //!< Cursor Location (see "Useless")
 
     std::vector<std::vector<TERM_COLOR>> a; //!< Array[h*w] -- Attribute array
-    std::vector<std::vector<char>> c; //!< Array[h*w] -- Character array
+    std::vector<std::vector<TermChar>> c; //!< Array[h*w] -- 文字配列。1マスに1文字(可変長の内部文字コード)を持つ。全角文字は左のマスに文字全体、右のマスに続きの印
 
     std::vector<std::vector<TERM_COLOR>> ta; //!< Note that the attr pair at(x, y) is a[y][x]
-    std::vector<std::vector<char>> tc; //!< Note that the char pair at(x, y) is c[y][x]
+    std::vector<std::vector<char>> tc; //!< タイルの文字配列。タイル番号は1バイトなので char のまま
 
 private:
     term_win(TERM_LEN w, TERM_LEN h);
