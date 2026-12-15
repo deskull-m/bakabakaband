@@ -81,6 +81,20 @@ void ArtifactRecords::set_floor_id(FixedArtifactId fa_id, FLOOR_IDX new_floor_id
     this->records[fa_id].set_floor_id(new_floor_id);
 }
 
+/*!
+ * @brief 固定アーティファクトを新たに生成したことを記録する
+ * @details 未生成に戻した固定アーティファクトは、保存フロアに残した旧い品の所在を覚えている。
+ * 作り直した時点で所在を消しておかないと、旧い品の残るフロアへ戻ったときに旧い品も復元され重複する。
+ * 新しい品の所在は床に置いたとき・フロアに入ったとき・フロアを保存するときにそれぞれ記録し直される。
+ */
+void ArtifactRecords::mark_newly_generated(FixedArtifactId fa_id)
+{
+    this->validate_fixed_artifact_id(fa_id);
+    auto &record = this->records[fa_id];
+    record.set_generated(true);
+    record.set_floor_id(0);
+}
+
 void ArtifactRecords::reset_generated_flags()
 {
     for (auto &[_, record] : this->records) {
