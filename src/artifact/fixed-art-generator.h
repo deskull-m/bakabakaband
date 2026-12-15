@@ -9,5 +9,6 @@
 enum class FixedArtifactId : short;
 class ItemEntity;
 class CreatureEntity;
+ItemEntity make_named_art_item(CreatureEntity &creature, FixedArtifactId a_idx);
 bool create_named_art(CreatureEntity &creature, FixedArtifactId a_idx, POSITION y, POSITION x);
 void apply_artifact(CreatureEntity &creature, ItemEntity *o_ptr);

@@ -11,6 +11,7 @@
 #include "locale/character-encoding.h"
 #include "object/tval-types.h"
 #include "player-ability/player-ability-types.h"
+#include "system/artifact-type-definition.h"
 #include "system/baseitem/baseitem-definition.h"
 #include "system/baseitem/baseitem-key.h"
 #include "system/baseitem/baseitem-list.h"
@@ -1670,10 +1671,29 @@ static ParseErrorType set_mon_drop_entries(const nlohmann::json &drop_data, std:
             category = found->second;
         }
 
+        // 必ず固定アーティファクトとして生成する任意指定。品目を名指しする `*_kind` 専用。
+        auto fixed_artifact = FixedArtifactId::NONE;
+        if (drop_item.contains("fixed_artifact")) {
+            if (is_itemkind) {
+                return ParseErrorType::INVALID_FLAG;
+            }
+
+            if (const auto err = info_set_integer(drop_item["fixed_artifact"], fixed_artifact, true, Range(1, 1024)); !err) {
+                return err.error();
+            }
+
+            // ArtifactDefinitions.jsonc は MonraceDefinitions.jsonc より先に読まれる。
+            const auto &artifacts = ArtifactList::get_instance();
+            const auto exists = std::any_of(artifacts.begin(), artifacts.end(), [fixed_artifact](const auto &pair) { return pair.first == fixed_artifact; });
+            if (!exists) {
+                return ParseErrorType::INVALID_FLAG;
+            }
+        }
+
         // 分子、分母、対象 (アイテムID or アイテム種別)、グレード、ドロップ個数ダイス ("XdY")、
         // 撃破数間隔、深度加重抽選の有無、排他グループ、魔法的強化の有無、
         // 最小 sval、固定アーティファクト許可、最小階層、分類を設定
-        drops.push_back({ numerator, denominator, target_id, grade, Dice(dice_num, dice_side), kill_interval, use_allocation_table, exclusive_group, apply_magic, sval_min, allows_fixed_artifact, min_dun_level, category });
+        drops.push_back({ numerator, denominator, target_id, grade, Dice(dice_num, dice_side), kill_interval, use_allocation_table, exclusive_group, apply_magic, sval_min, allows_fixed_artifact, min_dun_level, category, fixed_artifact });
     }
 
     return validate_exclusive_groups(drops, first_added);

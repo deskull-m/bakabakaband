@@ -48645,6 +48645,7 @@
           "probability": "1_IN_1",
           "grade": 0,
           "dice": "1d1",
+          "fixed_artifact": 23,
         },
       ],
     },
