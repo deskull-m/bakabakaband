@@ -781,13 +781,16 @@ bool player_birth_as_monster(CreatureEntity &creature)
     apply_initial_level(creature, *monrace_id);
 
     // 初期アイテム所持を「敵として生成される時」と同様にする。
-    // place_monster_one() と同じく、所持金 (get_money_for_creature) と
+    // place_monster_one() と同じく、所持金 (get_money_for_creature)・
+    // 種族固有の生成時装備 (equip_monster_fixed_items: equip_kinds / equip_tvals) と
     // 一般ドロップ品 (generate_monster_drop_items: drop_flags ベース) を付与する。
+    // 生成時装備は敵と同じく一般ドロップより先に与え、種族固有の装備が先にスロットを取る (#9716)。
     // drop_kinds (固定ドロップ) は敵でも死亡時のみのドロップであり生成時には
     // 所持しないため、ここでは付与しない。
     get_money_for_creature(creature);
     // 性格 (なまけもの・いかさま) と種族 (アンドロイド) の補正は通常のプレイヤーと同じく掛ける (#9712)
     apply_personality_and_race_money_modifiers(creature);
+    equip_monster_fixed_items(creature, creature);
     generate_monster_drop_items(creature, creature);
 
     // プレイヤー名入力 (モンスター種族名がデフォルト)
