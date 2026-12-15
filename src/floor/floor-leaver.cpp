@@ -459,6 +459,14 @@ static void exe_leave_floor(CreatureEntity &creature, saved_floor_type *sf_ptr)
     // (一緒に消える flow のコストと距離はセーブされない)
     forget_flow(floor);
 
+    // モンスターと死体が持っている固定アーティファクトの所在を記録する。フロアを離れると生成済みフラグが戻る
+    // (wipe_monsters_list()) ので、読み込み直したときにこの階にあったものだけを生成済みに戻すために使う
+    for_each_item_held_by_monsters(floor, [&creature](ItemEntity &item) {
+        if (item.is_fixed_artifact()) {
+            ArtifactRecords::get_instance().set_floor_id(item.fa_id, creature.floor_id);
+        }
+    });
+
     if (save_floor(creature, sf_ptr, 0)) {
         return;
     }

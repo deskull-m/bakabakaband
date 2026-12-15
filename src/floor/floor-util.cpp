@@ -14,6 +14,7 @@
 #include "system/dungeon/dungeon-definition.h"
 #include "system/dungeon/quest-definition.h"
 #include "system/floor/floor-info.h"
+#include "system/floor/monster-corpse.h"
 #include "system/floor/town-info.h"
 #include "system/floor/town-list.h"
 #include "system/grid-type-definition.h"
@@ -131,6 +132,43 @@ void wipe_o_list(FloorType &floor)
 
     floor.o_list.clear();
     floor.o_list.push_back(std::make_shared<ItemEntity>()); // 0番にダミーアイテムを用意
+}
+
+/*!
+ * @brief フロアのモンスターと死体が持っている品を全て走査する
+ * @param floor フロアへの参照
+ * @param func 有効な品ごとに呼ぶ関数
+ * @details 床の品 (o_list) とは別に、生きているモンスターと死体の所持品 (拡張スロットを含む) を対象にする。
+ * 固定アーティファクトの生成済みフラグ・所在フロアを床の品と同じ規則で扱うために使う。
+ */
+void for_each_item_held_by_monsters(FloorType &floor, const std::function<void(ItemEntity &)> &func)
+{
+    const auto visit = [&func](CreatureEntity &holder) {
+        for (const auto &item_ptr : holder.inventory) {
+            if (item_ptr && item_ptr->is_valid()) {
+                func(*item_ptr);
+            }
+        }
+
+        for (const auto &item_ptr : holder.get_extended_inventory()) {
+            if (item_ptr && item_ptr->is_valid()) {
+                func(*item_ptr);
+            }
+        }
+    };
+
+    for (short m_idx = 1; m_idx < floor.m_max; m_idx++) {
+        auto &monster = floor.m_list[m_idx];
+        if (monster.is_valid()) {
+            visit(monster);
+        }
+    }
+
+    for (const auto &corpse_ptr : floor.corpses | std::views::drop(1)) {
+        if (corpse_ptr && !corpse_ptr->released) {
+            visit(corpse_ptr->body);
+        }
+    }
 }
 
 /*
