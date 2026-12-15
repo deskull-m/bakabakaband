@@ -786,6 +786,8 @@ bool player_birth_as_monster(CreatureEntity &creature)
     // drop_kinds (固定ドロップ) は敵でも死亡時のみのドロップであり生成時には
     // 所持しないため、ここでは付与しない。
     get_money_for_creature(creature);
+    // 性格 (なまけもの・いかさま) と種族 (アンドロイド) の補正は通常のプレイヤーと同じく掛ける (#9712)
+    apply_personality_and_race_money_modifiers(creature);
     generate_monster_drop_items(creature, creature);
 
     // プレイヤー名入力 (モンスター種族名がデフォルト)
