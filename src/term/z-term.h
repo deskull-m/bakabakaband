@@ -20,6 +20,17 @@
 #include <vector>
 
 /*!
+ * @brief 画面の1マスの属性 (a[y][x]) に色と重ねて置く印
+ * @details 全角文字・タイルの左右のマスを色の上位ビットで識別する。色そのものは下位 4 ビット (AF_KANJIC)。
+ * 画面バッファ (term_win::a / get_cell) を直接読み書きする側 (movie 再生等) もこの印を共有する。
+ */
+constexpr auto AF_BIGTILE2 = 0xf0; //!< 拡大タイルの右半分
+constexpr auto AF_TILE1 = 0x80; //!< タイルの左のマス
+constexpr auto AF_KANJI1 = 0x10; //!< 全角文字の左のマス (文字全体を持つ)
+constexpr auto AF_KANJI2 = 0x20; //!< 全角文字の右のマス (続きの印)
+constexpr auto AF_KANJIC = 0x0f; //!< 色の部分 (印を除いた属性)
+
+/*!
  * @brief 画面の1マスの色と文字
  */
 struct TermCellSymbol {

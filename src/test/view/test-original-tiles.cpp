@@ -681,6 +681,23 @@ TEST_CASE("term_queue_char clears the orphaned partner when a narrow write overw
     CHECK(terminal.scr->c[0][0] == TermChar::from_byte('x'));
     CHECK(terminal.scr->c[0][1] == TermChar::from_byte(' '));
 }
+
+TEST_CASE("term_queue_bigchar does not read past the row when a full-width replacement starts in the last column")
+{
+    const auto restore = test::scoped_restore(game_term, angband_terms, use_bigtile, use_graphics, ANGBAND_GRAF);
+    term_type terminal;
+    term_init(&terminal, 80, 24, 16);
+    game_term = &terminal;
+    angband_terms[0] = &terminal;
+    use_bigtile = true;
+    use_graphics = false;
+
+    // bigtile 時は印字可能 ASCII が全角2マスに置換される。最終列から要求されても相方 (列 wid) を
+    // 読まず、全角を置けないので左のマスを空白にする (スナップショットの行外アクセス防止。#9713 CodeRabbit)。
+    const auto last = terminal.wid - 1;
+    term_queue_bigchar(last, 0, { { 1, 'A' }, {} });
+    CHECK(terminal.scr->c[0][last] == TermChar::from_byte(' '));
+}
 #endif
 
 TEST_CASE("Original tiles normalize diagonals to 47 connected shapes")

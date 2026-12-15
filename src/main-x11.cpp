@@ -97,6 +97,7 @@
 #include "io/files-util.h"
 #include "locale/character-encoding.h"
 #include "locale/japanese.h"
+#include "locale/multibyte-char.h"
 #include "main-unix/unix-music.h"
 #include "main-unix/unix-sound.h"
 #include "main-unix/x11-type-string.h"
@@ -1180,11 +1181,25 @@ static errr Infofnt_text_std(int x, int y, concptr str, int len)
         len = strlen(str);
     }
 
+#ifdef JP
+    // len はバイト数。全角文字は UTF-8 では3バイトでも画面上は2桁なので、背景やダーティ矩形の幅には
+    // バイト数ではなく表示桁数を使う (さもないと全角文字の次のマスまで背景で塗り潰す。#9713 CodeRabbit)。
+    // EUC/SJIS では全角=2バイト=2桁で桁数とバイト数が一致するため従来と変わらない。
+    auto cols = 0;
+    for (size_t i = 0; i < static_cast<size_t>(len);) {
+        const auto char_length = mb_char_length_at(std::string_view(str, len), i);
+        cols += (char_length >= 2) ? 2 : 1;
+        i += char_length;
+    }
+#else
+    const auto cols = len;
+#endif
+
     /* If using bitmap/fontset at runtime, convert cell coords to pixels */
     if (!use_xft_runtime) {
         y = (y * Infofnt->hgt) + Infofnt->asc + Infowin->oy;
         x = (x * Infofnt->wid) + Infowin->ox;
-        Infowin_mark_dirty(x - Infofnt->ink_left, y - Infofnt->asc, len * Infofnt->wid + Infofnt->ink_left + Infofnt->ink_right, Infofnt->hgt);
+        Infowin_mark_dirty(x - Infofnt->ink_left, y - Infofnt->asc, cols * Infofnt->wid + Infofnt->ink_left + Infofnt->ink_right, Infofnt->hgt);
     }
 
     if (Infofnt->mono) {
@@ -1211,12 +1226,13 @@ static errr Infofnt_text_std(int x, int y, concptr str, int len)
 
         if (use_xft_runtime) {
 #ifdef USE_XFT
-            Infofnt_text_std_xft(x, y, len, Infoclr->fg.xft, Infoclr->bg.xft, _(utf8_buf, str), _(utf8_len, len));
+            // 背景矩形の幅は桁数 (cols)、描画する文字列の長さはバイト数 (utf8_len / len) を渡す
+            Infofnt_text_std_xft(x, y, cols, Infoclr->fg.xft, Infoclr->bg.xft, _(utf8_buf, str), _(utf8_len, len));
 #else
             /* unreachable when XFT not compiled */
 #endif
         } else {
-            fill_text_background(x, y - Infofnt->asc, len * Infofnt->wid);
+            fill_text_background(x, y - Infofnt->asc, cols * Infofnt->wid);
             XmbDrawString(Metadpy->dpy, Infowin->drawable, Infofnt->fontset_info, Infoclr->gc, x, y, _(utf8_buf, str), _(utf8_len, len));
         }
     }

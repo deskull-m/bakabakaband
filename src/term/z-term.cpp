@@ -21,20 +21,8 @@
 #include "util/png-displayer.h"
 #endif
 
-//! Special flags in the attr data
-constexpr auto AF_BIGTILE2 = 0xf0;
-constexpr auto AF_TILE1 = 0x80;
-
-#ifdef JP
-/*
- * 全角文字対応。
- * 属性に全角文字の1バイト目、2バイト目も記憶。
- * By FIRST
- */
-constexpr auto AF_KANJI1 = 0x10;
-constexpr auto AF_KANJI2 = 0x20;
-constexpr auto AF_KANJIC = 0x0f;
-#endif
+// 属性 (a[y][x]) に重ねる印 (AF_BIGTILE2 / AF_TILE1 / AF_KANJI1 / AF_KANJI2 / AF_KANJIC) は
+// 画面バッファを直接読み書きする側と共有するため z-term.h で定義している。
 
 /* The current "term" */
 term_type *game_term = nullptr;
@@ -587,6 +575,12 @@ bool term_queue_bigchar(TERM_LEN x, TERM_LEN y, const DisplaySymbolPair &symbol_
         const auto zenkaku_width = mb_char_length_at(zenkaku_table, 0);
         const auto zenkaku_offset = static_cast<size_t>(symbol_pair_initial.symbol_foreground.character - ' ') * zenkaku_width;
         const auto zenkaku = zenkaku_table.substr(zenkaku_offset, zenkaku_width);
+
+        // bigtile は最終列から始まりうる。相方 (ch_x+1) が行外になる場合は全角を2マスで置けないので、
+        // スナップショットを読む前に弾き、左のマスだけ空白にする (従来 term_queue_char_aux が端で弾いていた挙動)。
+        if ((ch_y < 0) || (ch_y >= game_term->hgt) || (ch_x < 0) || (ch_x + 1 >= game_term->wid)) {
+            return term_queue_char_aux(ch_x, ch_y, { { symbol_pair_initial.symbol_foreground.color, ' ' }, {} });
+        }
 
         // 全角文字は左のマスに文字全体・右のマスに続きの印 (空) を置く必要がある。
         // term_queue_chars がこの格納 (AF_KANJI1/AF_KANJI2 付き) を正しく行うので委譲し、

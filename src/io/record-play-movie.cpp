@@ -14,6 +14,7 @@
 #include "locale/multibyte-char.h"
 #include "system/creature-entity.h"
 #include "term/gameterm.h"
+#include "term/z-term.h"
 #include "util/angband-files.h"
 #include "view/display-messages.h"
 #include <algorithm>
@@ -552,7 +553,9 @@ static void update_term_size(int x, int y, int len)
 // 全角文字は「左のマスに文字全体・右のマスに続きの印 (空)」の2マス (ライブ描画の term_queue_chars と同じ持ち方) に
 // 格納し、消費した桁数を返す。これをしないと3バイトの全角文字を3マスに書いてしまい、
 // 文字の次のマス (x+2) を潰し、2マス幅のカーソルも全角文字を組み立てられなくなる。
-// (movie の属性は従来どおり色のみで AF_KANJI の印は付けない。再描画の全角判定は TermChar::is_wide_lead() が行う)
+// 左右のマスには属性の印 (AF_KANJI1/AF_KANJI2) も重ねる。これが無いと get_cell が全角文字の対を認めず、
+// 再生画面での範囲選択コピー (append_text) が全角文字の先頭バイトしか拾えない (#9713 CodeRabbit)。
+// 英語版では mb_char_length_at() が常に 1 を返すので全角の分岐には入らず、1バイト=1マスで格納される。
 static int store_playback_text(int x, int y, std::string_view bytes, byte col)
 {
     auto &scr = *game_term->scr;
@@ -562,9 +565,9 @@ static int store_playback_text(int x, int y, std::string_view bytes, byte col)
         const auto char_length = mb_char_length_at(bytes, i);
         if ((char_length >= 2) && (i + char_length <= bytes.size()) && (cx + 1 < w)) {
             scr.c[y][cx] = TermChar::wide(bytes.substr(i, char_length));
-            scr.a[y][cx] = col;
+            scr.a[y][cx] = col | AF_KANJI1;
             scr.c[y][cx + 1] = TermChar::wide_trail();
-            scr.a[y][cx + 1] = col;
+            scr.a[y][cx + 1] = col | AF_KANJI2;
             cx += 2;
             i += char_length;
         } else {
