@@ -1,6 +1,7 @@
 #pragma once
 
 #include "alliance/alliance.h"
+#include "artifact/fixed-art-types.h"
 #include "locale/localized-string.h"
 #include "monster-attack/monster-attack-effect.h"
 #include "monster-attack/monster-attack-table.h"
@@ -150,6 +151,16 @@ public:
      * オプション。指定した場合 `tval` は省略でき、書いても無視される。
      */
     MonraceDropCategory category = MonraceDropCategory::NONE;
+
+    /*!
+     * @brief 必ずこの固定アーティファクトとして生成する (`NONE` なら指定なし)
+     * @details エントリが発火したとき、その固定アーティファクトが未生成なら
+     * `grade` / `apply_magic` に依らず**必ず**それを (アーティファクトの
+     * ベースアイテムで) 生成し、生成済みにする。既に生成済みなら (個数ダイスで
+     * 2 個目以降になった分も) 従来どおり `id` のベースアイテムを生成する。
+     * 品目を名指しする **`*_kind` 専用**。
+     */
+    FixedArtifactId fixed_artifact = FixedArtifactId::NONE;
 };
 
 /*!

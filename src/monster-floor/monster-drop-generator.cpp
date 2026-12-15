@@ -4,6 +4,7 @@
  */
 
 #include "monster-floor/monster-drop-generator.h"
+#include "artifact/fixed-art-generator.h"
 #include "artifact/random-art-generator.h"
 #include "floor/floor-object.h"
 #include "inventory/inventory-slot-types.h"
@@ -19,6 +20,7 @@
 #include "sv-definition/sv-bow-types.h"
 #include "sv-definition/sv-weapon-types.h"
 #include "system/angband-system.h"
+#include "system/artifact/artifact-record.h"
 #include "system/baseitem/baseitem-definition.h"
 #include "system/baseitem/baseitem-key.h"
 #include "system/baseitem/baseitem-list.h"
@@ -994,6 +996,16 @@ short resolve_fixed_item_bi_id(CreatureEntity &creature, const MonraceDropKind &
 
 tl::optional<ItemEntity> generate_fixed_item(CreatureEntity &creature, const MonraceDropKind &entry, bool is_itemkind)
 {
+    // 固定アーティファクト指定は、未生成なら必ずその固定アーティファクトにする。
+    if (entry.fixed_artifact != FixedArtifactId::NONE) {
+        auto &records = ArtifactRecords::get_instance();
+        if (!records.get_generated(entry.fixed_artifact)) {
+            auto item = make_named_art_item(creature, entry.fixed_artifact);
+            records.set_generated(entry.fixed_artifact, true);
+            return item;
+        }
+    }
+
     // 深度加重抽選 (use_allocation_table) で候補が無かった場合は 0 が返るので生成しない。
     const auto bi_id = resolve_fixed_item_bi_id(creature, entry, is_itemkind);
     if (bi_id == 0) {

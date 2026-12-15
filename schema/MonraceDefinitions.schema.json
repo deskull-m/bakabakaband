@@ -629,6 +629,12 @@
                                     "type": "boolean",
                                     "description": "ItemMagicApplier による魔法的強化を与えるか。省略時は true = grade に応じた強化を適用。false にすると grade を無視してベースアイテムのまま生成する"
                                 },
+                                "fixed_artifact": {
+                                    "type": "integer",
+                                    "minimum": 1,
+                                    "maximum": 1024,
+                                    "description": "必ずこの固定アーティファクト (ArtifactDefinitions.jsonc の id) として生成する。未生成なら grade / apply_magic に依らずそれを生成し、生成済みなら id のベースアイテムを生成する"
+                                },
                                 "allows_fixed_artifact": {
                                     "type": "boolean",
                                     "description": "魔法的強化で固定アーティファクト化を許すか。省略時は false = AM_NO_FIXED_ART 付きで強化するため固定アーティファクトにはならない。true にすると通常のアイテム生成と同じく固定アーティファクト化を試みる"
@@ -767,6 +773,12 @@
                                 "apply_magic": {
                                     "type": "boolean",
                                     "description": "ItemMagicApplier による魔法的強化を与えるか。省略時は true = grade に応じた強化を適用。false にすると grade を無視してベースアイテムのまま生成する"
+                                },
+                                "fixed_artifact": {
+                                    "type": "integer",
+                                    "minimum": 1,
+                                    "maximum": 1024,
+                                    "description": "必ずこの固定アーティファクト (ArtifactDefinitions.jsonc の id) として生成する。未生成なら grade / apply_magic に依らずそれを生成し、生成済みなら id のベースアイテムを生成する"
                                 },
                                 "allows_fixed_artifact": {
                                     "type": "boolean",
