@@ -2779,6 +2779,29 @@ int CreatureEntity::roll_monster_hp_table(bool force_max)
     return this->hp_table[effective_level - 1];
 }
 
+int CreatureEntity::calc_monrace_base_max_hp(int at_level) const
+{
+    if (this->get_r_idx() == MonraceId::PLAYER) {
+        return 0;
+    }
+
+    const auto &monrace = this->get_monrace();
+    const auto target_level = std::clamp(at_level, 1, PY_MAX_LEVEL);
+    const auto natural_level = std::clamp<int>(monrace.level / 2, 1, PY_MAX_LEVEL);
+    if (monrace.misc_flags.has(MonsterMiscType::FORCE_MAXHP)) {
+        return monrace.hit_dice.maxroll() * target_level / natural_level;
+    }
+
+    // make_monster_per_level_die() と同じ較正。ただし hit_dice は種族定義から読む。
+    auto per_level_die = monrace.hit_dice_per_level;
+    if (!per_level_die.is_valid()) {
+        const auto num = std::max(1, (monrace.hit_dice.num + natural_level / 2) / natural_level);
+        per_level_die = Dice(num, monrace.hit_dice.sides);
+    }
+
+    return per_level_die.floored_expected_value_multiplied_by(target_level);
+}
+
 void CreatureEntity::grow_hp_table_to_level(int new_level)
 {
     // 本メソッドは敵モンスター専用 (プレイヤー / モンスター運用は roll_hp_table() と
