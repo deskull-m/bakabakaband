@@ -112,6 +112,7 @@
 #include "util/string-processor.h"
 #include "view/display-messages.h"
 #include "world/world.h"
+#include <algorithm>
 #include <concepts>
 #include <fmt/format.h>
 
@@ -393,6 +394,10 @@ static void update_max_hitpoints(CreatureEntity &creature)
 {
     int bonus = creature.calc_max_hp_con_bonus();
     int mhp = creature.get_hp_table(creature.get_level() - 1);
+
+    // モンスターとしてのプレイでは、種族の HP ダイスで敵として生成した場合の期待値と
+    // 比べて大きい方を採る (#9695)。高レベルの種族ほどプレイヤー式では HP が足りない。
+    mhp = std::max(mhp, creature.calc_monrace_base_max_hp(creature.get_level()));
 
     CreatureClass pc(creature);
     auto is_sorcerer = pc.equals(PlayerClassType::SORCERER);
