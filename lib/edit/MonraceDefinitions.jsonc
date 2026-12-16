@@ -21360,6 +21360,7 @@
     },
     {
       "id": 402,
+      "player_race": "OOZE",
       "name": {
         "ja": "黒",
         "en": "Black",
@@ -21397,6 +21398,7 @@
         "en": "The eldritch blood of Yibb-Tstll is know only as \"the Black\"  it is an amorphous substance, who will suck your life and deliver it to Yibb-Tstll.",
       },
       "flags": [
+        "OOZE",
         "RAND_25",
         "IM_COLD",
         "IM_POIS",
@@ -30053,6 +30055,7 @@
     },
     {
       "id": 541,
+      "player_race": "OOZE",
       "name": {
         "ja": "酸性細胞",
         "en": "Acidic cytoplasm",
@@ -30100,6 +30103,7 @@
         "en": "A disgusting animated blob of destruction.  Flee its gruesome hunger!",
       },
       "flags": [
+        "OOZE",
         "FORCE_MAXHP",
         "TAKE_ITEM",
         "COLD_BLOOD",
@@ -35724,6 +35728,7 @@
     },
     {
       "id": 626,
+      "player_race": "OOZE",
       "name": {
         "ja": "ウボ=サスラの落とし子",
         "en": "Spawn of Ubbo-Sathla",
@@ -35761,6 +35766,7 @@
         "en": "Weird, jelly like creatures. No two look the same.",
       },
       "flags": [
+        "OOZE",
         "ATTR_MULTI",
         "ATTR_ANY",
         "MULTIPLY",
@@ -55358,6 +55364,7 @@
     },
     {
       "id": 871,
+      "player_race": "OOZE",
       "name": {
         "ja": "はぐれメタル",
         "en": "Metal Babble",
@@ -55403,6 +55410,7 @@
         "en": "Is a bit of magical slime wrapped in hard metal.",
       },
       "flags": [
+        "OOZE",
         "FIXED_HP",
         "ONLY_ITEM",
         "DROP_1D2",
@@ -135929,6 +135937,7 @@
     },
     {
       "id": 2113,
+      "player_race": "OOZE",
       "name": {
         "ja": "人道に対する膿",
         "en": "Slime against humanity",
@@ -135960,6 +135969,7 @@
         "ja": "なんてこった、それはそこら中の社会に溢れているぞ！",
       },
       "flags": [
+        "OOZE",
         "RAND_50",
         "DROP_60",
         "FRIENDS",
@@ -139680,6 +139690,7 @@
     },
     {
       "id": 2173,
+      "player_race": "OOZE",
       "name": {
         "ja": "太歳",
         "en": "TaiSui",
@@ -139726,6 +139737,7 @@
         "ja": "太歳星君の化身にして一部の顕現、無限に増殖し続ける奇妙な肉の塊だ。討てば貴方に力を与えるかも知れないが、逆に貪られてしまうかもしれない。",
       },
       "flags": [
+        "OOZE",
         "WEIRD_MIND",
         "NO_CONF",
         "NO_SLEEP",
