@@ -2,7 +2,11 @@
 #include "locale/japanese.h"
 #include "locale/multibyte-char.h"
 #include "system/item-entity.h"
+#include <cctype>
 #include <ostream>
+#include <string>
+#include <string_view>
+#include <tl/optional.hpp>
 
 const char item_separator = ',';
 const char list_separator = _(',', ';');
@@ -75,186 +79,135 @@ void spoiler_underline(std::string_view str, std::ostream &os)
  */
 void spoil_out(std::ostream &os, std::string_view sv, bool flush_buffer)
 {
-    concptr r;
-    static char roff_buf[256]{};
-    static char roff_waiting_buf[256]{};
-
+    constexpr size_t line_width_max = 75; //!< 1 行の表示幅の上限
+    constexpr size_t space_wrap_width = 73; //!< 空白を置く前にこの表示幅に達していたら折り返す
+    static std::string line; //!< 書き出し待ちの行
+    static auto break_pos = std::string::npos; //!< 行の中で折り返せる位置
+    static tl::optional<std::string> waiting_line; //!< 後ろに空白しか続かないため、書き出しを保留している行
 #ifdef JP
-    bool iskanji_flag = false;
+    static std::string prev_char; //!< 行に最後に足した文字 (行末禁則の判定に使う)
 #endif
 
-    static char *roff_p = roff_buf;
-    static char *roff_s = nullptr;
-    static bool waiting_output = false;
-#ifdef JP
-    static std::string prev_char; //!< 行に最後に足した文字 (2バイト文字はまとめて)。行末禁則の判定に使う
-#endif
     if (flush_buffer) {
-        if (waiting_output) {
-            os << roff_waiting_buf;
-            waiting_output = false;
+        if (waiting_line) {
+            os << *waiting_line;
+            waiting_line.reset();
         }
 
-        if (roff_p != roff_buf) {
-            roff_p--;
-        }
-        while (*roff_p == ' ' && roff_p != roff_buf) {
-            roff_p--;
-        }
-
-        if (roff_p == roff_buf) {
+        // 行が空か、空白だけなら空の行として扱う
+        const auto last_pos = line.find_last_not_of(' ');
+        if (last_pos == std::string::npos) {
             os << '\n';
         } else {
-            *(roff_p + 1) = '\0';
-            os << roff_buf << "\n\n";
+            os << std::string_view(line).substr(0, last_pos + 1) << "\n\n";
         }
 
-        roff_p = roff_buf;
-        roff_s = nullptr;
-        roff_buf[0] = '\0';
+        line.clear();
+        break_pos = std::string::npos;
 #ifdef JP
         prev_char.clear();
 #endif
         return;
     }
 
-    for (auto str = sv.data(); *str != '\0'; ++str) {
-#ifdef JP
-        char cbak;
-        bool k_flag = is_mb_char_lead(*str);
-#endif
-        char ch = *str;
-        bool wrap = (ch == '\n');
-
-#ifdef JP
-        if (!isprint((unsigned char)ch) && !k_flag && !iskanji_flag) {
-            ch = ' ';
+    // 全角文字と表示できる1バイトの文字のほかは空白とみなす (後続のバイトが欠けた多バイト文字の先頭バイトも空白にする)。
+    // Shift_JIS の半角カナは、これまでの出力に合わせて空白にする
+    const auto is_visible = [](std::string_view ch) { return is_multibyte_char_at(ch) || isprint(static_cast<unsigned char>(ch.front())); };
+    for (auto rest = sv; !rest.empty();) {
+        auto ch = mb_first_char(rest);
+        rest.remove_prefix(ch.length());
+        auto wrap = ch.front() == '\n';
+        auto defer = false; //!< 折り返した行の後ろに空白しか続かず、書き出しを保留するか
+        if (!is_visible(ch)) {
+            ch = " ";
         }
 
-        const bool is_second_byte = iskanji_flag;
-        iskanji_flag = k_flag && !iskanji_flag;
-#else
-        if (!isprint(ch)) {
-            ch = ' ';
-        }
-#endif
+        const auto is_wide = is_multibyte_char_at(ch);
 
-        if (waiting_output) {
-            os << roff_waiting_buf;
+        if (waiting_line) {
+            os << *waiting_line;
             if (!wrap) {
                 os << '\n';
             }
 
-            waiting_output = false;
+            waiting_line.reset();
         }
 
+        const auto char_width = str_display_width(ch);
         if (!wrap) {
-#ifdef JP
-            if (roff_p >= roff_buf + (iskanji_flag ? 74 : 75)) {
-                wrap = true;
-            } else if ((ch == ' ') && (roff_p >= roff_buf + (iskanji_flag ? 72 : 73))) {
-                wrap = true;
-            }
-#else
-            if (roff_p >= roff_buf + 75) {
-                wrap = true;
-            } else if ((ch == ' ') && (roff_p >= roff_buf + 73)) {
-                wrap = true;
-            }
-#endif
-
+            const auto line_width = str_display_width(line);
+            wrap = (line_width + char_width > line_width_max) || ((ch == " ") && (line_width >= space_wrap_width));
             if (wrap) {
-#ifdef JP
-                bool k_flag_local;
-                bool iskanji_flag_local = false;
-                concptr tail = str + (iskanji_flag ? 2 : 1);
-#else
-                concptr tail = str + 1;
-#endif
-
-                for (; *tail; tail++) {
-                    if (*tail == ' ') {
-                        continue;
-                    }
-
-#ifdef JP
-                    k_flag_local = is_mb_char_lead(*tail);
-                    if (isprint((unsigned char)*tail) || k_flag_local || iskanji_flag_local) {
+                // 後ろに空白と表示できない文字しか続かなければ、書き出しを保留する。
+                // ただし今の文字が全角文字なら保留しない (これまで1バイトずつ処理していたとき、後半バイトで保留をすぐに解いていたのと同じ)
+                auto tail = rest;
+                while (!tail.empty()) {
+                    const auto next = mb_first_char(tail);
+                    if ((next != " ") && is_visible(next)) {
                         break;
                     }
 
-                    iskanji_flag_local = k_flag_local && !iskanji_flag_local;
-#else
-                    if (isprint(*tail)) {
-                        break;
-                    }
-#endif
+                    tail.remove_prefix(next.length());
                 }
 
-                if (!*tail) {
-                    waiting_output = true;
-                }
+                defer = tail.empty() && !is_wide;
             }
         }
 
         if (wrap) {
-            *roff_p = '\0';
-            r = roff_p;
-#ifdef JP
-            cbak = ' ';
-#endif
-            if (roff_s && (ch != ' ')) {
-#ifdef JP
-                cbak = *roff_s;
-#endif
-                *roff_s = '\0';
-                r = roff_s + 1;
+            // 折り返せる位置があれば、その位置で切って後ろを次の行へ送る (今の文字が空白なら行全体を書き出す)。
+            // 折り返せる位置の文字は、空白なら捨て、空白でなければ (「(」や全角文字) 次の行の先頭に置く
+            std::string next_line;
+            if ((break_pos != std::string::npos) && (ch != " ")) {
+                next_line = line.substr(break_pos + ((line[break_pos] == ' ') ? 1 : 0));
+                line.erase(break_pos);
             }
 
-            if (!waiting_output) {
-                os << roff_buf << '\n';
+            if (!defer) {
+                os << line << '\n';
             } else {
-                strcpy(roff_waiting_buf, roff_buf);
+                waiting_line = std::move(line);
             }
 
-            roff_s = nullptr;
-            roff_p = roff_buf;
-#ifdef JP
-            if (cbak != ' ') {
-                *roff_p++ = cbak;
-            }
-#endif
-            while (*r) {
-                *roff_p++ = *r++;
+            break_pos = std::string::npos;
+            line = std::move(next_line);
+
+            // 次の行へ送った部分と今の文字が幅に収まらなければ (送った部分に折り返す位置が無い)、送った部分もそのまま書き出す
+            if (str_display_width(line) + char_width > line_width_max) {
+                if (waiting_line) {
+                    os << *waiting_line << '\n';
+                    waiting_line.reset();
+                }
+
+                os << line << '\n';
+                line.clear();
             }
         }
 
-        if ((roff_p <= roff_buf) && (ch == ' ')) {
+        if (line.empty() && (ch == " ")) {
             continue;
         }
 
 #ifdef JP
-        // 行末禁則文字 (始め括弧) の直後では分けない (始め括弧が行末に残るのを避ける)
-        if (!k_flag) {
-            if ((ch == ' ') || ((ch == '(') && !is_line_end_kinsoku(prev_char))) {
-                roff_s = roff_p;
+        // 「(」と全角文字の前で折り返してよいかは、行頭禁則 (is_kinsoku) と行末禁則 (is_line_end_kinsoku) で決める
+        // (行頭禁則文字の前、行末禁則文字の後ろでは折り返さない)。折り返す位置が無いときに語の途中までさかのぼる処理は持たない。
+        // 行の先頭は、そこで折り返すと空の行を書き出すので、折り返す位置にしない
+        if (!is_wide) {
+            if ((ch == " ") || ((ch == "(") && !line.empty() && !is_line_end_kinsoku(prev_char))) {
+                break_pos = line.length();
             }
-        } else {
-            if (iskanji_flag && !is_kinsoku(std::string_view(str, 2)) && !is_line_end_kinsoku(prev_char)) {
-                roff_s = roff_p;
-            }
+        } else if (!line.empty() && !is_kinsoku(ch) && !is_line_end_kinsoku(prev_char)) {
+            break_pos = line.length();
         }
 
-        if (!is_second_byte) {
-            prev_char = iskanji_flag ? std::string(str, 2) : std::string(1, ch);
-        }
+        prev_char = ch;
 #else
-        if (ch == ' ') {
-            roff_s = roff_p;
+        if (ch == " ") {
+            break_pos = line.length();
         }
 #endif
 
-        *roff_p++ = ch;
+        line.append(ch);
     }
 }
 
