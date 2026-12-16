@@ -643,6 +643,7 @@
     <ClCompile Include="..\..\src\monster-attack\monster-attack-table.cpp" />
     <ClCompile Include="..\..\src\combat\attack-accuracy.cpp" />
     <ClCompile Include="..\..\src\monster-attack\monster-eating.cpp" />
+    <ClCompile Include="..\..\src\player-attack\monster-blow-attack.cpp" />
     <ClCompile Include="..\..\src\player-attack\player-attack.cpp" />
     <ClCompile Include="..\..\src\combat\monster-chaos-weapon.cpp" />
     <ClCompile Include="..\..\src\combat\monster-magical-brand.cpp" />
@@ -1634,6 +1635,7 @@
     <ClInclude Include="..\..\src\monster-attack\monster-attack-table.h" />
     <ClInclude Include="..\..\src\combat\attack-accuracy.h" />
     <ClInclude Include="..\..\src\monster-attack\monster-eating.h" />
+    <ClInclude Include="..\..\src\player-attack\monster-blow-attack.h" />
     <ClInclude Include="..\..\src\player-attack\player-attack.h" />
     <ClInclude Include="..\..\src\combat\monster-chaos-weapon.h" />
     <ClInclude Include="..\..\src\combat\monster-magical-brand.h" />

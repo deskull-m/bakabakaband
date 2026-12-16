@@ -24,6 +24,7 @@
 #include "object/tval-types.h"
 #include "perception/object-perception.h"
 #include "pet/pet-util.h"
+#include "player-attack/monster-blow-attack.h"
 #include "player-base/player-class.h"
 #include "player-info/equipment-info.h"
 #include "player-info/monk-data-type.h"
@@ -399,10 +400,14 @@ static void display_first_page(CreatureEntity &creature, int xthb, int *damage, 
     sd = likert(xdig, 4);
     display_player_one_line(ENTRY_SKILL_DIG, sd.first, sd.second);
 
-    if (!muta_att) {
-        display_player_one_line(ENTRY_BLOWS, fmt::format("{}+{}", blows1, blows2), TERM_L_BLUE);
-    } else {
-        display_player_one_line(ENTRY_BLOWS, fmt::format("{}+{}+{}", blows1, blows2, muta_att), TERM_L_BLUE);
+    // モンスタープレイで素手のときは、打撃回数と平均ダメージの行に種族の打撃を表示する (display_player_middle())
+    const auto uses_monster_blows = can_use_monster_blows_as_player(creature);
+    if (!uses_monster_blows) {
+        if (!muta_att) {
+            display_player_one_line(ENTRY_BLOWS, fmt::format("{}+{}", blows1, blows2), TERM_L_BLUE);
+        } else {
+            display_player_one_line(ENTRY_BLOWS, fmt::format("{}+{}+{}", blows1, blows2, muta_att), TERM_L_BLUE);
+        }
     }
 
     display_player_one_line(ENTRY_SHOTS, fmt::format("{}.{:02}", shots, shot_frac), TERM_L_BLUE);
@@ -414,7 +419,9 @@ static void display_first_page(CreatureEntity &creature, int xthb, int *damage, 
         desc = fmt::format("{}+{}", blows1 * damage[0] / 100, blows2 * damage[1] / 100);
     }
 
-    display_player_one_line(ENTRY_AVG_DMG, desc, TERM_L_BLUE);
+    if (!uses_monster_blows) {
+        display_player_one_line(ENTRY_AVG_DMG, desc, TERM_L_BLUE);
+    }
     display_player_one_line(ENTRY_INFRA, fmt::format("{} feet", creature.get_infravision() * 10), TERM_WHITE);
 
     // HP回復量/100ターンの計算

@@ -888,6 +888,7 @@ libhengband_a_SOURCES = \
 	\
 	player-attack/attack-chaos-effect.cpp player-attack/attack-chaos-effect.h \
 	player-attack/blood-sucking-processor.cpp player-attack/blood-sucking-processor.h \
+	player-attack/monster-blow-attack.cpp player-attack/monster-blow-attack.h \
 	player-attack/player-attack.cpp player-attack/player-attack.h \
 	\
 	player-base/player-class.cpp player-base/player-class.h \

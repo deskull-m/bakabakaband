@@ -1447,6 +1447,33 @@ per-turn で発火しない（切り傷・毒の inflict 経路が無い）」�
   これら極端な種族と、種族の AC と装備の AC が二重になる装備の豊富な種族は、データ側で個別に調整する方針。
 - 通常のプレイヤー (`r_idx == PLAYER`) と敵モンスターは変わらない。
 
+### モンスタープレイで素手のときの種族の打撃 (`exe_monster_blows_as_player`) — #9728
+
+モンスターとしてゲームを始めた場合 (`player_birth_as_monster`)、**両手とも近接武器を持たないときは
+プレイヤーの素手打撃の代わりに、その種族 (monrace) の打撃 (最大 `MAX_NUM_BLOWS` = 4 回) で攻撃する**
+(`src/player-attack/monster-blow-attack.{h,cpp}`、発火点は `do_cmd_attack()`)。
+
+- 判定は `can_use_monster_blows_as_player()`: モンスタープレイ (`get_r_idx() != PLAYER`) かつ
+  利き手・逆手とも `has_melee_weapon()` が偽、かつ使える打撃が 1 つ以上ある。
+  **使えない打撃は爆発 (`EXPLODE`、自爆なので) と効果の無い打撃 (`NONE` / `DR_MANA`)**。
+  使える打撃が無ければ従来の素手打撃になる。武器を持てば従来どおり武器で攻撃する。
+- 命中は敵の打撃と同じ `check_hit_from_monster_to_monster(power, rlev, ac, 朦朧)`。
+  `power` = `mbe_info[effect].power` + 打撃命中修正 `get_to_h(0)`、`rlev` = 種族レベル +
+  (プレイヤーレベル - 種族レベル/2、0 下限) (敵の `get_melee_proficiency_bonus()` と同じ考え方)。
+- ダメージは打撃ダイス + 打撃ダメージ修正 `get_to_d(0)` (0 下限)。効果は敵の打撃
+  (`decide_monster_attack_effect()`) と同じ対応で `project()` する (HURT / SUPERHURT / SHATTER は
+  AC で軽減、毒・元素・混乱・地獄・時間・劣化・轟音等は属性、TERRIFY は恐怖、PARALYZE は眠り、
+  DR_LIFE は生命力吸収でプレイヤーが回復)。CHAOS は生命力吸収か混乱で、**対象の変身は行わない**。
+  打撃が触れる種類 (噛む・殴る等) ならオーラの反撃 (`touch_zap_player()`) を受ける。
+- 打撃のメッセージは日本語が「あなたは〈対象〉を噛んだ。」(`describe_melee_method()` の文)、
+  英語が「You bite 〈対象〉.」(思い出の打撃名)。外れれば「ミス！ 〈対象〉にかわされた。」。
+- **キャラクター画面 (とダンプ) では、打撃修正 (右手/左手)・打撃回数・平均ダメージの 4 行の代わりに
+  種族の打撃 (「打撃1 噛む 5d4+54」等) を最大 4 行並べる** (`ENTRY_MONSTER_BLOW1` 〜 +3、
+  `display_player_middle()`。`display_first_page()` は打撃回数・平均ダメージを出さない)。
+- **意図的な仕様変更** (モンスタープレイのみ)。通常のプレイヤーと敵モンスターは変わらない。
+- 実測: 大白ヘビ (Lv1) で開始すると画面は「打撃1 噛む 1d3+3 / 打撃2 押し潰す 1d3+3」で、
+  きこりを噛み殺せる。量子ザメで開始すると 1 手番に 4 回噛み、混乱・恐怖の効果も出る。
+
 ### モンスターの体構造 (`body_structure`) と装備枠
 
 `MonraceDefinition::body_structure` (`BodyStructureType`) が、その種族が
