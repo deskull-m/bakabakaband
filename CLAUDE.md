@@ -888,6 +888,16 @@ void teleport_creature_to(CreatureEntity &target, const Pos2D &pos, teleport_fla
 "player_class": "MAGE"
 ```
 
+**モンスターごとのプレイヤー種族は `player_race` で決める** (方針)。
+- 指定があれば、敵としての生成・モンスターとしてのゲーム開始の双方でその種族になる。
+  指定が無ければ従来どおり kind_flags から決める (敵側は `initialize_equivalent_player_races()`、
+  開始時は `determine_player_race_from_monrace()`)。
+- kind_flags から決まる種族が設定と合わない個体 (分類フラグが無くて人間になる 255 体等) は、
+  **今後は kind_flags を足すのではなく `player_race` を書いて直す**。kind_flags は敵の
+  生成時の体格・スレイ・思い出の表示等にも効くため、種族の割り当てだけを変えたいときは
+  `player_race` の方が副作用が無い。
+- トークンは `PlayerRaceType` の全 132 種 (ウーズ・バルログ・ゴーレム等の NPC 専用種族を含む)。
+
 指定可能なトークンは `monrace_player_race` / `monrace_player_class`
 (`src/definitions-reader/monrace-tokens-table.cpp`) を参照（`PlayerRaceType` /
 `PlayerClassType` の enum 名がそのままトークン。例: 種族 `HUMAN` / `HIGH_ELF` /

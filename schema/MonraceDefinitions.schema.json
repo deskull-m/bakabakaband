@@ -174,11 +174,11 @@
                     },
                     "player_race": {
                         "type": "string",
-                        "description": "プレイヤー種族固定指定 (提案C1)。トークンは monrace_player_race を参照。効果は未反映で prace フィールドのみ付与。"
+                        "description": "プレイヤー種族固定指定 (提案C1)。トークンは monrace_player_race を参照。指定があれば敵としての生成・モンスターとしてのゲーム開始の双方でこの種族になり、無ければ kind flags から決まる。"
                     },
                     "player_class": {
                         "type": "string",
-                        "description": "プレイヤー職業固定指定 (提案C1)。トークンは monrace_player_class を参照。効果は未反映で pclass フィールドのみ付与。"
+                        "description": "プレイヤー職業固定指定 (提案C1)。トークンは monrace_player_class を参照。指定があれば敵としての生成・モンスターとしてのゲーム開始の双方でこの職業になり、無ければ kind flags から決まる。"
                     },
                     "civilization": {
                         "type": "string",
