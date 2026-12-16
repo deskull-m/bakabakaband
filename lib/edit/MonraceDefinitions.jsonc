@@ -21360,6 +21360,7 @@
     },
     {
       "id": 402,
+      "player_race": "OOZE",
       "name": {
         "ja": "黒",
         "en": "Black",
@@ -30054,6 +30055,7 @@
     },
     {
       "id": 541,
+      "player_race": "OOZE",
       "name": {
         "ja": "酸性細胞",
         "en": "Acidic cytoplasm",
@@ -35726,6 +35728,7 @@
     },
     {
       "id": 626,
+      "player_race": "OOZE",
       "name": {
         "ja": "ウボ=サスラの落とし子",
         "en": "Spawn of Ubbo-Sathla",
@@ -55361,6 +55364,7 @@
     },
     {
       "id": 871,
+      "player_race": "OOZE",
       "name": {
         "ja": "はぐれメタル",
         "en": "Metal Babble",
@@ -135933,6 +135937,7 @@
     },
     {
       "id": 2113,
+      "player_race": "OOZE",
       "name": {
         "ja": "人道に対する膿",
         "en": "Slime against humanity",
@@ -139685,6 +139690,7 @@
     },
     {
       "id": 2173,
+      "player_race": "OOZE",
       "name": {
         "ja": "太歳",
         "en": "TaiSui",
