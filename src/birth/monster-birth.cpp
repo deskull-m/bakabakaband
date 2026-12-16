@@ -88,7 +88,8 @@ void setup_default_player_attributes(CreatureEntity &creature)
 
 /*!
  * @brief モンスター種族の kind_flags から対応するプレイヤー職業を求める
- * @details CreatureEntity::initialize_equivalent_player_classes() と同じ
+ * @details 種族定義の player_class 指定があればそれを返す。無ければ
+ *          CreatureEntity::initialize_equivalent_player_classes() と同じ
  *          対応表・優先順位を用いる。複数該当する場合は最初に一致したものを
  *          採用し、該当フラグがなければ tl::nullopt を返す。
  * @param monrace モンスター種族定義
@@ -96,6 +97,12 @@ void setup_default_player_attributes(CreatureEntity &creature)
  */
 tl::optional<PlayerClassType> determine_player_class_from_monrace(const MonraceDefinition &monrace)
 {
+    // 種族定義で職業を固定指定 (player_class) していれば、敵として生成するとき
+    // (CreatureEntity::assign_fixed_player_race_and_class()) と同じくそれを優先する
+    if (monrace.player_class != PlayerClassType::NONE) {
+        return monrace.player_class;
+    }
+
     const auto &kind_flags = monrace.kind_flags;
     if (kind_flags.has(MonsterKindType::WARRIOR)) {
         return PlayerClassType::WARRIOR;
@@ -229,7 +236,8 @@ void apply_monrace_class(CreatureEntity &creature, MonraceId monrace_id)
 
 /*!
  * @brief モンスター種族の kind_flags から対応するプレイヤー種族を求める
- * @details CreatureEntity::initialize_equivalent_player_races() と同じ対応表を
+ * @details 種族定義の player_race 指定があればそれを返す。無ければ
+ *          CreatureEntity::initialize_equivalent_player_races() と同じ対応表を
  *          用いるが、複数該当する場合は「無難な (癖の少ない) 種族」を優先する
  *          順序で判定する。特殊な食性・制約を持つ天使/悪魔/不死系は後回しとし、
  *          該当フラグがなければ tl::nullopt を返す。
@@ -238,6 +246,12 @@ void apply_monrace_class(CreatureEntity &creature, MonraceId monrace_id)
  */
 tl::optional<PlayerRaceType> determine_player_race_from_monrace(const MonraceDefinition &monrace)
 {
+    // 種族定義で種族を固定指定 (player_race) していれば、敵として生成するとき
+    // (CreatureEntity::assign_fixed_player_race_and_class()) と同じくそれを優先する
+    if (monrace.player_race != PlayerRaceType::NONE) {
+        return monrace.player_race;
+    }
+
     const auto &kind_flags = monrace.kind_flags;
     // 無難な種族を優先する順序 (人間 → 一般的なファンタジー種族 → 大型 →
     // 特殊種族 → 食性等に制約のあるゴーレム/悪魔/天使/不死系)
