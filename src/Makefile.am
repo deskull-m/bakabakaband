@@ -1500,6 +1500,8 @@ hengband_test_SOURCES = \
 	test/window/test-overview-map-cache.cpp \
 	test/window/test-shrunk-overview-map.cpp \
 	\
+	test/wizard/test-spoiler-util.cpp \
+	\
 	test/world/test-world-revive-turn.cpp
 
 hengband_test_LDADD = libhengband.a
