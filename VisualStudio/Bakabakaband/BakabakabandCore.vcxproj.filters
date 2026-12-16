@@ -964,6 +964,9 @@
     <ClCompile Include="..\..\src\player-attack\blood-sucking-processor.cpp">
       <Filter>player-attack</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\src\player-attack\monster-blow-attack.cpp">
+      <Filter>player-attack</Filter>
+    </ClCompile>
     <ClCompile Include="..\..\src\player-attack\player-attack.cpp">
       <Filter>player-attack</Filter>
     </ClCompile>
@@ -4054,6 +4057,9 @@
       <Filter>player-attack</Filter>
     </ClInclude>
     <ClInclude Include="..\..\src\player-attack\blood-sucking-processor.h">
+      <Filter>player-attack</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\player-attack\monster-blow-attack.h">
       <Filter>player-attack</Filter>
     </ClInclude>
     <ClInclude Include="..\..\src\player-attack\player-attack.h">

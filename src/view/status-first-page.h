@@ -58,6 +58,7 @@ constexpr auto ENTRY_HP_REGEN = 50;
 constexpr auto ENTRY_MP_REGEN = 51;
 constexpr auto ENTRY_ALLIANCE = 52;
 constexpr auto ENTRY_BODY_STRUCTURE = 53;
+constexpr auto ENTRY_MONSTER_BLOW1 = 54; //!< モンスタープレイで素手のときの種族の打撃 (1〜4 は連番)
 
 class CreatureEntity;
 class ItemEntity;

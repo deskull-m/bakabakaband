@@ -28,6 +28,7 @@
 #include "monster/monster-status.h"
 #include "mutation/mutation-flag-types.h"
 #include "object/item-use-flags.h"
+#include "player-attack/monster-blow-attack.h"
 #include "player-attack/player-attack.h"
 #include "player-base/player-class.h"
 #include "player-info/equipment-info.h"
@@ -376,7 +377,9 @@ bool do_cmd_attack(CreatureEntity &creature, POSITION y, POSITION x, combat_opti
 
     PlayerEnergy(creature).set_player_turn_energy(100);
 
-    if (!can_attack_with_main_hand(creature) && !can_attack_with_sub_hand(creature) && creature.get_mutations().has_none_of(mutation_attack_methods)) {
+    // モンスタープレイで素手のときは、種族の打撃 (最大 4 回) で攻撃する
+    const auto uses_monster_blows = can_use_monster_blows_as_player(creature);
+    if (!uses_monster_blows && !can_attack_with_main_hand(creature) && !can_attack_with_sub_hand(creature) && creature.get_mutations().has_none_of(mutation_attack_methods)) {
         sound(SoundKind::ATTACK_FAILED);
         msg_print(_("{}攻撃できない。", "You cannot attack."), (empty_hands(creature, false) == EMPTY_HAND_NONE) ? "両手がふさがって" : "");
         return false;
@@ -450,7 +453,7 @@ bool do_cmd_attack(CreatureEntity &creature, POSITION y, POSITION x, combat_opti
         }
     }
 
-    if (can_attack_with_main_hand(creature) && can_attack_with_sub_hand(creature)) {
+    if (!uses_monster_blows && can_attack_with_main_hand(creature) && can_attack_with_sub_hand(creature)) {
         if (((creature.get_skill_exp(PlayerSkillKindType::TWO_WEAPON) - 1000) / 200) < monrace.level) {
             PlayerSkill(creature).gain_two_weapon_skill_exp();
         }
@@ -465,11 +468,15 @@ bool do_cmd_attack(CreatureEntity &creature, POSITION y, POSITION x, combat_opti
     creature.set_riding_t_m_idx(grid.m_idx);
     bool fear = false;
     bool mdeath = false;
-    if (can_attack_with_main_hand(creature)) {
-        exe_player_attack_to_monster(creature, y, x, &fear, &mdeath, 0, mode);
-    }
-    if (can_attack_with_sub_hand(creature) && !mdeath) {
-        exe_player_attack_to_monster(creature, y, x, &fear, &mdeath, 1, mode);
+    if (uses_monster_blows) {
+        exe_monster_blows_as_player(creature, y, x, &fear, &mdeath);
+    } else {
+        if (can_attack_with_main_hand(creature)) {
+            exe_player_attack_to_monster(creature, y, x, &fear, &mdeath, 0, mode);
+        }
+        if (can_attack_with_sub_hand(creature) && !mdeath) {
+            exe_player_attack_to_monster(creature, y, x, &fear, &mdeath, 1, mode);
+        }
     }
 
     if (!mdeath) {
