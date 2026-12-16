@@ -237,7 +237,7 @@ void exe_monster_blows_as_player(CreatureEntity &creature, POSITION y, POSITION 
 
         creature.plus_incident_tree("ATTACK_EXE_COUNT", 1);
         const auto m_name = monster_desc(creature, monster, 0);
-        const auto ac = monster.get_ac();
+        const auto ac = static_cast<ARMOUR_CLASS>(monster.get_ac());
         const auto power = mbe_info[enum2i(blow.effect)].power + creature.get_to_h(0);
         const auto is_hit = check_hit_from_monster_to_monster(power, rlev, ac, creature.get_remaining_stun());
         notify_view_melee(creature, monster, is_hit, enum2i(blow.method));
