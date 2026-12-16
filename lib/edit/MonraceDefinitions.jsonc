@@ -24278,6 +24278,7 @@
         "en": "A humanoid form with a gruesome head, tentacular mouth, and piercing eyes.  Claws reach out for you and you feel a presence invade your mind.",
       },
       "flags": [
+        "TELEPATHY",
         "FORCE_MAXHP",
         "DROP_CORPSE",
         "EAT_GIVE_INT",
@@ -35282,6 +35283,7 @@
         "en": "\"Flowing tentacles and a pulpy gray-black elongated sack of a body... no distinguishing features at all other than the reaching, groping tentacles. Or was there -- yes! -- a lump in the upper body of the thing... a container of sorts for the brain, ganglia, or whichever diseased organ governed this horror's loathsome life!\"",
       },
       "flags": [
+        "TELEPATHY",
         "IM_FIRE",
         "RES_PLAS",
         "IM_COLD",
@@ -128264,6 +128266,7 @@
         "ja": "それはドラゴンとマインドフレイア、共に高慢なる種族の忌まわしいかけ合わせで生まれた存在だ。",
       },
       "flags": [
+        "TELEPATHY",
         "FORCE_MAXHP",
         "DROP_CORPSE",
         "DROP_SCALE",
@@ -128884,6 +128887,7 @@
         "ja": "それはドラゴンとマインドフレイア、共に高慢なる種族の忌まわしいかけ合わせで生まれた存在だ。他の亜神の域に達したワイアームの精神をも支配する程の霊的な狡猾さを備えている。",
       },
       "flags": [
+        "TELEPATHY",
         "FORCE_MAXHP",
         "DROP_CORPSE",
         "DROP_SCALE",
@@ -132047,6 +132051,7 @@
         "ja": "「偉大なる頭脳」を崇めるマインド・フレイヤーの聖職者だ。",
       },
       "flags": [
+        "TELEPATHY",
         "FORCE_MAXHP",
         "DROP_CORPSE",
         "EAT_GIVE_INT",
@@ -132854,6 +132859,7 @@
         "ja": "イークの遠い原種が持っていたという強力なサイオニックを取り戻した類まれなる個体だ。他種族の超能力者をしのぐその力を侮るな！",
       },
       "flags": [
+        "TELEPATHY",
         "DROP_GOOD",
         "ONLY_ITEM",
         "DROP_2D2",
@@ -142088,6 +142094,7 @@
         "ja": "巨大な監獄塔そのものとなったラトリアの牢の看守たちだ。電撃で身動きが取れなくなった敵を刺し貫く。",
       },
       "flags": [
+        "TELEPATHY",
         "FORCE_MAXHP",
         "DROP_CORPSE",
         "EAT_GIVE_INT",
@@ -142501,6 +142508,7 @@
         "ja": "神域の域に達し半ば幽体と化した光り輝くイークだ。その精神もまた定命には名状しがたき何かに達している。",
       },
       "flags": [
+        "TELEPATHY",
         "DROP_GOOD",
         "ONLY_ITEM",
         "DROP_2D2",
@@ -147257,6 +147265,7 @@
         "en": "True to its name, it's a frog with various psychic powers. It feeds on human minds to grow.",
       },
       "flags": [
+        "TELEPATHY",
         "RAND_50",
         "WILD_ONLY",
         "WILD_SHORE",
@@ -151273,6 +151282,7 @@
         "en": "A mind flayer that has reached the abyss of knowledge over countless ages. The psychic waves radiating from its swollen brain ravage the minds of those they touch. Within its writhing, tentacled maw echo the screams of countless devoured souls.",
       },
       "flags": [
+        "TELEPATHY",
         "FORCE_MAXHP",
         "DROP_CORPSE",
         "EAT_GIVE_INT",

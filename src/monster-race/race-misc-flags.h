@@ -34,6 +34,7 @@ enum class MonsterMiscType {
     DIURNAL = 30,
     NOCTURNAL = 31,
     FIXED_HP = 32, //!< モンスターとしてのプレイで最大HPを種族の HP ダイスの期待値に固定する
+    TELEPATHY = 33, //!< モンスターとしてのプレイでテレパシーを持つ (敵モンスターの AI には影響しない)
     MAX
 };
 

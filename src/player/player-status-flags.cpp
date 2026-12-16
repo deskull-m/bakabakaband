@@ -175,6 +175,11 @@ bool has_monster_resistance_as_player(const CreatureEntity &creature, tr_type tr
         return false;
     }
 
+    // テレパシーは耐性ではないが、種族が本来持つ能力として同じく種族由来で持つ (#9730)
+    if (tr_flag == TR_TELEPATHY) {
+        return creature.get_monrace().misc_flags.has(MonsterMiscType::TELEPATHY);
+    }
+
     const auto &monrace_resistances = creature.get_monrace().resistance_flags;
     using Mrt = MonsterResistanceType;
 
