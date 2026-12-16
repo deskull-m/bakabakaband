@@ -187,6 +187,36 @@ TEST_CASE("auto_inscribe_item sets inscription when empty and returns true")
     CHECK(item.inscription == "new-insc");
 }
 
+TEST_CASE("EC_CUT of lines followed by EC_PASTE restores them and leaves an empty line")
+{
+    // 複数行の CUT はヤンクの末尾に空要素を足し、yank_eol は false のままにする。
+    // その直後の PASTE が、元の行と最後の空行を戻す。
+    auto tb = make_text_body(3);
+    *tb.lines_list[0] = "a";
+    *tb.lines_list[1] = "b";
+    *tb.lines_list[2] = "c";
+    tb.cx = 1;
+    tb.cy = 2;
+    tb.mark = MARK_MARK;
+    tb.my = 1;
+    tb.mx = 0;
+
+    do_editor_command(PlayerType::get_instance(), &tb, EC_CUT);
+    do_editor_command(PlayerType::get_instance(), &tb, EC_PASTE);
+
+    CHECK(tb.count_line() == 4);
+    REQUIRE(tb.lines_list[0] != nullptr);
+    CHECK(*tb.lines_list[0] == "a");
+    REQUIRE(tb.lines_list[1] != nullptr);
+    CHECK(*tb.lines_list[1] == "b");
+    REQUIRE(tb.lines_list[2] != nullptr);
+    CHECK(*tb.lines_list[2] == "c");
+    REQUIRE(tb.lines_list[3] != nullptr);
+    CHECK(tb.lines_list[3]->empty());
+    CHECK(tb.cy == 3);
+    CHECK(tb.cx == 0);
+}
+
 #ifdef JP
 TEST_CASE("is_second_byte_of_kanji detects the second byte of a double-byte character")
 {
