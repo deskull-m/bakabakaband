@@ -55400,6 +55400,7 @@
         "en": "Is a bit of magical slime wrapped in hard metal.",
       },
       "flags": [
+        "FIXED_HP",
         "ONLY_ITEM",
         "DROP_1D2",
         "DROP_2D2",
@@ -74686,6 +74687,7 @@
         "en": "If you can dodge them, you are an expert!",
       },
       "flags": [
+        "FIXED_HP",
         "RES_ALL",
         "FRIENDS",
         "NONLIVING",

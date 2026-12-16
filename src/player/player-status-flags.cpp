@@ -209,6 +209,18 @@ bool has_monster_total_immunity_as_player(const CreatureEntity &creature)
 }
 
 /*!
+ * @brief モンスターとしてゲームを始めたプレイヤーが、最大HPを固定される種族 (FIXED_HP) か
+ * @details はぐれメタルのように打たれ弱さが種族の特徴である種族は、レベルや耐久に依らず
+ * 最大HPを種族の HP ダイスの期待値に固定する
+ * @param creature クリーチャーへの参照
+ * @return 固定されるなら true。通常のプレイヤーと敵モンスターは常に false
+ */
+bool has_monster_fixed_hp_as_player(const CreatureEntity &creature)
+{
+    return is_playing_as_monster(creature) && creature.get_monrace().misc_flags.has(MonsterMiscType::FIXED_HP);
+}
+
+/*!
  * @brief モンスターとしてゲームを始めたプレイヤーが、その種族が本来持つ耐性・弱点として持つ特性フラグを全て返す
  * @param creature クリーチャーへの参照
  * @return 特性フラグの集合。通常のプレイヤーと敵モンスターは空

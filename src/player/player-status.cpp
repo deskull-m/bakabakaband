@@ -390,20 +390,28 @@ static void update_bonuses(CreatureEntity &creature)
  * Adjust current hitpoints if necessary
  * @details
  */
-static void update_max_hitpoints(CreatureEntity &creature)
+/*!
+ * @brief 最大HPが固定される種族 (FIXED_HP) としてのプレイでの最大HPを返す
+ * @details 種族の HP ダイスの期待値 (FORCE_MAXHP なら最大値)。レベル・耐久・職業・一時状態に依らない (#9647)
+ */
+static int calc_fixed_max_hitpoints(const CreatureEntity &creature)
+{
+    const auto &monrace = creature.get_monrace();
+    const auto fixed_hp = monrace.misc_flags.has(MonsterMiscType::FORCE_MAXHP) ? monrace.hit_dice.maxroll() : monrace.hit_dice.floored_expected_value();
+    return std::max(1, fixed_hp);
+}
+
+/*!
+ * @brief 最大HPを算出する (固定される種族を除く)
+ */
+static int calc_max_hitpoints(CreatureEntity &creature)
 {
     int bonus = creature.calc_max_hp_con_bonus();
     int mhp = creature.get_hp_table(creature.get_level() - 1);
 
     // モンスターとしてのプレイでは、種族の HP ダイスで敵として生成した場合の期待値と
     // 比べて大きい方を採る (#9695)。高レベルの種族ほどプレイヤー式では HP が足りない。
-    // ただし全属性に完全な耐性を持つ種族 (はぐれメタル等) は、敵と同じく種族の HP ダイスだけで決める。
-    // 打たれ弱さが耐性と釣り合っている種族なので、プレイヤー式で底上げしない (#9647)。
-    if (has_monster_total_immunity_as_player(creature)) {
-        mhp = creature.calc_monrace_base_max_hp(creature.get_level());
-    } else {
-        mhp = std::max(mhp, creature.calc_monrace_base_max_hp(creature.get_level()));
-    }
+    mhp = std::max(mhp, creature.calc_monrace_base_max_hp(creature.get_level()));
 
     CreatureClass pc(creature);
     auto is_sorcerer = pc.equals(PlayerClassType::SORCERER);
@@ -432,6 +440,13 @@ static void update_max_hitpoints(CreatureEntity &creature)
         mhp = creature.calc_min_max_hp();
     }
     mhp += creature.calc_max_hp_status_bonus();
+    return mhp;
+}
+
+static void update_max_hitpoints(CreatureEntity &creature)
+{
+    // はぐれメタル等の最大HPが固定される種族は、レベル・耐久等に依らず常に同じ値 (#9647)
+    const auto mhp = has_monster_fixed_hp_as_player(creature) ? calc_fixed_max_hitpoints(creature) : calc_max_hitpoints(creature);
 
     // mhp は一時減少を含まない本来の最大HP。max_maxhp / maxhp の両方が
     // 変化しなければ再描画不要。
