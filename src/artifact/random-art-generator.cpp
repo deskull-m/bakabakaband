@@ -20,6 +20,7 @@
 #include "core/window-redrawer.h"
 #include "flavor/object-flavor.h"
 #include "game-option/cheat-types.h"
+#include "mind/mind-priest.h"
 #include "object-enchant/special-object-flags.h"
 #include "object-enchant/tr-types.h"
 #include "object-hook/hook-armor.h"
@@ -432,6 +433,12 @@ bool become_random_artifact(CreatureEntity &creature, ItemEntity *o_ptr, bool a_
     }
 
     invest_positive_modified_value(o_ptr);
+    tl::optional<tr_type> creator_blessing;
+    if (a_scroll && (creature.pclass == PlayerClassType::PRIEST)) {
+        creator_blessing = get_priest_blessing(creature);
+    }
+
+    decide_random_artifact_blessing(*o_ptr, creator_blessing);
     o_ptr->art_flags.set(TR_IGNORE_ACID);
     o_ptr->art_flags.set(TR_IGNORE_ELEC);
     o_ptr->art_flags.set(TR_IGNORE_FIRE);

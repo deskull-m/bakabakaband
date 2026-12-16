@@ -1343,6 +1343,8 @@ hengband_test_SOURCES = \
 	test/definitions-reader/scoped-reader-state.h \
 	test/save/scoped-save-io.h \
 	\
+	test/artifact/test-random-art-characteristics.cpp \
+	\
 	test/autopick/test-autopick-editor-util.cpp \
 	\
 	test/birth/test-history-editor.cpp \

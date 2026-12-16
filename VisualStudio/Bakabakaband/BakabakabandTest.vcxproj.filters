@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup>
+    <Filter Include="artifact">
+      <UniqueIdentifier>{47a65dcb-2a93-49c1-9e7b-104639074f45}</UniqueIdentifier>
+    </Filter>
     <Filter Include="autopick">
       <UniqueIdentifier>{062e1002-646c-4166-a99d-f3ed5b508575}</UniqueIdentifier>
     </Filter>
@@ -148,6 +151,9 @@
       <Filter>world</Filter>
     </ClCompile>
     <ClCompile Include="..\..\src\test\test-win-stubs.cpp" />
+    <ClCompile Include="..\..\src\test\artifact\test-random-art-characteristics.cpp">
+      <Filter>artifact</Filter>
+    </ClCompile>
     <ClCompile Include="..\..\src\test\autopick\test-autopick-editor-util.cpp">
       <Filter>autopick</Filter>
     </ClCompile>
