@@ -397,7 +397,13 @@ static void update_max_hitpoints(CreatureEntity &creature)
 
     // モンスターとしてのプレイでは、種族の HP ダイスで敵として生成した場合の期待値と
     // 比べて大きい方を採る (#9695)。高レベルの種族ほどプレイヤー式では HP が足りない。
-    mhp = std::max(mhp, creature.calc_monrace_base_max_hp(creature.get_level()));
+    // ただし全属性に完全な耐性を持つ種族 (はぐれメタル等) は、敵と同じく種族の HP ダイスだけで決める。
+    // 打たれ弱さが耐性と釣り合っている種族なので、プレイヤー式で底上げしない (#9647)。
+    if (has_monster_total_immunity_as_player(creature)) {
+        mhp = creature.calc_monrace_base_max_hp(creature.get_level());
+    } else {
+        mhp = std::max(mhp, creature.calc_monrace_base_max_hp(creature.get_level()));
+    }
 
     CreatureClass pc(creature);
     auto is_sorcerer = pc.equals(PlayerClassType::SORCERER);

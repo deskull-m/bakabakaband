@@ -176,7 +176,30 @@ bool has_monster_resistance_as_player(const CreatureEntity &creature, tr_type tr
     }
 
     const auto resistances = get_monster_resistances_for(tr_flag);
-    return resistances.any() && creature.get_monrace().resistance_flags.has_any_of(resistances);
+    if (resistances.none()) {
+        return false;
+    }
+
+    const auto &monrace_resistances = creature.get_monrace().resistance_flags;
+    if (monrace_resistances.has_any_of(resistances)) {
+        return true;
+    }
+
+    // 全属性に完全な耐性を持つ種族 (はぐれメタル等) は、弱点以外の耐性・免疫を全て持つ (#9647)
+    using Mrt = MonsterResistanceType;
+    const EnumClassFlagGroup<Mrt> vulnerabilities{ Mrt::HURT_ACID, Mrt::HURT_ELEC, Mrt::HURT_FIRE, Mrt::HURT_COLD, Mrt::HURT_LITE };
+    return monrace_resistances.has(Mrt::RESIST_ALL) && !resistances.has_any_of(vulnerabilities);
+}
+
+/*!
+ * @brief モンスターとしてゲームを始めたプレイヤーが、全属性に完全な耐性を持つ種族か
+ * @details 敵モンスターの RESIST_ALL と同じく、魔法・ブレス・ボルト等の効果を完全に無効化する (#9647)
+ * @param creature クリーチャーへの参照
+ * @return 持つなら true。通常のプレイヤーと敵モンスターは常に false
+ */
+bool has_monster_total_immunity_as_player(const CreatureEntity &creature)
+{
+    return is_playing_as_monster(creature) && creature.get_monrace().resistance_flags.has(MonsterResistanceType::RESIST_ALL);
 }
 
 /*!
