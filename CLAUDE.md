@@ -711,6 +711,17 @@ void teleport_creature_to(CreatureEntity &target, const Pos2D &pos, teleport_fla
     グレート・バイル・ワイアーム (Lv64) 1404 → 6016。
   - レベルアップ時も同じ式で再計算されるので、プレイヤー式を上回る種族は 1 レベルごとに
     per-level ダイスの期待値ずつ伸びる。
+  - **例外として `FIXED_HP` フラグを持つ種族は最大HPを固定する** (#9647)。種族の `hit_dice` の
+    期待値 (`floored_expected_value()`、`FORCE_MAXHP` なら最大値、下限 1) で、**レベル・CON 補正・
+    職業補正・一時状態補正のいずれにも依らず常に同じ値**になる (`calc_fixed_max_hitpoints()`)。
+    はぐれメタルのように「打たれ弱さ」そのものが種族の特徴である極端な種族用。
+    **効くのはモンスターとしてのプレイだけ**で、敵として生成した個体の HP は従来どおり
+    (`has_monster_fixed_hp_as_player()` が `is_playing_as_monster()` を見る)。
+    付与済み: はぐれメタル (871, `3d2` → 4) / クリスタル・キューブ (1163, `1d3` → 2)。
+    実測: はぐれメタルで開始して Lv40 → Lv60 に上げても最大HP 4 のまま (旧 1763)。
+    トークンは `monrace_misc_flags` の `"FIXED_HP"` (`MonsterMiscType::FIXED_HP`、末尾追加)。
+    `RESIST_ALL` を持つ他の種族 (『ひで』1356 / 中性子ゴーレム 1378 / キャシャリン『磯部強』1703 /
+    否定の壁 1893) には付けていないので、それらは上の「大きい方」の規則に従う。
 - `roll_monster_hp_table(force_max)`: **敵モンスター生成 (`place_monster_one`)** 用の
   ローラー。モンスター種族の `hit_dice` は「全HPの単発ロール」スケールなので、その
   per-level ダイス (1 レベルあたりHPダイス) を L レベル分累積して
@@ -1367,6 +1378,15 @@ per-turn で発火しない（切り傷・毒の inflict 経路が無い）」�
 - 対応は敵モンスターの耐性判定と同じ (`get_monster_resistances_for()`):
   `RESIST_*` / `IMMUNE_*` → 耐性、`IMMUNE_{ACID,ELEC,FIRE,COLD}` → **免疫**、`HURT_*` → 弱点、
   `NO_CONF` / `NO_FEAR` → 耐混乱 / 耐恐怖。毒はプレイヤーに免疫が無いので `IMMUNE_POISON` も耐毒に留まる。
+- **全属性に完全な耐性 (`RESIST_ALL`) を持つ種族** (はぐれメタル 871 / クリスタル・キューブ 1163 等) は、
+  **敵モンスターと同じく魔法・ブレス・ボルト等の効果を完全に無効化する** (`has_monster_total_immunity_as_player()`、
+  無効化は `affect_player()` の `is_nullified_by_total_immunity()`)。「あなたには完全な耐性がある！」を出して
+  ダメージ・副作用 (持ち物の破損等) を一切受けない。敵側 (`effect-monster.cpp`) と同じく、回復・加速等の効果
+  (`OLD_HEAL` / `STAR_HEAL` / `OLD_SPEED` / `OLD_CLONE` / `CAPTURE` / `PHOTO`) と `DEBUG` /
+  `MONSTER_MELEE` / `MONSTER_SHOOT` は素通しする。**近接打撃は `project()` を通らないので従来どおり当たる**。
+  耐性フラグとしても弱点 (`HURT_*` / `TR_VUL_*`) 以外の全耐性 (敵側に対応の無い耐盲目・耐呪いを含む) と
+  四元素の免疫を持つ扱いにしてあり、
+  キャラクター画面にも出る。
 - キャラクター画面の `@` 列 (`player_flags()` / `player_immunity()` / `player_vulnerability_flags()`) にも
   `get_monster_resistance_flags_as_player()` で同じ特性を出す。
 - 壁抜け・壁破壊は `has_pass_wall()` / `has_kill_wall()` に monrace の `PASS_WALL` / `KILL_WALL` を加える

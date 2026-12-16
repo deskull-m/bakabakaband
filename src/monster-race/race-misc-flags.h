@@ -33,6 +33,7 @@ enum class MonsterMiscType {
     NO_WAIFUZATION = 29,
     DIURNAL = 30,
     NOCTURNAL = 31,
+    FIXED_HP = 32, //!< モンスターとしてのプレイで最大HPを種族の HP ダイスの期待値に固定する
     MAX
 };
 

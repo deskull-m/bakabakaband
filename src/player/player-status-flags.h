@@ -57,6 +57,8 @@ BIT_FLAGS convert_inventory_slot_type_to_flag_cause(inventory_slot_type inventor
 BIT_FLAGS check_equipment_flags(CreatureEntity &creature, tr_type tr_flag);
 BIT_FLAGS get_player_flags(CreatureEntity &creature, tr_type tr_flag);
 bool has_monster_resistance_as_player(const CreatureEntity &creature, tr_type tr_flag);
+bool has_monster_total_immunity_as_player(const CreatureEntity &creature);
+bool has_monster_fixed_hp_as_player(const CreatureEntity &creature);
 TrFlags get_monster_resistance_flags_as_player(const CreatureEntity &creature);
 bool has_pass_wall(CreatureEntity &creature);
 bool has_kill_wall(CreatureEntity &creature);

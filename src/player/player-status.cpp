@@ -390,7 +390,21 @@ static void update_bonuses(CreatureEntity &creature)
  * Adjust current hitpoints if necessary
  * @details
  */
-static void update_max_hitpoints(CreatureEntity &creature)
+/*!
+ * @brief 最大HPが固定される種族 (FIXED_HP) としてのプレイでの最大HPを返す
+ * @details 種族の HP ダイスの期待値 (FORCE_MAXHP なら最大値)。レベル・耐久・職業・一時状態に依らない (#9647)
+ */
+static int calc_fixed_max_hitpoints(const CreatureEntity &creature)
+{
+    const auto &monrace = creature.get_monrace();
+    const auto fixed_hp = monrace.misc_flags.has(MonsterMiscType::FORCE_MAXHP) ? monrace.hit_dice.maxroll() : monrace.hit_dice.floored_expected_value();
+    return std::max(1, fixed_hp);
+}
+
+/*!
+ * @brief 最大HPを算出する (固定される種族を除く)
+ */
+static int calc_max_hitpoints(CreatureEntity &creature)
 {
     int bonus = creature.calc_max_hp_con_bonus();
     int mhp = creature.get_hp_table(creature.get_level() - 1);
@@ -426,6 +440,13 @@ static void update_max_hitpoints(CreatureEntity &creature)
         mhp = creature.calc_min_max_hp();
     }
     mhp += creature.calc_max_hp_status_bonus();
+    return mhp;
+}
+
+static void update_max_hitpoints(CreatureEntity &creature)
+{
+    // はぐれメタル等の最大HPが固定される種族は、レベル・耐久等に依らず常に同じ値 (#9647)
+    const auto mhp = has_monster_fixed_hp_as_player(creature) ? calc_fixed_max_hitpoints(creature) : calc_max_hitpoints(creature);
 
     // mhp は一時減少を含まない本来の最大HP。max_maxhp / maxhp の両方が
     // 変化しなければ再描画不要。

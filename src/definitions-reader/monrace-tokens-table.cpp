@@ -690,6 +690,7 @@ const std::unordered_map<std::string_view, MonsterMiscType> monrace_misc_flags =
     { "NO_WAIFUZATION", MonsterMiscType::NO_WAIFUZATION },
     { "DIURNAL", MonsterMiscType::DIURNAL },
     { "NOCTURNAL", MonsterMiscType::NOCTURNAL },
+    { "FIXED_HP", MonsterMiscType::FIXED_HP },
 };
 
 const std::unordered_map<std::string_view, MonsterSex> monrace_sex = {
