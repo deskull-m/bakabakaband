@@ -54126,6 +54126,7 @@
         "en": "This creature is death incarnate. \"A monster of vaguely anthropoid outline, but with an octopus-like head whose face was a mass of feelers, a scaly, rubbery-looking body, prodigious claws on hind fore feet, and long, narrow wings behind. This thing... was a somewhat bloated corpulence... It lumbered slobberingly into sight and gropingly squeezed its gelatinous green immensity through the black doorway... A mountain shambled or walked.\"",
       },
       "flags": [
+        "TELEPATHY",
         "UNIQUE",
         "SPEAK_ALL",
         "DEMON",
