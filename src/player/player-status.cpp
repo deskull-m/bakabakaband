@@ -1631,6 +1631,11 @@ static ARMOUR_CLASS calc_base_ac(CreatureEntity &creature)
         return 0;
     }
 
+    // モンスターとしてのプレイでは、その種族本来の AC (敵として生成した場合の素の AC) を加える
+    if (creature.get_r_idx() != MonraceId::PLAYER) {
+        ac += creature.get_monrace().ac;
+    }
+
     for (const auto i_idx : INVEN_WIELDING_SLOTS) {
         ItemEntity *o_ptr;
         o_ptr = creature.inventory[i_idx].get();
