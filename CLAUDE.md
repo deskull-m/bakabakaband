@@ -1378,7 +1378,8 @@ per-turn で発火しない（切り傷・毒の inflict 経路が無い）」�
   ダメージ・副作用 (持ち物の破損等) を一切受けない。敵側 (`effect-monster.cpp`) と同じく、回復・加速等の効果
   (`OLD_HEAL` / `STAR_HEAL` / `OLD_SPEED` / `OLD_CLONE` / `CAPTURE` / `PHOTO`) と `DEBUG` /
   `MONSTER_MELEE` / `MONSTER_SHOOT` は素通しする。**近接打撃は `project()` を通らないので従来どおり当たる**。
-  耐性フラグとしても弱点 (`HURT_*` / `TR_VUL_*`) 以外の全耐性と四元素の免疫を持つ扱いにしてあり、
+  耐性フラグとしても弱点 (`HURT_*` / `TR_VUL_*`) 以外の全耐性 (敵側に対応の無い耐盲目・耐呪いを含む) と
+  四元素の免疫を持つ扱いにしてあり、
   キャラクター画面にも出る。
 - キャラクター画面の `@` 列 (`player_flags()` / `player_immunity()` / `player_vulnerability_flags()`) にも
   `get_monster_resistance_flags_as_player()` で同じ特性を出す。

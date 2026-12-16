@@ -175,18 +175,24 @@ bool has_monster_resistance_as_player(const CreatureEntity &creature, tr_type tr
         return false;
     }
 
+    const auto &monrace_resistances = creature.get_monrace().resistance_flags;
+    using Mrt = MonsterResistanceType;
+
+    // 盲目・呪いの耐性は敵モンスター側に対応する耐性が無いので、全属性に完全な耐性を持つ種族だけが持つ
+    if ((tr_flag == TR_RES_BLIND) || (tr_flag == TR_RES_CURSE)) {
+        return monrace_resistances.has(Mrt::RESIST_ALL);
+    }
+
     const auto resistances = get_monster_resistances_for(tr_flag);
     if (resistances.none()) {
         return false;
     }
 
-    const auto &monrace_resistances = creature.get_monrace().resistance_flags;
     if (monrace_resistances.has_any_of(resistances)) {
         return true;
     }
 
     // 全属性に完全な耐性を持つ種族 (はぐれメタル等) は、弱点以外の耐性・免疫を全て持つ (#9647)
-    using Mrt = MonsterResistanceType;
     const EnumClassFlagGroup<Mrt> vulnerabilities{ Mrt::HURT_ACID, Mrt::HURT_ELEC, Mrt::HURT_FIRE, Mrt::HURT_COLD, Mrt::HURT_LITE };
     return monrace_resistances.has(Mrt::RESIST_ALL) && !resistances.has_any_of(vulnerabilities);
 }
