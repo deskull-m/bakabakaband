@@ -900,7 +900,7 @@ void teleport_creature_to(CreatureEntity &target, const Pos2D &pos, teleport_fla
 - **モンスターとしてのゲーム開始 (`player_birth_as_monster`) でもこの指定を優先する**
   (`determine_player_race_from_monrace()` / `determine_player_class_from_monrace()`、#9735)。
   指定が無ければ従来どおり kind_flags から決める。以前は開始時に指定を見ず、ダークエルフ等は
-  ハーフエルフ、分類フラグを持たないバルログ等は人間で始まっていた。
+  ハーフエルフ、バルログはインプ (`DEMON`)、クターは人間 (分類フラグ無し) で始まっていた。
 - **第1弾は効果未反映**（フィールド付与のみ。種族耐性・職業特典等の戦闘効果は
   反映しない）。効果反映は C トラックのバランス判断のもと段階導入する方針。
 - スキーマ `schema/MonraceDefinitions.schema.json` に `player_race`/`player_class`
