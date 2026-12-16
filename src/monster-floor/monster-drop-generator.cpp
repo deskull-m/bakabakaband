@@ -1001,7 +1001,7 @@ tl::optional<ItemEntity> generate_fixed_item(CreatureEntity &creature, const Mon
         auto &records = ArtifactRecords::get_instance();
         if (!records.get_generated(entry.fixed_artifact)) {
             auto item = make_named_art_item(creature, entry.fixed_artifact);
-            records.set_generated(entry.fixed_artifact, true);
+            records.mark_newly_generated(entry.fixed_artifact);
             return item;
         }
     }

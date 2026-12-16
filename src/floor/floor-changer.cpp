@@ -281,7 +281,7 @@ static void new_floor_allocation(CreatureEntity &creature, saved_floor_type *sf_
 {
 
     GAME_TURN tmp_last_visit = sf_ptr->last_visit;
-    const auto &floor = *creature.get_floor();
+    auto &floor = *creature.get_floor();
     auto alloc_chance = floor.get_dungeon_definition().additional_monster_spawn_chance;
     const auto &world = AngbandWorld::get_instance();
     while (tmp_last_visit > world.game_turn) {
@@ -303,6 +303,21 @@ static void new_floor_allocation(CreatureEntity &creature, saved_floor_type *sf_
         }
     }
     delete_items(creature, std::move(delete_i_idx_list));
+
+    // モンスターと死体が持っている固定アーティファクトも床の品と同じ規則で扱う。
+    // 離れている間に別の場所で生成し直された品は、この階の分を消して重複を防ぐ
+    for_each_item_held_by_monsters(floor, [](ItemEntity &item) {
+        if (!item.is_fixed_artifact()) {
+            return;
+        }
+
+        auto &records = ArtifactRecords::get_instance();
+        if (records.get_floor_id(item.fa_id) == new_floor_id) {
+            records.set_generated(item.fa_id, true);
+        } else {
+            item.wipe();
+        }
+    });
 
     (void)place_quest_monsters(creature);
     GAME_TURN alloc_times = absence_ticks / alloc_chance;

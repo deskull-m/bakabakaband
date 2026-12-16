@@ -1,11 +1,14 @@
 #include "monster-floor/monster-remover.h"
 #include "core/stuff-handler.h"
 #include "floor/floor-object.h"
+#include "floor/floor-util.h"
+#include "game-option/birth-options.h"
 #include "grid/grid.h"
 #include "monster-floor/monster-corpse-leaver.h"
 #include "monster-race/race-brightness-mask.h"
 #include "monster/monster-party.h"
 #include "monster/monster-status-setter.h"
+#include "system/artifact/artifact-record.h"
 #include "system/creature-entity.h"
 #include "system/deferred-update-requests.h"
 #include "system/floor/floor-info.h"
@@ -15,6 +18,7 @@
 #include "system/monrace/monrace-list.h"
 #include "target/target-checker.h"
 #include "tracking/health-bar-tracker.h"
+#include "world/world.h"
 
 /*!
  * @brief モンスター配列からモンスターを消去する
@@ -108,11 +112,22 @@ void delete_monster_idx(CreatureEntity &creature, short m_idx)
  * @brief プレイヤーのフロア離脱に伴う全モンスター配列の消去
  * @param creature クリーチャーへの参照
  * @details 視覚効果なしでdelete_monster() をフロア全体に対して呼び出す.
+ * モンスターと死体が持っている未鑑定の固定アーティファクトは、床の品 (wipe_o_list()) と同じ条件で
+ * 生成済みフラグを戻す。フロアを保存していれば、読み込み直したときに改めて生成済みにする
+ * (floor-changer.cpp の new_floor_allocation())。
  */
 void wipe_monsters_list(CreatureEntity &creature)
 {
     auto &monraces = MonraceList::get_instance();
     auto &floor = *creature.get_floor();
+    if (!AngbandWorld::get_instance().character_dungeon || preserve_mode) {
+        for_each_item_held_by_monsters(floor, [](ItemEntity &item) {
+            if (item.is_fixed_artifact() && !item.is_known()) {
+                ArtifactRecords::get_instance().set_generated(item.fa_id, false);
+            }
+        });
+    }
+
     for (auto i = floor.m_max - 1; i >= 1; i--) {
         auto &monster = floor.get_monster(static_cast<MONSTER_IDX>(i));
         if (!monster.is_valid()) {

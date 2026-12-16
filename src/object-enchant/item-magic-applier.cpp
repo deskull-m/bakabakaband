@@ -197,7 +197,7 @@ bool ItemMagicApplier::set_fixed_artifact_generation_info()
     }
 
     apply_artifact(this->creature, this->o_ptr);
-    ArtifactRecords::get_instance().set_generated(this->o_ptr->fa_id, true);
+    ArtifactRecords::get_instance().mark_newly_generated(this->o_ptr->fa_id);
     return true;
 }
 
