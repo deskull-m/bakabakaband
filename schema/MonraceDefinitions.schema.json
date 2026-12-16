@@ -219,6 +219,14 @@
                         "type": "string",
                         "description": "詠唱能力を付与する魔法領域 (提案C6)。トークンは monrace_realm を参照。指定するとその realm 由来の MonsterAbilityType が詠唱時に追加される。既定=なし=オプトイン。"
                     },
+                    "player_realm1": {
+                        "type": "string",
+                        "description": "モンスターとしてゲームを始めたときの第1魔法領域。トークンは monrace_realm を参照。職業の第1領域の選択肢にあるときだけ使い、無ければ職業の選択肢から無作為に決まる。敵として生成したときの詠唱能力 (realm_abilities) には影響しない。"
+                    },
+                    "player_realm2": {
+                        "type": "string",
+                        "description": "モンスターとしてゲームを始めたときの第2魔法領域。トークンは monrace_realm を参照。職業の第2領域の選択肢にあり第1領域と異なるときだけ使う。既定=なし。"
+                    },
                     "realm_abilities2": {
                         "type": "string",
                         "description": "詠唱能力を付与する第2魔法領域 (提案C6第2弾)。realm_abilities と併用でき、二重詠唱者となる。トークンは monrace_realm を参照。既定=なし=オプトイン。"

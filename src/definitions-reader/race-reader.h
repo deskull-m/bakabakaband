@@ -36,6 +36,7 @@ private:
     ParseErrorType set_mon_mutations(const nlohmann::json &mutations_data, MonraceDefinition &monrace);
     ParseErrorType set_mon_realm_abilities(const nlohmann::json &realm_data, MonraceDefinition &monrace);
     ParseErrorType set_mon_realm_abilities2(const nlohmann::json &realm_data, MonraceDefinition &monrace);
+    ParseErrorType set_mon_player_realms(const nlohmann::json &realm1_data, const nlohmann::json &realm2_data, MonraceDefinition &monrace);
     ParseErrorType set_mon_spellbook_realm(const nlohmann::json &realm_data, MonraceDefinition &monrace);
     ParseErrorType set_mon_spellbook_indices(const nlohmann::json &indices_data, MonraceDefinition &monrace);
     ParseErrorType set_mon_materials(const nlohmann::json &materials_data, MonraceDefinition &monrace);

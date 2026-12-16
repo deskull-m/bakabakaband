@@ -425,6 +425,20 @@ ParseErrorType RaceReader::set_mon_realm_abilities2(const nlohmann::json &realm_
 }
 
 /*!
+ * @brief JSON Objectからモンスターとしてのゲーム開始時の魔法領域を設定する
+ * @details player_realm1 / player_realm2 (いずれも任意)。トークンは monrace_realm を参照。
+ *          敵として生成したときの詠唱能力 (realm_abilities) とは独立で、こちらは
+ *          player_birth_as_monster() で職業の領域として使う。
+ */
+ParseErrorType RaceReader::set_mon_player_realms(const nlohmann::json &realm1_data, const nlohmann::json &realm2_data, MonraceDefinition &monrace)
+{
+    if (const auto err = parse_realm_ability_token(realm1_data, monrace.player_realm1); err != ParseErrorType::NONE) {
+        return err;
+    }
+    return parse_realm_ability_token(realm2_data, monrace.player_realm2);
+}
+
+/*!
  * @brief JSON Objectからモンスターの魔導書学習の魔法領域を設定する (提案C6-R)
  * @details 未指定 (null) なら RealmType::NONE のまま。指定時は spellbook_indices の書から
  *          その realm の呪文を生成時に学習する。トークンは monrace_realm を参照。
@@ -2044,6 +2058,11 @@ ParseErrorType RaceReader::read()
     err = set_mon_realm_abilities2(mon_data["realm_abilities2"], monrace);
     if (err != ParseErrorType::NONE) {
         msg_print(_("モンスター第2魔法領域読込失敗。ID: '{}'。", "Failed to load monster realm_abilities2. ID: '{}'."), monrace_id_int);
+        return err;
+    }
+    err = set_mon_player_realms(mon_data["player_realm1"], mon_data["player_realm2"], monrace);
+    if (err != ParseErrorType::NONE) {
+        msg_print(_("モンスター開始時魔法領域読込失敗。ID: '{}'。", "Failed to load monster player_realm1/2. ID: '{}'."), monrace_id_int);
         return err;
     }
     err = set_mon_spellbook_realm(mon_data["spellbook_realm"], monrace);
