@@ -285,7 +285,7 @@ public:
 
     /*!
      * @brief モンスター種族の HP ダイスから、指定レベルでの基礎最大HPの期待値を求める
-     * @param level レベル ([1, PY_MAX_LEVEL] にクランプ)
+     * @param at_level レベル ([1, PY_MAX_LEVEL] にクランプ)
      * @return 敵として生成した場合と同じ per-level ダイスを level 回累積した期待値
      *         (FORCE_MAXHP なら最大値)。プレイヤー種族 (r_idx == PLAYER) では 0
      * @details モンスターとしてのプレイ (player_birth_as_monster) の最大HP算出で、
@@ -293,7 +293,7 @@ public:
      *          hit_dice はプレイヤー式に上書きされているため、種族定義の hit_dice を直接読む。
      *          乱数を使わない期待値なので、セーブデータに追加の状態を持たない。
      */
-    int calc_monrace_base_max_hp(int level) const;
+    int calc_monrace_base_max_hp(int at_level) const;
 
     /*!
      * @brief 敵モンスターのレベルアップに伴い hp_table[] を上の添字へ伸ばし最大HPを成長させる

@@ -2779,14 +2779,14 @@ int CreatureEntity::roll_monster_hp_table(bool force_max)
     return this->hp_table[effective_level - 1];
 }
 
-int CreatureEntity::calc_monrace_base_max_hp(int level) const
+int CreatureEntity::calc_monrace_base_max_hp(int at_level) const
 {
     if (this->get_r_idx() == MonraceId::PLAYER) {
         return 0;
     }
 
     const auto &monrace = this->get_monrace();
-    const auto target_level = std::clamp(level, 1, PY_MAX_LEVEL);
+    const auto target_level = std::clamp(at_level, 1, PY_MAX_LEVEL);
     const auto natural_level = std::clamp<int>(monrace.level / 2, 1, PY_MAX_LEVEL);
     if (monrace.misc_flags.has(MonsterMiscType::FORCE_MAXHP)) {
         return monrace.hit_dice.maxroll() * target_level / natural_level;
