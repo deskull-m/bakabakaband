@@ -49661,9 +49661,7 @@
     {
       "id": 807,
       "player_race": "AMBERITE",
-      "player_class": "WARRIOR_MAGE",
-      "player_realm1": "ARCANE",
-      "player_realm2": "TRUMP",
+      "player_class": "WARRIOR",
       "name": {
         "ja": "アンバーの強者『ジェラード』",
         "en": "Gerard, Strongman of Amber",
@@ -51150,9 +51148,7 @@
     {
       "id": 824,
       "player_race": "AMBERITE",
-      "player_class": "WARRIOR_MAGE",
-      "player_realm1": "ARCANE",
-      "player_realm2": "TRUMP",
+      "player_class": "WARRIOR",
       "name": {
         "ja": "理想の戦士『ベネディクト』",
         "en": "Benedict, the Ideal Warrior",
@@ -54467,9 +54463,9 @@
     {
       "id": 860,
       "player_race": "AMBERITE",
-      "player_class": "MAGE",
-      "player_realm1": "TRUMP",
-      "player_realm2": "SORCERY",
+      "player_class": "PRIEST",
+      "player_realm1": "LIFE",
+      "player_realm2": "TRUMP",
       "name": {
         "ja": "アンバーの王『オベロン』",
         "en": "Oberon, King of Amber",
