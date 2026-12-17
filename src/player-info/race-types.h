@@ -138,6 +138,7 @@ enum class PlayerRaceType : int {
     OGRE = 129, //!< オーガ。純血種族
     GIANT = 130, //!< 巨人。純血種族
     TITAN = 131, //!< タイタン。NPC専用 (純血)
+    BEEBLE = 132, //!< ビーブル。NPC専用
     MAX,
     NONE = -1,
 };

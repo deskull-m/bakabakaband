@@ -317,6 +317,8 @@ const std::vector<std::string_view> race_explanations = {
         "Giants are mighty beings with mountainous frames. Pure-blooded giants boast overwhelming strength and endurance, and their thick skin resists shards. Their strength can never be lowered, but their bulk makes dexterity and stealth difficult."),
     _("タイタンは神々にも比肩する太古の巨神族です。絶大な能力をことごとく兼ね備え、カオスへの耐性と看破の目を持ちます。あまりに強大なためプレイヤーが作成時に選ぶことはできず、もっぱら同系のモンスターとして存在します。",
         "Titans are ancient, god-like colossi that rival the gods themselves. They possess immense abilities across the board, resisting chaos and seeing the invisible. Being too powerful, they cannot be chosen at character creation and exist mainly as such monsters."),
+    _("ビーブルは妖精ほどの背丈しかない小さな獣です。実に小憎らしい奴らですが、能力はイークにすら劣り、取り立てて特別な力も持ちません。プレイヤーが作成時に選ぶことはできず、もっぱら同名のモンスターとして存在します。",
+        "Beebles are small beasts no taller than sprites. Truly annoying creatures, they are even weaker than yeeks and have no special abilities. They cannot be chosen at character creation and exist mainly as such monsters."),
 };
 
 /*! 職業の解説メッセージテーブル */

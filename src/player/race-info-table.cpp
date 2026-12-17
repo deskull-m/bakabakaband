@@ -2328,6 +2328,22 @@ const player_race_info race_info[MAX_RACES] =
 			{ TR_SEE_INVIS },
 		},
     },
+	{
+		{ "ビーブル", "Beeble" }, "H",
+		{ -3, 0, 0, 0, -3, -5 },
+		1, 3, 5, 3, 4, 14, -7, -7,
+		6, 90,
+		10, 3,
+		32,  2, 75,  2,
+		29,  2, 65,  2,
+		2,
+		0x1667360F,
+		PlayerRaceLifeType::LIVING,
+		PlayerRaceFoodType::RATION,
+		false,
+        {
+		},
+    },
 };
 
 // clang-format on

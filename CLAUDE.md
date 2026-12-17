@@ -896,7 +896,14 @@ void teleport_creature_to(CreatureEntity &target, const Pos2D &pos, teleport_fla
   **今後は kind_flags を足すのではなく `player_race` を書いて直す**。kind_flags は敵の
   生成時の体格・スレイ・思い出の表示等にも効くため、種族の割り当てだけを変えたいときは
   `player_race` の方が副作用が無い。
-- トークンは `PlayerRaceType` の全 132 種 (ウーズ・バルログ・ゴーレム等の NPC 専用種族を含む)。
+- トークンは `PlayerRaceType` の全 133 種 (ウーズ・バルログ・ゴーレム等の NPC 専用種族を含む)。
+- **既存の種族に合うものが無ければ、NPC 専用の種族を新設してよい**。例: ビーブル (`BEEBLE` = 132)。
+  ビーブル 1901 専用で、体格 (身長・体重) は妖精と同じ、能力値・技能・HP ダイス・経験値係数は
+  イークより少し弱くし、耐性などの特性は持たない。作成時には選べない (`playable: false`)。
+  新設には `race-types.h` の enum 末尾への追加、`race_info` (`race-info-table.cpp`)、
+  `race_explanations` (`birth-explanations-table.cpp`)、店の価格表 `rgold_adj`
+  (`gold-magnification-table.cpp`、行と列を 1 つずつ足す。ビーブルはイークの値を写した)、
+  トークン (`monrace_player_race`) の 5 箇所が要る。
 
 指定可能なトークンは `monrace_player_race` / `monrace_player_class`
 (`src/definitions-reader/monrace-tokens-table.cpp`) を参照（`PlayerRaceType` /
