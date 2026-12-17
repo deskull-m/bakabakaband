@@ -224,6 +224,7 @@ public:
     void add_random_artifact_immunity(tr_type flag, RandomArtifactBias bias);
     void add_random_artifact_aura(tr_type flag, RandomArtifactBias bias);
     void absorb(ItemEntity &other, bool allow_stack_force = true);
+    void absorb_partially(ItemEntity &other, bool allow_stack_force = true);
 
 private:
     int get_baseitem_price() const;
