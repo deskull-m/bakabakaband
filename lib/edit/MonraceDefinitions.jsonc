@@ -10340,6 +10340,7 @@
     },
     {
       "id": 203,
+      "player_race": "BEASTMAN",
       "name": {
         "ja": "カオス・シェイプチェンジャー",
         "en": "Chaos shapechanger",
@@ -15273,6 +15274,7 @@
     },
     {
       "id": 295,
+      "player_race": "SPHINX",
       "name": {
         "ja": "スフィンクス",
         "en": "Sphinx",
@@ -15640,6 +15642,7 @@
     },
     {
       "id": 302,
+      "player_race": "PLANT",
       "name": {
         "ja": "怪奇苔男",
         "en": "Swamp thing",
@@ -22822,6 +22825,7 @@
     },
     {
       "id": 427,
+      "player_race": "HORROR",
       "name": {
         "ja": "首なし",
         "en": "Headless",
@@ -23195,6 +23199,7 @@
     },
     {
       "id": 433,
+      "player_race": "BEASTMAN",
       "name": {
         "ja": "ゴーゴンキメラ",
         "en": "Gorgimera",
@@ -25655,6 +25660,7 @@
     },
     {
       "id": 472,
+      "player_race": "BEASTMAN",
       "name": {
         "ja": "マンティコア",
         "en": "Manticore",
@@ -36685,6 +36691,7 @@
     },
     {
       "id": 641,
+      "player_race": "MINOTAUR",
       "name": {
         "ja": "ミノタウロス",
         "en": "Minotaur",
@@ -37530,6 +37537,7 @@
     },
     {
       "id": 653,
+      "player_race": "HORROR",
       "name": {
         "ja": "巨大首なし",
         "en": "Giant headless",
@@ -41514,6 +41522,7 @@
     },
     {
       "id": 707,
+      "player_race": "GREAT_OLD_ONE",
       "name": {
         "ja": "『ガタノソア』",
         "en": "Ghatanothoa",
@@ -42162,6 +42171,7 @@
     },
     {
       "id": 716,
+      "player_race": "HIPPO",
       "name": {
         "ja": "ベヒーモス",
         "en": "Behemoth",
@@ -42686,6 +42696,7 @@
     },
     {
       "id": 723,
+      "player_race": "MINOTAUR",
       "name": {
         "ja": "マウロタウロス",
         "en": "Maulotaur",
@@ -43129,6 +43140,7 @@
     },
     {
       "id": 730,
+      "player_race": "MINOTAUR",
       "name": {
         "ja": "ミノタウロスの王『バフォメット』",
         "en": "Baphomet the Minotaur Lord",
@@ -47227,6 +47239,7 @@
     },
     {
       "id": 778,
+      "player_race": "DRACONIAN",
       "name": {
         "ja": "ジャバーウォック",
         "en": "Jabberwock",
@@ -49887,6 +49900,7 @@
     },
     {
       "id": 810,
+      "player_race": "GREAT_OLD_ONE",
       "name": {
         "ja": "『ヰ=ゴロゥナク』",
         "en": "Y'golonac",
@@ -63151,6 +63165,7 @@
     },
     {
       "id": 984,
+      "player_race": "BEASTMAN",
       "name": {
         "ja": "鵺",
         "en": "Nue",
@@ -66403,6 +66418,7 @@
     },
     {
       "id": 1034,
+      "player_race": "MINOTAUR",
       "name": {
         "ja": "『迷宮のミノタウロス』",
         "en": "The Minotaur of the Labyrinth",
@@ -80600,6 +80616,7 @@
     },
     {
       "id": 1249,
+      "player_race": "BEASTMAN",
       "name": {
         "ja": "『リュキアのキマイラ』",
         "en": "The Lycian Chimaera",
@@ -83333,6 +83350,7 @@
     },
     {
       "id": 1290,
+      "player_race": "APE",
       "name": {
         "ja": "スローロリスくん",
         "en": "Nycticebus",
@@ -83843,6 +83861,7 @@
     },
     {
       "id": 1300,
+      "player_race": "FLESH",
       "name": {
         "ja": "MUR肉",
         "en": "MUR meat",
@@ -83990,6 +84009,7 @@
     },
     {
       "id": 1303,
+      "player_race": "BEASTMAN",
       "name": {
         "ja": "メガデス怪人",
         "en": "Megadeth beastman",
@@ -86596,6 +86616,7 @@
     },
     {
       "id": 1346,
+      "player_race": "FLESH",
       "name": {
         "ja": "小型MUR肉",
         "en": "Small MUR meat",
@@ -86642,6 +86663,7 @@
     },
     {
       "id": 1347,
+      "player_race": "FLESH",
       "name": {
         "ja": "巨大MUR肉",
         "en": "Giant MUR meat",
@@ -86688,6 +86710,7 @@
     },
     {
       "id": 1348,
+      "player_race": "FLESH",
       "name": {
         "ja": "超巨大MUR肉",
         "en": "Great giant MUR meat",
@@ -86733,6 +86756,7 @@
     },
     {
       "id": 1349,
+      "player_race": "FLESH",
       "name": {
         "ja": "シン・MUR肉",
         "en": "Shin MUR meat",
@@ -87770,6 +87794,7 @@
     },
     {
       "id": 1363,
+      "player_race": "OCTOPUS",
       "name": {
         "ja": "たこぶえ",
         "en": "Takobue",
@@ -88423,6 +88448,7 @@
     },
     {
       "id": 1374,
+      "player_race": "HUMAN",
       "name": {
         "ja": "バイオスモトリ",
         "en": "Bio Sumotori",
@@ -89780,6 +89806,7 @@
     },
     {
       "id": 1395,
+      "player_race": "ELDRAZI",
       "name": {
         "ja": "現実を砕くもの",
         "en": "Reality smasher",
@@ -91731,6 +91758,7 @@
     },
     {
       "id": 1424,
+      "player_race": "ELDRAZI",
       "name": {
         "ja": "終末を招くもの",
         "en": "Endbringer",
@@ -91805,6 +91833,7 @@
     },
     {
       "id": 1425,
+      "player_race": "ELDRAZI",
       "name": {
         "ja": "エルドラージの落し子",
         "en": "Eldrazi spawn",
@@ -93592,6 +93621,7 @@
     },
     {
       "id": 1452,
+      "player_race": "AQUATIC_MAMMAL",
       "name": {
         "ja": "巨獣『ヅガッダグドマネング』",
         "en": "The Zguddagdmanaing Gigantic-Beast",
@@ -97126,6 +97156,7 @@
     },
     {
       "id": 1507,
+      "player_race": "HIPPO",
       "name": {
         "ja": "キング・ベヒんモス",
         "en": "King Behinmoth",
@@ -101022,6 +101053,7 @@
     },
     {
       "id": 1568,
+      "player_race": "BEASTMAN",
       "name": {
         "ja": "ケツ妹子",
         "en": "Ketsu imoko",
@@ -106339,6 +106371,7 @@
     },
     {
       "id": 1650,
+      "player_race": "PLANT",
       "name": {
         "ja": "栽培マン",
         "en": "Cultivars",
@@ -108073,6 +108106,7 @@
     },
     {
       "id": 1676,
+      "player_race": "HUMAN",
       "name": {
         "ja": "巨大バイオスモトリ",
         "en": "Giant Bio Sumotori",
@@ -108122,6 +108156,7 @@
     },
     {
       "id": 1677,
+      "player_race": "HUMAN",
       "name": {
         "ja": "バイオスモトリの種父",
         "en": "Spawnsire of Bio Sumotori",
@@ -110397,6 +110432,7 @@
     },
     {
       "id": 1710,
+      "player_race": "HORROR",
       "name": {
         "ja": "『いのちの輝きくん』",
         "en": "The boy, Bright of Life ",
@@ -114316,6 +114352,7 @@
     },
     {
       "id": 1771,
+      "player_race": "WEREWOLF",
       "name": {
         "ja": "罹患者の獣",
         "en": "Beast patient",
@@ -120595,6 +120632,7 @@
     },
     {
       "id": 1868,
+      "player_race": "HIPPO",
       "name": {
         "ja": "フェルダグリフ",
         "en": "Phelddagrif",
@@ -130674,6 +130712,7 @@
     },
     {
       "id": 2027,
+      "player_race": "PHYREXIAN",
       "name": {
         "ja": "ファイレクシアへの培養者",
         "en": "Incubated phyrexian",
@@ -137489,6 +137528,7 @@
     },
     {
       "id": 2138,
+      "player_race": "ELDRAZI",
       "name": {
         "ja": "変位エルドラージ",
         "en": "Eldrazi Displacer",
@@ -139444,6 +139484,7 @@
     },
     {
       "id": 2169,
+      "player_race": "ALIEN",
       "name": {
         "ja": "プチラヴォス",
         "en": "Petit lavos",
@@ -140397,6 +140438,7 @@
     },
     {
       "id": 2185,
+      "player_race": "HORROR",
       "name": {
         "ja": "のたうつウンパス",
         "en": "Thrashing Wumpus",
@@ -142697,6 +142739,7 @@
     },
     {
       "id": 2221,
+      "player_race": "FUNGUS",
       "name": {
         "ja": "大型キノコ人",
         "en": "Large mushroom people",
@@ -142736,6 +142779,7 @@
     },
     {
       "id": 2222,
+      "player_race": "FUNGUS",
       "name": {
         "ja": "小型キノコ人",
         "en": "Small mushroom people",
@@ -144621,6 +144665,7 @@
     },
     {
       "id": 2252,
+      "player_race": "BEASTMAN",
       "name": {
         "ja": "しまっちゃうおじさん",
         "en": "Uncle Putaway",
@@ -144675,6 +144720,7 @@
     },
     {
       "id": 2253,
+      "player_race": "MINOTAUR",
       "name": {
         "ja": "迷宮レイプ！『野牛と化した先輩』",
         "en": "Labyrinth Rape!, Senior Turned into a Wild Bull",
@@ -147485,6 +147531,7 @@
     },
     {
       "id": 2296,
+      "player_race": "MINOTAUR",
       "name": {
         "ja": "炎鎖の『アングラス』",
         "en": "Angrath, the Flame-Chained",
@@ -147774,6 +147821,7 @@
     },
     {
       "id": 2300,
+      "player_race": "HORROR",
       "name": {
         "ja": "ローランの銀獣",
         "en": "Loran Silverbeast",
@@ -148246,6 +148294,7 @@
     },
     {
       "id": 2307,
+      "player_race": "PHYREXIAN",
       "name": {
         "ja": "異端の法務官『ウラブラスク』",
         "en": "Urabrask, Heretic Praetor",
@@ -148326,6 +148375,7 @@
     },
     {
       "id": 2308,
+      "player_race": "PHYREXIAN",
       "name": {
         "ja": "飢餓の声『ヴォリンクレックス』",
         "en": "Vorinclex, Voice of Hunger",
@@ -148406,6 +148456,7 @@
     },
     {
       "id": 2309,
+      "player_race": "PHYREXIAN",
       "name": {
         "ja": "発展の暴君『ジン＝ギタクシアス』",
         "en": "Jin-Gitaxias, Progress Tyrant",
@@ -150728,6 +150779,7 @@
     },
     {
       "id": 2347,
+      "player_race": "HORROR",
       "name": {
         "ja": "『デスモモイ』",
         "en": "Death Momoi",
@@ -150985,6 +151037,7 @@
     },
     {
       "id": 2352,
+      "player_race": "BEASTMAN",
       "name": {
         "ja": "赤ライネル",
         "en": "Red lynel",
@@ -151051,6 +151104,7 @@
     },
     {
       "id": 2353,
+      "player_race": "BEASTMAN",
       "name": {
         "ja": "青ライネル",
         "en": "Blue lynel",
@@ -151117,6 +151171,7 @@
     },
     {
       "id": 2354,
+      "player_race": "BEASTMAN",
       "name": {
         "ja": "白ライネル",
         "en": "White lynel",
@@ -151183,6 +151238,7 @@
     },
     {
       "id": 2355,
+      "player_race": "BEASTMAN",
       "name": {
         "ja": "銀ライネル",
         "en": "Silver lynel",
