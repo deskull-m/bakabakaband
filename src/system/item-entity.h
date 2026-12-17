@@ -220,6 +220,9 @@ public:
 
     void set_position(const Pos2D &pos);
     bool try_become_artifact(int dungeon_level);
+    bool add_random_artifact_flag(tr_type flag, int stop_chance = 2);
+    void add_random_artifact_immunity(tr_type flag, RandomArtifactBias bias);
+    void add_random_artifact_aura(tr_type flag, RandomArtifactBias bias);
     void absorb(ItemEntity &other, bool allow_stack_force = true);
 
 private:
