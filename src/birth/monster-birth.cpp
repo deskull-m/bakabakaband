@@ -184,29 +184,62 @@ tl::optional<PlayerClassType> determine_player_class_from_monrace(const MonraceD
 }
 
 /*!
- * @brief 職業に応じた魔法領域を自動的に決定する
+ * @brief 職業に応じた魔法領域を決定する
  * @details 通常のキャラ作成 (get_player_realms) ではプレイヤーが選択するが、
- *          モンスター運用時は選択可能な第一領域があればランダムに 1 つ
- *          割り当てる。選択可能領域を持たない職業 (戦士・忍者等) は領域なし。
- *          第二領域は付与しない (第一領域のみでも妥当なプレイ状態となる)。
+ *          モンスター運用時は次のように決める。
+ *          - 第一領域: 種族定義の player_realm1 が職業の選択肢にあればそれ、
+ *            無ければ選択可能な第一領域から無作為に 1 つ。
+ *            選択可能領域を持たない職業 (戦士・忍者等) は領域なし。
+ *          - 第二領域: 種族定義の player_realm2 が職業の第二領域の選択肢にあり、
+ *            第一領域と異なればそれ。指定が無ければ付与しない。プリーストは通常の
+ *            キャラ作成と同じく、第一領域と善悪の相反する領域を選べない。
+ *          職業の選択肢に無い指定は無視する (通常のキャラ作成で選べない組み合わせを作らない)。
  * @param creature クリーチャーへの参照
+ * @param monrace 開始モンスターの種族定義
  */
-void assign_auto_realm(CreatureEntity &creature)
+void assign_auto_realm(CreatureEntity &creature, const MonraceDefinition &monrace)
 {
     PlayerRealm pr(creature);
     pr.reset();
 
     const auto choices = PlayerRealm::get_realm1_choices(creature.pclass);
-    std::vector<RealmType> candidates;
-    for (auto realm : EnumRange(RealmType::LIFE, RealmType::MAX)) {
-        if (choices.has(realm)) {
-            candidates.push_back(realm);
+    auto realm1 = RealmType::NONE;
+    if (monrace.player_realm1 != RealmType::NONE && choices.has(monrace.player_realm1)) {
+        realm1 = monrace.player_realm1;
+    } else {
+        std::vector<RealmType> candidates;
+        for (auto realm : EnumRange(RealmType::LIFE, RealmType::MAX)) {
+            if (choices.has(realm)) {
+                candidates.push_back(realm);
+            }
+        }
+
+        if (!candidates.empty()) {
+            realm1 = candidates[randint0(static_cast<int>(candidates.size()))];
         }
     }
 
-    if (!candidates.empty()) {
-        pr.set(candidates[randint0(static_cast<int>(candidates.size()))]);
+    if (realm1 == RealmType::NONE) {
+        return;
     }
+
+    auto realm2 = RealmType::NONE;
+    auto realm2_choices = PlayerRealm::get_realm2_choices(creature.pclass);
+    if (creature.pclass == PlayerClassType::PRIEST) {
+        // 通常のキャラ作成 (impose_first_realm) と同じく、プリーストは善と悪の領域を併せ持てない
+        const auto is_good_realm1 = (realm1 == RealmType::LIFE) || (realm1 == RealmType::CRUSADE);
+        if (is_good_realm1) {
+            realm2_choices.reset({ RealmType::DEATH, RealmType::DAEMON });
+        } else {
+            realm2_choices.reset({ RealmType::LIFE, RealmType::CRUSADE });
+        }
+    }
+
+    if (monrace.player_realm2 != RealmType::NONE && monrace.player_realm2 != realm1 && realm2_choices.has(monrace.player_realm2)) {
+        realm2 = monrace.player_realm2;
+    }
+
+    pr.set(realm1, realm2);
 }
 
 /*!
@@ -231,7 +264,7 @@ void apply_monrace_class(CreatureEntity &creature, MonraceId monrace_id)
     creature.pclass_ref = &class_info.at(creature.pclass);
     mp_ptr = &class_magics_info[enum2i(creature.pclass)];
 
-    assign_auto_realm(creature);
+    assign_auto_realm(creature, monrace);
 }
 
 /*!
