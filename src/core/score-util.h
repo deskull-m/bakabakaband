@@ -33,6 +33,7 @@ struct HighScore {
     std::string died_from; //!< 死因 ("yet" はまだ生きている、"ripe" は勝利の後の引退、"Seppuku" は勝利の後の切腹)
 
     static HighScore create(CreatureEntity &creature);
+    static std::string get_game_version();
     static std::string from_sys(std::string_view str);
     static std::string to_sys(std::string_view str);
 };
