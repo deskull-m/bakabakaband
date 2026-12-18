@@ -54358,6 +54358,7 @@
     },
     {
       "id": 859,
+      "player_race": "GREAT_OLD_ONE",
       "name": {
         "ja": "『秩序のユニコーン』",
         "en": "The Unicorn of Order",
@@ -54723,6 +54724,7 @@
     },
     {
       "id": 862,
+      "player_race": "GREAT_OLD_ONE",
       "name": {
         "ja": "『混沌のサーペント』",
         "en": "The Serpent of Chaos",
