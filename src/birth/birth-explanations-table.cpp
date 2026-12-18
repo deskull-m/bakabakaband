@@ -319,6 +319,8 @@ const std::vector<std::string_view> race_explanations = {
         "Titans are ancient, god-like colossi that rival the gods themselves. They possess immense abilities across the board, resisting chaos and seeing the invisible. Being too powerful, they cannot be chosen at character creation and exist mainly as such monsters."),
     _("ビーブルは妖精ほどの背丈しかない小さな獣です。実に小憎らしい奴らですが、能力はイークにすら劣り、取り立てて特別な力も持ちません。プレイヤーが作成時に選ぶことはできず、もっぱら同名のモンスターとして存在します。",
         "Beebles are small beasts no taller than sprites. Truly annoying creatures, they are even weaker than yeeks and have no special abilities. They cannot be chosen at character creation and exist mainly as such monsters."),
+    _("航空機は空を飛ぶために造られた機械です。能力は鳥に準じ、宙に浮いて地に縛られませんが、生き物ではないため食事の代わりに魔力で動きます。プレイヤーが作成時に選ぶことはできず、もっぱら飛行機械のモンスターとして存在します。",
+        "Aircraft are machines built to fly. Their abilities follow those of birds and they levitate free of the ground, but being nonliving they run on mana instead of food. They cannot be chosen at character creation and exist mainly as flying-machine monsters."),
 };
 
 /*! 職業の解説メッセージテーブル */

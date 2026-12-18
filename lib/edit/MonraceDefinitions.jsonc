@@ -93160,7 +93160,7 @@
     },
     {
       "id": 1444,
-      "player_race": "GNOME",
+      "player_race": "GOLEM",
       "name": {
         "ja": "ボトルのノーム",
         "en": "Bottle gnome",
@@ -101417,7 +101417,7 @@
     },
     {
       "id": 1574,
-      "player_race": "IRON",
+      "player_race": "WHEEL",
       "name": {
         "ja": "軌道砲塔「ラハブ」",
         "en": "Rail Cannon Rahab",
@@ -129785,7 +129785,7 @@
     },
     {
       "id": 2011,
-      "player_race": "IRON",
+      "player_race": "AIRCRAFT",
       "name": {
         "ja": "惑星封鎖機構大型武装ヘリ",
         "en": "AH12 HC HELICOPTER",
@@ -136899,7 +136899,7 @@
     },
     {
       "id": 2127,
-      "player_race": "WOODEN",
+      "player_race": "AIRCRAFT",
       "name": {
         "ja": "羽ばたき飛行機械",
         "en": "Ornithopter",

@@ -2344,6 +2344,23 @@ const player_race_info race_info[MAX_RACES] =
         {
 		},
     },
+	{
+		{ "航空機", "Aircraft" }, "B",
+		{ -3,  -1,  -1,  2,  -2,  0},
+		4,  2,  3,  3, 8,  14, -2,  3,
+		6,  110,
+		1, 1,
+		12,  4, 2, 15,
+		11,  4, 2, 10,
+		2,
+		0x00000000,
+		PlayerRaceLifeType::NONLIVING,
+		PlayerRaceFoodType::MANA,
+		false,
+        {
+			{ TR_LEVITATION },
+		},
+    },
 };
 
 // clang-format on
