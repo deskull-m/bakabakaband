@@ -27,6 +27,7 @@
 #include "market/arena-entry.h"
 #include "mind/mind-force-trainer.h"
 #include "mind/mind-ninja.h"
+#include "mind/mind-priest.h"
 #include "monster-floor/monster-lite.h"
 #include "monster-floor/monster-remover.h"
 #include "monster-race/monster-race-hook.h"
@@ -85,11 +86,11 @@
 #include "specific-object/torch.h"
 #include "spell-realm/spells-hex.h"
 #include "spell-realm/spells-song.h"
+#include "spell/magic-type.h"
 #include "spell/range-calc.h"
 #include "spell/spells-describer.h"
 #include "spell/spells-execution.h"
 #include "spell/spells-status.h"
-#include "spell/technic-info-table.h"
 #include "status/action-setter.h"
 #include "status/base-status.h"
 #include "sv-definition/sv-lite-types.h"
@@ -111,6 +112,8 @@
 #include "util/string-processor.h"
 #include "view/display-messages.h"
 #include "world/world.h"
+#include <algorithm>
+#include <concepts>
 #include <fmt/format.h>
 
 static bool is_martial_arts_mode(CreatureEntity &creature);
@@ -270,7 +273,7 @@ static void update_bonuses(CreatureEntity &creature)
     creature.set_esp_nonliving(has_esp_nonliving(creature));
     creature.set_esp_unique(has_esp_unique(creature));
     creature.set_telepathy(has_esp_telepathy(creature));
-    creature.set_bless_blade(has_bless_blade(creature));
+    creature.set_bless_blade(has_bless_blade(creature) | has_evil_bless_blade(creature));
     creature.set_easy_2weapon(creature.has_easy2_weapon());
     creature.set_down_saving(creature.has_down_saving());
     creature.set_yoiyami(creature.has_no_ac());
@@ -387,10 +390,28 @@ static void update_bonuses(CreatureEntity &creature)
  * Adjust current hitpoints if necessary
  * @details
  */
-static void update_max_hitpoints(CreatureEntity &creature)
+/*!
+ * @brief 最大HPが固定される種族 (FIXED_HP) としてのプレイでの最大HPを返す
+ * @details 種族の HP ダイスの期待値 (FORCE_MAXHP なら最大値)。レベル・耐久・職業・一時状態に依らない (#9647)
+ */
+static int calc_fixed_max_hitpoints(const CreatureEntity &creature)
+{
+    const auto &monrace = creature.get_monrace();
+    const auto fixed_hp = monrace.misc_flags.has(MonsterMiscType::FORCE_MAXHP) ? monrace.hit_dice.maxroll() : monrace.hit_dice.floored_expected_value();
+    return std::max(1, fixed_hp);
+}
+
+/*!
+ * @brief 最大HPを算出する (固定される種族を除く)
+ */
+static int calc_max_hitpoints(CreatureEntity &creature)
 {
     int bonus = creature.calc_max_hp_con_bonus();
     int mhp = creature.get_hp_table(creature.get_level() - 1);
+
+    // モンスターとしてのプレイでは、種族の HP ダイスで敵として生成した場合の期待値と
+    // 比べて大きい方を採る (#9695)。高レベルの種族ほどプレイヤー式では HP が足りない。
+    mhp = std::max(mhp, creature.calc_monrace_base_max_hp(creature.get_level()));
 
     CreatureClass pc(creature);
     auto is_sorcerer = pc.equals(PlayerClassType::SORCERER);
@@ -419,6 +440,13 @@ static void update_max_hitpoints(CreatureEntity &creature)
         mhp = creature.calc_min_max_hp();
     }
     mhp += creature.calc_max_hp_status_bonus();
+    return mhp;
+}
+
+static void update_max_hitpoints(CreatureEntity &creature)
+{
+    // はぐれメタル等の最大HPが固定される種族は、レベル・耐久等に依らず常に同じ値 (#9647)
+    const auto mhp = has_monster_fixed_hp_as_player(creature) ? calc_fixed_max_hitpoints(creature) : calc_max_hitpoints(creature);
 
     // mhp は一時減少を含まない本来の最大HP。max_maxhp / maxhp の両方が
     // 変化しなければ再描画不要。
@@ -462,7 +490,7 @@ static void update_num_of_spells(CreatureEntity &creature)
     }
 
     const auto spell_category = spell_category_name(mp_ptr->spell_book);
-    int levels = creature.get_level() - mp_ptr->spell_first + 1;
+    int levels = creature.get_level() - *mp_ptr->spell_first + 1;
     if (levels < 0) {
         levels = 0;
     }
@@ -510,7 +538,7 @@ static void update_num_of_spells(CreatureEntity &creature)
         const auto &realm = is_realm1 ? pr.realm1() : pr.realm2();
         const auto &spell = realm.get_spell_info(spell_id);
 
-        if (spell.slevel <= creature.get_level()) {
+        if (spell.can_learn_at(creature.get_level())) {
             continue;
         }
 
@@ -562,7 +590,7 @@ static void update_num_of_spells(CreatureEntity &creature)
         const auto &realm = is_realm1 ? pr.realm1() : pr.realm2();
         const auto &spell = realm.get_spell_info(spell_id);
 
-        if (spell.slevel > creature.get_level()) {
+        if (!spell.can_learn_at(creature.get_level())) {
             continue;
         }
 
@@ -584,7 +612,7 @@ static void update_num_of_spells(CreatureEntity &creature)
         for (int j = 0; j < 32; j++) {
             const auto &spell = pr.realm1().get_spell_info(j);
 
-            if (spell.slevel > creature.get_level()) {
+            if (!spell.can_learn_at(creature.get_level())) {
                 continue;
             }
 
@@ -658,7 +686,7 @@ static int calc_innate_baseline_mana(CreatureEntity &creature)
 static void update_max_mana(CreatureEntity &creature)
 {
     const auto baseline_max_mp = calc_innate_baseline_mana(creature);
-    if ((mp_ptr->spell_book == ItemKindType::NONE) && mp_ptr->spell_first == SPELL_FIRST_NO_SPELL) {
+    if (!mp_ptr->spell_first) {
         // 無魔法職でも常に基礎 MP を持たせる (種族固有能力の行使等に使用)。
         if (creature.get_max_mp() != baseline_max_mp) {
             if (creature.get_current_mp() > baseline_max_mp) {
@@ -680,13 +708,13 @@ static void update_max_mana(CreatureEntity &creature)
     if (use_direct_level) {
         levels = creature.get_level();
     } else {
-        if (mp_ptr->spell_first > creature.get_level()) {
+        if (*mp_ptr->spell_first > creature.get_level()) {
             creature.set_max_mp(baseline_max_mp);
             DeferredUpdateRequests::get_instance().set_flag(MainWindowRedrawingFlag::MP);
             return;
         }
 
-        levels = (creature.get_level() - mp_ptr->spell_first) + 1;
+        levels = (creature.get_level() - *mp_ptr->spell_first) + 1;
     }
 
     int max_mp;
@@ -1076,7 +1104,7 @@ static ACTION_SKILL_POWER calc_device_ability(CreatureEntity &creature)
  * * 職業と性格とレベルによる追加加算
  * * 変異MUT3_MAGIC_RESによる加算(15 + レベル / 5)
  * * 呪力耐性の装備による加算(30)
- * * 祝福された装備による加算(5 + レベル / 10)
+ * * 祝福された装備 (善の神・邪の神のどちらの祝福でも同じ) による加算(6 + (レベル - 1) / 10)
  * * 賢さによるadj_wis_savテーブル加算
  * * 呪力弱点の装備による減算(-10)
  * * 呪力弱点の装備が強力に呪われているときさらに減算(-20)
@@ -1603,6 +1631,11 @@ static ARMOUR_CLASS calc_base_ac(CreatureEntity &creature)
         return 0;
     }
 
+    // モンスターとしてのプレイでは、その種族本来の AC (敵として生成した場合の素の AC) を加える
+    if (creature.get_r_idx() != MonraceId::PLAYER) {
+        ac += creature.get_monrace().ac;
+    }
+
     for (const auto i_idx : INVEN_WIELDING_SLOTS) {
         ItemEntity *o_ptr;
         o_ptr = creature.inventory[i_idx].get();
@@ -2040,6 +2073,97 @@ static bool is_non_weapon_bonus_slot(CreatureEntity &creature, inventory_slot_ty
     return (slot != INVEN_BOW) && !has_melee_weapon(creature, slot);
 }
 
+/*!
+ * @brief 忍者は武器以外の装備の正の修正を半分 (切り上げ) しか得られない
+ * @param creature クリーチャーへの参照
+ * @param bonus 装備の修正値
+ * @return 職業に応じて補正した修正値
+ */
+static int adjust_ninja_equipment_bonus(CreatureEntity &creature, int bonus)
+{
+    if (CreatureClass(creature).equals(PlayerClassType::NINJA) && (bonus > 0)) {
+        return (bonus + 1) / 2;
+    }
+
+    return bonus;
+}
+
+/*!
+ * @brief 武器以外の装備 1 つの修正値のうち、指定した手が得る分を求める
+ * @param melee 打撃の形 (素手・武器・二刀流など)
+ * @param attack_hand 主に攻撃する手
+ * @param calc_hand 計算する手
+ * @param i_idx 装備のスロット
+ * @param bonus 装備の修正値 (忍者の補正の後)
+ * @return 指定した手が得る修正値
+ * @details 両手で 1 つの武器を持つとき (または両手の素手) は、攻撃に使う手がすべての修正を得る。
+ * 片手で戦うときは反対の手の指輪の修正を得ない。二刀流では、自分の手の指輪の修正をすべて得て、
+ * ほかの装備の正の修正を利き手が半分 (切り上げ)、反対の手が半分 (切り捨て) 得る。
+ */
+static int distribute_non_weapon_bonus(melee_type melee, player_hand attack_hand, player_hand calc_hand, inventory_slot_type i_idx, int bonus)
+{
+    switch (melee) {
+    case MELEE_TYPE_BAREHAND_TWO:
+    case MELEE_TYPE_WEAPON_TWOHAND:
+        return (calc_hand == attack_hand) ? bonus : 0;
+    case MELEE_TYPE_BAREHAND_MAIN:
+    case MELEE_TYPE_WEAPON_MAIN:
+        return ((calc_hand == PLAYER_HAND_MAIN) && (i_idx != INVEN_SUB_RING)) ? bonus : 0;
+    case MELEE_TYPE_BAREHAND_SUB:
+    case MELEE_TYPE_WEAPON_SUB:
+        return ((calc_hand == PLAYER_HAND_SUB) && (i_idx != INVEN_MAIN_RING)) ? bonus : 0;
+    case MELEE_TYPE_WEAPON_DOUBLE:
+        if (calc_hand == PLAYER_HAND_MAIN) {
+            if (i_idx == INVEN_MAIN_RING) {
+                return bonus;
+            }
+            return (i_idx == INVEN_SUB_RING) ? 0 : ((bonus > 0) ? (bonus + 1) / 2 : bonus);
+        }
+        if (calc_hand == PLAYER_HAND_SUB) {
+            if (i_idx == INVEN_SUB_RING) {
+                return bonus;
+            }
+            return (i_idx == INVEN_MAIN_RING) ? 0 : ((bonus > 0) ? bonus / 2 : bonus);
+        }
+        return 0;
+    case MELEE_TYPE_SHIELD_DOUBLE:
+    default:
+        return 0;
+    }
+}
+
+/*!
+ * @brief 武器以外の装備の修正値 (命中またはダメージ) のうち、指定した手が得る分の合計を求める
+ * @tparam F 装備から命中またはダメージの修正値 (int に変換できる値) を取り出す関数の型
+ * @param creature クリーチャーへの参照
+ * @param calc_hand 計算する手
+ * @param is_real_value 本当の値を求めるなら true、表示する値 (未鑑定の装備を除く) なら false
+ * @param get_bonus 装備から修正値を取り出す関数
+ * @return 修正値の合計
+ */
+template <std::invocable<const ItemEntity &> F>
+static int calc_non_weapon_bonus_for_hand(CreatureEntity &creature, player_hand calc_hand, bool is_real_value, F get_bonus)
+{
+    const auto melee = player_melee_type(creature);
+    const auto attack_hand = main_attack_hand(creature);
+    auto total = 0;
+    for (const auto i_idx : INVEN_WIELDING_SLOTS) {
+        if (!is_non_weapon_bonus_slot(creature, i_idx)) {
+            continue;
+        }
+
+        const auto &item = *creature.inventory[i_idx];
+        if (!item.is_known() && !is_real_value) {
+            continue;
+        }
+
+        const auto bonus = adjust_ninja_equipment_bonus(creature, get_bonus(item));
+        total += distribute_non_weapon_bonus(melee, attack_hand, calc_hand, i_idx, bonus);
+    }
+
+    return total;
+}
+
 static short calc_to_damage(CreatureEntity &creature, INVENTORY_IDX slot, bool is_real_value)
 {
     const auto *o_ptr = creature.inventory[slot].get();
@@ -2060,8 +2184,7 @@ static short calc_to_damage(CreatureEntity &creature, INVENTORY_IDX slot, bool i
 
     damage -= creature.get_stun_damage_penalty();
     CreatureClass pc(creature);
-    const auto tval = o_ptr->bi_key.tval();
-    if (pc.equals(PlayerClassType::PRIEST) && (o_ptr->get_flags().has_not(TR_BLESSED)) && ((tval == ItemKindType::SWORD) || (tval == ItemKindType::POLEARM))) {
+    if (pc.equals(PlayerClassType::PRIEST) && o_ptr->is_unsuitable_weapon_for_priest(get_priest_blessing(creature))) {
         damage -= 2;
     } else if (pc.equals(PlayerClassType::BERSERKER)) {
         damage += creature.get_level() / 6;
@@ -2097,70 +2220,7 @@ static short calc_to_damage(CreatureEntity &creature, INVENTORY_IDX slot, bool i
         }
     }
 
-    for (const auto i_idx : INVEN_WIELDING_SLOTS) {
-        int bonus_to_d = 0;
-        o_ptr = creature.inventory[i_idx].get();
-        if (!is_non_weapon_bonus_slot(creature, i_idx)) {
-            continue;
-        }
-
-        if (!o_ptr->is_known() && !is_real_value) {
-            continue;
-        }
-        bonus_to_d = o_ptr->to_d;
-
-        if (pc.equals(PlayerClassType::NINJA)) {
-            if (o_ptr->to_d > 0) {
-                bonus_to_d = (o_ptr->to_d + 1) / 2;
-            }
-        }
-
-        switch (player_melee_type(creature)) {
-        case MELEE_TYPE_BAREHAND_TWO:
-        case MELEE_TYPE_WEAPON_TWOHAND:
-            if (calc_hand == main_attack_hand(creature)) {
-                damage += (int16_t)bonus_to_d;
-            }
-            break;
-
-        case MELEE_TYPE_BAREHAND_MAIN:
-        case MELEE_TYPE_WEAPON_MAIN:
-            if ((calc_hand == PLAYER_HAND_MAIN) && (i_idx != INVEN_SUB_RING)) {
-                damage += (int16_t)bonus_to_d;
-            }
-            break;
-
-        case MELEE_TYPE_BAREHAND_SUB:
-        case MELEE_TYPE_WEAPON_SUB:
-            if ((calc_hand == PLAYER_HAND_SUB) && (i_idx != INVEN_MAIN_RING)) {
-                damage += (int16_t)bonus_to_d;
-            }
-            break;
-
-        case MELEE_TYPE_WEAPON_DOUBLE:
-            if (calc_hand == PLAYER_HAND_MAIN) {
-                if (i_idx == INVEN_MAIN_RING) {
-                    damage += (int16_t)bonus_to_d;
-                } else if (i_idx != INVEN_SUB_RING) {
-                    damage += (bonus_to_d > 0) ? (bonus_to_d + 1) / 2 : bonus_to_d;
-                }
-            }
-            if (calc_hand == PLAYER_HAND_SUB) {
-                if (i_idx == INVEN_SUB_RING) {
-                    damage += (int16_t)bonus_to_d;
-                } else if (i_idx != INVEN_MAIN_RING) {
-                    damage += (bonus_to_d > 0) ? bonus_to_d / 2 : bonus_to_d;
-                }
-            }
-            break;
-
-        case MELEE_TYPE_SHIELD_DOUBLE:
-            break;
-
-        default:
-            break;
-        }
-    }
+    damage += calc_non_weapon_bonus_for_hand(creature, calc_hand, is_real_value, [](const ItemEntity &item) { return item.to_d; });
 
     if (main_attack_hand(creature) == calc_hand) {
         if (is_bare_knuckle(creature) || !has_disable_two_handed_bonus(creature, calc_hand)) {
@@ -2293,7 +2353,7 @@ static short calc_to_hit(CreatureEntity &creature, INVENTORY_IDX slot, bool is_r
         }
 
         /* Class penalties */
-        if (pc.equals(PlayerClassType::PRIEST) && (flags.has_not(TR_BLESSED)) && ((tval == ItemKindType::SWORD) || (tval == ItemKindType::POLEARM))) {
+        if (pc.equals(PlayerClassType::PRIEST) && o_ptr->is_unsuitable_weapon_for_priest(get_priest_blessing(creature))) {
             hit -= 2;
         } else if (pc.equals(PlayerClassType::BERSERKER)) {
             hit += creature.get_level() / 5;
@@ -2332,73 +2392,7 @@ static short calc_to_hit(CreatureEntity &creature, INVENTORY_IDX slot, bool is_r
     }
 
     /* Bonuses from inventory */
-    for (const auto i_idx : INVEN_WIELDING_SLOTS) {
-        auto *o_ptr = creature.inventory[i_idx].get();
-
-        if (!is_non_weapon_bonus_slot(creature, i_idx)) {
-            continue;
-        }
-
-        /* Fake value does not include unknown objects' value */
-        if (!o_ptr->is_known() && !is_real_value) {
-            continue;
-        }
-
-        int bonus_to_h = o_ptr->to_h;
-
-        /* When wields only a weapon */
-        if (pc.equals(PlayerClassType::NINJA)) {
-            if (o_ptr->to_h > 0) {
-                bonus_to_h = (o_ptr->to_h + 1) / 2;
-            }
-        }
-
-        switch (player_melee_type(creature)) {
-        case MELEE_TYPE_BAREHAND_TWO:
-        case MELEE_TYPE_WEAPON_TWOHAND:
-            if (calc_hand == main_attack_hand(creature)) {
-                hit += (int16_t)bonus_to_h;
-            }
-            break;
-
-        case MELEE_TYPE_BAREHAND_MAIN:
-        case MELEE_TYPE_WEAPON_MAIN:
-            if ((calc_hand == PLAYER_HAND_MAIN) && (i_idx != INVEN_SUB_RING)) {
-                hit += (int16_t)bonus_to_h;
-            }
-            break;
-
-        case MELEE_TYPE_BAREHAND_SUB:
-        case MELEE_TYPE_WEAPON_SUB:
-            if ((calc_hand == PLAYER_HAND_SUB) && (i_idx != INVEN_MAIN_RING)) {
-                hit += (int16_t)bonus_to_h;
-            }
-            break;
-
-        case MELEE_TYPE_WEAPON_DOUBLE:
-            if (calc_hand == PLAYER_HAND_MAIN) {
-                if (i_idx == INVEN_MAIN_RING) {
-                    hit += (int16_t)bonus_to_h;
-                } else if (i_idx != INVEN_SUB_RING) {
-                    hit += (bonus_to_h > 0) ? (bonus_to_h + 1) / 2 : bonus_to_h;
-                }
-            }
-            if (calc_hand == PLAYER_HAND_SUB) {
-                if (i_idx == INVEN_SUB_RING) {
-                    hit += (int16_t)bonus_to_h;
-                } else if (i_idx != INVEN_MAIN_RING) {
-                    hit += (bonus_to_h > 0) ? bonus_to_h / 2 : bonus_to_h;
-                }
-            }
-            break;
-
-        case MELEE_TYPE_SHIELD_DOUBLE:
-            break;
-
-        default:
-            break;
-        }
-    }
+    hit += calc_non_weapon_bonus_for_hand(creature, calc_hand, is_real_value, [](const ItemEntity &item) { return item.to_h; });
 
     /* Martial arts bonus */
     if (is_martial_arts_mode(creature) && (!heavy_armor(creature) || !pc.equals(PlayerClassType::BERSERKER))) {
@@ -2468,23 +2462,16 @@ static int16_t calc_to_hit_bow(CreatureEntity &creature, bool is_real_value)
 
     // 武器以外の装備による修正
     for (const auto i_idx : INVEN_WIELDING_SLOTS) {
-        int bonus_to_h;
-        o_ptr = creature.inventory[i_idx].get();
         if (!is_non_weapon_bonus_slot(creature, i_idx)) {
             continue;
         }
 
-        bonus_to_h = o_ptr->to_h;
-
-        if (CreatureClass(creature).equals(PlayerClassType::NINJA)) {
-            if (o_ptr->to_h > 0) {
-                bonus_to_h = (o_ptr->to_h + 1) / 2;
-            }
+        const auto &item = *creature.inventory[i_idx];
+        if (!item.is_known() && !is_real_value) {
+            continue;
         }
 
-        if (is_real_value || o_ptr->is_known()) {
-            pow += (int16_t)bonus_to_h;
-        }
+        pow += static_cast<int16_t>(adjust_ninja_equipment_bonus(creature, item.to_h));
     }
 
     pow -= calc_riding_bow_penalty(creature);
@@ -2494,23 +2481,14 @@ static int16_t calc_to_hit_bow(CreatureEntity &creature, bool is_real_value)
 
 static int16_t calc_to_damage_misc(CreatureEntity &creature)
 {
-    ItemEntity *o_ptr;
-
     int16_t to_dam = 0;
-
     for (const auto i_idx : INVEN_WIELDING_SLOTS) {
-        o_ptr = creature.inventory[i_idx].get();
         if (!is_non_weapon_bonus_slot(creature, i_idx)) {
             continue;
         }
 
-        int bonus_to_d = o_ptr->to_d;
-        if (CreatureClass(creature).equals(PlayerClassType::NINJA)) {
-            if (o_ptr->to_d > 0) {
-                bonus_to_d = (o_ptr->to_d + 1) / 2;
-            }
-        }
-        to_dam += (int16_t)bonus_to_d;
+        const auto &item = *creature.inventory[i_idx];
+        to_dam += static_cast<int16_t>(adjust_ninja_equipment_bonus(creature, item.to_d));
     }
 
     if (creature.is_shero()) {
@@ -2524,23 +2502,14 @@ static int16_t calc_to_damage_misc(CreatureEntity &creature)
 
 static int16_t calc_to_hit_misc(CreatureEntity &creature)
 {
-    ItemEntity *o_ptr;
-
     int16_t to_hit = 0;
-
     for (const auto i_idx : INVEN_WIELDING_SLOTS) {
-        o_ptr = creature.inventory[i_idx].get();
         if (!is_non_weapon_bonus_slot(creature, i_idx)) {
             continue;
         }
 
-        int bonus_to_h = o_ptr->to_h;
-        if (CreatureClass(creature).equals(PlayerClassType::NINJA)) {
-            if (o_ptr->to_h > 0) {
-                bonus_to_h = (o_ptr->to_h + 1) / 2;
-            }
-        }
-        to_hit += (int16_t)bonus_to_h;
+        const auto &item = *creature.inventory[i_idx];
+        to_hit += static_cast<int16_t>(adjust_ninja_equipment_bonus(creature, item.to_h));
     }
 
     if (creature.is_blessed()) {
@@ -2672,7 +2641,11 @@ void update_creature(CreatureEntity &creature)
 
     if (dur.has(StatusRecalculatingFlag::DISTANCE)) {
         dur.reset_flag(StatusRecalculatingFlag::DISTANCE);
-        update_monsters(creature, true);
+        // 見えるかの判定はモンスターの光を求め直してから (MONSTER_STATUSES で) 行う。
+        // ここで判定すると、光の印が無いまま (光の印をセーブしないので、読み込んだ直後など) その光だけで見えている
+        // モンスターがいったん見えなくなってから見え直し、新たに見えた扱いで disturb() などが起きる。
+        // bakabakaband では距離 (cdis) をキャッシュせず update_mon_lite() 等が都度計算するため、距離の事前計算は要らない。
+        dur.set_flag(StatusRecalculatingFlag::MONSTER_STATUSES);
     }
 
     if (dur.has(StatusRecalculatingFlag::MONSTER_LITE)) {
@@ -2791,7 +2764,7 @@ void check_experience(CreatureEntity &creature)
         dur.request_player_status_recalculation();
         dur.set_flag(StatusRecalculatingFlag::TORCH); // 一時的な発光の明るさもレベルで決まる
     };
-    while ((creature.get_level() > 1) && (creature.get_exp() < ((android ? player_exp_a : player_exp)[creature.get_level() - 2] * creature.expfact / 100L))) {
+    while ((creature.get_level() > 1) && (creature.get_exp() < calc_next_level_exp(creature.get_level() - 1, creature.expfact, android))) {
         creature.set_level(creature.get_level() - 1);
         request_level_change_recalculation();
         static constexpr auto flags_mwrf = {
@@ -2806,7 +2779,7 @@ void check_experience(CreatureEntity &creature)
     bool level_reward = false;
     bool level_mutation = false;
     bool level_inc_stat = false;
-    while ((creature.get_level() < PY_MAX_LEVEL) && (creature.get_exp() >= ((android ? player_exp_a : player_exp)[creature.get_level() - 1] * creature.expfact / 100L))) {
+    while ((creature.get_level() < PY_MAX_LEVEL) && (creature.get_exp() >= calc_next_level_exp(creature.get_level(), creature.expfact, android))) {
         creature.set_level(creature.get_level() + 1);
         if (creature.get_level() > creature.get_max_plv()) {
             creature.set_max_plv(creature.get_level());

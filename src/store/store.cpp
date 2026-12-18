@@ -8,7 +8,6 @@
 #include "core/asking-player.h"
 #include "flavor/flavor-describer.h"
 #include "game-option/birth-options.h"
-#include "game-option/game-play-options.h"
 #include "io/command-repeater.h"
 #include "locale/japanese.h"
 #include "main/sound-of-music.h"
@@ -114,30 +113,12 @@ int store_check_num(const ItemEntity *o_ptr, const Store &store)
 {
     const auto store_num = store.get_sale_type();
     if ((store_num == StoreSaleType::HOME) || (store_num == StoreSaleType::MUSEUM)) {
-        bool old_stack_force_notes = stack_force_notes;
-        bool old_stack_force_costs = stack_force_costs;
-        if (store_num != StoreSaleType::HOME) {
-            stack_force_notes = false;
-            stack_force_costs = false;
-        }
-
+        const auto allow_stack_force = store.allows_stack_force();
         for (auto i = 0; i < store.stock_num; i++) {
             const auto &item = *store.stock[i];
-            if (!item.is_similar(*o_ptr)) {
-                continue;
+            if (item.is_similar(*o_ptr, allow_stack_force)) {
+                return -1;
             }
-
-            if (store_num != StoreSaleType::HOME) {
-                stack_force_notes = old_stack_force_notes;
-                stack_force_costs = old_stack_force_costs;
-            }
-
-            return -1;
-        }
-
-        if (store_num != StoreSaleType::HOME) {
-            stack_force_notes = old_stack_force_notes;
-            stack_force_costs = old_stack_force_costs;
         }
     } else {
         for (auto i = 0; i < store.stock_num; i++) {
@@ -182,8 +163,8 @@ tl::optional<short> input_stock(std::string_view fmt, int min, int max, [[maybe_
     }
 
     msg_erase();
-    const auto lo = I2A(min);
-    const auto hi = (max > 25) ? toupper(I2A(max - 26)) : I2A(max);
+    const auto lo = I2AU(min);
+    const auto hi = I2AU(max);
 #ifdef JP
     const auto title = (store_num == StoreSaleType::HOME) || (store_num == StoreSaleType::MUSEUM) ? "アイテム" : "商品";
     const auto prompt = fmt::format("({}:{:c}-{:c}, ESCで中断) {}", title, lo, hi, fmt);
@@ -198,13 +179,7 @@ tl::optional<short> input_stock(std::string_view fmt, int min, int max, [[maybe_
             break;
         }
 
-        tl::optional<int> command_num;
-        if (islower(*command_alpha)) {
-            command_num = A2I(*command_alpha);
-        } else if (isupper(*command_alpha)) {
-            command_num = A2I(tolower(*command_alpha)) + 26;
-        }
-
+        const auto command_num = AU2I(*command_alpha);
         if (command_num && (*command_num >= min) && (*command_num <= max)) {
             command = static_cast<short>(*command_num);
             break;

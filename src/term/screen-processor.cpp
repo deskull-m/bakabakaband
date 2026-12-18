@@ -1,10 +1,10 @@
 #include "term/screen-processor.h"
 #include "io/input-key-acceptor.h"
 #include "locale/japanese.h"
+#include "locale/multibyte-char.h"
 #include "term/gameterm.h"
 #include "term/term-color-types.h"
 #include "term/z-term.h"
-#include "util/string-processor.h"
 #include "view/display-messages.h"
 #include "view/display-symbol.h"
 #include "world/world.h"
@@ -216,36 +216,38 @@ void prt(std::string_view sv, TERM_LEN row, TERM_LEN col)
  * @return 末尾の文字のマス (全角なら 2 マス、半角なら 1 マス)。x が 0 以下なら空
  * @details 全角文字の後半のマスには、c_roff() が属性に 0x20 の印を付けている。
  */
-static std::vector<DisplaySymbol> last_cells_of_line(int x, int y)
+static std::vector<TermCellSymbol> last_cells_of_line(int x, int y)
 {
-    std::vector<DisplaySymbol> cells;
+    std::vector<TermCellSymbol> cells;
     if (x <= 0) {
         return cells;
     }
 
-    const auto is_full_width = (term_what(x - 1, y, {}).color & 0x20) != 0;
+    // 全角文字の判定は属性の印 (0x20) ではなくマスの文字で行う
+    const auto cell_before = term_what_cell(x - 1, y);
+    const auto is_full_width = cell_before && cell_before->character.is_wide_trail();
     const auto start = is_full_width ? (x - 2) : (x - 1);
     for (auto col = start; col < x; col++) {
-        cells.push_back(term_what(col, y, {}));
+        cells.push_back(term_what_cell(col, y).value_or(TermCellSymbol{ 0, TermChar::from_byte(' ') }));
     }
 
     return cells;
 }
 
-static std::vector<DisplaySymbol> c_roff_wrap(int x, int y, int w, std::string_view ch)
+static std::vector<TermCellSymbol> c_roff_wrap(int x, int y, int w, std::string_view ch)
 {
     if (x >= w) {
         return {};
     }
 
-    std::vector<DisplaySymbol> wrap_chars;
+    std::vector<TermCellSymbol> wrap_chars;
     auto wrap_col = w;
 
     // 行の末尾 (x の手前) の文字。行末禁則文字 (始め括弧) を行末に残さないための判定に使う。
     const auto last_cells = last_cells_of_line(x, y);
     std::string last_char;
     for (const auto &cell : last_cells) {
-        last_char.push_back(cell.character);
+        last_char.append(cell.character.view());
     }
     const auto last_is_full_width = last_cells.size() == 2;
     const auto line_ends_with_kinsoku = is_line_end_kinsoku(last_char);
@@ -259,18 +261,17 @@ static std::vector<DisplaySymbol> c_roff_wrap(int x, int y, int w, std::string_v
     } else if (ch.length() == 1) {
         /* 現在が半角文字の場合 */
         for (auto i = 0; i < x; i++) {
-            DisplaySymbol ds;
-            ds = term_what(i, y, ds);
+            const auto cell = term_what_cell(i, y).value_or(TermCellSymbol{ 0, TermChar::from_byte(' ') });
 
-            if (ds.character == ' ') {
+            if (cell.character == TermChar::from_byte(' ')) {
                 wrap_col = i + 1;
                 wrap_chars.clear();
-            } else if (_(iskanji(ds.character), false)) {
+            } else if (cell.character.is_wide_lead()) {
                 wrap_col = i + 2;
                 i++;
                 wrap_chars.clear();
             } else {
-                wrap_chars.push_back(ds);
+                wrap_chars.push_back(cell);
             }
         }
     }
@@ -323,17 +324,21 @@ void c_roff(TERM_COLOR a, std::string_view str)
             }
 
             term_erase(0, y);
-            for (const auto &symbol : wrap_chars) {
-                term_addch(symbol);
+            for (const auto &[color, wrap_char] : wrap_chars) {
+                // 2マス幅の文字は左のマスで文字全体を書く
+                if (!wrap_char.is_wide_trail()) {
+                    term_addstr(-1, color, wrap_char.view());
+                }
             }
             x = wrap_chars.size();
         }
 
-        term_addch({ static_cast<uint8_t>(_(a | 0x10, a)), ch });
         if (is_kanji) {
+            term_addstr(2, a, std::string_view(s, std::next(s, 2)));
             s++;
             x++;
-            term_addch({ static_cast<uint8_t>(a | 0x20), *s });
+        } else {
+            term_addstr(1, a, std::string_view(&ch, 1));
         }
 
         if (++x > wid) {

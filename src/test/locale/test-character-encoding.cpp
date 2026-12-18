@@ -47,6 +47,13 @@ constexpr auto KANJI_SEN_SYS = KANJI_SEN_EUC;
 constexpr auto KANJI_SHAKU_SYS = KANJI_SHAKU_EUC;
 constexpr auto KANJI_YOU_SYS = KANJI_YOU_EUC;
 constexpr auto KANJI_SEN2_SYS = KANJI_SEN2_EUC;
+#elif defined(UTF8)
+// UTF-8 の内部コードでは変換先のバイト列が EUC-JP / Shift_JIS と異なるため、ここで定義する
+constexpr std::string_view NIHON_SYS = "\xe6\x97\xa5\xe6\x9c\xac"; //!< 日本 (UTF-8)
+constexpr std::string_view KANJI_SEN_SYS = "\xe7\x87\xb9"; //!< 燹 (UTF-8)
+constexpr std::string_view KANJI_SHAKU_SYS = "\xe7\x88\x8d"; //!< 爍 (UTF-8)
+constexpr std::string_view KANJI_YOU_SYS = "\xe7\x8f\xb1"; //!< 珱 (UTF-8)
+constexpr std::string_view KANJI_SEN2_SYS = "\xe9\x99\x9d"; //!< 陝 (UTF-8)
 #else
 constexpr auto NIHON_SYS = NIHON_SJIS;
 constexpr auto KANJI_SEN_SYS = KANJI_SEN_SJIS;
@@ -57,124 +64,103 @@ constexpr auto KANJI_SEN2_SYS = KANJI_SEN2_SJIS;
 
 }
 
-TEST_CASE("codeconv detects EUC-JP followed by ASCII")
+TEST_CASE("guess_legacy_encoding detects EUC-JP followed by ASCII")
 {
-    auto str = cat(NIHON_EUC, "abc");
-    CHECK(codeconv(str.data()) == CharacterEncoding::EUC_JP);
-    CHECK(str == cat(NIHON_SYS, "abc"));
+    const auto str = cat(NIHON_EUC, "abc");
+    CHECK(guess_legacy_encoding(str) == CharacterEncoding::EUC_JP);
+    CHECK(legacy_to_sys(str, CharacterEncoding::EUC_JP) == cat(NIHON_SYS, "abc"));
 }
 
-TEST_CASE("codeconv detects Shift_JIS followed by ASCII")
+TEST_CASE("guess_legacy_encoding detects Shift_JIS followed by ASCII")
 {
-    auto str = cat(NIHON_SJIS, "abc");
-    CHECK(codeconv(str.data()) == CharacterEncoding::SHIFT_JIS);
-    CHECK(str == cat(NIHON_SYS, "abc"));
+    const auto str = cat(NIHON_SJIS, "abc");
+    CHECK(guess_legacy_encoding(str) == CharacterEncoding::SHIFT_JIS);
+    CHECK(legacy_to_sys(str, CharacterEncoding::SHIFT_JIS) == cat(NIHON_SYS, "abc"));
 }
 
-TEST_CASE("codeconv detects EUC-JP surrounded by ASCII")
+TEST_CASE("guess_legacy_encoding detects EUC-JP surrounded by ASCII")
 {
-    auto str = cat("abc", NIHON_EUC, "def");
-    CHECK(codeconv(str.data()) == CharacterEncoding::EUC_JP);
-    CHECK(str == cat("abc", NIHON_SYS, "def"));
+    const auto str = cat("abc", NIHON_EUC, "def");
+    CHECK(guess_legacy_encoding(str) == CharacterEncoding::EUC_JP);
+    CHECK(legacy_to_sys(str, CharacterEncoding::EUC_JP) == cat("abc", NIHON_SYS, "def"));
 }
 
-TEST_CASE("codeconv rejects EUC-JP and Shift_JIS mixed with ASCII between them")
+TEST_CASE("guess_legacy_encoding rejects EUC-JP and Shift_JIS mixed with ASCII between them")
 {
-    const auto original = cat(NIHON_EUC, "abc", NIHON_SJIS);
-    auto str = original;
-    CHECK(codeconv(str.data()) == CharacterEncoding::UNKNOWN);
-    CHECK(str == original);
+    CHECK(guess_legacy_encoding(cat(NIHON_EUC, "abc", NIHON_SJIS)) == CharacterEncoding::UNKNOWN);
 }
 
-TEST_CASE("codeconv detects Shift_JIS whose second byte is 0x80-0xA0 after a lead byte of 0xE0 or above")
+TEST_CASE("guess_legacy_encoding detects Shift_JIS whose second byte is 0x80-0xA0 after a lead byte of 0xE0 or above")
 {
-    auto str = cat(KANJI_SEN_SJIS, "abc");
-    CHECK(codeconv(str.data()) == CharacterEncoding::SHIFT_JIS);
-    CHECK(str == cat(KANJI_SEN_SYS, "abc"));
+    const auto str = cat(KANJI_SEN_SJIS, "abc");
+    CHECK(guess_legacy_encoding(str) == CharacterEncoding::SHIFT_JIS);
+    CHECK(legacy_to_sys(str, CharacterEncoding::SHIFT_JIS) == cat(KANJI_SEN_SYS, "abc"));
 }
 
-TEST_CASE("codeconv detects EUC-JP whose second byte is 0xFD or above after a lead byte of 0xE0 or above")
+TEST_CASE("guess_legacy_encoding detects EUC-JP whose second byte is 0xFD or above after a lead byte of 0xE0 or above")
 {
-    auto str = cat(KANJI_YOU_EUC, "abc");
-    CHECK(codeconv(str.data()) == CharacterEncoding::EUC_JP);
-    CHECK(str == cat(KANJI_YOU_SYS, "abc"));
+    const auto str = cat(KANJI_YOU_EUC, "abc");
+    CHECK(guess_legacy_encoding(str) == CharacterEncoding::EUC_JP);
+    CHECK(legacy_to_sys(str, CharacterEncoding::EUC_JP) == cat(KANJI_YOU_SYS, "abc"));
 }
 
-TEST_CASE("codeconv defers ambiguous characters and decides by a following Shift_JIS character")
+TEST_CASE("guess_legacy_encoding defers ambiguous characters and decides by a following Shift_JIS character")
 {
-    auto str = cat(KANJI_SHAKU_SJIS, KANJI_YOU_SJIS, KANJI_SEN_SJIS);
-    CHECK(codeconv(str.data()) == CharacterEncoding::SHIFT_JIS);
-    CHECK(str == cat(KANJI_SHAKU_SYS, KANJI_YOU_SYS, KANJI_SEN_SYS));
+    const auto str = cat(KANJI_SHAKU_SJIS, KANJI_YOU_SJIS, KANJI_SEN_SJIS);
+    CHECK(guess_legacy_encoding(str) == CharacterEncoding::SHIFT_JIS);
+    CHECK(legacy_to_sys(str, CharacterEncoding::SHIFT_JIS) == cat(KANJI_SHAKU_SYS, KANJI_YOU_SYS, KANJI_SEN_SYS));
 }
 
-TEST_CASE("codeconv defers ambiguous characters and decides by a following EUC-JP character")
+TEST_CASE("guess_legacy_encoding defers ambiguous characters and decides by a following EUC-JP character")
 {
-    auto str = cat(KANJI_SEN_EUC, KANJI_SHAKU_EUC, NIHON_EUC);
-    CHECK(codeconv(str.data()) == CharacterEncoding::EUC_JP);
-    CHECK(str == cat(KANJI_SEN_SYS, KANJI_SHAKU_SYS, NIHON_SYS));
+    const auto str = cat(KANJI_SEN_EUC, KANJI_SHAKU_EUC, NIHON_EUC);
+    CHECK(guess_legacy_encoding(str) == CharacterEncoding::EUC_JP);
+    CHECK(legacy_to_sys(str, CharacterEncoding::EUC_JP) == cat(KANJI_SEN_SYS, KANJI_SHAKU_SYS, NIHON_SYS));
 }
 
-TEST_CASE("codeconv detects EUC-JP whose lead byte is 0xF0 or above")
+TEST_CASE("guess_legacy_encoding detects EUC-JP whose lead byte is 0xF0 or above")
 {
-    auto str = cat(KANJI_SEN2_EUC, "abc");
-    CHECK(codeconv(str.data()) == CharacterEncoding::EUC_JP);
-    CHECK(str == cat(KANJI_SEN2_SYS, "abc"));
+    const auto str = cat(KANJI_SEN2_EUC, "abc");
+    CHECK(guess_legacy_encoding(str) == CharacterEncoding::EUC_JP);
+    CHECK(legacy_to_sys(str, CharacterEncoding::EUC_JP) == cat(KANJI_SEN2_SYS, "abc"));
 }
 
-TEST_CASE("codeconv does not treat Shift_JIS user-defined characters as Shift_JIS")
+TEST_CASE("guess_legacy_encoding does not treat Shift_JIS user-defined characters as Shift_JIS")
 {
-    // 1バイト目が F0 以上の Shift_JIS は sjis2euc() で EUC-JP に変換できないため、変換しない
-    const auto original = cat(NIHON_SJIS, "\xf0\x40");
-    auto str = original;
-    CHECK(codeconv(str.data()) == CharacterEncoding::UNKNOWN);
-    CHECK(str == original);
+    // 1バイト目が F0 以上の Shift_JIS は sjis2euc() で EUC-JP に変換できないため、Shift_JIS とみなさない
+    CHECK(guess_legacy_encoding(cat(NIHON_SJIS, "\xf0\x40")) == CharacterEncoding::UNKNOWN);
 }
 
-TEST_CASE("codeconv treats lead byte 0xF0 or above with second byte 0xA1 or above as EUC-JP")
+TEST_CASE("guess_legacy_encoding treats lead byte 0xF0 or above with second byte 0xA1 or above as EUC-JP")
 {
     // Shift_JIS のユーザー定義文字とも読めるが EUC-JP とみなすので、後に Shift_JIS が続くと壊れた文字列になる
-    const auto original = cat(KANJI_SEN2_EUC, KANJI_SEN2_SJIS);
-    auto str = original;
-    CHECK(codeconv(str.data()) == CharacterEncoding::UNKNOWN);
-    CHECK(str == original);
+    CHECK(guess_legacy_encoding(cat(KANJI_SEN2_EUC, KANJI_SEN2_SJIS)) == CharacterEncoding::UNKNOWN);
 }
 
-TEST_CASE("codeconv does not treat Shift_JIS IBM extended characters as EUC-JP")
+TEST_CASE("guess_legacy_encoding does not treat Shift_JIS IBM extended characters as EUC-JP")
 {
     // 髙 (Shift_JIS の IBM 拡張文字 FB FC) の1バイト目は EUC-JP の JIS X 0208 の範囲外なので、EUC-JP とみなさない
-    const auto original = cat("\xfb\xfc", KANJI_SEN_EUC);
-    auto str = original;
-    CHECK(codeconv(str.data()) == CharacterEncoding::UNKNOWN);
-    CHECK(str == original);
+    CHECK(guess_legacy_encoding(cat("\xfb\xfc", KANJI_SEN_EUC)) == CharacterEncoding::UNKNOWN);
 }
 
-TEST_CASE("codeconv returns UNKNOWN for string with ambiguous characters only")
+TEST_CASE("guess_legacy_encoding returns UNKNOWN for string with ambiguous characters only")
 {
-    const auto original = cat(KANJI_SEN_EUC, "abc", KANJI_SHAKU_EUC);
-    auto str = original;
-    CHECK(codeconv(str.data()) == CharacterEncoding::UNKNOWN);
-    CHECK(str == original);
+    CHECK(guess_legacy_encoding(cat(KANJI_SEN_EUC, "abc", KANJI_SHAKU_EUC)) == CharacterEncoding::UNKNOWN);
 }
 
-TEST_CASE("codeconv returns UNKNOWN for string ending with a lead byte")
+TEST_CASE("guess_legacy_encoding returns UNKNOWN for string ending with a lead byte")
 {
-    const auto original = cat(NIHON_EUC, "\xc6");
-    auto str = original;
-    CHECK(codeconv(str.data()) == CharacterEncoding::UNKNOWN);
-    CHECK(str == original);
+    CHECK(guess_legacy_encoding(cat(NIHON_EUC, "\xc6")) == CharacterEncoding::UNKNOWN);
 }
 
-TEST_CASE("codeconv returns UNKNOWN for ASCII-only string")
+TEST_CASE("guess_legacy_encoding returns UNKNOWN for ASCII-only string")
 {
-    std::string str = "abc";
-    CHECK(codeconv(str.data()) == CharacterEncoding::UNKNOWN);
-    CHECK(str == "abc");
+    CHECK(guess_legacy_encoding("abc") == CharacterEncoding::UNKNOWN);
 }
 
-TEST_CASE("codeconv returns UNKNOWN for empty string")
+TEST_CASE("guess_legacy_encoding returns UNKNOWN for empty string")
 {
-    std::string str;
-    CHECK(codeconv(str.data()) == CharacterEncoding::UNKNOWN);
+    CHECK(guess_legacy_encoding("") == CharacterEncoding::UNKNOWN);
 }
 
 #if defined(SJIS) && defined(WINDOWS)
@@ -190,6 +176,40 @@ TEST_CASE("utf8_to_local converts both wave dash and fullwidth tilde to the same
     const auto expected = cat("8", "\x81\x60", "17");
     CHECK(utf8_to_local(cat("8", "\xe3\x80\x9c", "17")) == expected); // U+301C
     CHECK(utf8_to_local(cat("8", "\xef\xbd\x9e", "17")) == expected); // U+FF5E
+}
+#endif
+
+#if defined(EUC) || (defined(SJIS) && defined(WINDOWS))
+TEST_CASE("utf8_to_sys_replacing_unconvertible replaces unconvertible characters with question marks")
+{
+#ifdef EUC
+    const auto omega = std::string("\xa6\xd8");
+#else
+    const auto omega = std::string("\x83\xd6");
+#endif
+    // U+1559 / U+1557 (カナダ先住民音節文字) はシステムの文字コードに無い。U+03C9 (ω) はある。
+    const auto source = cat("\xe1\x95\x99", "('", "\xcf\x89", "')", "\xe1\x95\x97");
+    const auto expected = cat("?('", omega, "')?");
+    CHECK(utf8_to_sys_replacing_unconvertible(source) == expected);
+
+    std::string buf(source);
+    const auto len = guess_convert_to_system_encoding(buf.data(), buf.size() + 1);
+    CHECK(std::string_view(buf.data(), len) == expected);
+}
+#endif
+
+#ifdef EUC
+TEST_CASE("utf8_to_sys converts characters whose EUC-JP form is longer than UTF-8")
+{
+    // U+00A1 (¡) は UTF-8 で 2 バイト、EUC-JP では補助漢字の 3 バイトになる
+    const auto inverted_exclamation = std::string("\xc2\xa1");
+    const auto euc_inverted_exclamation = std::string("\x8f\xa2\xc2");
+    CHECK(utf8_to_sys(inverted_exclamation) == euc_inverted_exclamation);
+
+    // 変換できない文字を含む場合も、表せる文字は '?' にならず変換される
+    const auto source = cat("\xe6\x97\xa5", inverted_exclamation, "\xe1\x95\x99"); // 日¡ᕙ
+    const auto expected = cat("\xc6\xfc", euc_inverted_exclamation, "?");
+    CHECK(utf8_to_sys_replacing_unconvertible(source) == expected);
 }
 #endif
 

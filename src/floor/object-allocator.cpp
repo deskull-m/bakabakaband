@@ -21,8 +21,7 @@
 #include "wizard/wizard-messages.h"
 #include <algorithm>
 #include <array>
-#include <range/v3/range/conversion.hpp>
-#include <range/v3/view.hpp>
+#include <ranges>
 
 /*!
  * @brief 上下左右の外壁数をカウントする
@@ -184,8 +183,8 @@ bool alloc_stairs(CreatureEntity &creature, FEAT_IDX feat, int num, int walls, t
             };
             const auto pos_candidates =
                 floor.get_area(FloorBoundary::OUTER_WALL_INCLUSIVE) |
-                ranges::views::filter(can_alloc_stair) |
-                ranges::to_vector;
+                std::ranges::views::filter(can_alloc_stair) |
+                std::ranges::to<std::vector>();
 
             if (pos_candidates.empty()) {
                 if (walls > 0) {

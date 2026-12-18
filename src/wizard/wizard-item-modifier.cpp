@@ -14,6 +14,7 @@
 #include "inventory/inventory-slot-types.h"
 #include "io/input-key-acceptor.h"
 #include "io/input-key-requester.h"
+#include "locale/multibyte-char.h"
 #include "object-enchant/item-apply-magic.h"
 #include "object-enchant/item-magic-applier.h"
 #include "object-enchant/object-ego.h"
@@ -825,15 +826,16 @@ static std::vector<FixedArtifactId> find_wishing_fixed_artifact(std::string_view
 #endif
         std::string art_description = artifact.name;
 #ifdef JP
-        if (art_description.starts_with("『")) {
-            art_description = art_description.substr(2);
-            if (art_description.ends_with("』")) {
-                art_description = art_description.substr(0, art_description.length() - 2);
+        constexpr std::string_view open_quote = "『";
+        constexpr std::string_view close_quote = "』";
+        constexpr std::string_view particle_no = "の";
+        if (art_description.starts_with(open_quote)) {
+            art_description = art_description.substr(open_quote.length());
+            if (art_description.ends_with(close_quote)) {
+                art_description = art_description.substr(0, art_description.length() - close_quote.length());
             }
-        } else {
-            if (art_description.ends_with("の")) {
-                art_description = art_description.substr(0, art_description.length() - 2);
-            }
+        } else if (art_description.ends_with(particle_no)) {
+            art_description = art_description.substr(0, art_description.length() - particle_no.length());
         }
 #else
         if (art_description.starts_with('\'')) {
@@ -857,7 +859,8 @@ static std::vector<FixedArtifactId> find_wishing_fixed_artifact(std::string_view
         }
 #endif
         //!< 先頭の「★」(日本語)、「The 」(英語)を除去する.
-        const auto match_name = item_name.substr(_(2, 4));
+        constexpr std::string_view full_name_prefix = _("★", "The ");
+        const auto match_name = item_name.substr(full_name_prefix.length());
         if (cheat_xtra) {
             msg_print("Matching artifact No.{} {}({})", enum2i(fa_id), art_description, match_name);
         }
@@ -989,6 +992,7 @@ WishResultType do_cmd_wishing(CreatureEntity &creature, int prob, bool allow_art
     auto ok_ego = evaluate_percent(50 + prob);
     auto must = prob < 0;
     auto blessed = false;
+    auto blessed_evil = false;
     auto fixed = false;
 
     std::string pray;
@@ -1033,7 +1037,9 @@ WishResultType do_cmd_wishing(CreatureEntity &creature, int prob, bool allow_art
     // 末尾の空白は冠詞を調べた後に取る (先に取ると「a  」が冠詞でなく「a」という名前になる)
     pray_chars = rtrim_wish(pray_chars);
 
-    if (consume_prefix(_("祝福された", "blessed"))) {
+    if (consume_prefix(_("邪神に祝福された", "unholy"))) {
+        blessed_evil = true;
+    } else if (consume_prefix(_("祝福された", "blessed"))) {
         blessed = true;
     }
 
@@ -1267,6 +1273,10 @@ WishResultType do_cmd_wishing(CreatureEntity &creature, int prob, bool allow_art
 
         if (blessed && wield_slot(creature, item) != -1) {
             item.art_flags.set(TR_BLESSED);
+        }
+
+        if (blessed_evil && wield_slot(creature, item) != -1) {
+            item.art_flags.set(TR_BLESSED_EVIL);
         }
 
         if (fixed && wield_slot(creature, item) != -1) {

@@ -2,6 +2,7 @@
 #include "floor/dungeon-feeling.h"
 #include "game-option/special-options.h"
 #include "game-option/text-display-options.h"
+#include "locale/multibyte-char.h"
 #include "monster/monster-timed-effects.h"
 #include "player-base/player-race.h"
 #include "player-info/class-info.h"
@@ -73,7 +74,7 @@ void print_exp(CreatureEntity &creature)
         if (creature.get_level() >= PY_MAX_LEVEL) {
             out_val = "********";
         } else {
-            out_val = fmt::format("{:8}", player_exp[creature.get_level() - 1] * creature.expfact / 100 - creature.get_exp());
+            out_val = fmt::format("{:8}", calc_next_level_exp(creature.get_level(), creature.expfact, false) - creature.get_exp());
         }
     }
 
@@ -181,7 +182,7 @@ void print_depth(CreatureEntity &creature)
     const auto row_depth = hgt + ROW_DEPTH;
     const auto &floor = *creature.get_floor();
     if (!floor.is_underground()) {
-        c_prt(attr, fmt::format("{:>7}", fmt::bytes(_("地上", "Surf."))), row_depth, col_depth);
+        c_prt(attr, fmt::format("{:>7}", _("地上", "Surf.")), row_depth, col_depth);
         return;
     }
 
@@ -227,7 +228,7 @@ void print_depth(CreatureEntity &creature)
         break; /* Boring place */
     }
 
-    c_prt(attr, fmt::format("{:>7}", fmt::bytes(depths)), row_depth, col_depth);
+    c_prt(attr, fmt::format("{:>7}", depths), row_depth, col_depth);
 #endif // GODOT_RICH_UI
 }
 
@@ -249,7 +250,7 @@ void print_frame_basic(CreatureEntity &creature)
     } else {
         title = _("なし", "None");
     }
-    print_field(title, ROW_RACE, COL_RACE);
+    print_field(str_prefix_by_width(title, 12), ROW_RACE, COL_RACE);
     print_title(creature);
     print_level(creature);
     print_exp(creature);

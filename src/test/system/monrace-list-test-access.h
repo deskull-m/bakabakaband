@@ -1,7 +1,7 @@
 #pragma once
 
 #include "system/monrace/monrace-list.h"
-#include "test/info-reader/scoped-reader-state.h"
+#include "test/definitions-reader/scoped-reader-state.h"
 #include <map>
 #include <memory>
 #include <vector>

@@ -7,6 +7,7 @@
 
 #include "load/extra-loader.h"
 #include "floor/geometry.h"
+#include "hpmp/hp-mp-regenerator.h"
 #include "io/input-key-requester.h"
 #include "load/dummy-loader.h"
 #include "load/load-util.h"
@@ -19,6 +20,7 @@
 #include "util/enum-converter.h"
 #include "window/main-window-util.h"
 #include "world/world.h"
+#include <algorithm>
 
 /*!
  * @brief 最後にターゲットしたものを読み込む
@@ -76,6 +78,25 @@ static void rd_continuous_actions(CreatureEntity &creature)
 }
 
 /*!
+ * @brief 次の行動に影響する一時的な状態を読み込む (セーブファイルバージョン 64 以降)
+ * @param creature クリーチャーへの参照
+ * @details 古いセーブには無いので、起動したときの値のままにする
+ */
+static void rd_transient_states(CreatureEntity &creature)
+{
+    if (loading_savefile_version_is_older_than(64)) {
+        return;
+    }
+
+    creature.set_dtrap(rd_bool());
+    creature.set_suppress_multi_reward(rd_bool());
+    // 壊れたセーブで負の値などが入っても、ゲームの中で取りうる範囲に収める
+    creature.set_riding_pinch(std::clamp(rd_s32b(), 0, 2));
+    creature.set_warning_damage(rd_s32b());
+    wild_regen = std::clamp(rd_s32b(), 0, 20);
+}
+
+/*!
  * @brief その他の情報を読み込む / Read the "extra" information
  * @param creature クリーチャーへの参照
  */
@@ -122,4 +143,5 @@ void rd_extra(CreatureEntity &creature)
     }
 
     rd_continuous_actions(creature);
+    rd_transient_states(creature);
 }

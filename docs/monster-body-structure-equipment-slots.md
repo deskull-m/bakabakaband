@@ -50,7 +50,7 @@
 - `src/system/monrace/monrace-definition.h` (body_structure + extended_slots_override)
 - `src/system/creature-entity.{h,cpp}` (can_equip_to, get_extended_slot_*, init_extended_inventory)
 - `src/object/object-info.cpp` (wield_slot 拡張)
-- `src/info-reader/race-reader.cpp` + race-info-tokens-table (JSON パーサー)
+- `src/definitions-reader/race-reader.cpp` + monrace-tokens-table (JSON パーサー)
 - `src/inventory/inventory-slot-types.h` (INVEN_EXTENDED_BASE)
 - `src/player/player-status-flags.{h,cpp}` (FLAG_CAUSE_INVEN_EXTENDED)
 - `src/save/monster-writer.cpp` + `src/load/old/monster-loader-savefile50.cpp` (save/load)
@@ -228,7 +228,8 @@ const BodySlotPolicy &get_body_slot_policy(BodyStructureType type);
 各タイプのデフォルト定義 (**現行実装**):
 
 **通常装備スロットを持つのは人型系 3 種と竜体だけ**で、それ以外の体構造は
-1 つも持たない。当初案は獣に「首/胴体/頭」のような部分的な人型スロットを
+光源 (LITE) しか持たない。光源だけは `BodySlotPolicy` のコンストラクタが全体構造に
+一律で許可する (モンスターとしてプレイしたとき暗がりを進めるようにするため)。当初案は獣に「首/胴体/頭」のような部分的な人型スロットを
 与えていたが、人間用の装具は人型の体に合わせた形をしているため不整合であり、
 **倒して身ぐるみを剥げるのは人型が主**という方針に合わせて全て閉じた。
 獣側の装飾は身体に合った**拡張スロット** (尾の指輪・両翼の装飾) で表現する。
@@ -239,21 +240,21 @@ const BodySlotPolicy &get_body_slot_policy(BodyStructureType type);
 | WINGED_HUMANOID | ○ | ○ | ○ | ○ | ○ | ○ | ○ | × | ○ | ○ | ○ | ○ | 両翼 |
 | WING_ARMED_HUMANOID | × | × | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | 両翼 |
 | DRACONIC | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | 尾の指輪 + 両翼 |
-| BIPEDAL | × | × | × | × | × | × | × | × | × | × | × | × | — |
-| QUADRUPED | × | × | × | × | × | × | × | × | × | × | × | × | — |
-| INSECTOID | × | × | × | × | × | × | × | × | × | × | × | × | — |
-| AVIAN | × | × | × | × | × | × | × | × | × | × | × | × | 両翼 |
-| WORM | × | × | × | × | × | × | × | × | × | × | × | × | 尾の指輪 |
-| SERPENTINE | × | × | × | × | × | × | × | × | × | × | × | × | 尾の指輪 |
-| AMORPHOUS | × | × | × | × | × | × | × | × | × | × | × | × | — |
-| INCORPOREAL | × | × | × | × | × | × | × | × | × | × | × | × | — |
-| FORMLESS | × | × | × | × | × | × | × | × | × | × | × | × | — |
-| GASEOUS | × | × | × | × | × | × | × | × | × | × | × | × | — |
-| VORTEX | × | × | × | × | × | × | × | × | × | × | × | × | — |
-| XAREN | × | × | × | × | × | × | × | × | × | × | × | × | — |
-| SPHERE | × | × | × | × | × | × | × | × | × | × | × | × | — |
+| BIPEDAL | × | × | × | × | × | ○ | × | × | × | × | × | × | — |
+| QUADRUPED | × | × | × | × | × | ○ | × | × | × | × | × | × | — |
+| INSECTOID | × | × | × | × | × | ○ | × | × | × | × | × | × | — |
+| AVIAN | × | × | × | × | × | ○ | × | × | × | × | × | × | 両翼 |
+| WORM | × | × | × | × | × | ○ | × | × | × | × | × | × | 尾の指輪 |
+| SERPENTINE | × | × | × | × | × | ○ | × | × | × | × | × | × | 尾の指輪 |
+| AMORPHOUS | × | × | × | × | × | ○ | × | × | × | × | × | × | — |
+| INCORPOREAL | × | × | × | × | × | ○ | × | × | × | × | × | × | — |
+| FORMLESS | × | × | × | × | × | ○ | × | × | × | × | × | × | — |
+| GASEOUS | × | × | × | × | × | ○ | × | × | × | × | × | × | — |
+| VORTEX | × | × | × | × | × | ○ | × | × | × | × | × | × | — |
+| XAREN | × | × | × | × | × | ○ | × | × | × | × | × | × | — |
+| SPHERE | × | × | × | × | × | ○ | × | × | × | × | × | × | — |
 
-- **通常スロットの集合は「全 13」「全 13 − クローク」「全 13 − 両手」「なし」の
+- **通常スロットの集合は「全 13」「全 13 − クローク」「全 13 − 両手」「光源のみ」の
   4 通りだけ**で、部分的な集合を持つ体構造は存在しない。
 - `wield_slot()` は通常スロットが体構造で不可なら `find_extended_slot()` で
   拡張スロットを試し、それも無ければ `-1` (所持品行き) を返す。よって獣に
@@ -281,7 +282,7 @@ class MonraceDefinition {
 
 ### 1.4 JSON パーサー拡張
 
-`src/info-reader/race-reader.cpp` の `parse_monrace()` に `body_structure`
+`src/definitions-reader/race-reader.cpp` の `parse_monrace()` に `body_structure`
 キーを追加:
 
 ```cpp
@@ -299,7 +300,7 @@ if (mon_data.contains("body_structure")) {
 // 未指定の場合は HUMANOID のまま (デフォルト初期値)
 ```
 
-`info-reader/race-info-tokens-table.cpp` に文字列 → enum 変換表
+`definitions-reader/monrace-tokens-table.cpp` に文字列 → enum 変換表
 `body_structure_token_table` を追加。
 
 ### 1.5 CreatureEntity への問合せ API
@@ -539,8 +540,8 @@ ExtendedSlot 参照は `creature.get_extended_inventory(slot_id)`
 | `src/system/monrace/body-structure-types.h` | 新規 |
 | `src/system/monrace/body-structure-policy.{h,cpp}` | 新規 |
 | `src/system/monrace/monrace-definition.{h,cpp}` | フィールド追加 |
-| `src/info-reader/race-reader.cpp` | パーサー追加 |
-| `src/info-reader/race-info-tokens-table.{h,cpp}` | token table 追加 |
+| `src/definitions-reader/race-reader.cpp` | パーサー追加 |
+| `src/definitions-reader/monrace-tokens-table.{h,cpp}` | token table 追加 |
 | `src/system/creature-entity.{h,cpp}` | `can_equip_to()` virtual |
 | `src/object/object-info.cpp` | `wield_slot()` ガード |
 | `src/monster-floor/one-monster-placer.cpp` | 初期装備フィルタ |

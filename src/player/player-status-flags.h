@@ -1,6 +1,7 @@
 #pragma once
 
 #include "inventory/inventory-slot-types.h"
+#include "object-enchant/tr-flags.h"
 #include "object-enchant/tr-types.h"
 #include "system/angband.h"
 
@@ -55,6 +56,10 @@ class PlayerType;
 BIT_FLAGS convert_inventory_slot_type_to_flag_cause(inventory_slot_type inventory_slot);
 BIT_FLAGS check_equipment_flags(CreatureEntity &creature, tr_type tr_flag);
 BIT_FLAGS get_player_flags(CreatureEntity &creature, tr_type tr_flag);
+bool has_monster_resistance_as_player(const CreatureEntity &creature, tr_type tr_flag);
+bool has_monster_total_immunity_as_player(const CreatureEntity &creature);
+bool has_monster_fixed_hp_as_player(const CreatureEntity &creature);
+TrFlags get_monster_resistance_flags_as_player(const CreatureEntity &creature);
 bool has_pass_wall(CreatureEntity &creature);
 bool has_kill_wall(CreatureEntity &creature);
 BIT_FLAGS has_xtra_might(CreatureEntity &creature);
@@ -74,6 +79,7 @@ BIT_FLAGS has_esp_nonliving(CreatureEntity &creature);
 BIT_FLAGS has_esp_unique(CreatureEntity &creature);
 BIT_FLAGS has_esp_telepathy(CreatureEntity &creature);
 BIT_FLAGS has_bless_blade(CreatureEntity &creature);
+BIT_FLAGS has_evil_bless_blade(CreatureEntity &creature);
 BIT_FLAGS has_easy2_weapon(CreatureEntity &creature);
 BIT_FLAGS has_down_saving(CreatureEntity &creature);
 BIT_FLAGS has_no_ac(CreatureEntity &creature);

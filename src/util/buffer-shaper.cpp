@@ -1,6 +1,6 @@
 #include "util/buffer-shaper.h"
 #include "locale/japanese.h"
-#include "util/string-processor.h"
+#include "locale/multibyte-char.h"
 #include <algorithm>
 
 namespace {
@@ -13,15 +13,13 @@ namespace {
  */
 bool is_printable_as_is(std::string_view sv)
 {
-    for (auto i = 0U; i < sv.length(); i++) {
-        if (is_multibyte_char_at(sv, i)) {
-            i++;
-            continue;
-        }
-
-        if (!isprint(static_cast<unsigned char>(sv[i]))) {
+    for (size_t i = 0; i < sv.length();) {
+        const auto len = mb_char_length_at(sv, i);
+        if ((len == 1) && !isprint(static_cast<unsigned char>(sv[i]))) {
             return false;
         }
+
+        i += len;
     }
 
     return true;
@@ -55,8 +53,8 @@ SeparatePositions find_separate_positions(std::string_view line, std::string_vie
     std::string_view prev_char;
     for (size_t pos = 0; pos <= line.length();) {
         const auto is_end = pos == line.length();
-        const auto is_full_width = is_end ? (ch.length() == 2) : is_multibyte_char_at(line, pos);
-        const auto next_char = is_end ? ch : line.substr(pos, is_full_width ? 2 : 1);
+        const auto is_full_width = is_end ? is_multibyte_char_at(ch) : is_multibyte_char_at(line, pos);
+        const auto next_char = is_end ? ch : line.substr(pos, mb_char_length_at(line, pos));
         // 行の末尾で分割するのは、次の文字が全角文字か前が空白のときだけにする (全角文字の直後の半角文字なら、これまでどおり全角文字の前で分ける)
         // 行末禁則文字 (始め括弧) の直後では分けない (括弧が行末に残るのを避ける)
         const auto can_split = (pos > 0) && (!is_end || is_full_width || is_prev_space) && (next_char != " ") && !is_kinsoku(next_char) && !is_line_end_kinsoku(prev_char);
@@ -90,7 +88,7 @@ std::string_view last_char_of(std::string_view line)
     size_t last = 0;
     for (size_t pos = 0; pos < line.length();) {
         last = pos;
-        pos += is_multibyte_char_at(line, pos) ? 2 : 1;
+        pos += mb_char_length_at(line, pos);
     }
 
     return line.empty() ? std::string_view() : line.substr(last);
@@ -123,7 +121,7 @@ std::string_view last_char_of(std::string_view line)
 std::vector<std::string> shape_buffer(std::string_view sv, size_t maxlen)
 {
     // 1 行に収まる文字列 (メッセージの多く) は、1 文字ずつ組み立てずにそのまま返す
-    if (!sv.empty() && (sv.length() < maxlen) && is_printable_as_is(sv)) {
+    if (!sv.empty() && (str_display_width(sv) < maxlen) && is_printable_as_is(sv)) {
         std::vector<std::string> one_line;
         one_line.emplace_back(sv);
         return one_line;
@@ -132,15 +130,14 @@ std::vector<std::string> shape_buffer(std::string_view sv, size_t maxlen)
     std::vector<std::string> result;
     std::string line;
     while (line.length() < sv.length()) {
-        const auto is_kanji = _(iskanji(sv[line.length()]), false);
-        auto ch = sv.substr(line.length(), is_kanji ? 2 : 1);
+        auto ch = sv.substr(line.length(), mb_char_length_at(sv, line.length()));
         const auto is_newline = ch[0] == '\n';
 
         if ((ch.length() == 1) && !isprint(static_cast<unsigned char>(ch[0]))) {
             ch = " ";
         }
 
-        if ((!line.empty() && (line.length() + ch.length() >= maxlen)) || is_newline) {
+        if ((!line.empty() && (str_display_width(line) + str_display_width(ch) >= maxlen)) || is_newline) {
             auto split_pos = line.length();
             auto drops_space = false; // 分ける位置の前の空白を、前の行に残さないか
             // 空白で分けると空白の後ろの行頭禁則文字が次の行の先頭に来るときも、行頭禁則文字と同じく前で分ける
@@ -148,7 +145,7 @@ std::vector<std::string> shape_buffer(std::string_view sv, size_t maxlen)
             if (ch[0] == ' ') {
                 const auto rest = sv.substr(line.length());
                 const auto next_pos = rest.find_first_not_of(' ');
-                is_before_kinsoku = (next_pos != std::string_view::npos) && is_kinsoku(rest.substr(next_pos, 2));
+                is_before_kinsoku = (next_pos != std::string_view::npos) && is_kinsoku(rest.substr(next_pos, mb_char_length_at(rest, next_pos)));
             }
 
             if (!is_newline && ((ch[0] != ' ') || is_before_kinsoku)) {
@@ -162,7 +159,7 @@ std::vector<std::string> shape_buffer(std::string_view sv, size_t maxlen)
 
                 // 行の末尾が行末禁則文字 (始め括弧) になるときも、行頭禁則文字と同じくさかのぼる
                 const auto line_ends_with_kinsoku = is_line_end_kinsoku(last_char_of(line));
-                if (line.length() < word_break_line_length * 2) {
+                if (str_display_width(line) < str_display_width(std::string_view(line).substr(0, word_break_line_length)) * 2) {
                     split_pos = word_break;
                 } else if (is_kinsoku(ch) || is_before_kinsoku || line_ends_with_kinsoku) {
                     // 語の切れ目が行の前半にしか無ければ、それより後ろの語の途中で分ける

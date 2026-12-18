@@ -22,6 +22,8 @@
 #include "util/enum-converter.h"
 #include "util/probability-table.h"
 #include <fmt/format.h>
+#include <fmt/ostream.h>
+#include <ostream>
 
 /*!
  * 徳の名称 / The names of the virtues
@@ -466,14 +468,10 @@ void set_virtue(CreatureEntity &creature, Virtue virtue_id, int amount)
 /*!
  * @brief 徳のダンプ表示を行う
  * @param creature クリーチャーへの参照
- * @param out_file ファイルポインタ
+ * @param out_file 出力先のストリーム
  */
-void dump_virtues(CreatureEntity &creature, FILE *out_file)
+void dump_virtues(CreatureEntity &creature, std::ostream &out_file)
 {
-    if (!out_file) {
-        return;
-    }
-
     for (const auto &[virtue_type, value] : creature.virtues) {
         const auto &vir_name = virtue_names.at(virtue_type);
         const auto vir_val_str = fmt::format(" ({})", value);

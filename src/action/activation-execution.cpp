@@ -25,6 +25,7 @@
 #include "object-activation/activation-util.h"
 #include "object-enchant/activation-info-table.h"
 #include "object-enchant/object-ego.h"
+#include "object-use/magic-device-chance.h"
 #include "object/object-info.h"
 #include "player-base/player-class.h"
 #include "player-status/player-energy.h"
@@ -53,44 +54,6 @@
 #include "term/screen-processor.h"
 #include "view/display-messages.h"
 #include "world/world.h"
-
-static void decide_chance_fail(CreatureEntity &creature, ae_type *ae_ptr)
-{
-    ae_ptr->chance = creature.get_skill_device();
-    if (creature.is_confused()) {
-        ae_ptr->chance = ae_ptr->chance / 2;
-    }
-
-    ae_ptr->fail = ae_ptr->lev + 5;
-    if (ae_ptr->chance > ae_ptr->fail) {
-        ae_ptr->fail -= (ae_ptr->chance - ae_ptr->fail) * 2;
-    } else {
-        ae_ptr->chance -= (ae_ptr->fail - ae_ptr->chance) * 2;
-    }
-
-    if (ae_ptr->fail < USE_DEVICE) {
-        ae_ptr->fail = USE_DEVICE;
-    }
-
-    if (ae_ptr->chance < USE_DEVICE) {
-        ae_ptr->chance = USE_DEVICE;
-    }
-}
-
-static void decide_activation_success(CreatureEntity &creature, ae_type *ae_ptr)
-{
-    if (CreatureClass(creature).equals(PlayerClassType::BERSERKER)) {
-        ae_ptr->success = false;
-        return;
-    }
-
-    if (ae_ptr->chance > ae_ptr->fail) {
-        ae_ptr->success = randint0(ae_ptr->chance * 2) >= ae_ptr->fail;
-        return;
-    }
-
-    ae_ptr->success = randint0(ae_ptr->fail * 2) < ae_ptr->chance;
-}
 
 static bool check_activation_success(ae_type *ae_ptr)
 {
@@ -307,12 +270,11 @@ void exe_activate(CreatureEntity &creature, INVENTORY_IDX i_idx)
 
     PlayerEnergy(creature).set_player_turn_energy(100);
     ae_ptr->decide_activation_level();
-    decide_chance_fail(creature, ae_ptr);
     if (cmd_limit_time_walk(creature)) {
         return;
     }
 
-    decide_activation_success(creature, ae_ptr);
+    ae_ptr->success = try_zap_rod_or_activate(creature, ae_ptr->lev);
     if (!check_activation_conditions(creature, ae_ptr)) {
         return;
     }

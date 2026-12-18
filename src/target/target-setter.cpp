@@ -49,7 +49,7 @@ public:
 private:
     tl::optional<int> pick_nearest_interest_target(const Pos2D &pos, const Direction &dir);
     bool can_target_monster_at_cursor() const;
-    void scroll_to_cursor() const;
+    void scroll_to_cursor();
     std::string build_key_guide(bool can_target) const;
     char examine_target_grid(std::string_view info, bool free_mode, bool can_target) const;
     void change_interest_index(int amount);
@@ -67,6 +67,7 @@ private:
     bool done = false;
     std::vector<Pos2D> pos_interests; // "interesting" な座標一覧を記録する配列
     tl::optional<int> interest_index = 0; // "interesting" な座標一覧のうち現在ターゲットしているもののインデックス
+    std::vector<Pos2D> path_grids; // 射線の*を描いたグリッド (射線を描き直すときと、照準を終えるときに元に戻す)
     Target target = Target::none();
 };
 
@@ -205,11 +206,11 @@ bool TargetSetter::can_target_monster_at_cursor() const
  * @brief カーソルのマスが見えるよう画面を動かし、ターゲットの選択ではカーソルのマスへの射線を表示する
  * @details 画面を動かすとモンスターの情報を更新するので、ターゲットにできるかはこの後で求める
  */
-void TargetSetter::scroll_to_cursor() const
+void TargetSetter::scroll_to_cursor()
 {
     change_panel_xy(this->player, this->pos_target);
     if ((this->mode & TARGET_LOOK) == 0) {
-        print_path(this->player, this->pos_target.y, this->pos_target.x);
+        print_path(this->player, this->pos_target, this->path_grids);
     }
 }
 
@@ -325,10 +326,10 @@ Direction TargetSetter::switch_target_input()
         this->change_interest_index(-1);
         return Direction::none();
     case 'p': {
+        // 射線は次の print_path() で消えるので、ここでは地図全体を描き直さない (画面が動いたときは verify_panel() が描き直す)
         verify_panel(this->player);
         auto &dur = DeferredUpdateRequests::get_instance();
         dur.set_flag(StatusRecalculatingFlag::MONSTER_STATUSES);
-        dur.set_flag(MainWindowRedrawingFlag::MAP);
         dur.set_flag(SubWindowRedrawingFlag::OVERHEAD);
         handle_stuff(this->player);
         this->pos_interests = target_set_prepare(this->player, this->mode);
@@ -498,10 +499,10 @@ tl::optional<std::pair<Direction, bool>> TargetSetter::switch_next_grid_command(
         this->done = true;
         return tl::nullopt;
     case 'p': {
+        // 射線は次の print_path() で消えるので、ここでは地図全体を描き直さない (画面が動いたときは verify_panel() が描き直す)
         verify_panel(this->player);
         auto &dur = DeferredUpdateRequests::get_instance();
         dur.set_flag(StatusRecalculatingFlag::MONSTER_STATUSES);
-        dur.set_flag(MainWindowRedrawingFlag::MAP);
         dur.set_flag(SubWindowRedrawingFlag::OVERHEAD);
         handle_stuff(this->player);
         this->pos_interests = target_set_prepare(this->player, this->mode);
@@ -583,7 +584,7 @@ void TargetSetter::sweep_target_grids()
         }
 
         if ((this->mode & TARGET_LOOK) == 0) {
-            print_path(this->player, this->pos_target.y, this->pos_target.x);
+            print_path(this->player, this->pos_target, this->path_grids);
         }
 
         fix_floor_item_list(this->player, this->pos_target);
@@ -593,6 +594,8 @@ void TargetSetter::sweep_target_grids()
             this->decide_change_panel(dir, move_fast);
         }
     }
+
+    erase_path(this->player, this->path_grids);
 }
 
 /*
@@ -637,10 +640,10 @@ Target target_set(CreatureEntity &creature, target_type mode)
     TargetSetter ts(creature, mode);
     ts.sweep_target_grids();
     prt("", 0, 0);
+    // 射線は sweep_target_grids() で消してあるので、ここでは地図全体を描き直さない (画面が動いたときは verify_panel() が描き直す)
     verify_panel(creature);
     auto &dur = DeferredUpdateRequests::get_instance();
     dur.set_flag(StatusRecalculatingFlag::MONSTER_STATUSES);
-    dur.set_flag(MainWindowRedrawingFlag::MAP);
     static constexpr auto flags = {
         SubWindowRedrawingFlag::OVERHEAD,
         SubWindowRedrawingFlag::FLOOR_ITEMS,

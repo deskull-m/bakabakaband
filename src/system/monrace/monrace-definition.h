@@ -1,6 +1,7 @@
 #pragma once
 
 #include "alliance/alliance.h"
+#include "artifact/fixed-art-types.h"
 #include "locale/localized-string.h"
 #include "monster-attack/monster-attack-effect.h"
 #include "monster-attack/monster-attack-table.h"
@@ -150,6 +151,16 @@ public:
      * オプション。指定した場合 `tval` は省略でき、書いても無視される。
      */
     MonraceDropCategory category = MonraceDropCategory::NONE;
+
+    /*!
+     * @brief 必ずこの固定アーティファクトとして生成する (`NONE` なら指定なし)
+     * @details エントリが発火したとき、その固定アーティファクトが未生成なら
+     * `grade` / `apply_magic` に依らず**必ず**それを (アーティファクトの
+     * ベースアイテムで) 生成し、生成済みにする。既に生成済みなら (個数ダイスで
+     * 2 個目以降になった分も) 従来どおり `id` のベースアイテムを生成する。
+     * 品目を名指しする **`*_kind` 専用**。
+     */
+    FixedArtifactId fixed_artifact = FixedArtifactId::NONE;
 };
 
 /*!
@@ -277,6 +288,8 @@ public:
     EnumClassFlagGroup<PlayerMutationType> mutations{}; //!< 生成時に付与する突然変異 (提案C5。空=なし=オプトイン)
     RealmType realm_abilities = RealmType::NONE; //!< 詠唱能力を付与する魔法領域 (提案C6。NONE=なし=オプトイン。詠唱時に realm 由来の MonsterAbilityType を追加)
     RealmType realm_abilities2 = RealmType::NONE; //!< 詠唱能力を付与する第2魔法領域 (提案C6第2弾。NONE=なし=オプトイン。realm_abilities と併用して二重詠唱者に)
+    RealmType player_realm1 = RealmType::NONE; //!< モンスターとしてのゲーム開始時の第1魔法領域 (NONE で未指定=職業の選択肢から無作為)
+    RealmType player_realm2 = RealmType::NONE; //!< モンスターとしてのゲーム開始時の第2魔法領域 (NONE で未指定=なし)
     RealmType spellbook_realm = RealmType::NONE; //!< 魔導書学習の魔法領域 (提案C6-R。NONE=なし=オプトイン。生成時に spellbook_mask の書から realm 呪文を学習)
     uint8_t spellbook_mask = 0; //!< 学習済み魔導書のビットマスク (提案C6-R。bit b = 第b書(0..3)を学習。各書8呪文 [b*8, b*8+8) を spell_learned に登録)
     bool suffers_poison_dot = false; //!< 毒攻撃で継続毒(POISON DoT)を受けるか (提案D7。既定false=オプトイン。既定バランス不変)
@@ -366,6 +379,9 @@ public:
     //! 値がある場合は get_stats() で振った結果に加算する。
     std::array<tl::optional<int>, A_MAX> stat_modifiers{};
 
+    //! 6 能力値の生成時固定値 (内部 10 単位)。指定があればロール結果・stat_modifiers・レベル比例補正を使わずこの値にする。
+    std::array<tl::optional<int>, A_MAX> fixed_stats{};
+
     //! 材質 (副種族)。生成時にモンスター (CreatureEntity) へ複製される。
     //! 各材質は能力値修正と AC 修正を持ち、複数同時指定できる。
     std::vector<CreatureMaterialType> materials{};
@@ -411,6 +427,8 @@ public:
     bool has_undead_flag() const;
     bool is_explodable() const;
     bool is_angel_superficially() const;
+    bool try_saving_throw(int caster_level) const;
+    bool is_teleport_immune(const EnumClassFlagGroup<MonsterResistanceType> &flags) const;
     bool symbol_char_is_any_of(std::string_view symbol_characters) const;
     std::string get_died_message() const;
     tl::optional<bool> order_level(const MonraceDefinition &other) const;

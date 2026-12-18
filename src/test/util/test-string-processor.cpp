@@ -25,6 +25,7 @@
 
 #include "util/string-processor.h"
 
+#include "locale/multibyte-char.h"
 #include "system/h-basic.h"
 
 #include <doctest/doctest.h>
@@ -54,6 +55,9 @@ std::string cat(const Args &...args)
 #if defined(JP) && defined(SJIS)
 constexpr std::string_view KANJI_KAN = "\x8a\xbf"; //!< 漢
 constexpr std::string_view KANJI_JI = "\x8e\x9a"; //!< 字
+#elif defined(UTF8)
+constexpr std::string_view KANJI_KAN = "\xe6\xbc\xa2"; //!< 漢 (UTF-8)
+constexpr std::string_view KANJI_JI = "\xe5\xad\x97"; //!< 字 (UTF-8)
 #elif defined(JP)
 constexpr std::string_view KANJI_KAN = "\xb4\xc1"; //!< 漢
 constexpr std::string_view KANJI_JI = "\xbb\xfa"; //!< 字
@@ -305,7 +309,7 @@ TEST_CASE("str_find_position does not match the trailing byte of a 2-byte charac
     const auto trail_byte = KANJI_KAN.substr(1, 1);
     CHECK(str_find_position(KANJI_KAN, trail_byte) == std::string_view::npos);
     CHECK(str_find_position(KANJI_KAN, trail_byte[0]) == std::string_view::npos);
-    CHECK(str_find_position(cat("a", KANJI_KAN, "b"), "b") == 3);
+    CHECK(str_find_position(cat("a", KANJI_KAN, "b"), "b") == 1 + KANJI_KAN.length());
 }
 
 TEST_CASE("is_multibyte_char_at finds a two byte character with its trailing byte")
@@ -459,9 +463,9 @@ TEST_CASE("str_separate returns an empty vector for an empty string")
     CHECK(parts.empty());
 }
 
-TEST_CASE("str_separate gives up when it cannot take even one byte")
+TEST_CASE("str_separate gives up when it cannot take even one character")
 {
-    // 幅0では1バイトも取り出せない。無限ループせずに打ち切る
+    // 幅0では1文字も取り出せない。無限ループせずに打ち切る
     const auto parts = str_separate("abc", 0);
     CHECK(parts.empty());
 }
@@ -690,10 +694,11 @@ TEST_CASE("is_numeric accepts only the ASCII digits")
 
 TEST_CASE("angband_strcpy does not truncate in the middle of a two byte character")
 {
-    // 「漢」しか入らない大きさのバッファに「漢字」を書き込む
-    char buf[4] = {};
-    CHECK(angband_strcpy(buf, cat(KANJI_KAN, KANJI_JI), sizeof(buf)) == 4);
-    CHECK(std::string_view(buf) == KANJI_KAN);
+    // 「漢」と「字」の途中までしか入らない大きさのバッファに「漢字」を書き込む
+    const auto str = cat(KANJI_KAN, KANJI_JI);
+    std::string buf(str.length(), '\0');
+    CHECK(angband_strcpy(buf.data(), str, buf.size()) == str.length());
+    CHECK(std::string_view(buf.data()) == KANJI_KAN);
 }
 
 TEST_CASE("angband_strcpy drops a two byte character which lacks its trailing byte")
@@ -707,11 +712,11 @@ TEST_CASE("str_substr does not split a two byte character")
 {
     const auto str = cat(KANJI_KAN, KANJI_JI);
 
-    // 終了位置が2バイト文字の前半バイトなので手前で区切る
-    CHECK(str_substr(std::string_view(str), 0, 3) == KANJI_KAN);
+    // 終了位置が2バイト文字の途中なので手前で区切る
+    CHECK(str_substr(std::string_view(str), 0, KANJI_KAN.length() + 1) == KANJI_KAN);
 
-    // 開始位置が2バイト文字の後半バイトなので次のバイトから始める
-    CHECK(str_substr(std::string_view(str), 1, 3) == KANJI_JI);
+    // 開始位置が2バイト文字の途中なので次の文字から始める
+    CHECK(str_substr(std::string_view(str), 1, str.length() - 1) == KANJI_JI);
 }
 
 TEST_CASE("str_separate does not split a two byte character")
@@ -754,7 +759,7 @@ TEST_CASE("str_upcase_first leaves a leading two byte character as it is")
 
 TEST_CASE("str_find_all_multibyte_chars returns the index of each leading byte")
 {
-    const std::set<int> expected = { 1, 4 };
+    const std::set<int> expected = { 1, static_cast<int>(1 + KANJI_KAN.length() + 1) };
     CHECK(str_find_all_multibyte_chars(cat("a", KANJI_KAN, "b", KANJI_JI)) == expected);
 
     const auto ascii_only = str_find_all_multibyte_chars("abc");

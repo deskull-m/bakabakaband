@@ -48,6 +48,7 @@ public:
     void set_generated(FixedArtifactId fa_id, bool new_state);
     void set_known(FixedArtifactId fa_id);
     void set_floor_id(FixedArtifactId fa_id, FLOOR_IDX new_floor_id);
+    void mark_newly_generated(FixedArtifactId fa_id);
     void reset_generated_flags();
 
 private:

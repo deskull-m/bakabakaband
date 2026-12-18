@@ -11,10 +11,10 @@
 #include "floor/wild.h"
 #include "alliance/alliance.h"
 #include "core/asking-player.h"
+#include "definitions-reader/town-map-loader.h"
+#include "definitions-reader/wilderness-reader.h"
 #include "game-option/birth-options.h"
 #include "game-option/map-screen-options.h"
-#include "info-reader/fixed-map-parser.h"
-#include "info-reader/wilderness-reader.h"
 #include "market/building-initializer.h"
 #include "monster-floor/monster-generator.h"
 #include "monster-floor/monster-remover.h"
@@ -593,7 +593,6 @@ void wilderness_gen(CreatureEntity &creature)
         creature.set_ambush_flag(true);
     }
 
-    generate_encounter = false;
     auto &quests = QuestList::get_instance();
     for (auto &[quest_id, quest] : quests) {
         if (quest.status == QuestStatusType::REWARDED) {

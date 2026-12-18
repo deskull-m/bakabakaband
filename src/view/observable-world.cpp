@@ -164,7 +164,7 @@ ObservedGrid observe_grid(CreatureEntity &player, const Pos2D &pos, bool with_sy
         return observed;
     }
 
-    const auto symbol_pair = MapInfoCache::get_instance().get(player, pos);
+    const auto symbol_pair = MapInfoCache::get_instance().get(player, MapVisibilityContext(player), pos);
     observed.fg_color = symbol_pair.symbol_foreground.color;
     observed.fg_char = static_cast<uint8_t>(symbol_pair.symbol_foreground.character);
     observed.bg_color = symbol_pair.symbol_background.color;

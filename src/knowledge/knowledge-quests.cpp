@@ -6,10 +6,11 @@
 
 #include "knowledge/knowledge-quests.h"
 #include "artifact/fixed-art-types.h"
-#include "core/show-file.h"
+#include "dungeon/quest.h"
 #include "flavor/flavor-describer.h"
 #include "flavor/object-flavor-types.h"
 #include "io-dump/dump-util.h"
+#include "io/temp-file.h"
 #include "locale/english.h"
 #include "object-enchant/special-object-flags.h"
 #include "system/artifact-type-definition.h"
@@ -23,12 +24,14 @@
 #include "system/monrace/monrace-definition.h"
 #include "system/monrace/monrace-list.h"
 #include "term/screen-processor.h"
-#include "util/angband-files.h"
 #include "util/buffer-shaper.h"
 #include "util/enum-converter.h"
 #include "world/world.h"
 #include <fmt/format.h>
+#include <fmt/ostream.h>
+#include <fmt/printf.h>
 #include <numeric>
+#include <ostream>
 
 /*!
  * @brief Check on the status of an active quest
@@ -44,9 +47,10 @@ void do_cmd_checkquest(CreatureEntity &creature)
 /*!
  * @brief Print all active quests
  * @param creature クリーチャーへの参照
+ * @param fff 出力先のストリーム
  * @todo PlayerTypeではなくQUEST_IDXを引数にすべきかもしれない
  */
-static void do_cmd_knowledge_quests_current(CreatureEntity &creature, FILE *fff)
+static void do_cmd_knowledge_quests_current(CreatureEntity &creature, std::ostream &fff)
 {
     const auto &quests = QuestList::get_instance();
     std::string rand_tmp_str;
@@ -126,7 +130,7 @@ static void do_cmd_knowledge_quests_current(CreatureEntity &creature, FILE *fff)
 
             fmt::println(fff, _("  {} (危険度:{}階相当){}", "  {} (Danger level: {}){}"), quest.name, (int)quest.level, note);
             if (quest.status == QuestStatusType::COMPLETED) {
-                fputs(_("    クエスト達成 - まだ報酬を受けとってない。\n", "    Quest Completed - Unrewarded\n"), fff);
+                fff << _("    クエスト達成 - まだ報酬を受けとってない。\n", "    Quest Completed - Unrewarded\n");
                 continue;
             }
 
@@ -161,7 +165,7 @@ static void do_cmd_knowledge_quests_current(CreatureEntity &creature, FILE *fff)
     }
 
     if (!rand_tmp_str.empty()) {
-        fputs(rand_tmp_str.data(), fff);
+        fff << rand_tmp_str;
     }
 
     if (!total) {
@@ -169,7 +173,7 @@ static void do_cmd_knowledge_quests_current(CreatureEntity &creature, FILE *fff)
     }
 }
 
-static bool do_cmd_knowledge_quests_aux([[maybe_unused]] CreatureEntity &creature, FILE *fff, QuestId q_idx)
+static bool do_cmd_knowledge_quests_aux([[maybe_unused]] CreatureEntity &creature, std::ostream &fff, QuestId q_idx)
 {
     const auto &quests = QuestList::get_instance();
     const auto &quest = quests.get_quest(q_idx);
@@ -182,7 +186,7 @@ static bool do_cmd_knowledge_quests_aux([[maybe_unused]] CreatureEntity &creatur
     }
 
     const auto playtime_str = fmt::format("{:02}:{:02}:{:02}", quest.comptime / (60 * 60), (quest.comptime / 60) % 60, quest.comptime % 60);
-    auto fputs_name_remain = [fff](const auto &name) {
+    auto fputs_name_remain = [&fff](const auto &name) {
         for (auto i = 1U; i < name.size(); ++i) {
             fmt::println(fff, "  {}", name[i]);
         }
@@ -193,7 +197,7 @@ static bool do_cmd_knowledge_quests_aux([[maybe_unused]] CreatureEntity &creatur
     if (is_fixed_quest || !quest.get_bounty().is_valid()) {
         const auto name = shape_buffer(quest.name, name_maxlen);
         constexpr auto mes = _("  {:<35} (危険度:{:3}階相当) - レベル{:2} - {}\n", "  {:<35} (Danger  level: {:3}) - level {:2} - {}\n");
-        fmt::print(fff, mes, fmt::bytes(name.front()), (int)quest.level, quest.complev, playtime_str);
+        fmt::print(fff, mes, name.front(), (int)quest.level, quest.complev, playtime_str);
         fputs_name_remain(name);
         return true;
     }
@@ -201,13 +205,13 @@ static bool do_cmd_knowledge_quests_aux([[maybe_unused]] CreatureEntity &creatur
     const auto name = shape_buffer(quest.get_bounty().name, name_maxlen);
     if (quest.complev == 0) {
         constexpr auto mes = _("  {:<35} ({:3}階)            -   不戦勝 - {}\n", "  {:<35} (Dungeon level: {:3}) - Unearned - {}\n");
-        fmt::print(fff, mes, fmt::bytes(name.front()), (int)quest.level, playtime_str);
+        fmt::print(fff, mes, name.front(), (int)quest.level, playtime_str);
         fputs_name_remain(name);
         return true;
     }
 
     constexpr auto mes = _("  {:<35} ({:3}階)            - レベル{:2} - {}\n", "  {:<35} (Dungeon level: {:3}) - level {:2} - {}\n");
-    fmt::print(fff, mes, fmt::bytes(name.front()), (int)quest.level, quest.complev, playtime_str);
+    fmt::print(fff, mes, name.front(), (int)quest.level, quest.complev, playtime_str);
     fputs_name_remain(name);
     return true;
 }
@@ -215,10 +219,10 @@ static bool do_cmd_knowledge_quests_aux([[maybe_unused]] CreatureEntity &creatur
 /*
  * Print all finished quests
  * @param creature クリーチャーへの参照
- * @param fff セーブファイル (展開済？)
+ * @param fff 出力先のストリーム
  * @param quest_ids 受注したことのあるクエスト群
  */
-void do_cmd_knowledge_quests_completed(CreatureEntity &creature, FILE *fff, const std::vector<QuestId> &quest_ids)
+void do_cmd_knowledge_quests_completed(CreatureEntity &creature, std::ostream &fff, const std::vector<QuestId> &quest_ids)
 {
     fmt::println(fff, _("《達成したクエスト》", "< Completed Quest >"));
     int16_t total = 0;
@@ -238,10 +242,10 @@ void do_cmd_knowledge_quests_completed(CreatureEntity &creature, FILE *fff, cons
 /*
  * Print all failed quests
  * @param creature クリーチャーへの参照
- * @param fff セーブファイル (展開済？)
+ * @param fff 出力先のストリーム
  * @param quest_ids 受注したことのあるクエスト群
  */
-void do_cmd_knowledge_quests_failed(CreatureEntity &creature, FILE *fff, const std::vector<QuestId> &quest_ids)
+void do_cmd_knowledge_quests_failed(CreatureEntity &creature, std::ostream &fff, const std::vector<QuestId> &quest_ids)
 {
     fmt::println(fff, _("《失敗したクエスト》", "< Failed Quest >"));
     int16_t total = 0;
@@ -258,10 +262,11 @@ void do_cmd_knowledge_quests_failed(CreatureEntity &creature, FILE *fff, const s
     }
 }
 
-/*
- * Print all random quests
+/*!
+ * @brief Print all random quests
+ * @param fff 出力先のストリーム
  */
-static void do_cmd_knowledge_quests_wiz_random(FILE *fff)
+static void do_cmd_knowledge_quests_wiz_random(std::ostream &fff)
 {
     fmt::println(fff, _("《残りのランダムクエスト》", "< Remaining Random Quest >"));
     const auto &quests = QuestList::get_instance();
@@ -289,27 +294,20 @@ static void do_cmd_knowledge_quests_wiz_random(FILE *fff)
  */
 void do_cmd_knowledge_quests(CreatureEntity &creature)
 {
-    FILE *fff = nullptr;
-    GAME_TEXT file_name[FILE_NAME_SIZE];
-    if (!open_temporary_file(&fff, file_name)) {
-        return;
-    }
-
+    TempFile fff;
     const auto &quests = QuestList::get_instance();
     const auto quest_ids = quests.get_sorted_quest_ids();
     do_cmd_knowledge_quests_current(creature, fff);
-    fputc('\n', fff);
+    fff << '\n';
     do_cmd_knowledge_quests_completed(creature, fff, quest_ids);
-    fputc('\n', fff);
+    fff << '\n';
     do_cmd_knowledge_quests_failed(creature, fff, quest_ids);
     if (AngbandWorld::get_instance().wizard) {
-        fputc('\n', fff);
+        fff << '\n';
         do_cmd_knowledge_quests_wiz_random(fff);
     }
 
-    angband_fclose(fff);
-    FileDisplayer(creature.name).display(true, file_name, 0, 0, _("クエスト達成状況", "Quest status"));
-    fd_kill(file_name);
+    show_temp_file(creature.name, fff, _("クエスト達成状況", "Quest status"));
 }
 
 /*!
@@ -318,16 +316,11 @@ void do_cmd_knowledge_quests(CreatureEntity &creature)
  */
 void do_cmd_knowledge_death_history(CreatureEntity &creature)
 {
-    FILE *fff = nullptr;
-    GAME_TEXT file_name[FILE_NAME_SIZE];
-    if (!open_temporary_file(&fff, file_name)) {
-        return;
-    }
-
-    fprintf(fff, _("《死亡履歴》\n", "< Death History >\n"));
+    TempFile fff;
+    fff << fmt::sprintf(_("《死亡履歴》\n", "< Death History >\n"));
 
     if (creature.death_history.empty()) {
-        fprintf(fff, _("まだ一度も死亡していない。\n", "You have never died.\n"));
+        fff << fmt::sprintf(_("まだ一度も死亡していない。\n", "You have never died.\n"));
     } else {
         int16_t total = 0;
         for (const auto &record : creature.death_history) {
@@ -347,14 +340,12 @@ void do_cmd_knowledge_death_history(CreatureEntity &creature)
             // 死亡日時と死因を表示
             constexpr auto mes = _("%3d. %d日目 %02d:%02d - レベル%2d - %s\n",
                 "%3d. Day %d %02d:%02d - Level %2d - %s\n");
-            fprintf(fff, mes, total, record.day, record.hour, record.min,
+            fff << fmt::sprintf(mes, total, record.day, record.hour, record.min,
                 record.player_level, cause_name.data());
         }
 
-        fprintf(fff, _("\n合計死亡回数: %d\n", "\nTotal deaths: %d\n"), total);
+        fff << fmt::sprintf(_("\n合計死亡回数: %d\n", "\nTotal deaths: %d\n"), total);
     }
 
-    angband_fclose(fff);
-    FileDisplayer(creature.name).display(true, file_name, 0, 0, _("死亡履歴", "Death History"));
-    fd_kill(file_name);
+    show_temp_file(creature.name, fff, _("死亡履歴", "Death History"));
 }

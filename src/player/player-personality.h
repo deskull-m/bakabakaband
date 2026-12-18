@@ -2,6 +2,7 @@
 
 #include "locale/localized-string.h"
 #include "player/player-personality-types.h"
+#include "player/player-sex.h"
 #include "system/angband.h"
 
 struct player_personality {
@@ -22,7 +23,20 @@ struct player_personality {
 
     byte no; /* の */
     byte sex; /* seibetu seigen */
+
+    /*!
+     * @brief モンスターへ無作為に振るときの希少度 (小さいほど出やすい)
+     * @details 抽選の重みは PERSONALITY_RARITY_WEIGHT_BASE / rarity (モンスター種族の出現テーブルと同じ換算)。
+     * 0 は無作為には選ばれない (いかさま・無心)。プレイヤーの性格選択には影響しない。
+     */
+    byte rarity;
 };
 
+constexpr int PERSONALITY_RARITY_WEIGHT_BASE = 100;
+
 extern const player_personality personality_info[MAX_PERSONALITIES];
+
+bool is_personality_allowed_for_sex(const player_personality &personality, player_sex psex);
+bool is_personality_allowed_for_sex(int personality_idx, player_sex psex);
+int calc_personality_random_weight(const player_personality &personality);
 // ap_ptr is now a member named 'personality' in PlayerType

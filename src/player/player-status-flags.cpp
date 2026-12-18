@@ -2,6 +2,9 @@
 #include "artifact/fixed-art-types.h"
 #include "inventory/inventory-slot-types.h"
 #include "mind/mind-elementalist.h"
+#include "mind/mind-priest.h"
+#include "monster-race/race-feature-flags.h"
+#include "monster-race/race-flags-resistance.h"
 #include "mutation/mutation-flag-types.h"
 #include "object-enchant/object-ego.h"
 #include "object-enchant/tr-types.h"
@@ -37,6 +40,7 @@
 #include "spell-realm/spells-song.h"
 #include "sv-definition/sv-weapon-types.h"
 #include "system/creature-entity.h"
+#include "system/enums/monrace/monrace-id.h"
 #include "system/floor/floor-info.h"
 #include "system/grid-type-definition.h"
 #include "system/item-entity.h"
@@ -45,6 +49,87 @@
 #include "util/string-processor.h"
 
 namespace {
+/*!
+ * @brief モンスターとしてゲームを始めたプレイヤーか
+ * @details 敵モンスターは除く (敵モンスターの種族由来の耐性は CreatureEntity の virtual が別に集計する)
+ */
+bool is_playing_as_monster(const CreatureEntity &creature)
+{
+    return creature.is_player() && (creature.get_r_idx() != MonraceId::PLAYER);
+}
+
+/*!
+ * @brief 特性フラグに対応するモンスター種族の耐性・弱点フラグを返す
+ * @details 対応は敵モンスターの耐性判定 (CreatureEntity::has_resist_fire() 等) と同じ
+ */
+EnumClassFlagGroup<MonsterResistanceType> get_monster_resistances_for(tr_type tr_flag)
+{
+    using Mrt = MonsterResistanceType;
+    switch (tr_flag) {
+    case TR_RES_ACID:
+        return { Mrt::RESIST_ACID, Mrt::IMMUNE_ACID };
+    case TR_RES_ELEC:
+        return { Mrt::RESIST_ELEC, Mrt::IMMUNE_ELEC };
+    case TR_RES_FIRE:
+        return { Mrt::RESIST_FIRE, Mrt::IMMUNE_FIRE };
+    case TR_RES_COLD:
+        return { Mrt::RESIST_COLD, Mrt::IMMUNE_COLD };
+    case TR_RES_POIS:
+        return { Mrt::RESIST_POISON, Mrt::IMMUNE_POISON };
+    case TR_RES_CONF:
+        return { Mrt::NO_CONF };
+    case TR_RES_FEAR:
+        return { Mrt::NO_FEAR };
+    case TR_RES_SOUND:
+        return { Mrt::RESIST_SOUND };
+    case TR_RES_LITE:
+        return { Mrt::RESIST_LITE };
+    case TR_RES_DARK:
+        return { Mrt::RESIST_DARK };
+    case TR_RES_CHAOS:
+        return { Mrt::RESIST_CHAOS };
+    case TR_RES_DISEN:
+        return { Mrt::RESIST_DISENCHANT };
+    case TR_RES_SHARDS:
+        return { Mrt::RESIST_SHARDS };
+    case TR_RES_NEXUS:
+        return { Mrt::RESIST_NEXUS };
+    case TR_RES_NETHER:
+        return { Mrt::RESIST_NETHER };
+    case TR_RES_TIME:
+        return { Mrt::RESIST_TIME };
+    case TR_RES_WATER:
+        return { Mrt::RESIST_WATER };
+    case TR_IM_ACID:
+        return { Mrt::IMMUNE_ACID };
+    case TR_IM_ELEC:
+        return { Mrt::IMMUNE_ELEC };
+    case TR_IM_FIRE:
+        return { Mrt::IMMUNE_FIRE };
+    case TR_IM_COLD:
+        return { Mrt::IMMUNE_COLD };
+    case TR_VUL_ACID:
+        return { Mrt::HURT_ACID };
+    case TR_VUL_ELEC:
+        return { Mrt::HURT_ELEC };
+    case TR_VUL_FIRE:
+        return { Mrt::HURT_FIRE };
+    case TR_VUL_COLD:
+        return { Mrt::HURT_COLD };
+    case TR_VUL_LITE:
+        return { Mrt::HURT_LITE };
+    default:
+        return {};
+    }
+}
+
+/*!
+ * @brief モンスターとしてゲームを始めたプレイヤーが、その種族の地形移動能力を持つか
+ */
+bool has_monster_feature_as_player(const CreatureEntity &creature, MonsterFeatureType feature)
+{
+    return is_playing_as_monster(creature) && creature.get_monrace().feature_flags.has(feature);
+}
 
 /*!
  * @brief 指定した特性フラグが得られている要因となる flag_cause 型のうち以下の基本的な物のフラグ集合を取得する
@@ -55,6 +140,11 @@ namespace {
 BIT_FLAGS common_cause_flags(CreatureEntity &creature, tr_type tr_flag)
 {
     BIT_FLAGS result = check_equipment_flags(creature, tr_flag);
+
+    // モンスターとしてゲームを始めたプレイヤーは、その種族が本来持つ耐性・弱点を種族由来として持つ
+    if (has_monster_resistance_as_player(creature, tr_flag)) {
+        set_bits(result, FLAG_CAUSE_RACE);
+    }
 
     if (CreatureRace(&creature).tr_flags().has(tr_flag)) {
         set_bits(result, FLAG_CAUSE_RACE);
@@ -71,6 +161,86 @@ BIT_FLAGS common_cause_flags(CreatureEntity &creature, tr_type tr_flag)
     return result;
 }
 
+}
+
+/*!
+ * @brief モンスターとしてゲームを始めたプレイヤーが、その種族が本来持つ耐性・弱点として特性フラグを持つか
+ * @param creature クリーチャーへの参照
+ * @param tr_flag 特性フラグ
+ * @return 持つなら true。通常のプレイヤーと敵モンスターは常に false
+ */
+bool has_monster_resistance_as_player(const CreatureEntity &creature, tr_type tr_flag)
+{
+    if (!is_playing_as_monster(creature)) {
+        return false;
+    }
+
+    // テレパシーは耐性ではないが、種族が本来持つ能力として同じく種族由来で持つ (#9730)
+    if (tr_flag == TR_TELEPATHY) {
+        return creature.get_monrace().misc_flags.has(MonsterMiscType::TELEPATHY);
+    }
+
+    const auto &monrace_resistances = creature.get_monrace().resistance_flags;
+    using Mrt = MonsterResistanceType;
+
+    // 盲目・呪いの耐性は敵モンスター側に対応する耐性が無いので、全属性に完全な耐性を持つ種族だけが持つ
+    if ((tr_flag == TR_RES_BLIND) || (tr_flag == TR_RES_CURSE)) {
+        return monrace_resistances.has(Mrt::RESIST_ALL);
+    }
+
+    const auto resistances = get_monster_resistances_for(tr_flag);
+    if (resistances.none()) {
+        return false;
+    }
+
+    if (monrace_resistances.has_any_of(resistances)) {
+        return true;
+    }
+
+    // 全属性に完全な耐性を持つ種族 (はぐれメタル等) は、弱点以外の耐性・免疫を全て持つ (#9647)
+    const EnumClassFlagGroup<Mrt> vulnerabilities{ Mrt::HURT_ACID, Mrt::HURT_ELEC, Mrt::HURT_FIRE, Mrt::HURT_COLD, Mrt::HURT_LITE };
+    return monrace_resistances.has(Mrt::RESIST_ALL) && !resistances.has_any_of(vulnerabilities);
+}
+
+/*!
+ * @brief モンスターとしてゲームを始めたプレイヤーが、全属性に完全な耐性を持つ種族か
+ * @details 敵モンスターの RESIST_ALL と同じく、魔法・ブレス・ボルト等の効果を完全に無効化する (#9647)
+ * @param creature クリーチャーへの参照
+ * @return 持つなら true。通常のプレイヤーと敵モンスターは常に false
+ */
+bool has_monster_total_immunity_as_player(const CreatureEntity &creature)
+{
+    return is_playing_as_monster(creature) && creature.get_monrace().resistance_flags.has(MonsterResistanceType::RESIST_ALL);
+}
+
+/*!
+ * @brief モンスターとしてゲームを始めたプレイヤーが、最大HPを固定される種族 (FIXED_HP) か
+ * @details はぐれメタルのように打たれ弱さが種族の特徴である種族は、レベルや耐久に依らず
+ * 最大HPを種族の HP ダイスの期待値に固定する
+ * @param creature クリーチャーへの参照
+ * @return 固定されるなら true。通常のプレイヤーと敵モンスターは常に false
+ */
+bool has_monster_fixed_hp_as_player(const CreatureEntity &creature)
+{
+    return is_playing_as_monster(creature) && creature.get_monrace().misc_flags.has(MonsterMiscType::FIXED_HP);
+}
+
+/*!
+ * @brief モンスターとしてゲームを始めたプレイヤーが、その種族が本来持つ耐性・弱点として持つ特性フラグを全て返す
+ * @param creature クリーチャーへの参照
+ * @return 特性フラグの集合。通常のプレイヤーと敵モンスターは空
+ */
+TrFlags get_monster_resistance_flags_as_player(const CreatureEntity &creature)
+{
+    TrFlags flags;
+    for (auto i = 0; i < TR_FLAG_MAX; i++) {
+        const auto tr_flag = static_cast<tr_type>(i);
+        if (has_monster_resistance_as_player(creature, tr_flag)) {
+            flags.set(tr_flag);
+        }
+    }
+
+    return flags;
 }
 
 constexpr auto SPELL_SW = 22;
@@ -385,6 +555,8 @@ BIT_FLAGS get_player_flags(CreatureEntity &creature, tr_type tr_flag)
         return 0;
     case TR_BLESSED:
         return has_bless_blade(creature);
+    case TR_BLESSED_EVIL:
+        return has_evil_bless_blade(creature);
     case TR_XXX_94:
     case TR_KILL_GOOD:
     case TR_KILL_ANIMAL:
@@ -516,6 +688,11 @@ bool has_kill_wall(CreatureEntity &creature)
         return true;
     }
 
+    // 騎乗中は従来どおり乗騎の能力で決まる
+    if ((creature.get_riding() == 0) && has_monster_feature_as_player(creature, MonsterFeatureType::KILL_WALL)) {
+        return true;
+    }
+
     if (creature.get_riding() == 0) {
         return false;
     }
@@ -537,6 +714,7 @@ bool has_pass_wall(CreatureEntity &creature)
     auto can_player_pass_wall = creature.get_timed_effect(CreatureTimedEffect::WRAITH_FORM) > 0;
     can_player_pass_wall |= creature.get_timed_effect(CreatureTimedEffect::TIM_PASS_WALL) > 0;
     can_player_pass_wall |= CreatureRace(&creature).equals(PlayerRaceType::SPECTRE);
+    can_player_pass_wall |= has_monster_feature_as_player(creature, MonsterFeatureType::PASS_WALL);
     if (creature.get_riding() == 0) {
         return can_player_pass_wall;
     }
@@ -722,9 +900,24 @@ BIT_FLAGS has_esp_telepathy(CreatureEntity &creature)
     return result;
 }
 
+/*!
+ * @brief 善の神に祝福された装備をしている要因を返す
+ * @param creature クリーチャーへの参照
+ * @return 要因となるフラグの集合
+ */
 BIT_FLAGS has_bless_blade(CreatureEntity &creature)
 {
     return common_cause_flags(creature, TR_BLESSED);
+}
+
+/*!
+ * @brief 邪の神に祝福された装備をしている要因を返す
+ * @param creature クリーチャーへの参照
+ * @return 要因となるフラグの集合
+ */
+BIT_FLAGS has_evil_bless_blade(CreatureEntity &creature)
+{
+    return common_cause_flags(creature, TR_BLESSED_EVIL);
 }
 
 BIT_FLAGS has_easy2_weapon(CreatureEntity &creature)
@@ -793,15 +986,15 @@ void check_no_flowed(CreatureEntity &creature)
 
     CreatureClass pc(creature);
     if (has_sw && (pr.realm1().equals(RealmType::NATURE) || pr.realm2().equals(RealmType::NATURE) || pc.equals(PlayerClassType::SORCERER))) {
-        const auto &spell = PlayerRealm::get_spell_info(RealmType::NATURE, SPELL_SW);
-        if (creature.get_level() >= spell.slevel) {
+        const auto &spell = PlayerRealm::get_spell_info(RealmType::NATURE, SPELL_SW, pr.position_of(RealmType::NATURE));
+        if (spell.can_learn_at(creature.get_level())) {
             creature.set_no_flowed(true);
         }
     }
 
     if (has_kabe && (pr.realm1().equals(RealmType::CRAFT) || pr.realm2().equals(RealmType::CRAFT) || pc.equals(PlayerClassType::SORCERER))) {
-        const auto &spell = PlayerRealm::get_spell_info(RealmType::CRAFT, SPELL_WALL);
-        if (creature.get_level() >= spell.slevel) {
+        const auto &spell = PlayerRealm::get_spell_info(RealmType::CRAFT, SPELL_WALL, pr.position_of(RealmType::CRAFT));
+        if (spell.can_learn_at(creature.get_level())) {
             creature.set_no_flowed(true);
         }
     }
@@ -828,9 +1021,25 @@ BIT_FLAGS has_reflect(CreatureEntity &creature)
     return result;
 }
 
+/*!
+ * @brief 暗視 (視界内の暗いグリッドも見通せる) を持つかを判定する
+ * @details 忍者の職業特性に加え、モンスター種族 (モンスターとしてプレイしている場合を含む) は
+ *          原則として暗がりで目が利くものとして種族由来の暗視を持つ。
+ *          モンスターは光源を持たずに暗いダンジョンで暮らしているため、
+ *          モンスターとしてプレイした際に暗がりで何も見えないのは不自然であるため。
+ */
 BIT_FLAGS has_see_nocto(CreatureEntity &creature)
 {
-    return CreatureClass(creature).equals(PlayerClassType::NINJA) ? FLAG_CAUSE_CLASS : FLAG_CAUSE_NONE;
+    BIT_FLAGS result = FLAG_CAUSE_NONE;
+    if (CreatureClass(creature).equals(PlayerClassType::NINJA)) {
+        result |= FLAG_CAUSE_CLASS;
+    }
+
+    if (creature.get_r_idx() != MonraceId::PLAYER) {
+        result |= FLAG_CAUSE_RACE;
+    }
+
+    return result;
 }
 
 BIT_FLAGS has_warning(CreatureEntity &creature)
@@ -1783,16 +1992,13 @@ bool has_disable_two_handed_bonus(CreatureEntity &creature, int i)
 bool is_wielding_icky_weapon(CreatureEntity &creature, int i)
 {
     const auto *o_ptr = creature.inventory[INVEN_MAIN_HAND + i].get();
-    const auto flags = o_ptr->get_flags();
+    CreatureClass pc(creature);
+    if (pc.equals(PlayerClassType::PRIEST)) {
+        return o_ptr->is_unsuitable_weapon_for_priest(get_priest_blessing(creature));
+    }
 
     const auto tval = o_ptr->bi_key.tval();
     const auto has_no_weapon = (tval == ItemKindType::NONE) || (tval == ItemKindType::SHIELD);
-    CreatureClass pc(creature);
-    if (pc.equals(PlayerClassType::PRIEST)) {
-        auto is_suitable_weapon = flags.has(TR_BLESSED);
-        is_suitable_weapon |= (tval != ItemKindType::SWORD) && (tval != ItemKindType::POLEARM);
-        return !has_no_weapon && !is_suitable_weapon;
-    }
 
     if (pc.equals(PlayerClassType::SORCERER)) {
         auto is_suitable_weapon = o_ptr->bi_key == BaseitemKey(ItemKindType::HAFTED, SV_WIZSTAFF);

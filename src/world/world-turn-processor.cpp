@@ -53,7 +53,7 @@
 #include "world/world-movement-processor.h"
 #include "world/world.h"
 #include <fmt/format.h>
-#include <range/v3/view.hpp>
+#include <ranges>
 
 WorldTurnProcessor::WorldTurnProcessor(CreatureEntity &creature)
     : creature(creature)
@@ -66,7 +66,7 @@ WorldTurnProcessor::WorldTurnProcessor(CreatureEntity &creature)
  */
 void WorldTurnProcessor::process_world()
 {
-    const int a_day = TURNS_PER_TICK * TOWN_DAWN;
+    const int a_day = TURNS_PER_DAY;
     auto &world = AngbandWorld::get_instance();
     const int prev_turn_in_today = ((world.game_turn - TURNS_PER_TICK) % a_day + a_day / 4) % a_day;
     const int prev_min = (1440 * prev_turn_in_today / a_day) % 60;
@@ -224,9 +224,9 @@ void WorldTurnProcessor::process_monster_arena()
     };
     const auto to_m_idx = [&](const Pos2D &pos) { return floor.get_grid(pos).m_idx; };
     const auto m_idxs = floor.get_area() |
-                        ranges::views::filter(monster_exists) |
-                        ranges::views::transform(to_m_idx) |
-                        ranges::to_vector;
+                        std::ranges::views::filter(monster_exists) |
+                        std::ranges::views::transform(to_m_idx) |
+                        std::ranges::to<std::vector>();
 
     if (m_idxs.empty()) {
         msg_print(_("相打ちに終わりました。", "Nothing survived."));
@@ -283,12 +283,10 @@ void WorldTurnProcessor::process_monster_arena_draw()
 }
 
 /*!
- * @brief 一定ターン毎の自動セーブを行う
- * @details 読み込むとメインループの頭から再開するので、ゲームターンの処理の途中ではなく、
- * メインループの切れ目 (ゲームターンを進めた後) で呼ぶ。途中でセーブすると、再開したときに
- * そのゲームターンのプレイヤーとモンスターの処理がもう一度行われる。
+ * @brief 一定ターン毎の自動セーブを要求する
+ * @details セーブはコマンドの入力を待つところで行う。いつ行うかは process_player() で do_requested_auto_save() を呼ぶところのコメントを参照。
  */
-void WorldTurnProcessor::decide_auto_save()
+void WorldTurnProcessor::request_auto_save_if_due()
 {
     if (autosave_freq == 0) {
         return;
@@ -298,7 +296,7 @@ void WorldTurnProcessor::decide_auto_save()
     should_save &= !AngbandSystem::get_instance().is_phase_out();
     should_save &= AngbandWorld::get_instance().game_turn % ((int32_t)autosave_freq * TURNS_PER_TICK) == 0;
     if (should_save) {
-        do_cmd_save_game(this->creature, true);
+        request_auto_save();
     }
 }
 
@@ -307,8 +305,8 @@ void WorldTurnProcessor::process_change_daytime_night()
     const auto &floor = *this->creature.get_floor();
     const auto &world = AngbandWorld::get_instance();
     if (!floor.is_underground() && !floor.is_in_quest() && !AngbandSystem::get_instance().is_phase_out() && !floor.inside_arena) {
-        if (!(world.game_turn % ((TURNS_PER_TICK * TOWN_DAWN) / 2))) {
-            auto dawn = world.game_turn % (TURNS_PER_TICK * TOWN_DAWN) == 0;
+        if (!(world.game_turn % ((TURNS_PER_DAY) / 2))) {
+            auto dawn = world.game_turn % (TURNS_PER_DAY) == 0;
             if (dawn) {
                 day_break(this->creature);
             } else {

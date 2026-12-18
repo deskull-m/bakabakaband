@@ -58,6 +58,9 @@ AutopickTextBody make_text_body_with_line(std::string_view line, int cx)
 #if defined(JP) && defined(SJIS)
 constexpr std::string_view KANJI_KAN = "\x8a\xbf"; //!< 漢
 constexpr std::string_view KANJI_JI = "\x8e\x9a"; //!< 字
+#elif defined(UTF8)
+constexpr std::string_view KANJI_KAN = "\xe6\xbc\xa2"; //!< 漢 (UTF-8)
+constexpr std::string_view KANJI_JI = "\xe5\xad\x97"; //!< 字 (UTF-8)
 #elif defined(JP)
 constexpr std::string_view KANJI_KAN = "\xb4\xc1"; //!< 漢
 constexpr std::string_view KANJI_JI = "\xbb\xfa"; //!< 字
@@ -184,6 +187,36 @@ TEST_CASE("auto_inscribe_item sets inscription when empty and returns true")
     CHECK(item.inscription == "new-insc");
 }
 
+TEST_CASE("EC_CUT of lines followed by EC_PASTE restores them and leaves an empty line")
+{
+    // 複数行の CUT はヤンクの末尾に空要素を足し、yank_eol は false のままにする。
+    // その直後の PASTE が、元の行と最後の空行を戻す。
+    auto tb = make_text_body(3);
+    *tb.lines_list[0] = "a";
+    *tb.lines_list[1] = "b";
+    *tb.lines_list[2] = "c";
+    tb.cx = 1;
+    tb.cy = 2;
+    tb.mark = MARK_MARK;
+    tb.my = 1;
+    tb.mx = 0;
+
+    do_editor_command(PlayerType::get_instance(), &tb, EC_CUT);
+    do_editor_command(PlayerType::get_instance(), &tb, EC_PASTE);
+
+    CHECK(tb.count_line() == 4);
+    REQUIRE(tb.lines_list[0] != nullptr);
+    CHECK(*tb.lines_list[0] == "a");
+    REQUIRE(tb.lines_list[1] != nullptr);
+    CHECK(*tb.lines_list[1] == "b");
+    REQUIRE(tb.lines_list[2] != nullptr);
+    CHECK(*tb.lines_list[2] == "c");
+    REQUIRE(tb.lines_list[3] != nullptr);
+    CHECK(tb.lines_list[3]->empty());
+    CHECK(tb.cy == 3);
+    CHECK(tb.cx == 0);
+}
+
 #ifdef JP
 TEST_CASE("is_second_byte_of_kanji detects the second byte of a double-byte character")
 {
@@ -231,34 +264,43 @@ TEST_CASE("insert_return_code splits a line ending with a lone lead byte at its 
 
 TEST_CASE("EC_LEFT moves back one double-byte character at a time")
 {
-    auto tb = make_text_body_with_line(std::string(KANJI_KAN) + std::string(KANJI_JI), 4);
+    const auto kan_len = static_cast<int>(KANJI_KAN.length());
+    const auto ji_len = static_cast<int>(KANJI_JI.length());
+    auto tb = make_text_body_with_line(std::string(KANJI_KAN) + std::string(KANJI_JI), kan_len + ji_len);
 
     do_editor_command(PlayerType::get_instance(), &tb, EC_LEFT);
-    CHECK(tb.cx == 2);
+    CHECK(tb.cx == kan_len);
     do_editor_command(PlayerType::get_instance(), &tb, EC_LEFT);
     CHECK(tb.cx == 0);
 }
 
 TEST_CASE("insert_single_letter does not split a double-byte character pushed past the line limit")
 {
-    // 行の上限 (MAX_LINELEN - 1 バイト) ちょうどの行の先頭に1文字入れると、末尾の「漢」は丸ごと押し出される
-    const auto line = "a" + repeat(KANJI_KAN, (MAX_LINELEN - 2) / 2);
+    // 行の上限 (MAX_LINELEN - 1 バイト) ちょうどで末尾が「漢」の行の先頭に1文字入れると、末尾の「漢」は丸ごと押し出される
+    const auto kan_len = KANJI_KAN.length();
+    const auto pad = (MAX_LINELEN - 1) % kan_len; // 先頭の ascii パディング (行末を「漢」で埋めるための端数)
+    const auto kanji_count = static_cast<int>((MAX_LINELEN - 1 - pad) / kan_len);
+    const auto line = std::string(pad, 'a') + repeat(KANJI_KAN, kanji_count);
     REQUIRE(line.length() == MAX_LINELEN - 1);
     auto tb = make_text_body_with_line(line, 0);
 
     insert_single_letter(&tb, 'x');
-    CHECK(*tb.lines_list[0] == "xa" + repeat(KANJI_KAN, (MAX_LINELEN - 2) / 2 - 1));
+    CHECK(*tb.lines_list[0] == "x" + std::string(pad, 'a') + repeat(KANJI_KAN, kanji_count - 1));
 }
 
 TEST_CASE("EC_PASTE does not split a double-byte character pushed past the line limit")
 {
-    const auto line = "a" + repeat(KANJI_KAN, (MAX_LINELEN - 4) / 2);
+    // "xyz" を貼ると行が上限を超え、末尾の「漢」が丸ごと押し出される長さ (MAX_LINELEN - 3 バイト) の行を作る
+    const auto kan_len = KANJI_KAN.length();
+    const auto pad = (MAX_LINELEN - 3) % kan_len;
+    const auto kanji_count = static_cast<int>((MAX_LINELEN - 3 - pad) / kan_len);
+    const auto line = std::string(pad, 'a') + repeat(KANJI_KAN, kanji_count);
     REQUIRE(line.length() == MAX_LINELEN - 3);
     auto tb = make_text_body_with_line(line, 0);
     tb.yank = { "xyz" };
 
     do_editor_command(PlayerType::get_instance(), &tb, EC_PASTE);
-    CHECK(*tb.lines_list[0] == "xyza" + repeat(KANJI_KAN, (MAX_LINELEN - 4) / 2 - 1));
+    CHECK(*tb.lines_list[0] == "xyz" + std::string(pad, 'a') + repeat(KANJI_KAN, kanji_count - 1));
     CHECK(tb.cx == 3);
 }
 
@@ -268,5 +310,41 @@ TEST_CASE("EC_LEFT moves back one byte over a lone lead byte at the end of a lin
 
     do_editor_command(PlayerType::get_instance(), &tb, EC_LEFT);
     CHECK(tb.cx == 2);
+}
+
+TEST_CASE("adjust_cursor_column puts the cursor at the recorded display column")
+{
+    const auto line = std::string("a") + std::string(KANJI_KAN) + "b";
+    auto tb = make_text_body_with_line(line, 0);
+
+    SUBCASE("the column is on a character boundary")
+    {
+        tb.rec_cx = 3;
+        tb.adjust_cursor_column();
+        CHECK(tb.cx == static_cast<int>(1 + KANJI_KAN.length()));
+    }
+
+    SUBCASE("the column is the right half of a double-byte character on an even column")
+    {
+        tb.rec_cx = 2;
+        tb.adjust_cursor_column();
+        CHECK(tb.cx == static_cast<int>(1 + KANJI_KAN.length()));
+    }
+
+    SUBCASE("the column is the right half of a double-byte character on an odd column")
+    {
+        *tb.lines_list[0] = std::string("ab") + std::string(KANJI_KAN);
+        tb.rec_cx = 3;
+        tb.adjust_cursor_column();
+        CHECK(tb.cx == 2);
+    }
+}
+
+TEST_CASE("get_cursor_column counts the display width before the cursor")
+{
+    const auto line = std::string("a") + std::string(KANJI_KAN) + "b";
+    CHECK(make_text_body_with_line(line, 0).get_cursor_column() == 0);
+    CHECK(make_text_body_with_line(line, static_cast<int>(1 + KANJI_KAN.length())).get_cursor_column() == 3);
+    CHECK(make_text_body_with_line(line, 100).get_cursor_column() == 4);
 }
 #endif

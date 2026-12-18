@@ -3,56 +3,123 @@
 #include "io/input-context.h"
 #include "io/input-key-acceptor.h"
 #include "io/read-pref-file.h"
-#include "locale/character-encoding.h"
+#include "locale/multibyte-char.h"
+#include "player/player-history.h"
 #include "system/creature-entity.h"
 #include "term/screen-processor.h"
 #include "term/term-color-types.h"
 #include "util/int-char-converter.h"
-#include "util/string-processor.h"
 #include "view/display-player.h" // 暫定。後で消す.
+#include <algorithm>
+
+namespace {
+/*!
+ * @brief 行の表示桁にある文字の先頭のバイト位置を返す
+ * @param line 行
+ * @param column 表示桁
+ * @return 文字の先頭のバイト位置。column が全角文字の右半分なら、その文字の先頭
+ */
+size_t byte_pos_at_column(std::string_view line, int column)
+{
+    return str_prefix_by_width(line, column).length();
+}
+
+/*!
+ * @brief 生い立ちの各行を表示幅 PLAYER_HISTORY_WIDTH 桁まで空白で埋める
+ * @param history 生い立ち
+ * @details 編集中はどの桁にも文字があるように埋めておく。
+ */
+void pad_history_lines(PlayerHistory &history)
+{
+    constexpr auto max_width = static_cast<size_t>(PLAYER_HISTORY_WIDTH);
+    for (auto &line : history) {
+        const auto width = str_display_width(line);
+        if (width < max_width) {
+            line.append(max_width - width, ' ');
+        }
+    }
+}
+}
+
+/*!
+ * @brief 行の表示桁にある文字の先頭の表示桁を返す
+ * @param line 行
+ * @param column 表示桁
+ * @return 文字の先頭の表示桁。column が全角文字の右半分なら column - 1。column が行の表示幅を超えていれば行の表示幅
+ * @details 編集中の行は表示幅 PLAYER_HISTORY_WIDTH 桁まで空白で埋めてあるので、カーソルの桁は行の中に収まる。
+ */
+int history_char_start_column(std::string_view line, int column)
+{
+    return static_cast<int>(str_display_width(str_prefix_by_width(line, column)));
+}
+
+/*!
+ * @brief 行の表示桁にある文字を返す
+ * @param line 行
+ * @param column 表示桁
+ * @return 文字。column が行の表示幅を超えていれば空
+ */
+std::string_view history_char_at_column(std::string_view line, int column)
+{
+    return mb_first_char(line.substr(byte_pos_at_column(line, column)));
+}
+
+/*!
+ * @brief 行の表示桁に文字を上書きする
+ * @param line 行
+ * @param column 文字を書く表示桁
+ * @param ch 書く文字
+ * @details 書く文字の幅の分だけ、column から後ろの文字を取り除いてから書く。
+ * 取り除いた全角文字が書く文字からはみ出していた分は空白にする。
+ * 行が column + 書く文字の幅まで届いていれば行の表示幅は変わらないが、届いていなければその分だけ長くなる。
+ * 編集中は行を空白で埋め、行末に収まらない全角文字は次の行に送ってから呼ぶので、行の表示幅は変わらない。
+ */
+void overwrite_history_char(std::string &line, int column, std::string_view ch)
+{
+    const auto pos = byte_pos_at_column(line, column);
+    const auto char_width = str_display_width(ch);
+    auto end = pos;
+    size_t removed_width = 0;
+    while ((end < line.length()) && (removed_width < char_width)) {
+        const auto removed = mb_first_char(std::string_view(line).substr(end));
+        removed_width += str_display_width(removed);
+        end += removed.length();
+    }
+
+    std::string replacement(ch);
+    if (removed_width > char_width) {
+        replacement.append(removed_width - char_width, ' ');
+    }
+
+    line.replace(pos, end - pos, replacement);
+}
 
 /*!
  * @brief 生い立ちメッセージを編集する。/Character background edit-mode
  * @param creature クリーチャーへの参照
+ * @details カーソルの位置 x は行の中の表示桁で持ち、常に文字の先頭に置く。
  */
 void edit_history(CreatureEntity &creature)
 {
-    char old_history[4][60];
-    for (int i = 0; i < 4; i++) {
-        sprintf(old_history[i], "%s", creature.history[i]);
-    }
-
-    for (int i = 0; i < 4; i++) {
-        /* loop */
-        int j;
-        for (j = 0; creature.history[i][j]; j++) {
-            ;
-        }
-
-        for (; j < 59; j++) {
-            creature.history[i][j] = ' ';
-        }
-        creature.history[i][59] = '\0';
-    }
+    const auto old_history = creature.history;
+    pad_history_lines(creature.history);
 
     (void)display_player(creature, 1);
     c_put_str(TERM_L_GREEN, _("(キャラクターの生い立ち - 編集モード)", "(Character Background - Edit Mode)"), 11, 20);
     constexpr auto prompt = _("[ カーソルキーで移動、Enterで終了、Ctrl-Aでファイル読み込み ]", "[ Cursor key for Move, Enter for End, Ctrl-A for Read pref ]");
     put_str(prompt, 17, 10);
+    constexpr auto last_line = PLAYER_HISTORY_LINES - 1;
+    constexpr auto last_column = PLAYER_HISTORY_WIDTH - 1;
     TERM_LEN y = 0;
     TERM_LEN x = 0;
     while (true) {
         char c;
 
-        for (int i = 0; i < 4; i++) {
+        for (int i = 0; i < PLAYER_HISTORY_LINES; i++) {
             put_str(creature.history[i], i + 12, 10);
         }
-#ifdef JP
-        const auto char_len = iskanji2(creature.history[y], x) ? 2 : 1;
-#else
-        const auto char_len = 1;
-#endif
-        c_put_str(TERM_L_BLUE, std::string_view(&creature.history[y][x], char_len), y + 12, x + 10);
+
+        c_put_str(TERM_L_BLUE, history_char_at_column(creature.history[y], x), y + 12, x + 10);
 
         term_gotoxy(x + 10, y + 12);
         const auto skey = input_special_key_with_context({ InputKind::BIRTH, prompt, BirthInputDetails{ BirthStep::HISTORY } });
@@ -65,33 +132,23 @@ void edit_history(CreatureEntity &creature)
         if (skey == SKEY_UP || c == KTRL('p')) {
             y--;
             if (y < 0) {
-                y = 3;
+                y = last_line;
             }
-#ifdef JP
-            if ((x > 0) && (iskanji2(creature.history[y], x - 1))) {
-                x--;
-            }
-#endif
+
+            x = history_char_start_column(creature.history[y], x);
         } else if (skey == SKEY_DOWN || c == KTRL('n')) {
             y++;
-            if (y > 3) {
+            if (y > last_line) {
                 y = 0;
             }
-#ifdef JP
-            if ((x > 0) && (iskanji2(creature.history[y], x - 1))) {
-                x--;
-            }
-#endif
+
+            x = history_char_start_column(creature.history[y], x);
         } else if (skey == SKEY_RIGHT || c == KTRL('f')) {
-#ifdef JP
-            if (iskanji2(creature.history[y], x)) {
-                x++;
-            }
-#endif
-            x++;
-            if (x > 58) {
+            // 行は空白で埋めてあるので文字は必ずあるが、念のため少なくとも 1 桁は進める
+            x += std::max(static_cast<int>(str_display_width(history_char_at_column(creature.history[y], x))), 1);
+            if (x > last_column) {
                 x = 0;
-                if (y < 3) {
+                if (y < last_line) {
                     y++;
                 }
             }
@@ -100,17 +157,13 @@ void edit_history(CreatureEntity &creature)
             if (x < 0) {
                 if (y) {
                     y--;
-                    x = 58;
+                    x = last_column;
                 } else {
                     x = 0;
                 }
             }
 
-#ifdef JP
-            if ((x > 0) && (iskanji2(creature.history[y], x - 1))) {
-                x--;
-            }
-#endif
+            x = history_char_start_column(creature.history[y], x);
         } else if (c == '\r' || c == '\n') {
             term_erase(0, 11);
             term_erase(0, 17);
@@ -119,72 +172,60 @@ void edit_history(CreatureEntity &creature)
         } else if (c == ESCAPE) {
             clear_from(11);
             put_str(_("(キャラクターの生い立ち)", "(Character Background)"), 11, 25);
-            for (int i = 0; i < 4; i++) {
-                angband_strcpy(creature.history[i], old_history[i], sizeof(creature.history[i]));
+            creature.history = old_history;
+            for (int i = 0; i < PLAYER_HISTORY_LINES; i++) {
                 put_str(creature.history[i], i + 12, 10);
             }
 
             break;
         } else if (c == KTRL('A')) {
             if (read_histpref(creature)) {
-#ifdef JP
-                if ((x > 0) && (iskanji2(creature.history[y], x - 1))) {
-                    x--;
-                }
-#endif
+                pad_history_lines(creature.history);
+                x = history_char_start_column(creature.history[y], x);
             }
         } else if (c == '\010') {
             x--;
             if (x < 0) {
                 if (y) {
                     y--;
-                    x = 58;
+                    x = last_column;
                 } else {
                     x = 0;
                 }
             }
 
-            creature.history[y][x] = ' ';
-#ifdef JP
-            if ((x > 0) && (iskanji2(creature.history[y], x - 1))) {
-                x--;
-                creature.history[y][x] = ' ';
-            }
-#endif
-        }
-#ifdef JP
-        else if (iskanji(c) || isprint(c)) {
-#else
-        else if (isprint(c)) { /* BUGFIX */
-#endif
-#ifdef JP
-            if (iskanji2(creature.history[y], x)) {
-                creature.history[y][x + 1] = ' ';
+            x = history_char_start_column(creature.history[y], x);
+            overwrite_history_char(creature.history[y], x, " ");
+        } else if (is_mb_char_lead(c) || isprint(static_cast<unsigned char>(c))) {
+            const auto ch = inkey_multibyte_char(c);
+
+            // 後続のバイトに ASCII の制御文字が来たら (入力が途中で切れたなど)、行に NUL などを入れないよう文字ごと捨てる。
+            // iscntrl() は Windows の日本語のロケールで Shift_JIS の後続のバイトの 0x80 も制御文字とみなすので使わない
+            const auto is_control = [](char byte) {
+                const auto value = static_cast<unsigned char>(byte);
+                return (value < 0x20) || (value == 0x7f);
+            };
+            if (std::any_of(ch.begin() + 1, ch.end(), is_control)) {
+                continue;
             }
 
-            if (iskanji(c)) {
-                if (x > 57) {
-                    x = 0;
-                    y++;
-                    if (y > 3) {
-                        y = 0;
-                    }
-                }
+            const auto char_width = static_cast<int>(str_display_width(ch));
 
-                if (iskanji2(creature.history[y], x + 1)) {
-                    creature.history[y][x + 2] = ' ';
-                }
-
-                creature.history[y][x++] = c;
-
-                c = inkey();
-            }
-#endif
-            creature.history[y][x++] = c;
-            if (x > 58) {
+            // 行末に収まらない全角文字は、次の行の先頭に書く
+            if (x + char_width > PLAYER_HISTORY_WIDTH) {
                 x = 0;
                 y++;
-                if (y > 3) {
+                if (y > last_line) {
+                    y = 0;
+                }
+            }
+
+            overwrite_history_char(creature.history[y], x, ch);
+            x += char_width;
+            if (x > last_column) {
+                x = 0;
+                y++;
+                if (y > last_line) {
                     y = 0;
                 }
             }

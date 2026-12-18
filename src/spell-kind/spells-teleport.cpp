@@ -15,16 +15,13 @@
 #include "inventory/inventory-slot-types.h"
 #include "main/sound-definitions-table.h"
 #include "main/sound-of-music.h"
-#include "monster-race/race-brightness-mask.h"
 #include "monster/monster-info.h"
 #include "monster/monster-status-setter.h"
-#include "monster/monster-update.h"
 #include "monster/monster-util.h"
 #include "player-base/player-class.h"
 #include "player/player-move.h"
 #include "spell-kind/spells-launcher.h"
 #include "system/creature-entity.h"
-#include "system/deferred-update-requests.h"
 #include "system/floor/floor-info.h"
 #include "system/grid-type-definition.h"
 #include "system/item-entity.h"
@@ -164,17 +161,8 @@ bool teleport_away(CreatureEntity &creature, MONSTER_IDX m_idx, POSITION dis, te
     }
 
     sound(SoundKind::TPOTHER);
-    floor.get_grid(m_pos_orig).m_idx = 0;
-    floor.get_grid(m_pos).m_idx = m_idx;
-    monster.set_position(m_pos);
     monster.reset_target();
-    update_monster(creature, m_idx, true);
-    lite_spot(creature, m_pos_orig);
-    lite_spot(creature, m_pos);
-
-    if (monster.get_monrace().brightness_flags.has_any_of(ld_mask)) {
-        DeferredUpdateRequests::get_instance().set_flag(StatusRecalculatingFlag::MONSTER_LITE);
-    }
+    move_monster_to(creature, monster, m_pos);
 
     return true;
 }
@@ -241,16 +229,7 @@ void teleport_monster_to(CreatureEntity &creature, MONSTER_IDX m_idx, POSITION t
     }
 
     sound(SoundKind::TPOTHER);
-    floor.get_grid(m_pos_orig).m_idx = 0;
-    floor.get_grid(m_pos).m_idx = m_idx;
-    monster.set_position(m_pos);
-    update_monster(creature, m_idx, true);
-    lite_spot(creature, m_pos_orig);
-    lite_spot(creature, m_pos);
-
-    if (monster.get_monrace().brightness_flags.has_any_of(ld_mask)) {
-        DeferredUpdateRequests::get_instance().set_flag(StatusRecalculatingFlag::MONSTER_LITE);
-    }
+    move_monster_to(creature, monster, m_pos);
 }
 
 /*!

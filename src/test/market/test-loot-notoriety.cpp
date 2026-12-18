@@ -171,6 +171,31 @@ TEST_CASE("略奪による社会的問題")
         CHECK_FALSE(is_wanted_by_townsfolk(creature, outsider));
     }
 
+    SUBCASE("自分の種族の刻印が付いた品は盗品として扱わない (#9715)")
+    {
+        // モンスターとして始めると初期所持品に自分の種族の刻印が付く。
+        // 置いて拾い直しても、売っても略奪にはならない。
+        CreatureEntity creature;
+        creature.set_r_idx(OWNER_MONRACE_ID);
+        CHECK_FALSE(is_property_of_others(creature, stolen));
+
+        record_looted_rightful_property(creature, stolen, 10);
+        CHECK(get_looted_item_count(creature) == 0);
+        CHECK(get_looted_count_of_alliance(creature, AllianceType::GOLAN) == 0);
+
+        creature.plus_incident_tree(INCIDENT_LOOT_VALUE, 1000000);
+        CHECK(get_loot_store_sale_discount_percent(creature, stolen) == 0);
+        CHECK_FALSE(store_refuses_stolen_goods(creature, stolen, StoreSaleType::GENERAL));
+
+        // 別の種族で始めたなら他者の持ち物
+        CreatureEntity other;
+        other.set_r_idx(TOWNSFOLK_MONRACE_ID);
+        CHECK(is_property_of_others(other, stolen));
+        // 通常のプレイヤー (MonraceId::PLAYER) にとっても他者の持ち物
+        CHECK(is_property_of_others(CreatureEntity{}, stolen));
+        CHECK_FALSE(is_property_of_others(other, clean));
+    }
+
     SUBCASE("所有者の種族定義が失われた品は「記録なし」に落ちる")
     {
         // 種族は JSON 由来で増減しうるため、旧セーブに残った未知の ID で

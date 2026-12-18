@@ -721,13 +721,14 @@ static errr game_term_xtra_gcu_event(int v)
 
         *bp = '\0';
 #ifdef JP
-        char eucbuf[sizeof(buf)];
-        /* strlen + 1 を渡して文字列終端('\0')を含めて変換する */
-        if (utf8_to_euc(buf, strlen(buf) + 1, eucbuf, sizeof(eucbuf)) < 0) {
+        auto sys_str = utf8_to_sys(buf);
+        if (!sys_str) {
             return -1;
         }
+        term_string_push(sys_str->data());
+#else
+        term_string_push(buf);
 #endif
-        term_string_push(_(eucbuf, buf));
     }
 
     /* Do not wait */
@@ -802,13 +803,14 @@ static errr game_term_xtra_gcu_event(int v)
 
         bp[0] = '\0';
 #ifdef JP
-        char eucbuf[sizeof(buf)];
-        /* strlen + 1 を渡して文字列終端('\0')を含めて変換する */
-        if (utf8_to_euc(buf, strlen(buf) + 1, eucbuf, sizeof(eucbuf)) < 0) {
+        auto sys_str = utf8_to_sys(buf);
+        if (!sys_str) {
             return -1;
         }
+        term_string_push(sys_str->data());
+#else
+        term_string_push(buf);
 #endif
-        term_string_push(_(eucbuf, buf));
     }
 
     /* Do not wait */
@@ -1095,11 +1097,14 @@ static errr game_term_text_gcu(int x, int y, int n, byte a, concptr s)
 #endif
 
 #ifdef JP
-    char text[1024];
-    int text_len = euc_to_utf8(s, n, text, sizeof(text));
-    if (text_len < 0) {
+    // s は画面バッファへのポインタで NUL 終端ではないため、z-term が渡す長さ n (バイト) で区切って変換する
+    const auto utf8 = sys_to_utf8(std::string_view(s, n));
+    if (!utf8) {
         return -1;
     }
+
+    const auto *text = utf8->data();
+    const auto text_len = static_cast<int>(utf8->length());
 
 #ifdef MACOS_TERMINAL_UTF8
     char corrected_text[2048];

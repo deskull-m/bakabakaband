@@ -5,32 +5,29 @@
  */
 
 #include "knowledge/knowledge-experiences.h"
-#include "core/show-file.h"
 #include "game-option/cheat-options.h"
 #include "game-option/text-display-options.h"
 #include "io-dump/dump-util.h"
+#include "io/temp-file.h"
 #include "player-info/class-info.h"
 #include "player/player-realm.h"
 #include "player/player-skill.h"
 #include "player/player-status.h"
+#include "spell/magic-type.h"
 #include "spell/spells-execution.h"
-#include "spell/technic-info-table.h"
 #include "sv-definition/sv-bow-types.h"
 #include "system/baseitem/baseitem-definition.h"
 #include "system/baseitem/baseitem-list.h"
 #include "system/creature-entity.h"
-#include "util/angband-files.h"
+#include <fmt/ostream.h>
+#include <ostream>
 
 /*
  * Display weapon-exp
  */
 void do_cmd_knowledge_weapon_exp(CreatureEntity &creature)
 {
-    FILE *fff = nullptr;
-    GAME_TEXT file_name[FILE_NAME_SIZE];
-    if (!open_temporary_file(&fff, file_name)) {
-        return;
-    }
+    TempFile fff;
 
     for (auto tval : { ItemKindType::SWORD, ItemKindType::POLEARM, ItemKindType::HAFTED, ItemKindType::DIGGING, ItemKindType::BOW }) {
         for (int num = 0; num < 64; num++) {
@@ -47,7 +44,7 @@ void do_cmd_knowledge_weapon_exp(CreatureEntity &creature)
 
                 SUB_EXP weapon_exp = creature.get_weapon_exp(tval, num);
                 SUB_EXP weapon_max = creature.get_weapon_exp_max(tval, num);
-                fmt::print(fff, "{:<25} ", fmt::bytes(baseitem.stripped_name()));
+                fmt::print(fff, "{:<25} ", baseitem.stripped_name());
                 if (show_actual_value) {
                     fmt::print(fff, "{:4}/{:4} ", weapon_exp, weapon_max);
                 }
@@ -67,9 +64,7 @@ void do_cmd_knowledge_weapon_exp(CreatureEntity &creature)
         }
     }
 
-    angband_fclose(fff);
-    FileDisplayer(creature.name).display(true, file_name, 0, 0, _("武器の経験値", "Weapon Proficiency"));
-    fd_kill(file_name);
+    show_temp_file(creature.name, fff, _("武器の経験値", "Weapon Proficiency"));
 }
 
 /*!
@@ -78,11 +73,7 @@ void do_cmd_knowledge_weapon_exp(CreatureEntity &creature)
  */
 void do_cmd_knowledge_spell_exp(CreatureEntity &creature)
 {
-    FILE *fff = nullptr;
-    GAME_TEXT file_name[FILE_NAME_SIZE];
-    if (!open_temporary_file(&fff, file_name)) {
-        return;
-    }
+    TempFile fff;
 
     PlayerRealm pr(creature);
 
@@ -91,13 +82,13 @@ void do_cmd_knowledge_spell_exp(CreatureEntity &creature)
         for (SPELL_IDX i = 0; i < 32; i++) {
             const auto &spell = pr.realm1().get_spell_info(i);
 
-            if (spell.slevel >= 99) {
+            if (!spell.is_learnable()) {
                 continue;
             }
             SUB_EXP spell_exp = creature.get_spell_exp(i);
             auto skill_rank = PlayerSkill::spell_skill_rank(spell_exp);
             const auto &spell_name = pr.realm1().get_spell_name(i);
-            fmt::print(fff, "{:<25} ", fmt::bytes(spell_name));
+            fmt::print(fff, "{:<25} ", spell_name);
             if (pr.realm1().equals(RealmType::HISSATSU)) {
                 if (show_actual_value) {
                     fmt::print(fff, "----/---- ");
@@ -127,14 +118,14 @@ void do_cmd_knowledge_spell_exp(CreatureEntity &creature)
         for (SPELL_IDX i = 0; i < 32; i++) {
             const auto &spell = pr.realm2().get_spell_info(i);
 
-            if (spell.slevel >= 99) {
+            if (!spell.is_learnable()) {
                 continue;
             }
 
             SUB_EXP spell_exp = creature.get_spell_exp(i + 32);
             auto skill_rank = PlayerSkill::spell_skill_rank(spell_exp);
             const auto spell_name = pr.realm2().get_spell_name(i);
-            fmt::print(fff, "{:<25} ", fmt::bytes(spell_name));
+            fmt::print(fff, "{:<25} ", spell_name);
             if (show_actual_value) {
                 fmt::print(fff, "{:4}/{:4} ", spell_exp, PlayerSkill::spell_exp_at(PlayerSkillRank::MASTER));
             }
@@ -151,9 +142,7 @@ void do_cmd_knowledge_spell_exp(CreatureEntity &creature)
         }
     }
 
-    angband_fclose(fff);
-    FileDisplayer(creature.name).display(true, file_name, 0, 0, _("魔法の経験値", "Spell Proficiency"));
-    fd_kill(file_name);
+    show_temp_file(creature.name, fff, _("魔法の経験値", "Spell Proficiency"));
 }
 
 /*!
@@ -162,16 +151,12 @@ void do_cmd_knowledge_spell_exp(CreatureEntity &creature)
  */
 void do_cmd_knowledge_skill_exp(CreatureEntity &creature)
 {
-    FILE *fff = nullptr;
-    char file_name[FILE_NAME_SIZE];
-    if (!open_temporary_file(&fff, file_name)) {
-        return;
-    }
+    TempFile fff;
 
     for (auto i : PLAYER_SKILL_KIND_TYPE_RANGE) {
         SUB_EXP skill_exp = creature.get_skill_exp(i);
         SUB_EXP skill_max = class_skills_info[enum2i(creature.pclass)].s_max[i];
-        fmt::print(fff, "{:<20} ", fmt::bytes(PlayerSkill::skill_name(i)));
+        fmt::print(fff, "{:<20} ", PlayerSkill::skill_name(i));
         if (show_actual_value) {
             fmt::print(fff, "{:4}/{:4} ", std::min(skill_exp, skill_max), skill_max);
         }
@@ -188,7 +173,5 @@ void do_cmd_knowledge_skill_exp(CreatureEntity &creature)
         fmt::print(fff, "\n");
     }
 
-    angband_fclose(fff);
-    FileDisplayer(creature.name).display(true, file_name, 0, 0, _("技能の経験値", "Miscellaneous Proficiency"));
-    fd_kill(file_name);
+    show_temp_file(creature.name, fff, _("技能の経験値", "Miscellaneous Proficiency"));
 }

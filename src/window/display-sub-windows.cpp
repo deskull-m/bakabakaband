@@ -7,6 +7,7 @@
 #include "inventory/inventory-slot-types.h"
 #include "inventory/inventory-util.h"
 #include "locale/japanese.h"
+#include "locale/multibyte-char.h"
 #include "lore/monster-lore-snapshot.h"
 #include "main/sound-of-music.h"
 #include "mind/mind-elementalist.h"
@@ -50,6 +51,7 @@
 #include "view/display-map.h"
 #include "view/display-messages.h"
 #include "view/display-player.h"
+#include "view/display-util.h"
 #include "view/map-info-cache.h"
 #include "view/object-describer.h"
 #include "window/main-window-equipments.h"
@@ -155,7 +157,7 @@ static void print_monster_line(TERM_LEN x, TERM_LEN y, const CreatureEntity &mon
 
     std::string buf;
     if (monrace.kind_flags.has(MonsterKindType::UNIQUE)) {
-        buf = fmt::format(_("{:>3}(覚{:2})", "{:>3}({:2})"), fmt::bytes(monrace.is_bounty(true) ? "  W" : "  U"), n_awake);
+        buf = fmt::format(_("{:>3}(覚{:2})", "{:>3}({:2})"), monrace.is_bounty(true) ? "  W" : "  U", n_awake);
     } else {
         buf = fmt::format(_("{:3}(覚{:2})", "{:3}({:2})"), n_same, n_awake);
     }
@@ -379,9 +381,7 @@ static void display_equipment(CreatureEntity &creature, const ItemTester &item_t
 
         term_putstr(cur_col, cur_row, n, attr, item_name);
         if (show_weights) {
-            int wgt = item.weight * item.number;
-            tmp_val = fmt::format(_("{:3}.{:1} kg", "{:3}.{:1} lb"), _(lb_to_kg_integer(wgt), wgt / 10), _(lb_to_kg_fraction(wgt), wgt % 10));
-            prt(tmp_val, cur_row, wid - (show_labels ? 28 : 9));
+            prt(format_item_weight(item.weight * item.number), cur_row, wid - (show_labels ? 28 : 9));
         }
 
         if (show_labels) {
@@ -533,6 +533,7 @@ static void display_dungeon(CreatureEntity &creature)
     const auto p_pos = creature.get_position();
     const auto monochrome_color = get_monochrome_display_color(creature);
     auto &map_info_cache = MapInfoCache::get_instance();
+    const MapVisibilityContext context(creature);
     for (auto x = p_pos.x - game_term->wid / 2 + 1; x <= p_pos.x + game_term->wid / 2; x++) {
         for (auto y = p_pos.y - game_term->hgt / 2 + 1; y <= p_pos.y + game_term->hgt / 2; y++) {
             const Pos2D pos(y, x);
@@ -544,7 +545,7 @@ static void display_dungeon(CreatureEntity &creature)
                 continue;
             }
 
-            auto symbol_pair = map_info_cache.get(creature, pos);
+            auto symbol_pair = map_info_cache.get(creature, context, pos);
             symbol_pair.symbol_foreground.color = monochrome_color.value_or(symbol_pair.symbol_foreground.color);
             term_queue_char(pos_drawing.x, pos_drawing.y, symbol_pair);
         }
@@ -829,9 +830,7 @@ static void display_spell_list(CreatureEntity &creature)
     }
 
     if (pc.has_listed_magics()) {
-        PERCENTAGE minfail = 0;
         PLAYER_LEVEL plev = creature.get_level();
-        PERCENTAGE chance = 0;
         MindKindType use_mind;
         bool use_hp = false;
 
@@ -867,40 +866,24 @@ static void display_spell_list(CreatureEntity &creature)
 
         const auto &mind_power = mind_powers[enum2i(use_mind)];
         for (int i = 0; i < std::ssize(mind_power.info); i++) {
-            byte a = TERM_WHITE;
             const auto &spell = mind_power.info[i];
             if (spell.min_lev > plev) {
                 break;
             }
 
-            chance = spell.fail;
-            chance -= 3 * (creature.get_level() - spell.min_lev);
-            chance -= 3 * (adj_mag_stat[creature.get_stat_index(mp_ptr->spell_stat)] - 1);
+            const auto [chance, mana_cost] = calc_mind_power_chance(creature, use_mind, i);
+            byte a = TERM_WHITE;
             if (!use_hp) {
-                if (spell.mana_cost > creature.get_current_mp()) {
-                    chance += 5 * (spell.mana_cost - creature.get_current_mp());
+                if (mana_cost > creature.get_current_mp()) {
                     a = TERM_ORANGE;
                 }
-            } else {
-                if (spell.mana_cost > creature.hp) {
-                    chance += 100;
-                    a = TERM_RED;
-                }
-            }
-
-            minfail = adj_mag_fail[creature.get_stat_index(mp_ptr->spell_stat)];
-            if (chance < minfail) {
-                chance = minfail;
-            }
-
-            chance += creature.get_stun_magic_chance_penalty();
-            if (chance > 95) {
-                chance = 95;
+            } else if (mana_cost > creature.hp) {
+                a = TERM_RED;
             }
 
             const auto comment = mindcraft_info(creature, use_mind, i);
             constexpr auto fmt = "  {:c}) {:<30}{:2} {:4} {:3}%{}";
-            term_putstr(x, y + i + 1, -1, a, fmt::format(fmt, I2A(i), fmt::bytes(spell.name), spell.min_lev, spell.mana_cost, chance, comment));
+            term_putstr(x, y + i + 1, -1, a, fmt::format(fmt, I2A(i), spell.name, spell.min_lev, mana_cost, chance, comment));
         }
 
         return;
@@ -928,7 +911,7 @@ static void display_spell_list(CreatureEntity &creature)
             const auto &spell_name = realm.get_spell_name(spell_id);
             auto name = spell_name.data();
 
-            if (spell.slevel >= 99) {
+            if (!spell.is_learnable()) {
                 name = _("(判読不能)", "(illegible)");
                 a = TERM_L_DARK;
             } else if (realm_status.is_forgotten(spell_id)) {
@@ -940,7 +923,7 @@ static void display_spell_list(CreatureEntity &creature)
             }
 
             m[j] = y + n;
-            term_putstr(x, m[j], -1, a, fmt::format("{:c}/{:c}) {:<20}", I2A(n / 8), I2A(n % 8), fmt::bytes(str_substr(name, 0, 20))));
+            term_putstr(x, m[j], -1, a, fmt::format("{:c}/{:c}) {:<20}", I2A(n / 8), I2A(n % 8), str_prefix_by_width(name, 20)));
             n++;
         }
     }

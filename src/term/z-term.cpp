@@ -11,31 +11,102 @@
 #include "game-option/map-screen-options.h"
 #include "game-option/runtime-arguments.h"
 #include "game-option/special-options.h"
+#include "locale/multibyte-char.h"
 #include "term/gameterm.h"
 #include "term/screen-processor.h"
 #include "term/term-color-types.h"
+#include "term/tile-layout.h"
 #include "view/display-symbol.h"
 #ifdef WINDOWS
 #include "util/png-displayer.h"
 #endif
 
-//! Special flags in the attr data
-constexpr auto AF_BIGTILE2 = 0xf0;
-constexpr auto AF_TILE1 = 0x80;
-
-#ifdef JP
-/*
- * 全角文字対応。
- * 属性に全角文字の1バイト目、2バイト目も記憶。
- * By FIRST
- */
-constexpr auto AF_KANJI1 = 0x10;
-constexpr auto AF_KANJI2 = 0x20;
-constexpr auto AF_KANJIC = 0x0f;
-#endif
+// 属性 (a[y][x]) に重ねる印 (AF_BIGTILE2 / AF_TILE1 / AF_KANJI1 / AF_KANJI2 / AF_KANJIC) は
+// 画面バッファを直接読み書きする側と共有するため z-term.h で定義している。
 
 /* The current "term" */
 term_type *game_term = nullptr;
+static const term_win *pict_source = nullptr;
+
+const term_win &term_pict_buffer()
+{
+    return pict_source ? *pict_source : *game_term->scr;
+}
+
+TermTileBlock term_tile_block_at(const term_win &screen, int x, int y)
+{
+    TermTileBlock normal{ x, y, use_bigtile ? 2 : 1, 1 };
+    const auto height = static_cast<int>(screen.a.size());
+    if (y < 0 || y >= height || x < 0 || x >= static_cast<int>(screen.a[y].size())) {
+        return normal;
+    }
+    auto ax = x;
+    auto ay = y;
+    if (term_is_zoom_continuation({ screen.a[y][x], screen.c[y][x].front() })) {
+        const auto offset = static_cast<unsigned char>(screen.c[y][x].front()) & 7;
+        ax -= offset & 3;
+        ay -= offset >> 2;
+    }
+    if (ax < 0 || ay < 0 || ay + 1 >= height || ax + 3 >= static_cast<int>(screen.a[ay].size()) || ax + 3 >= static_cast<int>(screen.a[ay + 1].size())) {
+        return normal;
+    }
+    if (!(screen.a[ay][ax] & AF_TILE1) || !(screen.c[ay][ax].front() & 0x80) || term_is_tile_continuation({ screen.a[ay][ax], screen.c[ay][ax].front() })) {
+        return normal;
+    }
+    for (auto dy = 0; dy < 2; ++dy) {
+        for (auto dx = 0; dx < 4; ++dx) {
+            if (dx == 0 && dy == 0) {
+                continue;
+            }
+            if (screen.a[ay + dy][ax + dx] != 0xf0 || static_cast<unsigned char>(screen.c[ay + dy][ax + dx].front()) != (0x80 | (dy << 2) | dx)) {
+                return normal;
+            }
+        }
+    }
+    return { ax, ay, 4, 2 };
+}
+
+static void mark_tile_block(const TermTileBlock &block)
+{
+    game_term->y1 = std::min<int>(game_term->y1, block.y);
+    game_term->y2 = std::max<int>(game_term->y2, block.y + block.height - 1);
+    for (auto row = block.y; row < block.y + block.height; ++row) {
+        game_term->x1[row] = std::min<int>(game_term->x1[row], block.x);
+        game_term->x2[row] = std::max<int>(game_term->x2[row], block.x + block.width - 1);
+    }
+}
+
+static bool clear_zoom_tile_at(int x, int y)
+{
+    // 拡大タイルを描いたことの無い端末には、拡大タイルの範囲のセルは無い
+    if (!game_term->has_drawn_zoom_tiles) {
+        return false;
+    }
+
+    // 拡大タイルの範囲のセルは、左上 (タイル) も続きのセル (0xf0) も属性の最上位ビットが立っている。
+    // 立っていないセル (文字のセル) は拡大タイルに含まれないので、範囲を求めずに抜ける
+    auto &screen = *game_term->scr;
+    if ((y < 0) || (y >= static_cast<int>(screen.a.size())) || (x < 0) || (x >= static_cast<int>(screen.a[y].size())) || !(screen.a[y][x] & AF_TILE1)) {
+        return false;
+    }
+
+    const auto block = term_tile_block_at(screen, x, y);
+    if (!block.zoomed()) {
+        return false;
+    }
+    for (auto dy = 0; dy < 2; ++dy) {
+        for (auto dx = 0; dx < 4; ++dx) {
+            const auto xx = block.x + dx;
+            const auto yy = block.y + dy;
+            screen.a[yy][xx] = game_term->attr_blank;
+            screen.c[yy][xx] = TermChar::from_byte(game_term->char_blank);
+            screen.ta[yy][xx] = 0;
+            screen.tc[yy][xx] = 0;
+        }
+    }
+    mark_tile_block(block);
+    return true;
+}
 
 //! キー入力待ちの間に繰り返し呼ばれるフック (詳細はz-term.hを参照)
 void (*term_inkey_wait_hook)() = nullptr;
@@ -122,7 +193,7 @@ TermCenteredOffsetSetter::~TermCenteredOffsetSetter()
  */
 term_win::term_win(TERM_LEN w, TERM_LEN h)
     : a(h, std::vector<TERM_COLOR>(w))
-    , c(h, std::vector<char>(w))
+    , c(h, std::vector<TermChar>(w))
     , ta(h, std::vector<TERM_COLOR>(w))
     , tc(h, std::vector<char>(w))
 {
@@ -153,7 +224,7 @@ void term_win::resize(TERM_LEN w, TERM_LEN h)
     }
 
     this->a.resize(h, std::vector<TERM_COLOR>(w));
-    this->c.resize(h, std::vector<char>(w));
+    this->c.resize(h, std::vector<TermChar>(w));
     this->ta.resize(h, std::vector<TERM_COLOR>(w));
     this->tc.resize(h, std::vector<char>(w));
 
@@ -171,6 +242,50 @@ void term_win::resize(TERM_LEN w, TERM_LEN h)
     if (this->cy >= h) {
         this->cu = 1;
     }
+}
+
+/*!
+ * @brief 1マスの色と文字を返す
+ * @param x 桁
+ * @param y 行
+ * @return マスの色と文字。全角文字は左のマスで文字全体を返し、右のマスでは文字を持たない
+ * @details 画面の内容を読み戻す処理は、全角文字を2マスのバイトから組み立てずにこれで読む。
+ */
+TermCellSymbol term_win::get_cell(int x, int y) const
+{
+    const auto color = this->a[y][x];
+    const auto &ch = this->c[y][x];
+#ifdef JP
+    if (color & AF_TILE1) {
+        return { color, ch };
+    }
+
+    // 全角文字の左右のマスには属性に印が付いている。c_roff() は1バイトの文字のマスにも左のマスの印を付けるので、文字も確かめる。
+    // 1バイトの文字で全角文字の片側だけを上書きすると、もう片側に印が残るので、左右の印がそろっているときだけ全角文字とする
+    const auto is_lead = [this, y](int col) {
+        const auto lead_color = this->a[y][col];
+        return !(lead_color & AF_TILE1) && (lead_color & AF_KANJI1) && this->c[y][col].is_wide_lead();
+    };
+    const auto is_trail = [this, y](int col) {
+        const auto trail_color = this->a[y][col];
+        return !(trail_color & AF_TILE1) && (trail_color & AF_KANJI2);
+    };
+    const auto char_color = static_cast<TERM_COLOR>(color & AF_KANJIC);
+    const auto width = std::ssize(this->c[y]);
+    if ((x + 1 < width) && is_lead(x) && is_trail(x + 1)) {
+        // 左のマスが文字全体を持つ
+        return { char_color, ch };
+    }
+
+    if ((x > 0) && is_lead(x - 1) && is_trail(x)) {
+        return { char_color, TermChar::wide_trail() };
+    }
+
+    // 1バイトの文字、または全角文字の印がそろっていないマスは、そのマスの先頭バイトを1バイトの文字として返す
+    return { char_color, TermChar::from_byte(ch.front()) };
+#else
+    return { color, TermChar::from_byte(ch.front()) };
+#endif
 }
 
 /*** External hooks ***/
@@ -267,7 +382,7 @@ static errr term_pict_hack(TERM_LEN x, TERM_LEN y, int n, const TERM_COLOR *ap, 
  * Assumes given location and values are valid.
  * @return 画面の内容が変わったならtrue
  */
-static bool term_queue_char_aux(TERM_LEN x, TERM_LEN y, const DisplaySymbolPair &symbol_pair)
+static bool term_queue_char_aux(TERM_LEN x, TERM_LEN y, const DisplaySymbolPair &symbol_pair, bool preserve_zoom = false)
 {
     if ((x < 0) || (x >= game_term->wid)) {
         return false;
@@ -275,11 +390,12 @@ static bool term_queue_char_aux(TERM_LEN x, TERM_LEN y, const DisplaySymbolPair 
     if ((y < 0) || (y >= game_term->hgt)) {
         return false;
     }
+    const auto cleared_zoom = !preserve_zoom && clear_zoom_tile_at(x, y);
 
     const auto &scrn = game_term->scr;
 
     TERM_COLOR *scr_aa = &scrn->a[y][x];
-    char *scr_cc = &scrn->c[y][x];
+    TermChar *scr_cc = &scrn->c[y][x];
 
     TERM_COLOR *scr_taa = &scrn->ta[y][x];
     char *scr_tcc = &scrn->tc[y][x];
@@ -287,16 +403,21 @@ static bool term_queue_char_aux(TERM_LEN x, TERM_LEN y, const DisplaySymbolPair 
     const auto &symbol_foreground = symbol_pair.symbol_foreground;
     const auto &symbol_background = symbol_pair.symbol_background;
     auto should_ignore = *scr_aa == symbol_foreground.color;
-    should_ignore &= *scr_cc == symbol_foreground.character;
+    should_ignore &= *scr_cc == TermChar::from_byte(symbol_foreground.character);
     should_ignore &= *scr_taa == symbol_background.color;
     should_ignore &= *scr_tcc == symbol_background.character;
     if (should_ignore) {
-        return false;
+        return cleared_zoom;
     }
+
+#ifdef JP
+    // 上書き前の属性。全角文字の片側を1バイト文字で潰したときに取り残される相方を消すために使う。
+    const auto old_fg_color = *scr_aa;
+#endif
 
     /* Save the "literal" information */
     *scr_aa = symbol_foreground.color;
-    *scr_cc = symbol_foreground.character;
+    *scr_cc = TermChar::from_byte(symbol_foreground.character);
 
     *scr_taa = symbol_background.color;
     *scr_tcc = symbol_background.character;
@@ -318,22 +439,81 @@ static bool term_queue_char_aux(TERM_LEN x, TERM_LEN y, const DisplaySymbolPair 
     }
 
     // 行頭には左隣が無いので、変更範囲を広げない (x1 が負になり、後の描画で範囲外を読むのを防ぐ)
+    if (term_is_zoom_continuation({ *scr_aa, scr_cc->front() })) {
+        const auto offset = static_cast<unsigned char>(scr_cc->front()) & 7;
+        const auto ax = x - (offset & 3);
+        const auto ay = y - (offset >> 2);
+        if (ax >= 0 && ay >= 0 && ax + 3 < game_term->wid && ay + 1 < game_term->hgt) {
+            mark_tile_block({ ax, ay, 4, 2 });
+        }
+    } else
 #ifdef JP
-    if ((x > 0) && (((scrn->a[y][x] & AF_BIGTILE2) == AF_BIGTILE2) || (scrn->a[y][x] & AF_KANJI2)))
+        if ((x > 0) && (((scrn->a[y][x] & AF_BIGTILE2) == AF_BIGTILE2) || (!(scrn->a[y][x] & AF_TILE1) && (scrn->a[y][x] & AF_KANJI2))))
 #else
-    if ((x > 0) && ((scrn->a[y][x] & AF_BIGTILE2) == AF_BIGTILE2))
+        if ((x > 0) && ((scrn->a[y][x] & AF_BIGTILE2) == AF_BIGTILE2))
 #endif
         if ((x - 1) < game_term->x1[y]) {
             game_term->x1[y]--;
         }
 
+#ifdef JP
+    // 全角文字の片側を1バイト文字で上書きしたら、取り残される相方の全角マスを空白に戻す。
+    // これをしないと、描画時に左のマスが全角文字全体 (2〜3バイト) を持ったまま相方の1バイトと
+    // 連結され、2マスのランに対してバイト数が多い列ができて端末が範囲外まで描いてしまう。
+    // term_queue_chars が複数マス書き込みで行っている相方消去 (左右) と対になる単一マス版。タイルは対象外。
+    if (!(old_fg_color & AF_TILE1)) {
+        if ((old_fg_color & AF_KANJI1) && (x + 1 < game_term->wid)) {
+            scrn->c[y][x + 1] = TermChar::from_byte(' ');
+            scrn->a[y][x + 1] &= AF_KANJIC;
+            if ((x + 1) > game_term->x2[y]) {
+                game_term->x2[y] = x + 1;
+            }
+        } else if ((old_fg_color & AF_KANJI2) && (x > 0)) {
+            scrn->c[y][x - 1] = TermChar::from_byte(' ');
+            scrn->a[y][x - 1] &= AF_KANJIC;
+            if ((x - 1) < game_term->x1[y]) {
+                game_term->x1[y] = x - 1;
+            }
+        }
+    }
+#endif
+
     return true;
+}
+
+bool term_queue_scaled_bigchar(int x, int y, const DisplaySymbolPair &symbols, int scale)
+{
+    if (scale != 2 || !use_bigtile) {
+        return term_queue_bigchar(x, y, symbols);
+    }
+    const auto xx = x + game_term->offset_x;
+    const auto yy = y + game_term->offset_y;
+    if (xx < 0 || yy < 0 || xx + 3 >= game_term->wid || yy + 1 >= game_term->hgt) {
+        return false;
+    }
+    const auto graphic = (symbols.symbol_foreground.color & 0x80) && (symbols.symbol_foreground.character & 0x80);
+    if (graphic) {
+        game_term->has_drawn_zoom_tiles = true;
+    }
+
+    auto changed = false;
+    for (auto dy = 0; dy < 2; ++dy) {
+        for (auto dx = 0; dx < 4; ++dx) {
+            const auto value = !graphic ? DisplaySymbolPair{ { 0, ' ' }, {} } : dx == 0 && dy == 0 ? symbols
+                                                                                                   : DisplaySymbolPair{ { 0xf0, static_cast<char>(0x80 | (dy << 2) | dx) }, {} };
+            changed |= term_queue_char_aux(xx + dx, yy + dy, value, graphic);
+        }
+    }
+    return changed;
 }
 
 void term_queue_char(TERM_LEN x, TERM_LEN y, const DisplaySymbolPair &symbol_pair)
 {
     term_queue_char_aux(x + game_term->offset_x, y + game_term->offset_y, symbol_pair);
 }
+
+// 全角文字の格納 (左のマスに文字全体・右のマスに続きの印) を term_queue_bigchar から使うための前方宣言。
+static void term_queue_chars(TERM_LEN x, TERM_LEN y, int n, TERM_COLOR a, std::string_view sv);
 
 /*
  * Bigtile version of term_queue_char().
@@ -389,12 +569,30 @@ bool term_queue_bigchar(TERM_LEN x, TERM_LEN y, const DisplaySymbolPair &symbol_
      */
     else if (' ' <= symbol_pair_initial.symbol_foreground.character) /* isprint(c) */
     {
-        character = ascii_to_zenkaku[2 * (symbol_pair_initial.symbol_foreground.character - ' ') + 1];
-        symbol_pair.symbol_foreground.character = ascii_to_zenkaku[2 * (symbol_pair_initial.symbol_foreground.character - ' ')];
+        // 全角1文字の実バイト幅 (EUC/SJIS=2, UTF-8=3) で該当文字を取り出す。
+        // 固定表の全角文字はどれも同じ幅なので先頭文字の長さで割り出す。
+        const std::string_view zenkaku_table(ascii_to_zenkaku);
+        const auto zenkaku_width = mb_char_length_at(zenkaku_table, 0);
+        const auto zenkaku_offset = static_cast<size_t>(symbol_pair_initial.symbol_foreground.character - ' ') * zenkaku_width;
+        const auto zenkaku = zenkaku_table.substr(zenkaku_offset, zenkaku_width);
 
-        /* Mark it as a Kanji */
-        color = symbol_pair_initial.symbol_foreground.color | AF_KANJI2;
-        symbol_pair.symbol_foreground.color |= AF_KANJI1;
+        // bigtile は最終列から始まりうる。相方 (ch_x+1) が行外になる場合は全角を2マスで置けないので、
+        // スナップショットを読む前に弾き、左のマスだけ空白にする (従来 term_queue_char_aux が端で弾いていた挙動)。
+        if ((ch_y < 0) || (ch_y >= game_term->hgt) || (ch_x < 0) || (ch_x + 1 >= game_term->wid)) {
+            return term_queue_char_aux(ch_x, ch_y, { { symbol_pair_initial.symbol_foreground.color, ' ' }, {} });
+        }
+
+        // 全角文字は左のマスに文字全体・右のマスに続きの印 (空) を置く必要がある。
+        // term_queue_chars がこの格納 (AF_KANJI1/AF_KANJI2 付き) を正しく行うので委譲し、
+        // 返り値 (変化の有無) は2マスのスナップショットで求める。1マスずつ term_queue_char_aux で
+        // 書くと左のマスが全角として読めず (is_wide_lead が偽)、UTF-8 では3バイト目も落ちる。
+        const auto &scr = game_term->scr;
+        const auto before_a0 = scr->a[ch_y][ch_x];
+        const auto before_c0 = scr->c[ch_y][ch_x];
+        const auto before_a1 = scr->a[ch_y][ch_x + 1];
+        const auto before_c1 = scr->c[ch_y][ch_x + 1];
+        term_queue_chars(ch_x, ch_y, 2, symbol_pair_initial.symbol_foreground.color, zenkaku);
+        return (scr->a[ch_y][ch_x] != before_a0) || !(scr->c[ch_y][ch_x] == before_c0) || (scr->a[ch_y][ch_x + 1] != before_a1) || !(scr->c[ch_y][ch_x + 1] == before_c1);
     }
 #endif
 
@@ -421,6 +619,9 @@ bool term_queue_bigchar(TERM_LEN x, TERM_LEN y, const DisplaySymbolPair &symbol_
 static void term_queue_chars(TERM_LEN x, TERM_LEN y, int n, TERM_COLOR a, std::string_view sv)
 {
     TERM_LEN x1 = -1, x2 = -1;
+    for (auto offset = 0; offset < n && x + offset < game_term->wid && static_cast<size_t>(offset) < sv.size(); ++offset) {
+        clear_zoom_tile_at(x + offset, y);
+    }
 
     auto &scr_aa = game_term->scr->a[y];
 #ifdef JP
@@ -445,8 +646,8 @@ static void term_queue_chars(TERM_LEN x, TERM_LEN y, int n, TERM_COLOR a, std::s
      * 重なった文字の左部分を消去。
      * 行頭には左隣が無いので何もしない。
      */
-    if ((x > 0) && (scr_aa[x] & AF_KANJI2) && (scr_aa[x] & AF_BIGTILE2) != AF_BIGTILE2) {
-        scr_cc[x - 1] = ' ';
+    if ((x > 0) && !(scr_aa[x] & AF_TILE1) && (scr_aa[x] & AF_KANJI2)) {
+        scr_cc[x - 1] = TermChar::from_byte(' ');
         scr_aa[x - 1] &= AF_KANJIC;
         x1 = x2 = x - 1;
     }
@@ -457,47 +658,57 @@ static void term_queue_chars(TERM_LEN x, TERM_LEN y, int n, TERM_COLOR a, std::s
         /* 特殊文字としてMSBが立っている可能性がある */
         /* その場合attrのMSBも立っているのでこれで識別する */
         /* check */
-        if (!(a & AF_TILE1) && iskanji(*s)) {
-            char nc1 = *s++;
+        if (!(a & AF_TILE1) && is_mb_char_lead(*s)) {
+            // 全角文字は後続のバイトまで1文字として読み、左のマスに文字全体・右のマスに続きの印を置く
+            const auto offset = static_cast<size_t>(s - sv.begin());
+            const auto char_length = mb_char_length_at(sv, offset);
 
-            // 後半バイトを描く余地が無いか、文字列が前半バイトで終わっている (view の終端か NUL) なら、前半バイトだけでは描かずに終える
-            if ((--n == 0) || (s == sv.end()) || (*s == '\0')) {
+            // 後続バイトが欠けている (truncated)、右のマスを描く余地が無い、または行末を越えるなら、前半だけでは描かずに終える
+            if ((char_length < 2) || (n < 2) || (x + 1 >= game_term->wid)) {
                 break;
             }
 
-            char nc2 = *s;
-            byte na1 = (a | AF_KANJI1);
-            byte na2 = (a | AF_KANJI2);
+            const auto wide_char = TermChar::wide(sv.substr(offset, char_length));
+            const byte na1 = (a | AF_KANJI1);
+            const byte na2 = (a | AF_KANJI2);
 
-            if (scr_aa[x++] == na1 && scr_aa[x] == na2 && scr_cc[x - 1] == nc1 && scr_cc[x] == nc2 && (scr_taa[x - 1] == 0) && (scr_taa[x] == 0) && (scr_tcc[x - 1] == 0) && (scr_tcc[x] == 0)) {
+            // 後続バイトのぶんだけ反復子と残り列数を進める (ループ末尾でさらに1つ進むので全角1文字=2列)
+            s += char_length - 1;
+            n--;
+
+            if (scr_aa[x] == na1 && scr_aa[x + 1] == na2 && scr_cc[x] == wide_char && scr_cc[x + 1].is_wide_trail() && (scr_taa[x] == 0) && (scr_taa[x + 1] == 0) && (scr_tcc[x] == 0) && (scr_tcc[x + 1] == 0)) {
+                x++;
                 continue;
             }
 
-            scr_aa[x - 1] = na1;
-            scr_aa[x] = na2;
-            scr_cc[x - 1] = nc1;
-            scr_cc[x] = nc2;
+            scr_aa[x] = na1;
+            scr_aa[x + 1] = na2;
+            scr_cc[x] = wide_char;
+            scr_cc[x + 1] = TermChar::wide_trail();
+            scr_taa[x] = scr_taa[x + 1] = 0;
+            scr_tcc[x] = scr_tcc[x + 1] = 0;
 
             if (x1 < 0) {
-                x1 = x - 1;
+                x1 = x;
             }
-            x2 = x;
+            x2 = x + 1;
+            x++;
         } else {
 #endif
-            TERM_COLOR oa = scr_aa[x];
-            char oc = scr_cc[x];
+            const TERM_COLOR oa = scr_aa[x];
+            const auto &oc = scr_cc[x];
 
-            TERM_COLOR ota = scr_taa[x];
-            char otc = scr_tcc[x];
+            const TERM_COLOR ota = scr_taa[x];
+            const char otc = scr_tcc[x];
 
             /* Ignore non-changes */
-            if ((oa == a) && (oc == *s) && (ota == 0) && (otc == 0)) {
+            if ((oa == a) && (oc == TermChar::from_byte(*s)) && (ota == 0) && (otc == 0)) {
                 continue;
             }
 
             /* Save the "literal" information */
             scr_aa[x] = a;
-            scr_cc[x] = *s;
+            scr_cc[x] = TermChar::from_byte(*s);
 
             scr_taa[x] = 0;
             scr_tcc[x] = 0;
@@ -520,7 +731,7 @@ static void term_queue_chars(TERM_LEN x, TERM_LEN y, int n, TERM_COLOR a, std::s
      */
     {
         if ((x < game_term->wid) && !(scr_aa[x] & AF_TILE1) && (scr_aa[x] & AF_KANJI2)) {
-            scr_cc[x] = ' ';
+            scr_cc[x] = TermChar::from_byte(' ');
             scr_aa[x] &= AF_KANJIC;
             if (x1 < 0) {
                 x1 = x;
@@ -550,6 +761,33 @@ static void term_queue_chars(TERM_LEN x, TERM_LEN y, int n, TERM_COLOR a, std::s
 }
 
 /*** Refresh routines ***/
+
+// TermChar 行の [fx, fx+fn) のマスを連結したバイト列を返す (text_hook / pict_hook へ渡す一時バッファ)。
+// 全角文字は左のマスが文字全体、右のマスが続きの印 (空) なので、連結すると文字のバイト列がちょうど得られる。
+// 内部文字コードが EUC-JP・Shift_JIS の間は全角1文字=2マス=2バイトなので、バイト数はマス数に等しい。
+static std::string collect_row_bytes(const std::vector<TermChar> &row, int fx, int fn)
+{
+    std::string bytes;
+    for (auto i = fx; i < fx + fn; ++i) {
+        bytes.append(row[i].view());
+    }
+
+    return bytes;
+}
+
+// text_hook に [fx, fx+fn) のマスをまとめて描かせる。長さは連結したバイト数で渡す (フック側は n バイトの文字列として扱う)。
+static void flush_text_run(TERM_LEN fx, TERM_LEN y, int fn, byte fa, const std::vector<TermChar> &scr_cc)
+{
+    const auto run = collect_row_bytes(scr_cc, fx, fn);
+    (void)((*game_term->text_hook)(fx, y, static_cast<int>(run.length()), fa, run.data()));
+}
+
+// pict_hook に [fx, fx+fn) のマスをまとめて描かせる。属性配列はマス単位なので n はマス数のまま渡す。
+static void flush_pict_run(TERM_LEN fx, TERM_LEN y, int fn, const std::vector<TERM_COLOR> &scr_aa, const std::vector<TermChar> &scr_cc, const std::vector<TERM_COLOR> &scr_taa, const std::vector<char> &scr_tcc)
+{
+    const auto run = collect_row_bytes(scr_cc, fx, fn);
+    (void)((*game_term->pict_hook)(fx, y, fn, &scr_aa[fx], run.data(), &scr_taa[fx], &scr_tcc[fx]));
+}
 
 /*
  * Flush a row of the current window (see "term_fresh")
@@ -582,10 +820,10 @@ static void term_fresh_row_pict(TERM_LEN y, TERM_LEN x1, TERM_LEN x2)
     TERM_LEN fx = 0;
 
     TERM_COLOR oa;
-    char oc;
+    TermChar oc;
 
     TERM_COLOR na;
-    char nc;
+    TermChar nc;
 
 #ifdef JP
     /* 全角文字の２バイト目かどうか */
@@ -610,10 +848,8 @@ static void term_fresh_row_pict(TERM_LEN y, TERM_LEN x1, TERM_LEN x2)
             fn++;
             continue;
         }
-        /* 特殊文字としてMSBが立っている可能性がある */
-        /* その場合attrのMSBも立っているのでこれで識別する */
-        /* check */
-        kanji = (iskanji(nc) && !(na & AF_TILE1));
+        /* 全角文字は左のマスが文字全体を持つので、そのマスで識別する */
+        kanji = (nc.is_wide_lead() && !(na & AF_TILE1));
 #endif
 
         ota = old_taa[x];
@@ -624,7 +860,7 @@ static void term_fresh_row_pict(TERM_LEN y, TERM_LEN x1, TERM_LEN x2)
 
         /* Handle unchanged grids */
 #ifdef JP
-        if ((na == oa) && (nc == oc) && (nta == ota) && (ntc == otc) && (!kanji || (scr_aa[x + 1] == old_aa[x + 1] && scr_cc[x + 1] == old_cc[x + 1] && scr_taa[x + 1] == old_taa[x + 1] && scr_tcc[x + 1] == old_tcc[x + 1])))
+        if ((na == oa) && (nc == oc) && (nta == ota) && (ntc == otc) && (!kanji || (x + 1 < game_term->wid && scr_aa[x + 1] == old_aa[x + 1] && scr_cc[x + 1] == old_cc[x + 1] && scr_taa[x + 1] == old_taa[x + 1] && scr_tcc[x + 1] == old_tcc[x + 1])))
 #else
         if ((na == oa) && (nc == oc) && (nta == ota) && (ntc == otc))
 #endif
@@ -632,7 +868,7 @@ static void term_fresh_row_pict(TERM_LEN y, TERM_LEN x1, TERM_LEN x2)
             /* Flush */
             if (fn) {
                 /* Draw pending attr/char pairs */
-                (void)((*game_term->pict_hook)(fx, y, fn, &scr_aa[fx], &scr_cc[fx], &scr_taa[fx], &scr_tcc[fx]));
+                flush_pict_run(fx, y, fn, scr_aa, scr_cc, scr_taa, scr_tcc);
 
                 /* Forget */
                 fn = 0;
@@ -665,7 +901,7 @@ static void term_fresh_row_pict(TERM_LEN y, TERM_LEN x1, TERM_LEN x2)
     /* Flush */
     if (fn) {
         /* Draw pending attr/char pairs */
-        (void)((*game_term->pict_hook)(fx, y, fn, &scr_aa[fx], &scr_cc[fx], &scr_taa[fx], &scr_tcc[fx]));
+        flush_pict_run(fx, y, fn, scr_aa, scr_cc, scr_taa, scr_tcc);
     }
 }
 
@@ -706,10 +942,10 @@ static void term_fresh_row_both(TERM_LEN y, int x1, int x2)
     byte fa = game_term->attr_blank;
 
     TERM_COLOR oa;
-    char oc;
+    TermChar oc;
 
     TERM_COLOR na;
-    char nc;
+    TermChar nc;
 
 #ifdef JP
     /* 全角文字の２バイト目かどうか */
@@ -741,7 +977,7 @@ static void term_fresh_row_both(TERM_LEN y, int x1, int x2)
         /* その場合attrのMSBも立っているのでこれで識別する */
         /* check */
         /*		kanji = (iskanji(nc));  */
-        kanji = (iskanji(nc) && !(na & AF_TILE1));
+        kanji = (nc.is_wide_lead() && !(na & AF_TILE1));
 #endif
 
         ota = old_taa[x];
@@ -752,7 +988,7 @@ static void term_fresh_row_both(TERM_LEN y, int x1, int x2)
 
         /* Handle unchanged grids */
 #ifdef JP
-        if ((na == oa) && (nc == oc) && (nta == ota) && (ntc == otc) && (!kanji || (scr_aa[x + 1] == old_aa[x + 1] && scr_cc[x + 1] == old_cc[x + 1] && scr_taa[x + 1] == old_taa[x + 1] && scr_tcc[x + 1] == old_tcc[x + 1])))
+        if ((na == oa) && (nc == oc) && (nta == ota) && (ntc == otc) && (!kanji || (x + 1 < game_term->wid && scr_aa[x + 1] == old_aa[x + 1] && scr_cc[x + 1] == old_cc[x + 1] && scr_taa[x + 1] == old_taa[x + 1] && scr_tcc[x + 1] == old_tcc[x + 1])))
 #else
         if ((na == oa) && (nc == oc) && (nta == ota) && (ntc == otc))
 #endif
@@ -761,7 +997,7 @@ static void term_fresh_row_both(TERM_LEN y, int x1, int x2)
             if (fn) {
                 /* Draw pending chars (normal) */
                 if (fa || always_text) {
-                    (void)((*game_term->text_hook)(fx, y, fn, fa, &scr_cc[fx]));
+                    flush_text_run(fx, y, fn, fa, scr_cc);
                 }
 
                 /* Draw pending chars (black) */
@@ -794,16 +1030,25 @@ static void term_fresh_row_both(TERM_LEN y, int x1, int x2)
 
         /* 2nd byte of bigtile */
         if ((na & AF_BIGTILE2) == AF_BIGTILE2) {
+            // 拡大タイルの下段には起点がないため、継続セルの手前で保留を区切る。
+            if (fn) {
+                if (fa || always_text) {
+                    flush_text_run(fx, y, fn, fa, scr_cc);
+                } else {
+                    (void)((*game_term->wipe_hook)(fx, y, fn));
+                }
+                fn = 0;
+            }
             continue;
         }
 
         /* Handle high-bit attr/chars */
-        if ((na & AF_TILE1) && (nc & 0x80)) {
+        if ((na & AF_TILE1) && (nc.front() & 0x80)) {
             /* Flush */
             if (fn) {
                 /* Draw pending chars (normal) */
                 if (fa || always_text) {
-                    (void)((*game_term->text_hook)(fx, y, fn, fa, &scr_cc[fx]));
+                    flush_text_run(fx, y, fn, fa, scr_cc);
                 }
 
                 /* Draw pending chars (black) */
@@ -815,8 +1060,9 @@ static void term_fresh_row_both(TERM_LEN y, int x1, int x2)
                 fn = 0;
             }
 
-            /* Draw the special attr/char pair */
-            (void)((*game_term->pict_hook)(x, y, 1, &na, &nc, &nta, &ntc));
+            /* Draw the special attr/char pair (タイルは1バイトなので先頭バイトを渡す) */
+            const char nc_byte = nc.front();
+            (void)((*game_term->pict_hook)(x, y, 1, &na, &nc_byte, &nta, &ntc));
 
             /* Skip */
             continue;
@@ -834,7 +1080,7 @@ static void term_fresh_row_both(TERM_LEN y, int x1, int x2)
             if (fn) {
                 /* Draw the pending chars */
                 if (fa || always_text) {
-                    (void)((*game_term->text_hook)(fx, y, fn, fa, &scr_cc[fx]));
+                    flush_text_run(fx, y, fn, fa, scr_cc);
                 }
 
                 /* Erase "leading" spaces */
@@ -864,7 +1110,7 @@ static void term_fresh_row_both(TERM_LEN y, int x1, int x2)
     if (fn) {
         /* Draw pending chars (normal) */
         if (fa || always_text) {
-            (void)((*game_term->text_hook)(fx, y, fn, fa, &scr_cc[fx]));
+            flush_text_run(fx, y, fn, fa, scr_cc);
         }
 
         /* Draw pending chars (black) */
@@ -900,17 +1146,17 @@ static void term_fresh_row_text(TERM_LEN y, TERM_LEN x1, TERM_LEN x2)
     byte fa = game_term->attr_blank;
 
     TERM_COLOR oa;
-    char oc;
+    TermChar oc;
 
     TERM_COLOR na;
-    char nc;
+    TermChar nc;
 
 #ifdef JP
     /* 全角文字の２バイト目かどうか */
     int kanji = 0;
 
     for (TERM_LEN x = 0; x < x1; x++) {
-        if (!(old_aa[x] & AF_TILE1) && iskanji(old_cc[x])) {
+        if (!(old_aa[x] & AF_TILE1) && old_cc[x].is_wide_lead()) {
             if (x == x1 - 1) {
                 x1--;
                 break;
@@ -942,11 +1188,11 @@ static void term_fresh_row_text(TERM_LEN y, TERM_LEN x1, TERM_LEN x2)
         /* 特殊文字としてMSBが立っている可能性がある */
         /* その場合attrのMSBも立っているのでこれで識別する */
         /* check */
-        kanji = (iskanji(nc) && !(na & AF_TILE1));
+        kanji = (nc.is_wide_lead() && !(na & AF_TILE1));
 #endif
         /* Handle unchanged grids */
 #ifdef JP
-        if ((na == oa) && (nc == oc) && (!kanji || (scr_aa[x + 1] == old_aa[x + 1] && scr_cc[x + 1] == old_cc[x + 1])))
+        if ((na == oa) && (nc == oc) && (!kanji || (x + 1 < game_term->wid && scr_aa[x + 1] == old_aa[x + 1] && scr_cc[x + 1] == old_cc[x + 1])))
 #else
         if ((na == oa) && (nc == oc))
 #endif
@@ -956,7 +1202,7 @@ static void term_fresh_row_text(TERM_LEN y, TERM_LEN x1, TERM_LEN x2)
             if (fn) {
                 /* Draw pending chars (normal) */
                 if (fa || always_text) {
-                    (void)((*game_term->text_hook)(fx, y, fn, fa, &scr_cc[fx]));
+                    flush_text_run(fx, y, fn, fa, scr_cc);
                 }
 
                 /* Draw pending chars (black) */
@@ -996,7 +1242,7 @@ static void term_fresh_row_text(TERM_LEN y, TERM_LEN x1, TERM_LEN x2)
             if (fn) {
                 /* Draw the pending chars */
                 if (fa || always_text) {
-                    (void)((*game_term->text_hook)(fx, y, fn, fa, &scr_cc[fx]));
+                    flush_text_run(fx, y, fn, fa, scr_cc);
                 }
 
                 /* Erase "leading" spaces */
@@ -1026,7 +1272,7 @@ static void term_fresh_row_text(TERM_LEN y, TERM_LEN x1, TERM_LEN x2)
     if (fn) {
         /* Draw pending chars (normal) */
         if (fa || always_text) {
-            (void)((*game_term->text_hook)(fx, y, fn, fa, &scr_cc[fx]));
+            flush_text_run(fx, y, fn, fa, scr_cc);
         }
 
         /* Draw pending chars (black) */
@@ -1092,7 +1338,7 @@ void term_fresh()
             for (auto x = 0; x < w; x++) {
                 /* Wipe each grid */
                 aa[x] = na;
-                cc[x] = nc;
+                cc[x] = TermChar::from_byte(nc);
 
                 taa[x] = na;
                 tcc[x] = nc;
@@ -1117,29 +1363,34 @@ void term_fresh()
     if (game_term->soft_cursor) {
         /* Cursor was visible */
         if (!old->cu && old->cv) {
-            const auto tx = old->cx;
-            const auto ty = old->cy;
+            auto tx = old->cx;
+            auto ty = old->cy;
+            const auto old_block = term_tile_block_at(*old, tx, ty);
+            if (old_block.zoomed()) {
+                tx = old_block.x;
+                ty = old_block.y;
+            }
 
             const auto &old_aa = old->a[ty];
             const auto &old_cc = old->c[ty];
 
             const auto &old_taa = old->ta[ty];
             const auto &old_tcc = old->tc[ty];
-            DisplaySymbol ot(old_taa[tx], old_tcc[tx]);
+            pict_source = old.get();
             auto csize = 1;
 #ifdef JP
-            if (tx + 1 < game_term->wid && !(old_aa[tx] & AF_TILE1) && iskanji(old_cc[tx])) {
+            if (tx + 1 < game_term->wid && !(old_aa[tx] & AF_TILE1) && old_cc[tx].is_wide_lead()) {
                 csize = 2;
             }
 #endif
             /* Use "term_pict()" always */
             if (game_term->always_pict) {
-                (void)((*game_term->pict_hook)(tx, ty, csize, &old_aa[tx], &old_cc[tx], &ot.color, &ot.character));
+                flush_pict_run(tx, ty, csize, old_aa, old_cc, old_taa, old_tcc);
             }
 
             /* Use "term_pict()" sometimes */
-            else if (game_term->higher_pict && (old_aa[tx] & AF_TILE1) && (old_cc[tx] & 0x80)) {
-                (void)((*game_term->pict_hook)(tx, ty, 1, &old_aa[tx], &old_cc[tx], &ot.color, &ot.character));
+            else if (game_term->higher_pict && (old_aa[tx] & AF_TILE1) && (old_cc[tx].front() & 0x80)) {
+                flush_pict_run(tx, ty, 1, old_aa, old_cc, old_taa, old_tcc);
             }
 
             /*
@@ -1150,7 +1401,7 @@ void term_fresh()
              */
             else if (old_aa[tx] || game_term->always_text) {
                 (void)((*game_term->wipe_hook)(tx, ty, 1));
-                (void)((*game_term->text_hook)(tx, ty, csize, (unsigned char)(old_aa[tx] & 0xf), &old_cc[tx]));
+                flush_text_run(tx, ty, csize, (unsigned char)(old_aa[tx] & 0xf), old_cc);
             }
 
             /* Erase the grid */
@@ -1165,6 +1416,8 @@ void term_fresh()
         /* Cursor will be invisible */
         term_xtra(TERM_XTRA_SHAPE, 0);
     }
+
+    pict_source = nullptr;
 
     /* Something to update */
     if (y1 <= y2) {
@@ -1226,7 +1479,7 @@ void term_fresh()
         /* Draw the cursor */
         if (!scr->cu && scr->cv) {
 #ifdef JP
-            if ((scr->cx + 1 < w) && ((old->a[scr->cy][scr->cx + 1] & AF_BIGTILE2) == AF_BIGTILE2 || (!(old->a[scr->cy][scr->cx] & AF_TILE1) && iskanji(old->c[scr->cy][scr->cx]))))
+            if ((scr->cx + 1 < w) && ((old->a[scr->cy][scr->cx + 1] & AF_BIGTILE2) == AF_BIGTILE2 || (!(old->a[scr->cy][scr->cx] & AF_TILE1) && old->c[scr->cy][scr->cx].is_wide_lead())))
 #else
             if ((scr->cx + 1 < w) && (old->a[scr->cy][scr->cx + 1] & AF_BIGTILE2) == AF_BIGTILE2)
 #endif
@@ -1459,8 +1712,9 @@ errr term_addstr(int n, TERM_COLOR a, std::string_view sv)
     /* Obtain maximal length */
     const auto max_len = (n < 0) ? (w + 1) : n;
 
-    /* Obtain the usable string length */
-    auto len = std::min<int>(max_len, sv.length());
+    // 置くマス数。タイルの番号は1バイトを1マスに置く
+    const auto str_width = (a & AF_TILE1) ? sv.length() : str_display_width(sv);
+    auto len = std::min<int>(max_len, str_width);
 
     /* React to reaching the edge of the screen */
     if (game_term->scr->cx + len >= w) {
@@ -1532,6 +1786,9 @@ void term_erase(int x, int y, tl::optional<int> n_opt)
     if (x + n > w) {
         n = w - x;
     }
+    for (auto column = x; column < x + n; ++column) {
+        clear_zoom_tile_at(column, y);
+    }
 
     /* Fast access */
     auto &scr_aa = game_term->scr->a[y];
@@ -1559,7 +1816,7 @@ void term_erase(int x, int y, tl::optional<int> n_opt)
     /* Scan every column */
     for (int i = 0; i < n; i++, x++) {
         int oa = scr_aa[x];
-        int oc = scr_cc[x];
+        int oc = scr_cc[x].front();
 
         /* Ignore "non-changes" */
         if ((oa == na) && (oc == nc)) {
@@ -1580,7 +1837,7 @@ void term_erase(int x, int y, tl::optional<int> n_opt)
 #endif
         /* Save the "literal" information */
         scr_aa[x] = (byte)na;
-        scr_cc[x] = (char)nc;
+        scr_cc[x] = TermChar::from_byte((char)nc);
 
         scr_taa[x] = 0;
         scr_tcc[x] = 0;
@@ -1642,7 +1899,7 @@ void term_clear()
         /* Wipe each column */
         for (auto x = 0; x < w; x++) {
             scr_aa[x] = ds.color;
-            scr_cc[x] = ds.character;
+            scr_cc[x] = TermChar::from_byte(ds.character);
 
             scr_taa[x] = 0;
             scr_tcc[x] = 0;
@@ -1697,6 +1954,26 @@ void term_redraw_section(int x1, int y1, int x2, int y2)
     if (x1 < 0) {
         x1 = 0;
     }
+    if (x1 > x2 || y1 > y2) {
+        return;
+    }
+    // 拡大タイルの一部を再描画するときは、起点のセルも対象に含める。
+    auto expanded = true;
+    while (expanded) {
+        const std::array<int, 4> before{ { x1, y1, x2, y2 } };
+        for (auto row = y1; row <= y2; ++row) {
+            for (auto col = x1; col <= x2; ++col) {
+                const auto block = term_tile_block_at(*game_term->scr, col, row);
+                if (block.zoomed()) {
+                    x1 = std::min(x1, block.x);
+                    y1 = std::min(y1, block.y);
+                    x2 = std::max(x2, block.x + 3);
+                    y2 = std::max(y2, block.y + 1);
+                }
+            }
+        }
+        expanded = before != std::array<int, 4>{ { x1, y1, x2, y2 } };
+    }
 
     /* Set y limits */
     game_term->y1 = y1;
@@ -1706,19 +1983,25 @@ void term_redraw_section(int x1, int y1, int x2, int y2)
     for (auto i = game_term->y1; i <= game_term->y2; i++) {
         auto x1j = x1;
         auto x2j = x2;
-#ifdef JP
         if (x1j > 0) {
-            if (game_term->scr->a[i][x1j] & AF_KANJI2) {
+            auto right_half = (game_term->scr->a[i][x1j] & AF_BIGTILE2) == AF_BIGTILE2 && !term_is_zoom_continuation({ game_term->scr->a[i][x1j], game_term->scr->c[i][x1j].front() });
+#ifdef JP
+            right_half |= !(game_term->scr->a[i][x1j] & AF_TILE1) && (game_term->scr->a[i][x1j] & AF_KANJI2);
+#endif
+            if (right_half) {
                 x1j--;
             }
         }
 
         if (x2j < game_term->wid - 1) {
-            if (game_term->scr->a[i][x2j] & AF_KANJI1) {
+            auto left_half = (game_term->scr->a[i][x2j + 1] & AF_BIGTILE2) == AF_BIGTILE2 && !term_is_zoom_continuation({ game_term->scr->a[i][x2j + 1], game_term->scr->c[i][x2j + 1].front() });
+#ifdef JP
+            left_half |= !(game_term->scr->a[i][x2j] & AF_TILE1) && (game_term->scr->a[i][x2j] & AF_KANJI1);
+#endif
+            if (left_half) {
                 x2j++;
             }
         }
-#endif
         game_term->x1[i] = x1j;
         game_term->x2[i] = x2j;
 
@@ -1726,7 +2009,7 @@ void term_redraw_section(int x1, int y1, int x2, int y2)
         auto &g_ptr = game_term->old->c[i];
         for (auto j = x1j; j <= x2j; j++) {
             /* Hack - set the old character to "none" */
-            g_ptr[j] = 0;
+            g_ptr[j] = TermChar::from_byte(0);
         }
     }
 
@@ -1761,23 +2044,54 @@ std::pair<int, int> term_locate()
     return { x, y };
 }
 
-/*
- * At a given location, determine the "current" attr and char
- * Note that this refers to what will be on the window after the
- * next call to "term_fresh()".  It may or may not already be there.
+/*!
+ * @brief 現在の端末の1マスの色と文字を返す
+ * @param x 桁 (端末のオフセットを加える前)
+ * @param y 行 (端末のオフセットを加える前)
+ * @return マスの色と文字 (term_win::get_cell() を参照)。画面の外なら tl::nullopt
+ * @details 次の term_fresh() の後に画面に出る内容を返す。
  */
-DisplaySymbol term_what(int x, int y, const DisplaySymbol &ds)
+tl::optional<TermCellSymbol> term_what_cell(int x, int y)
 {
-    const auto width = game_term->wid;
-    const auto height = game_term->hgt;
     x += game_term->offset_x;
     y += game_term->offset_y;
-
-    if ((x < 0) || (x >= width) || (y < 0) || (y >= height)) {
-        return ds;
+    if ((x < 0) || (x >= game_term->wid) || (y < 0) || (y >= game_term->hgt)) {
+        return tl::nullopt;
     }
 
-    return { game_term->scr->a[y][x], game_term->scr->c[y][x] };
+    return game_term->scr->get_cell(x, y);
+}
+
+/*!
+ * @brief 1行のマスの範囲の文字を並べて文字列に加える
+ * @param x 範囲の先頭の桁
+ * @param y 行
+ * @param n 範囲のマス数
+ * @param text 加える先の文字列
+ * @details 全角文字は左のマスで文字全体を加える。範囲の端で分断された全角文字や、片側のマスしか無い全角文字は空白にする。
+ * そのため、内部文字コードが EUC-JP・Shift_JIS の間は n バイトを加える。
+ */
+void term_win::append_text(int x, int y, int n, std::string &text) const
+{
+    for (auto i = x; i < x + n; i++) {
+        const auto ch = this->get_cell(i, y).character;
+        if (ch.is_wide_lead()) {
+            const auto has_trail = (i + 1 < x + n) && this->get_cell(i + 1, y).character.is_wide_trail();
+            text.append(has_trail ? ch.view() : " ");
+            continue;
+        }
+
+        if (ch.is_wide_trail()) {
+            const auto has_lead = (i > x) && this->get_cell(i - 1, y).character.is_wide_lead();
+            if (!has_lead) {
+                text.push_back(' ');
+            }
+
+            continue;
+        }
+
+        text.append(ch.view());
+    }
 }
 
 /*** Input routines ***/
@@ -1820,6 +2134,22 @@ errr term_key_push(int k)
 }
 
 /*!
+ * @brief キューに積まれているキーの数を数える
+ * @param term 数える端末
+ * @return 積まれているキーの数
+ * @details キューは循環しているので、先頭が末尾より前にあることもある。
+ */
+int term_key_queue_pending(const term_type &term)
+{
+    const auto size = term.key_size;
+    if (size == 0) {
+        return 0;
+    }
+
+    return (term.key_head + size - term.key_tail) % size;
+}
+
+/*!
  * @brief キューにあと何個キーを積めるか数える
  * @return 積めるキーの数
  * @details
@@ -1834,8 +2164,7 @@ int term_key_queue_room()
         return 0;
     }
 
-    const auto pending = (game_term->key_head + size - game_term->key_tail) % size;
-    return size - 1 - pending;
+    return size - 1 - term_key_queue_pending(*game_term);
 }
 
 /*!
@@ -1856,6 +2185,31 @@ errr term_keys_push(std::string_view keys)
 
     for (auto it = keys.rbegin(); it != keys.rend(); ++it) {
         (void)term_key_push(static_cast<unsigned char>(*it));
+    }
+
+    return 0;
+}
+
+/*!
+ * @brief キー列をキューの末尾へまとめて積む
+ * @param keys 積むキー列
+ * @return 全て積めた場合0、空きが足りず1つも積まなかった場合は非0
+ * @details
+ * 打鍵と同じく、すでに積まれているキーの後に、キー列の順のまま読まれるよう積む。
+ * 意味の異なる操作を実行させないよう、全て積めない場合は1つも積まない。
+ * term_key_push() と違い NUL も拒まずにそのまま積むので、要らなければ呼び出し側で除く。
+ */
+errr term_keys_append(std::string_view keys)
+{
+    if (std::cmp_greater(keys.size(), term_key_queue_room())) {
+        return 1;
+    }
+
+    for (const auto key : keys) {
+        game_term->key_queue[game_term->key_head] = key;
+        if (++game_term->key_head == game_term->key_size) {
+            game_term->key_head = 0;
+        }
     }
 
     return 0;
@@ -2140,37 +2494,26 @@ void term_init(term_type *t, int w, int h, int k)
 }
 
 #ifdef JP
-/*
- * Move to a location and, using an attr, add a string vertically
+/*!
+ * @brief 文字列を縦書きで置く
+ * @param x 桁
+ * @param y_initial 先頭の文字を置く行
+ * @param color 色
+ * @param sv 文字列。NUL があればそこで終える
+ * @details 1文字ずつ下の行に置く。画面の右端や下端に達したら、そこで終える。
  */
-void term_putstr_v(int x, int y_initial, size_t n, uint8_t color, std::string_view sv)
+void term_putstr_v(int x, int y_initial, uint8_t color, std::string_view sv)
 {
-    auto y = y_initial;
-    for (size_t i = 0; (i < n) && (i < sv.length()); i++) {
-        /* Move first */
-        if (const auto res = term_gotoxy(x, y); (res != 0)) {
+    for (auto y = y_initial; !sv.empty() && (sv.front() != '\0'); y++) {
+        if (term_gotoxy(x, y) != 0) {
             return;
         }
 
-        if (iskanji(sv[i])) {
-            if (const auto res = term_addstr(2, color, sv.substr(i)); (res != 0)) {
-                return;
-            }
-
-            i++;
-            y++;
-            if ((i >= sv.length()) || (sv[i] == '\0')) {
-                break;
-            }
-
-            continue;
-        }
-
-        if (const auto res = term_addstr(1, color, sv.substr(i)); (res != 0)) {
+        const auto ch = mb_first_char(sv);
+        sv.remove_prefix(ch.length());
+        if (term_addstr(-1, color, ch) != 0) {
             return;
         }
-
-        y++;
     }
 }
 #endif

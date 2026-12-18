@@ -2,6 +2,7 @@
 #include "action/run-execution.h"
 #include "action/travel-execution.h"
 #include "bot/bot-json-output.h"
+#include "cmd-io/cmd-save.h"
 #include "core/disturbance.h"
 #include "core/special-internal-keys.h"
 #include "core/speed-table.h"
@@ -63,6 +64,7 @@
 #include "util/bit-flags-calculator.h"
 #include "util/string-processor.h"
 #include "view/display-messages.h"
+#include "view/original-tiles.h"
 #include "window/display-sub-windows.h"
 #include "world/world-turn-processor.h"
 #include <fmt/format.h>
@@ -351,6 +353,17 @@ void process_player(CreatureEntity &creature)
             mark_monsters_present(creature);
             process_command(creature);
         } else {
+            // 一定ターン毎の自動セーブは、時刻になったら要求だけを記録し、ここ (コマンドの入力待ち) で行う。
+            // 休憩・走り・トラベル・コマンドの繰り返し・釣りの途中や、麻痺・気絶している間はここに来ないので、終わるまで後回しになり、
+            // 途中の状態 (走りの進み方やトラベルの行程など) をセーブに残さない。キーマップやマクロの残りのキーや、店に入るなど
+            // 次のコマンドが決まっているときも、セーブされず読み込むと失われるので、決まっていない入力待ちまで後回しにする。
+            // ただし、入力を捨てる予約 (inkey_xtra) があるときは、残りのキーも次の入力の前に捨てられるので後回しにしない。
+            // 自動セーブはゲームの状態を変えないので、後回しにしても以後の展開は変わらない
+            const auto has_pending_keys = !inkey_xtra && ((inkey_next && *inkey_next) || macro_running());
+            if (!command_new && !has_pending_keys) {
+                do_requested_auto_save(creature);
+            }
+
             move_cursor_relative(creature.y, creature.x);
 
             static constexpr auto flags = {
@@ -383,6 +396,7 @@ void process_player(CreatureEntity &creature)
             // 感知の印は下で行動ごとに外すので、途切れないよう外す前に感知し直すか、印を保つ
             check_emission(creature);
             keep_detection_song_marks(creature);
+            original_tiles::advance_liquid_animation(creature);
             for (MONSTER_IDX m_idx = 1; m_idx < creature.get_floor()->m_max; m_idx++) {
                 auto &monster = creature.get_floor()->m_list[m_idx];
                 if (!monster.is_valid()) {
@@ -415,10 +429,7 @@ void process_player(CreatureEntity &creature)
                         monster.reset_constant_flag(MonsterConstantFlagType::MARK);
                         monster.set_visible_on_map(false);
                         update_monster(creature, m_idx, false);
-                        HealthBarTracker::get_instance().set_flag_if_tracking(m_idx);
-                        if (monster.is_riding()) {
-                            dur.set_flag(MainWindowRedrawingFlag::UHEALTH);
-                        }
+                        HealthBarTracker::get_instance().set_flags_if_shown(m_idx, monster);
 
                         lite_spot(creature, monster.get_position());
                     }

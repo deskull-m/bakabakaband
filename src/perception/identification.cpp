@@ -658,7 +658,11 @@ bool screen_object(CreatureEntity &creature, const ItemEntity &item, BIT_FLAGS m
     }
 
     if (flags.has(TR_BLESSED)) {
-        info[i++] = _("それは神に祝福されている。", "It has been blessed by the gods.");
+        info[i++] = _("それは善なる神に祝福されている。", "It has been blessed by the gods of good.");
+    }
+
+    if (flags.has(TR_BLESSED_EVIL)) {
+        info[i++] = _("それは邪悪な神に祝福されている。", "It has been blessed by the gods of evil.");
     }
 
     if (item.is_cursed()) {

@@ -8,12 +8,62 @@
 #include "inventory/inventory-slot-types.h"
 #include "player-info/race-info.h"
 #include "system/item-entity.h"
+#include "system/spell-info-list.h"
+#include "util/enum-converter.h"
 
 /*
  * The magic info
  */
 const player_magic *mp_ptr;
 std::vector<player_magic> class_magics_info;
+
+/*!
+ * @brief 領域の位置に応じた表から魔法 1 つの値を返す
+ * @param realm 魔法領域
+ * @param spell_id 呪文ID (0〜31)
+ * @param position その領域を第一領域・第二領域のどちらとして選んでいるか
+ * @return 習得レベル・消費MP・難易度・初回経験値倍率
+ */
+const magic_type &player_magic::spell_info(RealmType realm, int spell_id, RealmPosition position) const
+{
+    const auto *table = (position == RealmPosition::SECOND) ? this->info_second : this->info;
+    return table[enum2i(realm)][spell_id];
+}
+
+/*!
+ * @brief 第二領域として選んだときの値が第一領域のときと違う領域かどうか
+ * @param realm 魔法領域
+ * @return 32 件のどれかの値が違えば true
+ */
+bool player_magic::has_distinct_second(RealmType realm) const
+{
+    const auto &first = this->info[enum2i(realm)];
+    const auto &second = this->info_second[enum2i(realm)];
+    for (auto i = 0; i < 32; i++) {
+        if (first[i] != second[i]) {
+            return true;
+        }
+    }
+
+    return false;
+}
+
+/*!
+ * @brief 技能領域 (歌・武芸・呪術) の表に、魔法の定義の基準値をそのまま写す
+ * @details 技能領域の値は職業によらない。第一領域用・第二領域用の両方に同じ値を入れる。
+ * 魔法の定義に無い枠は基準値の習得レベルが値なしなので、習得も使用もできない枠として写る。
+ */
+void player_magic::set_technic_base_values()
+{
+    const auto &spells = SpellInfoList::get_instance();
+    for (const auto realm : TECHNIC_REALM_RANGE) {
+        for (auto spell_id = 0; spell_id < SPELLS_IN_REALM; spell_id++) {
+            const auto &base = spells.get_spell_info(realm, spell_id).base;
+            this->info[enum2i(realm)][spell_id] = base;
+            this->info_second[enum2i(realm)][spell_id] = base;
+        }
+    }
+}
 
 const player_class_info *cp_ptr;
 

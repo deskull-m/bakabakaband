@@ -20,6 +20,9 @@
 #include "term/z-rand.h"
 #include "util/bit-flags-calculator.h"
 #include "view/display-symbol.h"
+#include "view/original-monster-catalog.h"
+#include "view/original-symbol-tiles.h"
+#include "view/original-tiles.h"
 #include "window/main-window-util.h"
 #include "world/world.h"
 #include <algorithm>
@@ -43,7 +46,7 @@ const std::string image_monsters = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQR
 DisplaySymbol image_object(xso::rng32 &rng)
 {
     if (use_graphics) {
-        return BaseitemService::pick_one_at_random(rng).get_symbol();
+        return original_tiles::item_symbol_fallback(BaseitemService::pick_one_at_random(rng).get_symbol());
     }
 
     const auto color = randnum1<uint8_t>(rng, 15);
@@ -61,7 +64,7 @@ DisplaySymbol image_monster(xso::rng32 &rng)
     if (use_graphics) {
         const auto &monraces = MonraceList::get_instance();
         const auto &monrace = monraces.pick_monrace_at_random(rng);
-        return monrace.symbol_config;
+        return original_tiles::monster_catalog_symbol(static_cast<int>(monrace.idx), monrace.symbol_config);
     }
 
     const auto color = randnum1<uint8_t>(rng, 15);
@@ -114,30 +117,45 @@ bool is_revealed_wall(const FloorType &floor, const Pos2D &pos)
         return true;
     }
 
-    // 周りに壁でないマス (フロアの外は壁とみなす) が 1 つでもあれば表示する。
+    // 周りに壁でないマス (外周とフロアの外は壁とみなす) が 1 つでもあれば表示する。
+    // 外周から 2 マス以上内側のマスは、周りのマスがすべて外周より内側にあるので、フロアの中にあるかを確かめない
+    const auto is_away_from_outer_wall = (pos.y >= 2) && (pos.x >= 2) && (pos.y < floor.height - 2) && (pos.x < floor.width - 2);
     const auto dirs = Direction::directions_8();
-    return std::any_of(dirs.begin(), dirs.end(), [&floor, &pos](const auto &d) {
+    return std::any_of(dirs.begin(), dirs.end(), [&floor, &pos, is_away_from_outer_wall](const auto &d) {
         const auto pos_neighbor = pos + d.vec();
-        return floor.contains(pos_neighbor, FloorBoundary::OUTER_WALL_EXCLUSIVE) && floor.get_grid(pos_neighbor).get_terrain().flags.has_not(TerrainCharacteristics::WALL);
+        return (is_away_from_outer_wall || floor.contains(pos_neighbor, FloorBoundary::OUTER_WALL_EXCLUSIVE)) && floor.get_grid(pos_neighbor).get_terrain().flags.has_not(TerrainCharacteristics::WALL);
     });
 }
 
 /*!
- * @brief 通常の地図描画で地形自体を表示するか判定する (色や重ね描きの前)
+ * @brief 地図のマスの地形を表示するかの判定に使う、マスによらない値の組を作る
  * @param creature クリーチャーへの参照
+ */
+MapVisibilityContext::MapVisibilityContext(const CreatureEntity &creature)
+    : creature(creature)
+    , floor(*creature.get_floor())
+    , is_blind(creature.is_blind())
+    , has_nocto(creature.has_see_nocto() != 0)
+    , is_wild_mode(AngbandWorld::get_instance().is_wild_mode())
+    , is_daytime(AngbandWorld::get_instance().is_daytime())
+{
+}
+
+/*!
+ * @brief 通常の地図描画で地形自体を表示するか判定する (色や重ね描きの前)
+ * @param context マスによらない判定材料
+ * @param grid 判定対象のマスのグリッド
+ * @param terrain グリッドの地形 (TerrainKind::MIMIC)
  * @param pos 階の中の座標
  * @return 不明地形や未調査マークに置き換えず地形を表示するならtrue
  */
-bool is_map_terrain_visible(const CreatureEntity &creature, const Pos2D &pos)
+bool is_map_terrain_visible(const MapVisibilityContext &context, const Grid &grid, const TerrainType &terrain, const Pos2D &pos)
 {
-    const auto &floor = *creature.get_floor();
-    const auto &grid = floor.get_grid(pos);
-    const auto &terrain = grid.get_terrain(TerrainKind::MIMIC);
-    const auto is_blind = creature.is_blind();
-    const auto has_nocto = creature.has_see_nocto() != 0;
-    const auto is_darkened = !AngbandWorld::get_instance().is_wild_mode() && !has_nocto && grid.is_darkened();
+    const auto is_blind = context.is_blind;
+    const auto has_nocto = context.has_nocto;
+    const auto is_darkened = !context.is_wild_mode && !has_nocto && grid.is_darkened();
     if (terrain.flags.has(TerrainCharacteristics::REMEMBER)) {
-        return grid.is_mark() && is_revealed_wall(floor, pos) && !(is_darkened && !is_blind && terrain.flags.has_all_of({ TerrainCharacteristics::LOS, TerrainCharacteristics::PROJECTION }));
+        return grid.is_mark() && is_revealed_wall(context.floor, pos) && !(is_darkened && !is_blind && terrain.flags.has_all_of({ TerrainCharacteristics::LOS, TerrainCharacteristics::PROJECTION }));
     }
 
     const auto is_visible = any_bits(grid.info, CAVE_MARK | CAVE_LITE | CAVE_MNLT);
@@ -146,77 +164,137 @@ bool is_map_terrain_visible(const CreatureEntity &creature, const Pos2D &pos)
 }
 
 /*!
- * @brief 指定した座標の地形・物体・モンスターの表示属性を取得する
+ * @brief 通常の地図描画で地形自体を表示するか判定する (色や重ね描きの前)
  * @param creature クリーチャーへの参照
  * @param pos 階の中の座標
- * @return 前景・背景のシンボルと色
+ * @return 不明地形や未調査マークに置き換えず地形を表示するならtrue
+ * @details 多くのマスを判定するときは、MapVisibilityContext を 1 回だけ作って渡す版を使う。
  */
-DisplaySymbolPair map_info(CreatureEntity &creature, const Pos2D &pos)
+bool is_map_terrain_visible(const CreatureEntity &creature, const Pos2D &pos)
 {
-    const auto &floor = *creature.get_floor();
-    const auto &grid = floor.get_grid(pos);
-    const auto &terrains = TerrainList::get_instance();
-    const auto &world = AngbandWorld::get_instance();
-    const auto is_wild_mode = world.is_wild_mode();
-    const auto is_blind = creature.is_blind();
-    const auto has_nocto = creature.has_see_nocto() != 0;
+    const auto &grid = creature.get_floor()->get_grid(pos);
+    return is_map_terrain_visible(MapVisibilityContext(creature), grid, grid.get_terrain(TerrainKind::MIMIC), pos);
+}
+
+/*!
+ * @brief 地形を表示すると判定済みのマスについて、通常の地図描画でどの照明状態の記号で描くかを返す
+ * @param context マスによらない判定材料
+ * @param grid 判定対象のマスのグリッド
+ * @param terrain_mimic グリッドの地形 (TerrainKind::MIMIC)
+ * @param pos 階の中の座標
+ * @return 地形記号の照明状態 (F_LIT_STANDARD / F_LIT_LITE / F_LIT_DARK)
+ * @details is_map_terrain_visible() が真のマスに使う。表示判定をやり直さないので、表示しないマスに使うと結果が食い違う。
+ */
+int decide_visible_map_terrain_lighting(const MapVisibilityContext &context, const Grid &grid, const TerrainType &terrain_mimic, const Pos2D &pos)
+{
+    const auto is_wild_mode = context.is_wild_mode;
+    const auto is_blind = context.is_blind;
+    const auto has_nocto = context.has_nocto;
     const auto is_darkened = !has_nocto && grid.is_darkened();
-    const auto tag_unsafe = (view_unsafe_grids && (grid.info & CAVE_UNSAFE)) ? TerrainTag::UNDETECTED : TerrainTag::NONE;
-    const auto *terrain_mimic_ptr = &grid.get_terrain(TerrainKind::MIMIC);
-    DisplaySymbol symbol_config;
-    if (!is_map_terrain_visible(creature, pos)) {
-        terrain_mimic_ptr = &terrains.get_terrain(tag_unsafe);
-        symbol_config = terrain_mimic_ptr->symbol_configs.at(F_LIT_STANDARD);
-    } else if (terrain_mimic_ptr->flags.has_not(TerrainCharacteristics::REMEMBER)) {
-        symbol_config = terrain_mimic_ptr->symbol_configs.at(F_LIT_STANDARD);
+
+    auto lighting = F_LIT_STANDARD;
+    if (terrain_mimic.flags.has_not(TerrainCharacteristics::REMEMBER)) {
         if (is_wild_mode) {
-            if (view_special_lite && !world.is_daytime()) {
-                symbol_config = terrain_mimic_ptr->symbol_configs.at(F_LIT_DARK);
+            if (view_special_lite && !context.is_daytime) {
+                lighting = F_LIT_DARK;
             }
         } else if (view_special_lite) {
             if (grid.info & (CAVE_LITE | CAVE_MNLT)) {
                 if (view_yellow_lite) {
-                    symbol_config = terrain_mimic_ptr->symbol_configs.at(F_LIT_LITE);
+                    lighting = F_LIT_LITE;
                 }
             } else if ((grid.info & (CAVE_GLOW | CAVE_MNDK)) != CAVE_GLOW) {
-                symbol_config = terrain_mimic_ptr->symbol_configs.at(F_LIT_DARK);
+                lighting = F_LIT_DARK;
             } else if (!(grid.info & CAVE_VIEW)) {
                 if (view_bright_lite) {
-                    symbol_config = terrain_mimic_ptr->symbol_configs.at(F_LIT_DARK);
+                    lighting = F_LIT_DARK;
                 }
             }
         }
     } else {
-        symbol_config = terrain_mimic_ptr->symbol_configs.at(F_LIT_STANDARD);
         if (is_wild_mode) {
-            if (view_granite_lite && (is_blind || !world.is_daytime())) {
-                symbol_config = terrain_mimic_ptr->symbol_configs.at(F_LIT_DARK);
+            if (view_granite_lite && (is_blind || !context.is_daytime)) {
+                lighting = F_LIT_DARK;
             }
         } else if (is_darkened && !is_blind) {
             if (view_granite_lite && view_bright_lite) {
-                symbol_config = terrain_mimic_ptr->symbol_configs.at(F_LIT_DARK);
+                lighting = F_LIT_DARK;
             }
         } else if (view_granite_lite) {
             if (is_blind) {
-                symbol_config = terrain_mimic_ptr->symbol_configs.at(F_LIT_DARK);
+                lighting = F_LIT_DARK;
             } else if (grid.info & (CAVE_LITE | CAVE_MNLT)) {
                 if (view_yellow_lite) {
-                    symbol_config = terrain_mimic_ptr->symbol_configs.at(F_LIT_LITE);
+                    lighting = F_LIT_LITE;
                 }
             } else if (view_bright_lite) {
                 if (!(grid.info & CAVE_VIEW)) {
-                    symbol_config = terrain_mimic_ptr->symbol_configs.at(F_LIT_DARK);
+                    lighting = F_LIT_DARK;
                 } else if ((grid.info & (CAVE_GLOW | CAVE_MNDK)) != CAVE_GLOW) {
-                    symbol_config = terrain_mimic_ptr->symbol_configs.at(F_LIT_DARK);
-                } else if (terrain_mimic_ptr->flags.has_not(TerrainCharacteristics::LOS) && !floor.is_illuminated_at(creature.get_position(), pos)) {
-                    symbol_config = terrain_mimic_ptr->symbol_configs.at(F_LIT_DARK);
+                    lighting = F_LIT_DARK;
+                } else if (terrain_mimic.flags.has_not(TerrainCharacteristics::LOS) && !context.floor.is_illuminated_at(context.creature.get_position(), pos)) {
+                    lighting = F_LIT_DARK;
                 }
             }
         }
     }
 
+    return lighting;
+}
+
+/*!
+ * @brief 通常の地図描画で地形をどの照明状態の記号で描くかを返す
+ * @param context マスによらない判定材料
+ * @param pos 階の中の座標
+ * @return 地形記号の照明状態 (F_LIT_STANDARD / F_LIT_LITE / F_LIT_DARK)。地形を表示しない座標は F_LIT_STANDARD
+ * @details map_info() の照明判定と同じ規則を単独で取り出したもの。Original32 の背景タイルの照明を決めるのに使う。
+ */
+int decide_map_terrain_lighting(const MapVisibilityContext &context, const Pos2D &pos)
+{
+    const auto &grid = context.floor.get_grid(pos);
+    const auto &terrain = grid.get_terrain(TerrainKind::MIMIC);
+    if (!is_map_terrain_visible(context, grid, terrain, pos)) {
+        return F_LIT_STANDARD;
+    }
+
+    return decide_visible_map_terrain_lighting(context, grid, terrain, pos);
+}
+
+/*!
+ * @brief 通常の地図描画で地形をどの照明状態の記号で描くかを返す
+ * @param creature クリーチャーへの参照
+ * @param pos 階の中の座標
+ * @return 地形記号の照明状態 (F_LIT_STANDARD / F_LIT_LITE / F_LIT_DARK)。地形を表示しない座標は F_LIT_STANDARD
+ * @details 多くのマスを判定するときは、MapVisibilityContext を 1 回だけ作って渡す版を使う。
+ */
+int decide_map_terrain_lighting(const CreatureEntity &creature, const Pos2D &pos)
+{
+    return decide_map_terrain_lighting(MapVisibilityContext(creature), pos);
+}
+
+/*!
+ * @brief 指定した座標の地形・物体・モンスターの表示属性を取得する
+ * @param creature クリーチャーへの参照
+ * @param context マスによらない判定材料
+ * @param pos 階の中の座標
+ * @return 前景・背景のシンボルと色
+ */
+DisplaySymbolPair map_info(CreatureEntity &creature, const MapVisibilityContext &context, const Pos2D &pos)
+{
+    const auto &floor = context.floor;
+    const auto &grid = floor.get_grid(pos);
+    const auto &terrains = TerrainList::get_instance();
+    const auto tag_unsafe = (view_unsafe_grids && (grid.info & CAVE_UNSAFE)) ? TerrainTag::UNDETECTED : TerrainTag::NONE;
+    const auto &terrain_mimic = grid.get_terrain(TerrainKind::MIMIC);
+    const auto is_visible = is_map_terrain_visible(context, grid, terrain_mimic, pos);
+    // Original32 のタイルは照明状態ごとに別の絵を使うため、記号を選ぶ照明の添字を覚えておく
+    const auto map_terrain_lighting = is_visible ? decide_visible_map_terrain_lighting(context, grid, terrain_mimic, pos) : F_LIT_STANDARD;
+    const auto *terrain_shown_ptr = is_visible ? &terrain_mimic : &terrains.get_terrain(tag_unsafe);
+
+    auto symbol_config = terrain_shown_ptr->symbol_configs.at(map_terrain_lighting);
+    symbol_config = original_tiles::terrain_symbol(context, pos, *terrain_shown_ptr, map_terrain_lighting, symbol_config);
     if (feat_priority == -1) {
-        feat_priority = terrain_mimic_ptr->priority;
+        feat_priority = terrain_shown_ptr->priority;
     }
 
     DisplaySymbolPair symbol_pair(symbol_config, symbol_config);
@@ -262,6 +340,8 @@ DisplaySymbolPair map_info(CreatureEntity &creature, const Pos2D &pos)
         feat_priority = 20;
         if (is_hallucinated) {
             symbol_pair.symbol_foreground = image_object(get_display_rng());
+        } else {
+            symbol_pair.symbol_foreground = original_tiles::item_symbol(item, symbol_pair.symbol_foreground);
         }
 
         break;
@@ -295,6 +375,13 @@ DisplaySymbolPair map_info(CreatureEntity &creature, const Pos2D &pos)
     }
 
     const auto &monrace_ap = monster.get_apparent_monrace();
+    const auto monster_symbol = [&](DisplaySymbol symbol) {
+        const auto appearance_color = monrace_ap.visual_flags.has(MonsterVisualType::SHAPECHANGER) ? symbol.color : monrace_ap.symbol_config.color;
+        if (original_tiles::monster_catalog_available && !monrace_ap.visual_flags.has(MonsterVisualType::SHAPECHANGER)) {
+            return original_tiles::monster_catalog_symbol(static_cast<int>(monrace_ap.idx), symbol);
+        }
+        return original_tiles::monster_symbol(symbol, appearance_color);
+    };
     feat_priority = 30;
     if (is_hallucinated) {
         if (!monrace_ap.visual_flags.has_all_of({ MonsterVisualType::CLEAR, MonsterVisualType::CLEAR_COLOR })) {
@@ -306,8 +393,9 @@ DisplaySymbolPair map_info(CreatureEntity &creature, const Pos2D &pos)
     }
 
     symbol_config = monrace_ap.symbol_config;
+    const auto use_ascii_monster_colors = !use_graphics || (original_tiles::is_enabled() && symbol_config.is_ascii_graphics());
     if (monrace_ap.visual_flags.has_none_of({ MonsterVisualType::CLEAR, MonsterVisualType::SHAPECHANGER, MonsterVisualType::CLEAR_COLOR, MonsterVisualType::MULTI_COLOR, MonsterVisualType::RANDOM_COLOR })) {
-        symbol_pair.symbol_foreground = set_term_color(creature, pos, symbol_config);
+        symbol_pair.symbol_foreground = set_term_color(creature, pos, monster_symbol(symbol_config));
         return symbol_pair;
     }
 
@@ -318,7 +406,7 @@ DisplaySymbolPair map_info(CreatureEntity &creature, const Pos2D &pos)
 
     if (monrace_ap.visual_flags.has(MonsterVisualType::CLEAR_COLOR) && (symbol_pair.symbol_foreground.color != TERM_DARK) && !use_graphics) {
         /* Do nothing */
-    } else if (monrace_ap.visual_flags.has(MonsterVisualType::MULTI_COLOR) && !use_graphics) {
+    } else if (monrace_ap.visual_flags.has(MonsterVisualType::MULTI_COLOR) && use_ascii_monster_colors) {
         if (monrace_ap.visual_flags.has(MonsterVisualType::ANY_COLOR)) {
             symbol_pair.symbol_foreground.color = randnum1<uint8_t>(get_display_rng(), 15);
         } else {
@@ -334,7 +422,7 @@ DisplaySymbolPair map_info(CreatureEntity &creature, const Pos2D &pos)
 
             symbol_pair.symbol_foreground.color = rand_choice(get_display_rng(), colors);
         }
-    } else if (monrace_ap.visual_flags.has(MonsterVisualType::RANDOM_COLOR) && !use_graphics) {
+    } else if (monrace_ap.visual_flags.has(MonsterVisualType::RANDOM_COLOR) && use_ascii_monster_colors) {
         symbol_pair.symbol_foreground.color = grid.m_idx % 15 + 1;
     } else {
         symbol_pair.symbol_foreground.color = symbol_config.color;
@@ -355,12 +443,24 @@ DisplaySymbolPair map_info(CreatureEntity &creature, const Pos2D &pos)
             symbol_pair.symbol_foreground.character = one_in_(rng, 25) ? rand_choice(rng, image_objects) : rand_choice(rng, image_monsters);
         }
 
-        symbol_pair.symbol_foreground = set_term_color(creature, pos, symbol_pair.symbol_foreground);
+        symbol_pair.symbol_foreground = set_term_color(creature, pos, monster_symbol(symbol_pair.symbol_foreground));
         return symbol_pair;
     }
 
-    symbol_pair.symbol_foreground = set_term_color(creature, pos, { symbol_pair.symbol_foreground.color, symbol_config.character });
+    symbol_pair.symbol_foreground = set_term_color(creature, pos, monster_symbol({ symbol_pair.symbol_foreground.color, symbol_config.character }));
     return symbol_pair;
+}
+
+/*!
+ * @brief 指定した座標の地形・物体・モンスターの表示属性を取得する
+ * @param creature クリーチャーへの参照
+ * @param pos 階の中の座標
+ * @return 前景・背景のシンボルと色
+ * @details 多くのマスを描くときは、MapVisibilityContext を 1 回だけ作って渡す版を使う。
+ */
+DisplaySymbolPair map_info(CreatureEntity &creature, const Pos2D &pos)
+{
+    return map_info(creature, MapVisibilityContext(creature), pos);
 }
 
 /*!

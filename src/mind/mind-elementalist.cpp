@@ -46,7 +46,6 @@
 #include "spell-kind/spells-world.h"
 #include "spell/spell-info.h"
 #include "status/bad-status-setter.h"
-#include "status/base-status.h"
 #include "system/creature-entity.h"
 #include "system/deferred-update-requests.h"
 #include "system/enums/terrain/terrain-characteristics.h"
@@ -916,17 +915,7 @@ void do_cmd_element(CreatureEntity &creature)
     if (mana_cost <= creature.get_current_mp()) {
         creature.sub_current_mp(mana_cost);
     } else {
-        int oops = mana_cost;
-        creature.set_current_mp(0);
-        creature.current_mp_frac = 0;
-        msg_print(_("精神を集中しすぎて気を失ってしまった！", "You faint from the effort!"));
-        (void)BadStatusSetter(creature).mod_paralysis(roll_spell_over_exertion_duration(oops));
-        chg_virtue(creature, Virtue::KNOWLEDGE, -10);
-        if (one_in_(2)) {
-            const auto perm = one_in_(4);
-            msg_print(_("体を悪くしてしまった！", "You have damaged your health!"));
-            (void)dec_stat(creature, A_CON, 15 + randint1(10), perm);
-        }
+        process_spell_over_exertion(creature, mana_cost, Virtue::KNOWLEDGE, -10);
     }
 
     PlayerEnergy(creature).set_player_turn_energy(100);
@@ -989,7 +978,7 @@ void display_element_spell_list(CreatureEntity &creature, int y, int x)
         const auto comment = get_element_effect_info(creature, i);
 
         constexpr auto fmt = "  {:c}) {:<30}{:2} {:4} {:3}%{}";
-        const auto info_str = fmt::format(fmt, I2A(i), fmt::bytes(name), spell.min_lev, mana_cost, chance, comment);
+        const auto info_str = fmt::format(fmt, I2A(i), name, spell.min_lev, mana_cost, chance, comment);
         const auto color = mana_cost > creature.get_current_mp() ? TERM_ORANGE : TERM_WHITE;
         c_prt(color, info_str, y + i + 1, x);
     }
@@ -1124,7 +1113,7 @@ static void display_realm_cursor(int i, int n, term_color_type color)
         sym = '*';
         name = _("ランダム", "Random");
     } else {
-        sym = I2A(i);
+        sym = I2AU(i);
         name = element_types.at(i2enum<ElementRealmType>(i + 1)).title.data();
     }
 
@@ -1182,9 +1171,8 @@ static tl::optional<ElementRealmType> get_element_realm(CreatureEntity &creature
 {
     int cs = std::max(0, enum2i(realm) - 1);
     int os = cs;
-    int k;
 
-    const auto buf = fmt::format(_("領域を選んで下さい({:c}-{:c}) ('='初期オプション設定): ", "Choose a realm ({:c}-{:c}) ('=' for options): "), I2A(0), I2A(n - 1));
+    const auto buf = fmt::format(_("領域を選んで下さい({:c}-{:c}) ('='初期オプション設定): ", "Choose a realm ({:c}-{:c}) ('=' for options): "), I2AU(0), I2AU(n - 1));
 
     while (true) {
         display_realm_cursor(os, n, TERM_WHITE);
@@ -1218,17 +1206,10 @@ static tl::optional<ElementRealmType> get_element_realm(CreatureEntity &creature
             break;
         }
 
-        k = islower(c) ? A2I(c) : -1;
-        if (k >= 0 && k < n) {
+        const auto k = AU2I(c);
+        if (k && (*k < n)) {
             display_realm_cursor(cs, n, TERM_WHITE);
-            cs = k;
-            break;
-        }
-
-        k = isupper(c) ? (26 + c - 'A') : -1;
-        if (k >= 26 && k < n) {
-            display_realm_cursor(cs, n, TERM_WHITE);
-            cs = k;
+            cs = *k;
             break;
         }
 

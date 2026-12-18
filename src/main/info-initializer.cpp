@@ -4,24 +4,24 @@
  */
 
 #include "main/info-initializer.h"
+#include "definitions-reader/artifact-reader.h"
+#include "definitions-reader/baseitem-reader.h"
+#include "definitions-reader/definition-hash-data.h"
+#include "definitions-reader/definitions-reader-util.h"
+#include "definitions-reader/dungeon-grid.h"
+#include "definitions-reader/dungeon-reader.h"
+#include "definitions-reader/ego-reader.h"
+#include "definitions-reader/jsonc-document-loader.h"
+#include "definitions-reader/magic-reader.h"
+#include "definitions-reader/message-reader.h"
+#include "definitions-reader/party-reader.h"
+#include "definitions-reader/race-reader.h"
+#include "definitions-reader/skill-reader.h"
+#include "definitions-reader/spell-reader.h"
+#include "definitions-reader/terrain-reader.h"
+#include "definitions-reader/vault-reader.h"
+#include "definitions-reader/wilderness-reader.h"
 #include "floor/wild.h"
-#include "info-reader/artifact-reader.h"
-#include "info-reader/baseitem-reader.h"
-#include "info-reader/definition-hash-data.h"
-#include "info-reader/dungeon-reader.h"
-#include "info-reader/ego-reader.h"
-#include "info-reader/general-parser.h"
-#include "info-reader/info-reader-util.h"
-#include "info-reader/jsonc-document-loader.h"
-#include "info-reader/magic-reader.h"
-#include "info-reader/message-reader.h"
-#include "info-reader/party-reader.h"
-#include "info-reader/race-reader.h"
-#include "info-reader/skill-reader.h"
-#include "info-reader/spell-reader.h"
-#include "info-reader/terrain-reader.h"
-#include "info-reader/vault-reader.h"
-#include "info-reader/wilderness-reader.h"
 #include "io/files-util.h"
 #include "io/uid-checker.h"
 #include "main/init-error-messages-table.h"
@@ -79,7 +79,7 @@ concept HasShrinkToFit = requires(T t) {
  * even if the string happens to be empty (everyone has a unique '\0').
  */
 template <typename InfoType>
-static void init_json(std::string_view filename, std::string_view keyname, DefinitionHashDataType dhdt, InfoType &info, JSONParser parser, std::function<void()> retouch = nullptr, bool allow_empty = true)
+static void init_json(std::string_view filename, std::string_view keyname, DefinitionHashDataType dhdt, InfoType &info, JSONParser parser, std::function<void()> retouch = nullptr, bool allow_empty = true, std::function<ParseErrorType(const nlohmann::json &)> validate_root = nullptr)
 {
     const auto path = path_build(ANGBAND_DIR_EDIT, filename);
     auto loaded = JsoncDocumentLoader::load(path);
@@ -98,6 +98,15 @@ static void init_json(std::string_view filename, std::string_view keyname, Defin
     }
     if (!allow_empty && array_it->empty()) {
         quit(fmt::format(_("'{}'ファイルの配列 '{}' が空です。", "Array '{}' in '{}' file is empty."), keyname, filename));
+    }
+
+    if (validate_root) {
+        // ルートの検証 (版や配列の外にある項目) で出した診断も、終了理由にまとめる。
+        ScopedMessageCapture diagnostics;
+        const auto error_code = validate_root(json_object);
+        if (error_code != ParseErrorType::NONE) {
+            quit(format_definition_load_error(diagnostics.messages(), fmt::format(_("'{}'ファイルのルート定義が不正です。", "Invalid root definition in '{}' file."), filename)));
+        }
     }
 
     auto &elements = json_object[keyname];
@@ -164,9 +173,16 @@ void init_baseitems_info()
 void init_class_magics_info()
 {
     class_magics_info.assign(PLAYER_CLASS_TYPE_MAX, {});
+    // 技能領域の値は職業によらず魔法の定義の基準値 (init_spell_info を先に呼んでおく)
+    for (auto &magic : class_magics_info) {
+        magic.set_technic_base_values();
+    }
+    // 段階 1 つあたりの動きはルートに 1 つだけあり、職業の定義を読む前に読む
+    AptitudeSteps steps;
+    auto validate_root = [&steps](const nlohmann::json &root) { return MagicReader::read_aptitude_steps(root, steps); };
     auto previous_id = -1;
-    auto parser = [&previous_id](nlohmann::json &element) { return MagicReader(element, previous_id).read(); };
-    init_json("ClassMagicDefinitions.jsonc", "classes", DefinitionHashDataType::CLASS_MAGICS, class_magics_info, parser);
+    auto parser = [&previous_id, &steps](nlohmann::json &element) { return MagicReader(element, previous_id, steps).read(); };
+    init_json("ClassMagicDefinitions.jsonc", "classes", DefinitionHashDataType::CLASS_MAGICS, class_magics_info, parser, nullptr, true, validate_root);
 }
 
 /*!

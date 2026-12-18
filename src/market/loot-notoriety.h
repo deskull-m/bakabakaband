@@ -50,6 +50,7 @@ constexpr auto INCIDENT_RUMMAGE_CORPSE_ITEM = "LOOT_CORPSE/ITEM";
 //!< 死体を漁った累計回数 (死体の種族別、系統 5)。後続は MonraceId の数値
 constexpr auto INCIDENT_RUMMAGE_CORPSE_MONRACE_PREFIX = "LOOT_CORPSE/MONRACE/";
 
+bool is_property_of_others(const CreatureEntity &creature, const ItemEntity &item);
 void record_looted_rightful_property(CreatureEntity &creature, const ItemEntity &item, int number);
 void record_rummaging_corpse(CreatureEntity &creature, MonraceId monrace_id);
 void record_rummaged_corpse_item(CreatureEntity &creature, int number);

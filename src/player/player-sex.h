@@ -12,6 +12,13 @@ enum player_sex : byte {
     MAX_SEXES = 5, /*!< 性別の定義最大数 / Maximum number of "sex" types (see "table.c", etc) */
 };
 
+/*!
+ * @brief プレイヤーが選べる性別の数 / Number of sexes a player can choose
+ * @details SEX_NONE (未設定) はモンスター生成途中の中間値なので選択肢に含めない。
+ * 選べる性別は 0 から順に並び、SEX_NONE の直前で終わる。
+ */
+constexpr int SELECTABLE_SEXES = SEX_NONE;
+
 struct player_sex_type {
     LocalizedString title; /* Type of sex */
     LocalizedString winner; /* Name of winner */

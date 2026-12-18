@@ -3,6 +3,7 @@
  */
 
 #include "io/condition-expression.h"
+#include "locale/multibyte-char.h"
 #include "system/h-basic.h"
 #include "util/string-processor.h"
 #include <cctype>
@@ -19,11 +20,10 @@ constexpr auto CLOSE_BRACKET = ']';
  */
 bool is_word_char(char c)
 {
-#ifdef JP
-    if (iskanji(c)) {
+    if (is_mb_char_lead(c)) {
         return true;
     }
-#endif
+
     return isprint(static_cast<unsigned char>(c)) && (std::string_view(" []").find(c) == std::string_view::npos);
 }
 
@@ -216,7 +216,7 @@ std::string ConditionExpressionEvaluator::evaluate_word()
 {
     size_t length = 0;
     while ((length < this->rest.length()) && is_word_char(this->rest[length])) {
-        length += is_multibyte_char_at(this->rest, length) ? 2 : 1;
+        length += mb_char_length_at(this->rest, length);
     }
 
     const auto word = this->rest.substr(0, length);

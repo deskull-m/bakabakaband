@@ -10,6 +10,7 @@
 #include "artifact/fixed-art-types.h"
 #include "artifact/random-art-bias-types.h"
 #include "artifact/random-art-effects.h"
+#include "artifact/random-art-resistance.h"
 #include "dungeon/quest.h"
 #include "game-option/birth-options.h"
 #include "game-option/game-play-options.h"
@@ -33,9 +34,11 @@
 #include "system/baseitem/baseitem-records.h"
 #include "system/dungeon/quest-definition.h"
 #include "system/enums/monrace/monrace-id.h"
+#include "system/gamevalue.h"
 #include "system/monrace/monrace-definition.h"
 #include "system/monrace/monrace-list.h"
 #include "term/term-color-types.h"
+#include "term/z-rand.h"
 #include "tracking/baseitem-tracker.h"
 #include "util/bit-flags-calculator.h"
 #include "util/enum-converter.h"
@@ -409,6 +412,45 @@ bool ItemEntity::is_broken() const
 bool ItemEntity::is_cursed() const
 {
     return this->curse_flags.any();
+}
+
+/*!
+ * @brief 善の神に祝福されているかを判定する
+ * @return 善の神に祝福されているか否か
+ * @details アイテムが実際に持つ特性 (get_flags()) で判定する。鑑定の状態は見ない。
+ * 邪の神の祝福 (TR_BLESSED_EVIL) は数えない。
+ */
+bool ItemEntity::is_blessed() const
+{
+    return this->get_flags().has(TR_BLESSED);
+}
+
+/*!
+ * @brief プリーストにふさわしくない武器かを判定する
+ * @param blessing プリーストの神の祝福 (TR_BLESSED か TR_BLESSED_EVIL)
+ * @return プリーストにふさわしくない武器か否か
+ * @details プリーストが持つと罰 (呪文の失敗率の上昇、命中・ダメージの低下) を受ける武器の条件である。
+ * プリーストの神の祝福は第一領域の善悪で決まる (get_priest_blessing())。
+ * - もう一方の神の祝福を持つ近接武器は、鈍器などの刃物でない武器でもふさわしくない。
+ *   プリーストの神の祝福を併せ持っていても同じである (両方の神の祝福を持つ武器は、通常のプレイでは作られない)。
+ * - 刃物 (剣・長柄武器) は、プリーストの神の祝福を持たなければふさわしくない。
+ * - それ以外の近接武器と、近接武器でないアイテムは、ふさわしくない武器ではない。
+ */
+bool ItemEntity::is_unsuitable_weapon_for_priest(tr_type blessing) const
+{
+    if (!this->is_melee_weapon()) {
+        return false;
+    }
+
+    const auto flags = this->get_flags();
+    const auto other_blessing = (blessing == TR_BLESSED) ? TR_BLESSED_EVIL : TR_BLESSED;
+    if (flags.has(other_blessing)) {
+        return true;
+    }
+
+    const auto tval = this->bi_key.tval();
+    const auto is_edged_weapon = (tval == ItemKindType::SWORD) || (tval == ItemKindType::POLEARM);
+    return is_edged_weapon && flags.has_not(blessing);
 }
 
 bool ItemEntity::is_held_by_monster() const
@@ -1013,21 +1055,23 @@ void ItemEntity::track_baseitem() const
 /*!
  * @brief アイテムを同一スロットへ重ねることができるかどうかを返す
  * @param other 検証したいアイテムへの参照
+ * @param allow_stack_force 銘と割引を無視して重ねるオプションに従うか (偽ならオプションを無効にしたときと同じに比べる)
  * @return 重ね合わせ可能ならばTRUE
  */
-bool ItemEntity::is_similar(const ItemEntity &other) const
+bool ItemEntity::is_similar(const ItemEntity &other, bool allow_stack_force) const
 {
     const auto total = this->number + other.number;
-    const auto max_num = this->is_similar_part(other);
+    const auto max_num = this->is_similar_part(other, allow_stack_force);
     return (max_num != 0) && (total <= max_num);
 }
 
 /*!
  * @brief 両オブジェクトをスロットに重ね合わせ可能な最大数を返す
  * @param other 検証したいアイテムへの参照
+ * @param allow_stack_force 銘と割引を無視して重ねるオプションに従うか (偽ならオプションを無効にしたときと同じに比べる)
  * @return 重ね合わせ可能なアイテム数
  */
-int ItemEntity::is_similar_part(const ItemEntity &other) const
+int ItemEntity::is_similar_part(const ItemEntity &other, bool allow_stack_force) const
 {
     if (this->bi_id != other.bi_id) {
         return 0;
@@ -1168,11 +1212,11 @@ int ItemEntity::is_similar_part(const ItemEntity &other) const
         return 0;
     }
 
-    if (!stack_force_notes && (this->inscription != other.inscription)) {
+    if (!(allow_stack_force && stack_force_notes) && (this->inscription != other.inscription)) {
         return 0;
     }
 
-    if (!stack_force_costs && (this->discount != other.discount)) {
+    if (!(allow_stack_force && stack_force_costs) && (this->discount != other.discount)) {
         return 0;
     }
 
@@ -1567,12 +1611,65 @@ bool ItemEntity::try_become_artifact(int dungeon_level)
 }
 
 /*!
+ * @brief まだ無い特性をランダムアーティファクトに付け、続く特性の付加を打ち切るかを決める
+ * @param flag 付ける特性
+ * @param stop_chance 特性を付けたとき、1/stop_chance の確率で続く特性の付加を打ち切る (1 以上)
+ * @return 続く特性の付加を打ち切るなら true。すでに特性があれば、付けずに (乱数も引かずに) false を返す
+ */
+bool ItemEntity::add_random_artifact_flag(tr_type flag, int stop_chance)
+{
+    if (this->art_flags.has(flag)) {
+        return false;
+    }
+
+    this->art_flags.set(flag);
+    return one_in_(stop_chance);
+}
+
+/*!
+ * @brief ランダムアーティファクトにバイアスの外から免疫を付ける。1/CHANCE_STRENGTHENING の確率を通過しなければ、代わりに耐性の付加をやり直す
+ * @param flag 付ける免疫 (TR_IM_*)
+ * @param bias 免疫を付けたとき、まだバイアスが無ければ付けるバイアス
+ */
+void ItemEntity::add_random_artifact_immunity(tr_type flag, RandomArtifactBias bias)
+{
+    if (!one_in_(CHANCE_STRENGTHENING)) {
+        random_resistance(this);
+        return;
+    }
+
+    this->art_flags.set(flag);
+    if (!this->has_bias()) {
+        this->artifact_bias = bias;
+    }
+}
+
+/*!
+ * @brief ランダムアーティファクトにバイアスの外からオーラを付ける。オーラを持てない装備なら、代わりに耐性の付加をやり直す
+ * @param flag 付けるオーラ (TR_SH_*)
+ * @param bias まだバイアスが無ければ付けるバイアス (耐性の付加をやり直したときも付ける)
+ */
+void ItemEntity::add_random_artifact_aura(tr_type flag, RandomArtifactBias bias)
+{
+    if (this->can_be_aura_protector()) {
+        this->art_flags.set(flag);
+    } else {
+        random_resistance(this);
+    }
+
+    if (!this->has_bias()) {
+        this->artifact_bias = bias;
+    }
+}
+
+/*!
  * @brief 両オブジェクトをスロットに重ね合わせる
  * @param other 重ね合わせ元アイテムへの参照
+ * @param allow_stack_force 銘と割引を無視して重ねるオプションに従うか (偽ならオプションを無効にしたときと同じに比べる)
  */
-void ItemEntity::absorb(ItemEntity &other)
+void ItemEntity::absorb(ItemEntity &other, bool allow_stack_force)
 {
-    int max_num = this->is_similar_part(other);
+    int max_num = this->is_similar_part(other, allow_stack_force);
     int total = this->number + other.number;
     int diff = (total > max_num) ? total - max_num : 0;
 
@@ -1603,6 +1700,11 @@ void ItemEntity::absorb(ItemEntity &other)
         this->feeling = other.feeling;
     }
 
+    // 感触を移した以上、再び擬似鑑定されないよう感知済みの印も移す
+    if (other.ident.has(IdentificationFlag::SENSE)) {
+        this->ident.set(IdentificationFlag::SENSE);
+    }
+
     if (this->discount < other.discount) {
         this->discount = other.discount;
     }
@@ -1617,6 +1719,31 @@ void ItemEntity::absorb(ItemEntity &other)
         this->pval += other.pval * (other.number - diff) / other.number;
     }
 }
+
+/*!
+ * @brief 重ね合わせられるだけ重ね合わせ、残りを重ね合わせ元に残す
+ * @param other 重ね合わせ元アイテムへの参照。重ね合わせられなかった数が残る
+ * @param allow_stack_force 銘と割引を無視して重ねるオプションに従うか (偽ならオプションを無効にしたときと同じに比べる)
+ * @details 重ね合わせられる (is_similar_part() が 0 でない) が、全部は重ね合わせられないときに呼ぶ。
+ * 重ね合わせ先の個数は重ね合わせられる最大数より少ないこと (1 つも重ね合わせられないと、残す側の充填数が増える)。
+ * 全部を重ね合わせられるときは absorb() を使い、重ね合わせ元のスロットを空ける。
+ * ロッドと魔法棒は、充填数 (とロッドの充填までの時間) のうち残した数の割合の分を重ね合わせ元に残す。
+ */
+void ItemEntity::absorb_partially(ItemEntity &other, bool allow_stack_force)
+{
+    const auto old_num = other.number;
+    const auto remain = this->number + other.number - this->is_similar_part(other, allow_stack_force);
+    this->absorb(other, allow_stack_force);
+    other.number = remain;
+    const auto tval = other.bi_key.tval();
+    if (tval == ItemKindType::ROD) {
+        other.pval = other.pval * remain / old_num;
+        other.timeout = other.timeout * remain / old_num;
+    } else if (tval == ItemKindType::WAND) {
+        other.pval = other.pval * remain / old_num;
+    }
+}
+
 /*!
  * @brief エゴ光源のフラグを修正する
  *

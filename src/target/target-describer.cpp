@@ -6,6 +6,7 @@
 #include "core/window-redrawer.h"
 #include "dungeon/quest.h"
 #include "flavor/flavor-describer.h"
+#include "floor/dungeon-portal.h"
 #include "floor/geometry.h"
 #include "floor/object-scanner.h"
 #include "game-option/input-options.h"
@@ -127,7 +128,7 @@ static std::string evaluate_monster_exp(CreatureEntity &creature, const Creature
     uint32_t exp_mon_frac = 0;
     s64b_div(&exp_mon, &exp_mon_frac, 0, (creature.get_max_plv() + 2));
 
-    int32_t exp_adv = player_exp[creature.get_level() - 1] * creature.expfact;
+    int32_t exp_adv = calc_next_level_exp_x100(creature.get_level(), creature.expfact, false);
     uint32_t exp_adv_frac = 0;
     s64b_div(&exp_adv, &exp_adv_frac, 0, 100);
 
@@ -508,6 +509,11 @@ static std::string decide_target_floor(CreatureEntity &creature, GridExamination
         return buildings[enum2i(ge_ptr->terrain_ptr->building_type)].name;
     }
 
+    // ポータルも ENTRANCE を持つが、行き先は special に記録された別ダンジョンの同じ階層 (Issue #9582)
+    if (ge_ptr->terrain_ptr->flags.has(TerrainCharacteristics::PORTAL)) {
+        return describe_portal_destination(*ge_ptr->g_ptr, floor.dun_level);
+    }
+
     if (ge_ptr->terrain_ptr->flags.has(TerrainCharacteristics::ENTRANCE)) {
         const auto dungeon_id = i2enum<DungeonId>(ge_ptr->g_ptr->special);
         const auto &dungeon = DungeonList::get_instance().get_dungeon(dungeon_id);
@@ -616,7 +622,7 @@ char examine_grid(CreatureEntity &creature, const POSITION y, const POSITION x, 
     auto is_entrance = ge_ptr->terrain_ptr->flags.has(TerrainCharacteristics::STORE);
     is_entrance |= ge_ptr->terrain_ptr->flags.has(TerrainCharacteristics::QUEST_ENTER);
     is_entrance |= ge_ptr->terrain_ptr->flags.has(TerrainCharacteristics::BLDG) && !creature.get_floor()->inside_arena;
-    is_entrance |= ge_ptr->terrain_ptr->flags.has(TerrainCharacteristics::ENTRANCE);
+    is_entrance |= ge_ptr->terrain_ptr->flags.has(TerrainCharacteristics::ENTRANCE) && ge_ptr->terrain_ptr->flags.has_not(TerrainCharacteristics::PORTAL);
     if (is_entrance) {
         ge_ptr->s2 = _("の入口", "");
     }

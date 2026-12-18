@@ -98,21 +98,19 @@ bool runaway_monster(CreatureEntity &creature, turn_flags *turn_flags_ptr, MONST
         return false;
     }
 
-    static int riding_pinch = 0;
-
     if (monster.hp >= monster.maxhp / 3) {
         /* Reset the counter */
         if (turn_flags_ptr->is_riding_mon) {
-            riding_pinch = 0;
+            creature.set_riding_pinch(0);
         }
 
         return false;
     }
 
     const auto m_name = monster_desc(creature, monster, 0);
-    if (turn_flags_ptr->is_riding_mon && riding_pinch < 2) {
+    if (turn_flags_ptr->is_riding_mon && creature.get_riding_pinch() < 2) {
         msg_print(_("{}は傷の痛さの余りあなたの束縛から逃れようとしている。", "{} seems to be in so much pain and tries to escape from your restriction."), str_upcase_first(m_name));
-        riding_pinch++;
+        creature.set_riding_pinch(creature.get_riding_pinch() + 1);
         disturb(creature, true, true);
         return false;
     }

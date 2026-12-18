@@ -4,10 +4,8 @@
 #include "flavor/object-flavor-types.h"
 #include "grid/grid.h"
 #include "inventory/inventory-object.h"
-#include "monster-race/race-brightness-mask.h"
 #include "monster/monster-describer.h"
 #include "monster/monster-status-setter.h"
-#include "monster/monster-update.h"
 #include "monster/monster-util.h"
 #include "system/creature-entity.h"
 #include "system/deferred-update-requests.h"
@@ -147,16 +145,8 @@ bool fetch_monster(CreatureEntity &creature)
         }
     }
 
-    floor.get_grid(*pos).m_idx = 0;
-    floor.get_grid(pos_target).m_idx = m_idx;
-    monster.set_position(pos_target);
     (void)set_monster_csleep(floor, m_idx, 0);
-    update_monster(creature, m_idx, true);
-    lite_spot(creature, *pos);
-    lite_spot(creature, pos_target);
-    if (monster.get_monrace().brightness_flags.has_any_of(ld_mask)) {
-        DeferredUpdateRequests::get_instance().set_flag(StatusRecalculatingFlag::MONSTER_LITE);
-    }
+    move_monster_to(creature, monster, pos_target);
 
     if (monster.is_visible_on_map()) {
         if (!creature.is_hallucinated()) {

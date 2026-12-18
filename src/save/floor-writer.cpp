@@ -18,8 +18,10 @@
 #include "system/grid-type-definition.h"
 #include "system/item-entity.h"
 #include "util/angband-files.h"
+#include "util/finalizer.h"
 #include <fmt/format.h>
-#include <range/v3/view.hpp>
+#include <fstream>
+#include <ranges>
 
 namespace {
 /*
@@ -142,7 +144,7 @@ void wr_saved_floor(CreatureEntity &creature, saved_floor_type *sf_ptr)
 
     /*** Dump objects ***/
     wr_u16b(static_cast<uint16_t>(floor.o_list.size()));
-    for (const auto &item_ptr : floor.o_list | ranges::views::drop(1)) {
+    for (const auto &item_ptr : floor.o_list | std::ranges::views::drop(1)) {
         wr_item(*item_ptr);
     }
 
@@ -169,6 +171,22 @@ void wr_saved_floor(CreatureEntity &creature, saved_floor_type *sf_ptr)
         MonsterWriter(corpse.body).write_to_savedata();
         wr_byte(static_cast<byte>(corpse.remains_sval));
     }
+
+    // 匂いの付いたグリッドは足跡のまわりだけなので、付いているものだけを書く (セーブファイルバージョン 65 以降)。
+    // FloorType::get_area() のイテレータは単一パスの入力イテレータなので、件数とグリッドを
+    // 別々の走査で求めると処理系によって数が食い違いうる。1 回の走査で集めてから件数を書く。
+    std::vector<Pos2D> scented_positions;
+    for (const auto &pos : floor.get_area()) {
+        if (floor.get_grid(pos).when != 0) {
+            scented_positions.push_back(pos);
+        }
+    }
+    wr_u16b(static_cast<uint16_t>(scented_positions.size()));
+    for (const auto &pos : scented_positions) {
+        wr_byte(static_cast<uint8_t>(pos.y));
+        wr_byte(static_cast<uint8_t>(pos.x));
+        wr_byte(floor.get_grid(pos).when);
+    }
 }
 
 /*!
@@ -194,6 +212,7 @@ bool wr_dungeon(CreatureEntity &creature)
     DeferredUpdateRequests::get_instance().set_flags(flags);
     wr_s16b(max_floor_id);
     wr_byte(static_cast<uint8_t>(floor.dungeon_id));
+    wr_byte(static_cast<uint8_t>(floor.scent_when));
     if (creature.floor_id == 0) {
         /* No array elements */
         wr_byte(0);
@@ -242,7 +261,7 @@ bool wr_dungeon(CreatureEntity &creature)
  * @param creature クリーチャーへの参照
  * @param sf_ptr 保存フロア参照ポインタ
  */
-static bool save_floor_aux(CreatureEntity &creature, saved_floor_type *sf_ptr)
+static void save_floor_aux(CreatureEntity &creature, saved_floor_type *sf_ptr)
 {
     compact_monsters(creature, 0);
 
@@ -257,8 +276,6 @@ static bool save_floor_aux(CreatureEntity &creature, saved_floor_type *sf_ptr)
     wr_saved_floor(creature, sf_ptr);
     wr_u32b(v_stamp);
     wr_u32b(x_stamp);
-
-    return !ferror(saving_savefile) && (fflush(saving_savefile) != EOF);
 }
 /*!
  * @brief ゲームプレイ中のフロア一時保存出力処理メインルーチン / Attempt to save the temporarily saved-floor data
@@ -268,7 +285,7 @@ static bool save_floor_aux(CreatureEntity &creature, saved_floor_type *sf_ptr)
  */
 bool save_floor(CreatureEntity &creature, saved_floor_type *sf_ptr, BIT_FLAGS mode)
 {
-    FILE *old_fff = nullptr;
+    std::ostream *old_fff = nullptr;
     byte old_xor_byte = 0;
     uint32_t old_v_stamp = 0;
     uint32_t old_x_stamp = 0;
@@ -286,7 +303,6 @@ bool save_floor(CreatureEntity &creature, saved_floor_type *sf_ptr, BIT_FLAGS mo
     safe_setuid_grab();
     fd_kill(floor_savefile);
     safe_setuid_drop();
-    saving_savefile = nullptr;
     safe_setuid_grab();
 
     auto fd = fd_make(floor_savefile);
@@ -295,16 +311,17 @@ bool save_floor(CreatureEntity &creature, saved_floor_type *sf_ptr, BIT_FLAGS mo
     if (fd >= 0) {
         (void)fd_close(fd);
         safe_setuid_grab();
-        saving_savefile = angband_fopen(floor_savefile, FileOpenMode::WRITE, true);
+        auto ofs = open_ofstream(floor_savefile, std::ios::binary);
         safe_setuid_drop();
-        if (saving_savefile) {
-            if (save_floor_aux(creature, sf_ptr)) {
-                is_save_successful = true;
-            }
+        if (ofs) {
+            saving_savefile = &ofs;
+            // 例外で抜けても破棄した ofs を指したままにしない (SLF_SECOND なら呼び出し元のストリームに戻す)
+            const auto restore_stream = util::make_finalizer([old_fff] { saving_savefile = old_fff; });
+            save_floor_aux(creature, sf_ptr);
 
-            if (angband_fclose(saving_savefile)) {
-                is_save_successful = false;
-            }
+            // 書けなかったバイトがあれば sf_put() が失敗の状態にしている。閉じるときの書き出しの失敗もここで分かる
+            ofs.close();
+            is_save_successful = static_cast<bool>(ofs);
         }
 
         if (!is_save_successful) {
@@ -315,7 +332,6 @@ bool save_floor(CreatureEntity &creature, saved_floor_type *sf_ptr, BIT_FLAGS mo
     }
 
     if ((mode & SLF_SECOND) != 0) {
-        saving_savefile = old_fff;
         save_xor_byte = old_xor_byte;
         v_stamp = old_v_stamp;
         x_stamp = old_x_stamp;

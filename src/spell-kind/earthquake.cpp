@@ -28,25 +28,15 @@
 #include "util/probability-table.h"
 #include "util/string-processor.h"
 #include "view/display-messages.h"
+#include <algorithm>
 #include <fmt/format.h>
 #include <functional>
 #include <optional>
-#include <range/v3/algorithm.hpp>
-#include <range/v3/view.hpp>
+#include <ranges>
 #include <span>
+#include <vector>
 
 namespace {
-std::vector<Pos2D> get_earthquake_area(FloorType &floor, const Pos2D &center, int radius)
-{
-    const auto is_eathquake_area = [&](const Pos2D &pos) {
-        return floor.contains(pos, FloorBoundary::OUTER_WALL_EXCLUSIVE) && Grid::calc_distance(center, pos) <= radius;
-    };
-
-    return Rect2D(center, Pos2DVec(radius, radius)) |
-           ranges::views::filter(is_eathquake_area) |
-           ranges::to<std::vector<Pos2D>>();
-}
-
 void reset_grid_info(FloorType &floor, std::span<const Pos2D> area)
 {
     for (const auto &pos : area) {
@@ -68,12 +58,12 @@ std::vector<Pos2D> decide_collapse_positions(const FloorType &floor, std::span<c
         return monster.get_monrace().misc_flags.has(MonsterMiscType::QUESTOR);
     };
 
-    /// @note ranges::views::filterにevaluate_percentを渡しranges::toと組み合わせると
+    /// @note std::ranges::views::filterにevaluate_percentを渡しstd::ranges::toと組み合わせると
     /// 未定義動作となるのでevaluate_percentだけ単独で判定しpush_backで作成する
     /// (おそらくevalute_percentはposに対し結果が確定的でないのが原因)
     std::vector<Pos2D> pos_collapses;
-    for (const auto &pos : area | ranges::views::filter([&](const auto &pos) { return pos != center; }) |
-                               ranges::views::filter(std::not_fn(is_questor_position))) {
+    for (const auto &pos : area | std::ranges::views::filter([&](const auto &pos) { return pos != center; }) |
+                               std::ranges::views::filter(std::not_fn(is_questor_position))) {
         if (evaluate_percent(15)) {
             pos_collapses.push_back(pos);
         }
@@ -83,13 +73,13 @@ std::vector<Pos2D> decide_collapse_positions(const FloorType &floor, std::span<c
 
 tl::optional<Pos2D> decide_player_dodge_posistion(CreatureEntity &creature, std::span<const Pos2D> pos_collapses)
 {
-    const auto is_collapsed_pos = [&](const auto &pos) { return ranges::contains(pos_collapses, pos); };
+    const auto is_collapsed_pos = [&](const auto &pos) { return std::ranges::contains(pos_collapses, pos); };
     const auto pos_candidates =
         Direction::directions_8() |
-        ranges::views::transform([&](const auto &d) { return creature.get_neighbor(d); }) |
-        ranges::views::filter([&](const auto &pos) { return creature.get_floor()->is_empty_at(pos) && (pos != creature.get_position()); }) |
-        ranges::views::filter(std::not_fn(is_collapsed_pos)) |
-        ranges::to<std::vector<Pos2D>>();
+        std::ranges::views::transform([&](const auto &d) { return creature.get_neighbor(d); }) |
+        std::ranges::views::filter([&](const auto &pos) { return creature.get_floor()->is_empty_at(pos) && (pos != creature.get_position()); }) |
+        std::ranges::views::filter(std::not_fn(is_collapsed_pos)) |
+        std::ranges::to<std::vector<Pos2D>>();
 
     return pos_candidates.empty() ? tl::nullopt : tl::make_optional(rand_choice(pos_candidates));
 }
@@ -135,7 +125,7 @@ void process_player_damage_dodged(CreatureEntity &creature, int m_idx)
 
 void process_hit_to_player(CreatureEntity &creature, std::span<const Pos2D> pos_collapses, int m_idx)
 {
-    const auto has_hit = ranges::contains(pos_collapses, creature.get_position());
+    const auto has_hit = std::ranges::contains(pos_collapses, creature.get_position());
     if (!has_hit || creature.has_pass_wall() || creature.has_kill_wall()) {
         return;
     }
@@ -161,7 +151,7 @@ bool can_monster_dodge_to(const FloorType &floor, const Pos2D &p_pos, const Pos2
     auto can_dodge = floor.is_empty_at(pos) && (pos != p_pos);
     can_dodge &= !grid.is_rune_protection() && !grid.is_rune_explosion();
     can_dodge &= !grid.has(TerrainCharacteristics::PATTERN);
-    can_dodge &= !ranges::contains(collapsing_positions, pos);
+    can_dodge &= !std::ranges::contains(collapsing_positions, pos);
     return can_dodge;
 }
 
@@ -173,9 +163,9 @@ tl::optional<Pos2D> decide_monster_dodge_position(const FloorType &floor, const 
 
     const auto pos_candidates =
         Direction::directions_8() |
-        ranges::views::transform([&](const auto &d) { return monster.get_position() + d.vec(); }) |
-        ranges::views::filter([&](const auto &pos) { return can_monster_dodge_to(floor, p_pos, pos, pos_collapses); }) |
-        ranges::to<std::vector<Pos2D>>();
+        std::ranges::views::transform([&](const auto &d) { return monster.get_position() + d.vec(); }) |
+        std::ranges::views::filter([&](const auto &pos) { return can_monster_dodge_to(floor, p_pos, pos, pos_collapses); }) |
+        std::ranges::to<std::vector<Pos2D>>();
 
     return pos_candidates.empty() ? tl::nullopt : tl::make_optional(rand_choice(pos_candidates));
 }
@@ -227,7 +217,7 @@ void process_hit_to_monsters(CreatureEntity &creature, std::span<const Pos2D> po
 {
     auto &floor = *creature.get_floor();
     const auto has_monster = [&](const auto &pos) { return floor.get_grid(pos).has_monster(); };
-    for (const auto &pos : pos_collapses | ranges::views::filter(has_monster)) {
+    for (const auto &pos : pos_collapses | std::ranges::views::filter(has_monster)) {
         auto &grid = floor.get_grid(pos);
         auto &monster = floor.get_monster(grid.m_idx);
         if (monster.is_riding()) {
@@ -255,43 +245,13 @@ void destruct_earthquake_area(CreatureEntity &creature, std::span<const Pos2D> p
     pt.entry_item(TerrainTag::QUARTZ_VEIN, 50);
     pt.entry_item(TerrainTag::MAGMA_VEIN, 30);
 
-    for (const auto &pos : pos_collapses | ranges::views::filter(is_changeable)) {
+    for (const auto &pos : pos_collapses | std::ranges::views::filter(is_changeable)) {
         delete_all_items_from_floor(creature, pos);
 
         if (floor.has_terrain_characteristics(pos, TerrainCharacteristics::PROJECTION)) {
             set_terrain_id_to_grid(creature, pos, pt.pick_one_at_random());
         } else {
             set_terrain_id_to_grid(creature, pos, dungeon.select_floor_terrain_id());
-        }
-    }
-}
-
-void glow_earthquake_area(auto &floor, std::span<const Pos2D> area)
-{
-    for (const auto &pos : area) {
-        auto &grid = floor.get_grid(pos);
-        if (grid.is_mirror()) {
-            grid.info |= CAVE_GLOW;
-        }
-    }
-
-    if (floor.get_dungeon_definition().flags.has(DungeonFeatureType::DARKNESS)) {
-        return;
-    }
-
-    for (const auto &pos : area) {
-        auto &grid = floor.get_grid(pos);
-        for (const auto &d : Direction::directions()) {
-            const auto pos_neighbor = pos + d.vec();
-            if (!floor.contains(pos_neighbor, FloorBoundary::OUTER_WALL_INCLUSIVE)) {
-                continue;
-            }
-
-            const auto &grid_neighbor = floor.get_grid(pos_neighbor);
-            if (grid_neighbor.get_terrain(TerrainKind::MIMIC).flags.has(TerrainCharacteristics::GLOW)) {
-                grid.info |= CAVE_GLOW;
-                break;
-            }
         }
     }
 }
@@ -334,7 +294,7 @@ bool earthquake(CreatureEntity &creature, const Pos2D &center, int radius, MONST
         radius = earthquake_max;
     }
 
-    const auto earthquake_area = get_earthquake_area(floor, center, radius);
+    const auto earthquake_area = floor.get_positions_within_distance(center, radius);
     reset_grid_info(floor, earthquake_area);
 
     auto pos_collapses = decide_collapse_positions(floor, earthquake_area, center);
@@ -342,10 +302,10 @@ bool earthquake(CreatureEntity &creature, const Pos2D &center, int radius, MONST
     process_hit_to_monsters(creature, pos_collapses);
 
     // プレイヤーが避けられなかった場合でも壁と重ならないようにする
-    ranges::remove(pos_collapses, creature.get_position());
+    std::erase(pos_collapses, creature.get_position());
 
     destruct_earthquake_area(creature, pos_collapses);
-    glow_earthquake_area(floor, earthquake_area);
+    floor.relight_area(earthquake_area);
 
     set_redrawing_flags();
 

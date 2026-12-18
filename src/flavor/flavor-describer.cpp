@@ -13,6 +13,7 @@
 #include "game-option/text-display-options.h"
 #include "grid/trap.h"
 #include "inventory/inventory-slot-types.h"
+#include "locale/multibyte-char.h"
 #include "mind/mind-sniper.h"
 #include "mind/mind-weaponsmith.h"
 #include "object-enchant/object-ego.h"
@@ -224,7 +225,7 @@ static std::string describe_accuracy_and_damage_bonus(const ItemEntity &item, co
     return "";
 }
 
-static std::string describe_fire_energy(CreatureEntity &creature, const ItemEntity &ammo, const ItemEntity &bow, const describe_option_type &opt, int avgdam)
+static std::string describe_fire_energy(CreatureEntity &creature, const ItemEntity &bow, int avgdam, int crit_ratio)
 {
     const auto energy_fire = bow.get_bow_energy();
     if (creature.get_num_fire() == 0) {
@@ -240,11 +241,7 @@ static std::string describe_fire_energy(CreatureEntity &creature, const ItemEnti
         return ss.str();
     }
 
-    const auto ammo_bonus = opt.known ? ammo.to_h : 0;
-    const auto bow_bonus = bow.is_known() ? bow.to_h : 0;
-    const auto percent = calc_crit_ratio_shot(creature, ammo_bonus, bow_bonus);
-
-    ss << fmt::format("/{}.{:02}{}", percent / 100, percent % 100, show_ammo_detail ? "% crit" : "%");
+    ss << fmt::format("/{}.{:02}{}", crit_ratio / 100, crit_ratio % 100, show_ammo_detail ? "% crit" : "%");
 
     return ss.str();
 }
@@ -273,7 +270,10 @@ static std::string describe_ammo_detail(CreatureEntity &creature, const ItemEnti
     if (avgdam < 0) {
         avgdam = 0;
     }
-    const auto crit_avgdam = calc_expect_crit_shot(creature, ammo.weight, ammo.to_h, bow.to_h, avgdam);
+    // 鑑定していない装備・矢弾・弓の命中修正は、ダメージ修正と同じく分からないものとして扱う
+    const auto to_h = creature.get_dis_to_h_b() + (opt.known ? ammo.to_h : 0);
+    const auto bow_to_h = bow.is_known() ? bow.to_h : 0;
+    const auto crit_avgdam = calc_expect_crit_shot(creature, ammo.weight, to_h, bow_to_h, avgdam);
 
     std::stringstream ss;
     ss << " (";
@@ -285,7 +285,7 @@ static std::string describe_ammo_detail(CreatureEntity &creature, const ItemEnti
     ss << crit_avgdam
        << (show_ammo_no_crit ? (show_ammo_detail ? "/crit " : "/")
                              : (show_ammo_detail ? "/shot " : "/"))
-       << describe_fire_energy(creature, ammo, bow, opt, crit_avgdam)
+       << describe_fire_energy(creature, bow, crit_avgdam, calc_crit_ratio_shot(creature, to_h, bow_to_h))
        << ")";
 
     return ss.str();
@@ -587,7 +587,7 @@ std::string describe_flavor(CreatureEntity &creature, const ItemEntity &item, BI
     ss << describe_named_item(creature, item, opt);
 
     if (any_bits(mode, OD_NAME_ONLY) || !item.is_valid()) {
-        return str_substr(ss.str(), 0, max_length);
+        return str_prefix_by_width(ss.str(), max_length);
     }
 
     ss << describe_chest(item, opt)
@@ -606,14 +606,14 @@ std::string describe_flavor(CreatureEntity &creature, const ItemEntity &item, BI
 
     ss << describe_ac(item, opt);
     if (any_bits(mode, OD_NAME_AND_ENCHANT)) {
-        return str_substr(ss.str(), 0, max_length);
+        return str_prefix_by_width(ss.str(), max_length);
     }
 
     ss << describe_remaining(item, opt);
     if (any_bits(mode, OD_OMIT_INSCRIPTION)) {
-        return str_substr(ss.str(), 0, max_length);
+        return str_prefix_by_width(ss.str(), max_length);
     }
 
     ss << describe_inscription(item, opt);
-    return str_substr(ss.str(), 0, max_length);
+    return str_prefix_by_width(ss.str(), max_length);
 }

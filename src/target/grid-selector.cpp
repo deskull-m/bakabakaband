@@ -26,7 +26,7 @@
 #include "view/display-messages.h"
 #include "window/main-window-util.h"
 #include <functional>
-#include <range/v3/view.hpp>
+#include <ranges>
 #include <unordered_map>
 #include <vector>
 
@@ -76,8 +76,8 @@ static tl::optional<Pos2D> select_building_pos(const FloorType &floor)
     };
     const auto pos_buildings =
         floor.get_area() |
-        ranges::views::filter(is_building_pos) |
-        ranges::to<std::vector>();
+        std::ranges::views::filter(is_building_pos) |
+        std::ranges::to<std::vector>();
 
     if (pos_buildings.size() <= 1) {
         return pos_buildings.empty() ? tl::nullopt : tl::make_optional(pos_buildings.front());
@@ -177,10 +177,10 @@ void tgt_pt_info::move_to_symbol(CreatureEntity &creature)
     if (this->n == this->positions.size()) {
         this->n = 0;
         this->pos = creature.get_position();
+        // カーソルを動かすだけで地図には何も描いていないので、地図全体は描き直さない (画面が動いたときは verify_panel() が描き直す)
         verify_panel(creature);
         auto &dur = DeferredUpdateRequests::get_instance();
         dur.set_flag(StatusRecalculatingFlag::MONSTER_STATUSES);
-        dur.set_flag(MainWindowRedrawingFlag::MAP);
         dur.set_flag(SubWindowRedrawingFlag::OVERHEAD);
         handle_stuff(creature);
     } else {
@@ -334,10 +334,10 @@ tl::optional<Pos2D> point_target(CreatureEntity &creature)
     }
 
     prt("", 0, 0);
+    // 場所の指定ではカーソルを動かすだけで地図には何も描いていないので、地図全体は描き直さない (画面が動いたときは verify_panel() が描き直す)
     verify_panel(creature);
     auto &dur = DeferredUpdateRequests::get_instance();
     dur.set_flag(StatusRecalculatingFlag::MONSTER_STATUSES);
-    dur.set_flag(MainWindowRedrawingFlag::MAP);
     dur.set_flag(SubWindowRedrawingFlag::OVERHEAD);
     handle_stuff(creature);
     return pos_target;

@@ -12,21 +12,38 @@ std::string get_skill_damage(CreatureEntity &creature, lore_type *lore_ptr, Mons
 }
 
 /*!
+ * @brief モンスターの能力の名前を、ダメージの情報を入れて作る
+ * @param creature クリーチャーへの参照
+ * @param lore_ptr 知識情報
+ * @param ability 能力
+ * @param format 能力の名前の書式 ({} にダメージの情報が入る。{} が無ければそのまま使う)
+ * @return 能力の名前 (ダメージを知らなければ {} を空にする)
+ */
+std::string format_ability_label(CreatureEntity &creature, lore_type *lore_ptr, MonsterAbilityType ability, MonsterAbilityLabel::Format format)
+{
+    const std::string_view label(format.get().data(), format.get().size());
+    if (label.find("{}") == std::string_view::npos) {
+        return std::string(label);
+    }
+
+    if (!lore_ptr->is_details_known() && !lore_ptr->know_everything) {
+        // ダメージ量の情報なし
+        return fmt::format(format, std::string_view());
+    }
+
+    return fmt::format(format, std::string_view(get_skill_damage(creature, lore_ptr, ability)));
+}
+
+/*!
  * @brief lore_ptrにダメージを与えるスキルの情報を追加する
  * @param lore_ptr 知識情報
  * @param ms_type スキル
  * @param msg スキルを表す文字列の書式 ({} にダメージの情報が入る)
  * @param color 表示する文字色
  */
-void add_lore_of_damage_skill(CreatureEntity &creature, lore_type *lore_ptr, MonsterAbilityType ms_type, fmt::format_string<std::string_view> msg, byte color)
+void add_lore_of_damage_skill(CreatureEntity &creature, lore_type *lore_ptr, MonsterAbilityType ms_type, MonsterAbilityLabel::Format msg, byte color)
 {
-    if (!lore_ptr->is_details_known() && !lore_ptr->know_everything) {
-        // ダメージ量の情報なし
-        lore_ptr->lore_msgs.emplace_back(fmt::format(msg, std::string_view()), color);
-        return;
-    }
-
-    lore_ptr->lore_msgs.emplace_back(fmt::format(msg, std::string_view(get_skill_damage(creature, lore_ptr, ms_type))), color);
+    lore_ptr->lore_msgs.emplace_back(format_ability_label(creature, lore_ptr, ms_type, msg), color);
 }
 
 void set_flags_for_full_knowledge(lore_type *lore_ptr)

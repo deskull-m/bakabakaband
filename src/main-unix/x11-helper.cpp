@@ -21,8 +21,16 @@
 #include "main-unix/x11-gamma-builder.h"
 #include "main-unix/x11-helper.h"
 #include <X11/Xutil.h>
+#include <algorithm>
 #include <fmt/format.h>
+#include <fstream>
+#include <istream>
+#include <iterator>
 #include <math.h>
+#include <vector>
+#ifdef HAVE_LIBPNG
+#include <png.h>
+#endif
 
 /*
  * This file defines some "XImage" manipulation functions for X11.
@@ -60,7 +68,7 @@
 
 #endif /* IsModifierKey */
 
-static bool gamma_table_ready = true;
+static bool gamma_table_ready = false;
 static int gamma_val = 0;
 
 /*
@@ -72,7 +80,8 @@ XftColor create_pixel(Display *dpy, uint8_t red, uint8_t green, uint8_t blue)
 unsigned long create_pixel(Display *dpy, uint8_t red, uint8_t green, uint8_t blue)
 #endif
 {
-    Colormap cmap = DefaultColormapOfScreen(DefaultScreenOfDisplay(dpy));
+    Screen *screen = DefaultScreenOfDisplay(dpy);
+    Colormap cmap = DefaultColormapOfScreen(screen);
     XColor xcolour;
     if (!gamma_table_ready) {
         concptr str = getenv("ANGBAND_X11_GAMMA");
@@ -109,7 +118,7 @@ unsigned long create_pixel(Display *dpy, uint8_t red, uint8_t green, uint8_t blu
     xcol.green = xcolour.green;
     xcol.blue = xcolour.blue;
     xcol.alpha = 0xFFFF;
-    if (!XftColorAllocValue(dpy, DefaultVisual(dpy, 0), cmap, &xcol, &color)) {
+    if (!XftColorAllocValue(dpy, DefaultVisualOfScreen(screen), cmap, &xcol, &color)) {
         quit(fmt::format("Couldn't allocate bitmap color '#{:02x}{:02x}{:02x}'\n", red, green, blue));
     }
 
@@ -124,7 +133,43 @@ unsigned long create_pixel(Display *dpy, uint8_t red, uint8_t green, uint8_t blu
 #endif
 }
 
-#ifndef USE_XFT
+/*!
+ * @brief create_pixel() で確保した色を解放する
+ * @param dpy ディスプレイ
+ * @param color 解放する色
+ * @details TrueColor の画面ではサーバに何も確保していないので、XftColorFree() は何もしない。
+ * PseudoColor などの画面では、XAllocColor() で確保したカラーマップのセルを返す。
+ */
+#ifdef USE_XFT
+void free_pixel(Display *dpy, XftColor color)
+{
+    const auto screen = DefaultScreenOfDisplay(dpy);
+    XftColorFree(dpy, DefaultVisualOfScreen(screen), DefaultColormapOfScreen(screen), &color);
+}
+#else
+void free_pixel(Display *dpy, unsigned long color)
+{
+    XFreeColors(dpy, DefaultColormapOfScreen(DefaultScreenOfDisplay(dpy)), &color, 1, 0);
+}
+#endif
+
+/*!
+ * @brief RGB の値を X の画素値に変える
+ * @param dpy ディスプレイ
+ * @param red 赤 (0〜255)
+ * @param green 緑 (0〜255)
+ * @param blue 青 (0〜255)
+ * @return X の画素値
+ * @details XFT の版の create_pixel() は XftColor を返すので、画素値だけを取り出す。
+ */
+static unsigned long create_pixel_value(Display *dpy, uint8_t red, uint8_t green, uint8_t blue)
+{
+#ifdef USE_XFT
+    return create_pixel(dpy, red, green, blue).pixel;
+#else
+    return create_pixel(dpy, red, green, blue);
+#endif
+}
 
 /*
  * The Win32 "BITMAPFILEHEADER" type.
@@ -162,31 +207,35 @@ struct RGBQUAD {
     unsigned char filler;
 };
 
+//! 読み込む BMP の幅と高さの上限。幅 × 高さ × 4 バイト (1 画素の最大) が int に収まるようにする
+//! (Xlib の XPutPixel() は画素の位置を int で求め、32 ビットの環境では size_t も 32 ビットになる)
+constexpr uint32_t MAX_BMP_SIDE = 16384;
+
 /*** Helper functions for system independent file loading. ***/
 
-static byte get_byte(FILE *fff)
+static byte get_byte(std::istream &is)
 {
     /* Get a character, and return it */
-    return getc(fff) & 0xFF;
+    return is.get() & 0xFF;
 }
 
-static void rd_byte(FILE *fff, byte *ip)
+static void rd_byte(std::istream &is, byte *ip)
 {
-    *ip = get_byte(fff);
+    *ip = get_byte(is);
 }
 
-static void rd_u16b(FILE *fff, uint16_t *ip)
+static void rd_u16b(std::istream &is, uint16_t *ip)
 {
-    (*ip) = get_byte(fff);
-    (*ip) |= ((uint16_t)(get_byte(fff)) << 8);
+    (*ip) = get_byte(is);
+    (*ip) |= ((uint16_t)(get_byte(is)) << 8);
 }
 
-static void rd_u32b(FILE *fff, uint32_t *ip)
+static void rd_u32b(std::istream &is, uint32_t *ip)
 {
-    (*ip) = get_byte(fff);
-    (*ip) |= ((uint32_t)(get_byte(fff)) << 8);
-    (*ip) |= ((uint32_t)(get_byte(fff)) << 16);
-    (*ip) |= ((uint32_t)(get_byte(fff)) << 24);
+    (*ip) = get_byte(is);
+    (*ip) |= ((uint32_t)(get_byte(is)) << 8);
+    (*ip) |= ((uint32_t)(get_byte(is)) << 16);
+    (*ip) |= ((uint32_t)(get_byte(is)) << 24);
 }
 
 /*
@@ -194,16 +243,13 @@ static void rd_u32b(FILE *fff, uint32_t *ip)
  *
  * This function replaces the old ReadRaw and RemapColors functions.
  *
- * Assumes that the bitmap has a size such that no padding is needed in
- * various places.  Currently only handles bitmaps with 3 to 256 colors.
+ * 無圧縮の 4・8・24 ビットの BMP を読む (パレットは 256 色まで)。各行の後ろの詰め物は読み飛ばす。
  */
 XImage *ReadBMP(Display *dpy, char *Name)
 {
     Visual *visual = DefaultVisual(dpy, DefaultScreen(dpy));
 
     int depth = DefaultDepth(dpy, DefaultScreen(dpy));
-
-    FILE *f;
 
     BITMAPFILEHEADER fileheader;
     BITMAPINFOHEADER infoheader;
@@ -214,19 +260,20 @@ XImage *ReadBMP(Display *dpy, char *Name)
 
     int ncol;
 
-    int total;
+    size_t total;
 
     int i, j;
 
     int x, y;
 
-    unsigned long clr_pixels[256];
+    // パレットに無い番号の画素は、画素値 0 (黒) にする
+    unsigned long clr_pixels[256]{};
 
     /* Open the BMP file */
-    f = fopen(Name, "r");
+    std::ifstream f(Name, std::ios::binary);
 
     /* No such file */
-    if (f == nullptr) {
+    if (!f) {
         return nullptr;
     }
 
@@ -251,7 +298,19 @@ XImage *ReadBMP(Display *dpy, char *Name)
     rd_u32b(f, &(infoheader.biClrImportand));
 
     /* Verify the header */
-    if (feof(f) || (fileheader.bfType != 19778) || (infoheader.biSize != 40)) {
+    // 圧縮した BMP (RLE など) の画素は読めない
+    if (f.eof() || (fileheader.bfType != 19778) || (infoheader.biSize != 40) || (infoheader.biCompresion != 0)) {
+        quit(fmt::format("Incorrect BMP file format {}", Name));
+    }
+
+    // 読めないビット数の BMP は、画像の領域を確保する前に弾く (ヘッダの値だけで決まる確かめは、ここにまとめる)
+    if ((infoheader.biBitCount != 4) && (infoheader.biBitCount != 8) && (infoheader.biBitCount != 24)) {
+        quit(fmt::format("Illegal biBitCount {} in {}", infoheader.biBitCount, Name));
+    }
+
+    // 大きさが 0 の BMP や、大きすぎて画像の大きさの計算があふれる BMP は読まない
+    // (上から下に並べた BMP は高さが負になり、符号なしで読むと大きすぎる値になる)
+    if ((infoheader.biWidth == 0) || (infoheader.biHeight == 0) || (infoheader.biWidth > MAX_BMP_SIDE) || (infoheader.biHeight > MAX_BMP_SIDE)) {
         quit(fmt::format("Incorrect BMP file format {}", Name));
     }
 
@@ -259,7 +318,14 @@ XImage *ReadBMP(Display *dpy, char *Name)
     /* The "bfOffBits" field says where the data starts */
     /* The "biClrUsed" field does not seem to be reliable */
     /* Compute number of colors recorded */
-    ncol = (fileheader.bfOffBits - 54) / 4;
+    // ヘッダより前を指す BMP は読まない
+    if (fileheader.bfOffBits < 54) {
+        quit(fmt::format("Incorrect BMP file format {}", Name));
+    }
+
+    // パレットは clr_pixels に入る 256 色までを読む。bfOffBits がもっと後ろを指していれば、
+    // そこまでは画素のデータの前の隙間として読み飛ばす
+    ncol = static_cast<int>(std::min<size_t>((fileheader.bfOffBits - 54) / 4, std::size(clr_pixels)));
 
     for (i = 0; i < ncol; i++) {
         RGBQUAD clrg;
@@ -271,7 +337,7 @@ XImage *ReadBMP(Display *dpy, char *Name)
         rd_byte(f, &(clrg.filler));
 
         /* Analyze the color */
-        clr_pixels[i] = create_pixel(dpy, clrg.r, clrg.g, clrg.b);
+        clr_pixels[i] = create_pixel_value(dpy, clrg.r, clrg.g, clrg.b);
     }
 
     /* Determine total bytes needed for image */
@@ -280,55 +346,75 @@ XImage *ReadBMP(Display *dpy, char *Name)
     while (j >>= 1) {
         i <<= 1;
     }
-    total = infoheader.biWidth * infoheader.biHeight * i;
+    total = static_cast<size_t>(infoheader.biWidth) * infoheader.biHeight * i;
 
     /* Allocate image memory */
     Data = (char *)malloc(total);
+    if (Data == nullptr) {
+        return nullptr;
+    }
 
     Res = XCreateImage(dpy, visual, depth, ZPixmap, 0 /*offset*/, Data, infoheader.biWidth, infoheader.biHeight, 8 /*bitmap_pad*/, 0 /*bytes_per_line*/);
 
     /* Failure */
     if (Res == nullptr) {
         free(Data);
-        fclose(f);
         return nullptr;
     }
+
+    // 画素のデータは、パレットの直後ではなく bfOffBits の位置から始まる (間に隙間があることがある)
+    // パレットの途中で終わっていると、ストリームは失敗の状態のまま seekg() も失敗する
+    // (seekg() は eofbit だけを消すので、この後の f.eof() では途中で終わったことを見分けられない)
+    f.seekg(fileheader.bfOffBits);
+    if (!f) {
+        quit(fmt::format("Unexpected end of file in {}", Name));
+    }
+
+    // 各行は 4 バイトの倍数になるよう、後ろに詰め物が付いている
+    const auto row_bytes = (static_cast<size_t>(infoheader.biWidth) * infoheader.biBitCount + 7) / 8;
+    const auto row_padding = static_cast<std::streamsize>((4 - row_bytes % 4) % 4);
 
     for (y = 0; y < static_cast<int>(infoheader.biHeight); y++) {
         int y2 = infoheader.biHeight - y - 1;
 
         for (x = 0; x < static_cast<int>(infoheader.biWidth); x++) {
-            int ch = getc(f);
+            int ch = f.get();
 
             /* Verify not at end of file XXX XXX */
-            if (feof(f)) {
+            if (f.eof()) {
                 quit(fmt::format("Unexpected end of file in {}", Name));
             }
 
             if (infoheader.biBitCount == 24) {
-                int c2 = getc(f);
-                int c3 = getc(f);
+                // 24 ビットの BMP の画素は、青・緑・赤の順に並ぶ
+                const auto blue = ch;
+                const auto green = f.get();
+                const auto red = f.get();
 
                 /* Verify not at end of file XXX XXX */
-                if (feof(f)) {
+                if (f.eof()) {
                     quit(fmt::format("Unexpected end of file in {}", Name));
                 }
 
-                XPutPixel(Res, x, y2, create_pixel(dpy, ch, c2, c3));
+                XPutPixel(Res, x, y2, create_pixel_value(dpy, static_cast<uint8_t>(red), static_cast<uint8_t>(green), static_cast<uint8_t>(blue)));
             } else if (infoheader.biBitCount == 8) {
                 XPutPixel(Res, x, y2, clr_pixels[ch]);
             } else if (infoheader.biBitCount == 4) {
                 XPutPixel(Res, x, y2, clr_pixels[ch / 16]);
                 x++;
-                XPutPixel(Res, x, y2, clr_pixels[ch % 16]);
+
+                // 幅が奇数のときは、行の最後のバイトの下位 4 ビットは画像の外なので描かない
+                if (x < static_cast<int>(infoheader.biWidth)) {
+                    XPutPixel(Res, x, y2, clr_pixels[ch % 16]);
+                }
             } else {
                 /* Technically 1 bit is legal too */
                 quit(fmt::format("Illegal biBitCount {} in {}", infoheader.biBitCount, Name));
             }
         }
-    }
 
-    fclose(f);
+        f.ignore(row_padding);
+    }
 
     return Res;
 }
@@ -336,11 +422,6 @@ XImage *ReadBMP(Display *dpy, char *Name)
 /* ========================================================*/
 /* Code for smooth icon rescaling from Uwe Siems, Jan 2000 */
 /* ========================================================*/
-
-/*
- * to save ourselves some labour, define a maximum expected icon width here:
- */
-constexpr auto MAX_ICON_WIDTH = 32;
 
 /* some static variables for composing and decomposing pixel values into
  * red, green and blue values
@@ -421,7 +502,7 @@ static void GetScaledRow(XImage *Im, int x, int y, int iw, int ow, unsigned long
                 sifrac -= ow;
                 getNextPix = true;
             } else {
-                getNextPix = true;
+                getNextPix = false;
             }
         }
     } else {
@@ -508,15 +589,16 @@ static void ScaleIcon(XImage *ImIn, XImage *ImOut, int x1, int y1, int x2, int y
     int xi, yi, si, sifrac, ci, cifrac, addWhole, addFrac;
 
     /* buffers for pixel rows: */
-    unsigned long prevRed[MAX_ICON_WIDTH];
-    unsigned long prevGreen[MAX_ICON_WIDTH];
-    unsigned long prevBlue[MAX_ICON_WIDTH];
-    unsigned long nextRed[MAX_ICON_WIDTH];
-    unsigned long nextGreen[MAX_ICON_WIDTH];
-    unsigned long nextBlue[MAX_ICON_WIDTH];
-    unsigned long tempRed[MAX_ICON_WIDTH];
-    unsigned long tempGreen[MAX_ICON_WIDTH];
-    unsigned long tempBlue[MAX_ICON_WIDTH];
+    // 出力の幅 (拡大したタイルの幅) の分だけ確保する。2 倍幅のタイルや大きなフォントでは 32 画素を超える
+    std::vector<unsigned long> prevRed(ox);
+    std::vector<unsigned long> prevGreen(ox);
+    std::vector<unsigned long> prevBlue(ox);
+    std::vector<unsigned long> nextRed(ox);
+    std::vector<unsigned long> nextGreen(ox);
+    std::vector<unsigned long> nextBlue(ox);
+    std::vector<unsigned long> tempRed(ox);
+    std::vector<unsigned long> tempGreen(ox);
+    std::vector<unsigned long> tempBlue(ox);
 
     bool getNextRow;
 
@@ -532,8 +614,8 @@ static void ScaleIcon(XImage *ImIn, XImage *ImOut, int x1, int y1, int x2, int y
     if (iy == oy) {
         /* no scaling needed vertically: */
         for (yi = 0; yi < oy; yi++) {
-            GetScaledRow(ImIn, x1, y1 + yi, ix, ox, tempRed, tempGreen, tempBlue);
-            PutRGBScan(ImOut, x2, y2 + yi, ox, div, tempRed, tempGreen, tempBlue);
+            GetScaledRow(ImIn, x1, y1 + yi, ix, ox, tempRed.data(), tempGreen.data(), tempBlue.data());
+            PutRGBScan(ImOut, x2, y2 + yi, ox, div, tempRed.data(), tempGreen.data(), tempBlue.data());
         }
     } else if (iy < oy) {
         /* scaling by subsampling (grow): */
@@ -541,7 +623,7 @@ static void ScaleIcon(XImage *ImIn, XImage *ImOut, int x1, int y1, int x2, int y
         oy--;
         div *= oy;
         /* get first row: */
-        GetScaledRow(ImIn, x1, y1, ix, ox, nextRed, nextGreen, nextBlue);
+        GetScaledRow(ImIn, x1, y1, ix, ox, nextRed.data(), nextGreen.data(), nextBlue.data());
         /* si and sifrac give the subsampling position: */
         si = y1;
         sifrac = 0;
@@ -556,7 +638,7 @@ static void ScaleIcon(XImage *ImIn, XImage *ImOut, int x1, int y1, int x2, int y
                 }
                 if (yi < oy) {
                     /* only get next row if in same icon */
-                    GetScaledRow(ImIn, x1, si + 1, ix, ox, nextRed, nextGreen, nextBlue);
+                    GetScaledRow(ImIn, x1, si + 1, ix, ox, nextRed.data(), nextGreen.data(), nextBlue.data());
                 }
             }
 
@@ -569,7 +651,7 @@ static void ScaleIcon(XImage *ImIn, XImage *ImOut, int x1, int y1, int x2, int y
             }
 
             /* write row to output image: */
-            PutRGBScan(ImOut, x2, y2 + yi, ox, div, tempRed, tempGreen, tempBlue);
+            PutRGBScan(ImOut, x2, y2 + yi, ox, div, tempRed.data(), tempGreen.data(), tempBlue.data());
 
             /* advance sampling position: */
             sifrac += iy;
@@ -578,7 +660,7 @@ static void ScaleIcon(XImage *ImIn, XImage *ImOut, int x1, int y1, int x2, int y
                 sifrac -= oy;
                 getNextRow = true;
             } else {
-                getNextRow = true;
+                getNextRow = false;
             }
         }
     } else {
@@ -591,7 +673,7 @@ static void ScaleIcon(XImage *ImIn, XImage *ImOut, int x1, int y1, int x2, int y
         si = y1;
         sifrac = 0;
         /* get first input row: */
-        GetScaledRow(ImIn, x1, y1, ix, ox, nextRed, nextGreen, nextBlue);
+        GetScaledRow(ImIn, x1, y1, ix, ox, nextRed.data(), nextGreen.data(), nextBlue.data());
         for (yi = 0; yi < oy; yi++) {
             /* find endpoint of the current output row: */
             ci = si + addWhole;
@@ -609,7 +691,7 @@ static void ScaleIcon(XImage *ImIn, XImage *ImOut, int x1, int y1, int x2, int y
             si++;
             /* add values for whole pixels: */
             while (si < ci) {
-                GetScaledRow(ImIn, x1, si, ix, ox, nextRed, nextGreen, nextBlue);
+                GetScaledRow(ImIn, x1, si, ix, ox, nextRed.data(), nextGreen.data(), nextBlue.data());
                 for (xi = 0; xi < ox; xi++) {
                     tempRed[xi] += nextRed[xi] * oy;
                     tempGreen[xi] += nextGreen[xi] * oy;
@@ -620,7 +702,7 @@ static void ScaleIcon(XImage *ImIn, XImage *ImOut, int x1, int y1, int x2, int y
             /* add fraction of current input row (ending segment): */
             if (yi < oy - 1) {
                 /* only get next row if still in icon: */
-                GetScaledRow(ImIn, x1, si, ix, ox, nextRed, nextGreen, nextBlue);
+                GetScaledRow(ImIn, x1, si, ix, ox, nextRed.data(), nextGreen.data(), nextBlue.data());
             }
             sifrac = cifrac;
             for (xi = 0; xi < ox; xi++) {
@@ -629,7 +711,7 @@ static void ScaleIcon(XImage *ImIn, XImage *ImOut, int x1, int y1, int x2, int y
                 tempBlue[xi] += nextBlue[xi] * sifrac;
             }
             /* write row to output image: */
-            PutRGBScan(ImOut, x2, y2 + yi, ox, div, tempRed, tempGreen, tempBlue);
+            PutRGBScan(ImOut, x2, y2 + yi, ox, div, tempRed.data(), tempGreen.data(), tempBlue.data());
         }
     }
 }
@@ -775,6 +857,36 @@ XImage *ResizeImage(Display *dpy, XImage *Im, int ix, int iy, int ox, int oy)
     return Tmp;
 }
 
-#endif /* !USE_XFT */
+#ifdef HAVE_LIBPNG
+/*!
+ * @brief PNG を読み込む
+ * @param path 画像のパス
+ * @return 読み込んだ画像。読み込めなければ tl::nullopt
+ * @details 半透明の画素は黒に重ねた色にする (Windows 版の GDI+ での読み込みと揃える)。
+ */
+tl::optional<RgbImage> read_png(const std::filesystem::path &path)
+{
+    png_image image{};
+    image.version = PNG_IMAGE_VERSION;
+    if (!png_image_begin_read_from_file(&image, path.string().data())) {
+        return tl::nullopt;
+    }
+
+    image.format = PNG_FORMAT_RGB;
+    std::vector<png_byte> buffer(PNG_IMAGE_SIZE(image));
+    const png_color background{ 0, 0, 0 };
+    if (!png_image_finish_read(&image, &background, buffer.data(), 0, nullptr)) {
+        png_image_free(&image);
+        return tl::nullopt;
+    }
+
+    RgbImage result{ static_cast<int>(image.width), static_cast<int>(image.height), {} };
+    result.pixels.resize(static_cast<size_t>(image.width) * image.height);
+    for (size_t i = 0; i < result.pixels.size(); ++i) {
+        result.pixels[i] = (uint32_t{ buffer[i * 3] } << 16) | (uint32_t{ buffer[i * 3 + 1] } << 8) | buffer[i * 3 + 2];
+    }
+    return result;
+}
+#endif
 
 #endif /* USE_X11 */

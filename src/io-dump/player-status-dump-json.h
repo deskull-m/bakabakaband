@@ -1,5 +1,6 @@
 #pragma once
 
+#include <iosfwd>
 #include <nlohmann/json_fwd.hpp>
 #include <string>
 
@@ -22,6 +23,6 @@ std::string dump_player_status_json(CreatureEntity &creature);
 /*!
  * @brief クリーチャー（プレイヤー・モンスター）のステータス情報を JSON 形式でファイルに出力する
  * @param creature クリーチャーへの参照
- * @param fff ファイルポインタ
+ * @param os 出力先のストリーム
  */
-void dump_player_status_json_to_file(CreatureEntity &creature, FILE *fff);
+void dump_player_status_json_to_file(CreatureEntity &creature, std::ostream &os);

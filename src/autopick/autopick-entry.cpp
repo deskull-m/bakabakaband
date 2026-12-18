@@ -6,6 +6,7 @@
 #include "flavor/flavor-describer.h"
 #include "flavor/object-flavor-types.h"
 #include "floor/floor-object.h"
+#include "locale/multibyte-char.h"
 #include "object-enchant/item-feeling.h"
 #include "object-enchant/object-ego.h"
 #include "object-enchant/special-object-flags.h"
@@ -445,7 +446,7 @@ void autopick_entry_from_object(CreatureEntity &creature, autopick_type *entry, 
     }
 
     CreatureClass pc(creature);
-    const auto is_realm_independent_class = pc.equals(PlayerClassType::SORCERER) || pc.equals(PlayerClassType::RED_MAGE);
+    const auto is_realm_independent_class = pc.is_every_magic();
 
     PlayerRealm pr(creature);
     if (pr.realm1().get_book() == tval && !is_realm_independent_class) {

@@ -66,7 +66,7 @@ void describe_monster_attack_method(MonsterAttackPlayer *monap_ptr)
     switch (monap_ptr->method) {
     case RaceBlowMethodType::HIT: {
         monap_ptr->act = _("殴られた。", "hits you.");
-        monap_ptr->do_cut = monap_ptr->do_stun = 1;
+        monap_ptr->do_cut = monap_ptr->do_stun = true;
         monap_ptr->touched = true;
         sound(SoundKind::ENEMY_HIT);
         break;
@@ -80,27 +80,27 @@ void describe_monster_attack_method(MonsterAttackPlayer *monap_ptr)
     case RaceBlowMethodType::PUNCH: {
         monap_ptr->act = _("パンチされた。", "punches you.");
         monap_ptr->touched = true;
-        monap_ptr->do_stun = 1;
+        monap_ptr->do_stun = true;
         sound(SoundKind::ENEMY_HIT);
         break;
     }
     case RaceBlowMethodType::KICK: {
         monap_ptr->act = _("蹴られた。", "kicks you.");
         monap_ptr->touched = true;
-        monap_ptr->do_stun = 1;
+        monap_ptr->do_stun = true;
         sound(SoundKind::ENEMY_HIT);
         break;
     }
     case RaceBlowMethodType::CLAW: {
         monap_ptr->act = _("ひっかかれた。", "claws you.");
         monap_ptr->touched = true;
-        monap_ptr->do_cut = 1;
+        monap_ptr->do_cut = true;
         sound(SoundKind::CLAW);
         break;
     }
     case RaceBlowMethodType::BITE: {
         monap_ptr->act = _("噛まれた。", "bites you.");
-        monap_ptr->do_cut = 1;
+        monap_ptr->do_cut = true;
         monap_ptr->touched = true;
         sound(SoundKind::BITE);
         break;
@@ -114,20 +114,20 @@ void describe_monster_attack_method(MonsterAttackPlayer *monap_ptr)
     case RaceBlowMethodType::SLASH: {
         monap_ptr->act = _("斬られた。", "slashes you.");
         monap_ptr->touched = true;
-        monap_ptr->do_cut = 1;
+        monap_ptr->do_cut = true;
         sound(SoundKind::CLAW);
         break;
     }
     case RaceBlowMethodType::BUTT: {
         monap_ptr->act = _("角で突かれた。", "butts you.");
-        monap_ptr->do_stun = 1;
+        monap_ptr->do_stun = true;
         monap_ptr->touched = true;
         sound(SoundKind::ENEMY_HIT);
         break;
     }
     case RaceBlowMethodType::CRUSH: {
         monap_ptr->act = _("押し潰された。", "crushes you.");
-        monap_ptr->do_stun = 1;
+        monap_ptr->do_stun = true;
         monap_ptr->touched = true;
         sound(SoundKind::CRUSH);
         break;
@@ -234,7 +234,7 @@ void describe_monster_attack_method(MonsterAttackPlayer *monap_ptr)
     case RaceBlowMethodType::ENEMA: {
         monap_ptr->act = _("浣腸された。", "gives you an enema.");
         monap_ptr->touched = true;
-        monap_ptr->do_stun = 1;
+        monap_ptr->do_stun = true;
         sound(SoundKind::HIT);
         break;
     }
@@ -242,7 +242,7 @@ void describe_monster_attack_method(MonsterAttackPlayer *monap_ptr)
     case RaceBlowMethodType::BIND: {
         monap_ptr->act = _("縛られた。", "binds you");
         monap_ptr->touched = true;
-        monap_ptr->do_stun = 1;
+        monap_ptr->do_stun = true;
         sound(SoundKind::HIT);
         break;
     }
@@ -250,7 +250,7 @@ void describe_monster_attack_method(MonsterAttackPlayer *monap_ptr)
     case RaceBlowMethodType::WHISPER: {
         monap_ptr->act = _("囁かれた。", "whispers you");
         monap_ptr->touched = true;
-        monap_ptr->do_stun = 1;
+        monap_ptr->do_stun = true;
         sound(SoundKind::HIT);
         break;
     }
@@ -258,7 +258,7 @@ void describe_monster_attack_method(MonsterAttackPlayer *monap_ptr)
     case RaceBlowMethodType::STAMP: {
         monap_ptr->act = _("踏みつけられた。", "stomps on you");
         monap_ptr->touched = true;
-        monap_ptr->do_stun = 1;
+        monap_ptr->do_stun = true;
         sound(SoundKind::HIT);
         break;
     }
@@ -266,7 +266,7 @@ void describe_monster_attack_method(MonsterAttackPlayer *monap_ptr)
     case RaceBlowMethodType::FECES: {
         monap_ptr->act = _("糞を塗られた。", "paint feces on you");
         monap_ptr->touched = true;
-        monap_ptr->do_stun = 1;
+        monap_ptr->do_stun = true;
         sound(SoundKind::HIT);
         break;
     }
@@ -274,7 +274,7 @@ void describe_monster_attack_method(MonsterAttackPlayer *monap_ptr)
     case RaceBlowMethodType::PUTAWAY: {
         monap_ptr->act = _("しまわれた。", "puts away.");
         monap_ptr->touched = true;
-        monap_ptr->do_stun = 1;
+        monap_ptr->do_stun = true;
         sound(SoundKind::HIT);
         break;
     }
@@ -282,7 +282,7 @@ void describe_monster_attack_method(MonsterAttackPlayer *monap_ptr)
     case RaceBlowMethodType::CHOKE: {
         monap_ptr->act = _("首を絞められた。", "chokes.");
         monap_ptr->touched = true;
-        monap_ptr->do_stun = 1;
+        monap_ptr->do_stun = true;
         sound(SoundKind::HIT);
         break;
     }

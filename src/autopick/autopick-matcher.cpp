@@ -61,15 +61,7 @@ static bool check_item_features(CreatureEntity &creature, const autopick_type &e
     }
 
     if (entry.has(FLG_JUNKS)) {
-        switch (tval) {
-        case ItemKindType::FLAVOR_SKELETON:
-        case ItemKindType::BOTTLE:
-        case ItemKindType::JUNK:
-        case ItemKindType::STATUE:
-            return true;
-        default:
-            return false;
-        }
+        return item.is_junk();
     }
 
     if (entry.has(FLG_CORPSES)) {
@@ -298,7 +290,7 @@ bool is_autopick_match(CreatureEntity &creature, const ItemEntity *o_ptr, const 
     }
 
     CreatureClass pc(creature);
-    auto realm_except_class = pc.equals(PlayerClassType::SORCERER) || pc.equals(PlayerClassType::RED_MAGE);
+    const auto realm_except_class = pc.is_every_magic();
 
     PlayerRealm pr(creature);
     if (entry.has(FLG_REALM1) && ((pr.realm1().get_book() != tval) || realm_except_class)) {

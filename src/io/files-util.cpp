@@ -16,6 +16,7 @@
 #include "io-dump/character-dump.h"
 #include "io/input-key-acceptor.h"
 #include "io/uid-checker.h"
+#include "locale/multibyte-char.h"
 #include "system/angband-exceptions.h"
 #include "system/creature-entity.h"
 #include "system/monrace/monrace-definition.h"
@@ -66,38 +67,25 @@ void file_character(CreatureEntity &creature, std::string_view filename)
         std::stringstream ss;
         ss << _("現存するファイル ", "Replace existing file ") << path_str << _(" に上書きしますか? ", "? ");
         (void)fd_close(fd);
-        if (input_check_strict(creature, ss.str(), UserCheck::NO_HISTORY)) {
-            fd = -1;
-        } else {
+        if (!input_check_strict(creature, ss.str(), UserCheck::NO_HISTORY)) {
             return;
         }
     }
 
-    FILE *fff = nullptr;
-    if (fd < 0) {
-        fff = angband_fopen(path, FileOpenMode::WRITE);
+    // 開けなかったときもストリームは失敗の状態になるので、最後の fail() でまとめて判定する
+    auto ofs = open_ofstream(path);
+    if (ofs.is_open()) {
+        screen_save();
+        make_character_dump(creature, ofs);
+        screen_load();
+        ofs.close();
     }
 
-    constexpr auto error_msg = _("キャラクタ情報のファイルへの書き出しに失敗しました！", "Character dump failed!");
-    if (!fff) {
-        msg_print(error_msg);
-        msg_erase();
-        return;
+    if (ofs.fail()) {
+        msg_print(_("キャラクタ情報のファイルへの書き出しに失敗しました！", "Character dump failed!"));
+    } else {
+        msg_print(_("キャラクタ情報のファイルへの書き出しに成功しました。", "Character dump successful."));
     }
-
-    screen_save();
-    make_character_dump(creature, fff);
-    screen_load();
-
-    if (ferror(fff)) {
-        angband_fclose(fff);
-        msg_print(error_msg);
-        msg_erase();
-        return;
-    }
-
-    angband_fclose(fff);
-    msg_print(_("キャラクタ情報のファイルへの書き出しに成功しました。", "Character dump successful."));
     msg_erase();
 }
 
@@ -122,8 +110,8 @@ tl::optional<std::string> get_random_line(concptr file_name, int entry)
 tl::optional<std::string> get_random_line(xso::rng32 &rng, concptr file_name, int entry)
 {
     const auto path = path_build(ANGBAND_DIR_FILE, file_name);
-    auto *fp = angband_fopen(path, FileOpenMode::READ);
-    if (!fp) {
+    auto ifs = open_ifstream(path);
+    if (!ifs) {
         return tl::nullopt;
     }
 
@@ -132,9 +120,8 @@ tl::optional<std::string> get_random_line(xso::rng32 &rng, concptr file_name, in
     const auto monrace_id = i2enum<MonraceId>(entry);
     const auto &monrace = MonraceList::get_instance().get_monrace(monrace_id);
     while (true) {
-        const auto line_str = angband_fgets(fp);
+        const auto line_str = angband_fgets(ifs);
         if (!line_str) {
-            angband_fclose(fp);
             return tl::nullopt;
         }
         const auto *buf = line_str->data();
@@ -162,7 +149,6 @@ tl::optional<std::string> get_random_line(xso::rng32 &rng, concptr file_name, in
             }
         } else {
             msg_print("Error in line {} of {}!", line_num, file_name);
-            angband_fclose(fp);
             return tl::nullopt;
         }
     }
@@ -172,7 +158,7 @@ tl::optional<std::string> get_random_line(xso::rng32 &rng, concptr file_name, in
     while (true) {
         tl::optional<std::string> buf;
         while (true) {
-            buf = angband_fgets(fp);
+            buf = angband_fgets(ifs);
             if (!buf) {
                 break;
             }
@@ -197,7 +183,6 @@ tl::optional<std::string> get_random_line(xso::rng32 &rng, concptr file_name, in
         counter++;
     }
 
-    angband_fclose(fp);
     return line;
 }
 #ifdef JP
@@ -220,7 +205,7 @@ tl::optional<std::string> get_random_line_ja_only(concptr file_name, int entry, 
 
         auto is_kanji = false;
         for (const auto c : line.value()) {
-            is_kanji |= iskanji(c);
+            is_kanji |= is_mb_char_lead(c);
         }
 
         if (is_kanji) {
@@ -350,19 +335,62 @@ errr counts_write(CreatureEntity &creature, int where, uint32_t count)
 void read_dead_file(bool world_end)
 {
     const auto path = path_build(ANGBAND_DIR_FILE, world_end ? _("blownaway_j.txt", "blownaway.txt") : _("dead_j.txt", "dead.txt"));
-    auto *fp = angband_fopen(path, FileOpenMode::READ);
-    if (!fp) {
+    auto ifs = open_ifstream(path);
+    if (!ifs) {
         return;
     }
 
     int i = 0;
     while (true) {
-        const auto buf = angband_fgets(fp);
+        const auto buf = angband_fgets(ifs);
         if (!buf) {
             break;
         }
         put_str(*buf, i++, 0);
     }
+}
 
-    angband_fclose(fp);
+/*!
+ * @brief 書き戻すための設定ファイルの行を読み、読めなければその旨を表示する
+ * @param is 読むファイルのストリーム
+ * @param path 読むファイルのパス (表示用)
+ * @return 読んだ行。途中で読めなくなったら nullopt
+ * @details 利用者が書いたとおりに書き戻すので、表示用に整形せずに読む。
+ * 途中までの行を書き戻すと、読めなかった後ろの行が消えるので、途中で読めなくなったら失敗にする
+ * (読み込みのエラーで bad() になるのは libstdc++ だけで、libc++・MSVC ではエラーを終端と区別できない)。
+ */
+tl::optional<std::vector<std::string>> read_lines_to_write_back_or_report(std::istream &is, const std::filesystem::path &path)
+{
+    auto lines = read_converted_lines(is);
+    if (!is.bad()) {
+        return lines;
+    }
+
+    msg_print(_("ファイル {} を読み込めませんでした。", "Failed to read file {}."), path.string());
+    msg_erase();
+    return tl::nullopt;
+}
+
+/*!
+ * @brief 設定ファイルに行を書き戻し、書き戻せなければその旨を表示する
+ * @param path 書き戻すファイルのパス
+ * @param lines 書き戻す行 (改行は含まない)
+ * @return 書き戻せたら true
+ * @details 途中で書き込めなくなっても利用者の行が欠けないよう、write_back_lines() で一時ファイルに書いてから置き換える。
+ */
+bool write_back_lines_or_report(const std::filesystem::path &path, const std::vector<std::string> &lines)
+{
+    const auto result = write_back_lines(path, lines);
+    if (result == WriteBackResult::SUCCESS) {
+        return true;
+    }
+
+    if (result == WriteBackResult::CANNOT_OPEN) {
+        msg_print(_("{} を開くことができませんでした。", "Failed to open {}."), path.string());
+    } else {
+        msg_print(_("ファイル {} に書き込めませんでした。", "Failed to write file {}."), path.string());
+    }
+
+    msg_erase();
+    return false;
 }

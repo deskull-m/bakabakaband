@@ -206,16 +206,20 @@ void do_cmd_inscribe_terrain(CreatureEntity &creature)
     auto &floor = *creature.get_floor();
     auto &grid = floor.get_grid(creature.get_position());
 
-    // 現在の説明を表示
-    if (!grid.terrain_description.empty()) {
+    // 現在の説明を表示 (盲目や暗闇では読めないので、入力欄にも出さない)
+    const auto can_read = can_read_floor_message(creature, creature.get_position());
+    if (grid.terrain_description.empty()) {
+        msg_print(_("この地形には何も書かれていない。", "This terrain has no description."));
+    } else if (can_read) {
         msg_print(_("現在の書き込み: {}", "Current description: {}"), grid.terrain_description);
     } else {
-        msg_print(_("この地形には何も書かれていない。", "This terrain has no description."));
+        msg_print(_("何かが書かれているようだが、読むことができない。", "Something is written here, but you cannot read it."));
     }
 
     // input_stringを使用した文字列入力
+    const auto &initial = can_read ? grid.terrain_description : std::string();
     tl::optional<std::string> desc_opt = input_string(_("書き込み: ", "Description: "),
-        78, grid.terrain_description, false);
+        78, initial, false);
 
     if (!desc_opt) {
         msg_print(_("キャンセルしました。", "Cancelled."));

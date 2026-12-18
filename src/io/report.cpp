@@ -19,13 +19,13 @@
 #include "system/system-variables.h"
 #include "term/gameterm.h"
 #include "term/screen-processor.h"
-#include "util/angband-files.h"
+#include "term/z-term.h"
 #include "view/display-messages.h"
 #include "view/display-symbol.h"
 #include <cstdlib>
 #include <fmt/format.h>
-#include <fstream>
 #include <nlohmann/json.hpp>
+#include <span>
 #include <sstream>
 #include <string>
 
@@ -83,45 +83,6 @@ static std::string get_score_server_url()
     return DEFAULT_SCORE_SERVER_URL;
 }
 
-/*!
- * @brief キャラクタダンプを引数で指定した出力ストリームに書き込む
- * @param creature クリーチャーへの参照
- * @param stream 書き込む出力ストリーム
- * @return エラーコード
- */
-static errr make_dump(CreatureEntity &creature, std::ostream &stream)
-{
-    FILE *fff;
-    GAME_TEXT file_name[1024];
-
-    /* Open a new file */
-    fff = angband_fopen_temp(file_name, 1024);
-    if (!fff) {
-#ifdef JP
-        msg_print("一時ファイル {} を作成できませんでした。", file_name);
-#else
-        msg_print("Failed to create temporary file {}.", file_name);
-#endif
-        msg_erase();
-        return 1;
-    }
-
-    /* 一旦一時ファイルを作る。通常のダンプ出力と共通化するため。 */
-    make_character_dump(creature, fff);
-    angband_fclose(fff);
-
-    // 一時ファイルを削除する前に閉じるためブロックにする
-    {
-        std::ifstream ifs(file_name);
-        stream << ifs.rdbuf();
-    }
-
-    fd_kill(file_name);
-
-    /* Success */
-    return 0;
-}
-
 namespace {
 
 constexpr auto SCREEN_FORMAT = "bakabakaband-screen";
@@ -163,28 +124,35 @@ nlohmann::json make_screen_row(int y, int width)
         text.clear();
     };
 
-    DisplaySymbol ds(0, ' ');
+    TermCellSymbol cell{ 0, TermChar::from_byte(' ') };
     for (auto x = 0; x < width; x++) {
-        ds = term_what(x, y, ds);
+        cell = term_what_cell(x, y).value_or(cell);
+
+        // 全角文字は左のマスで文字全体を書き、右のマスは飛ばす
+        if (cell.character.is_wide_trail()) {
+            continue;
+        }
+
+        std::string_view ch = cell.character.view();
 #ifdef WINDOWS
-        switch (ds.character) {
+        switch (cell.character.front()) {
         case 0x1f:
-            ds.character = '.';
+            ch = ".";
             break;
         case 0x7f:
-            ds.character = (ds.color == 0x09) ? '%' : '#';
+            ch = (cell.color == 0x09) ? "%" : "#";
             break;
         default:
             break;
         }
 #endif
-        const auto color = static_cast<uint8_t>(ds.color & 0x0F);
+        const auto color = static_cast<uint8_t>(cell.color & 0x0F);
         if (x > 0 && color != run_color) {
             push_run(false);
         }
 
         run_color = color;
-        text.push_back(ds.character);
+        text.append(ch);
     }
 
     push_run(true);
@@ -282,7 +250,7 @@ static std::string extract_response_message(const std::string &body)
 bool report_score(CreatureEntity &creature)
 {
     std::stringstream dump_ss;
-    make_dump(creature, dump_ss);
+    make_character_dump(creature, dump_ss);
     const auto submission = make_score_submission(creature, dump_ss.str(), screen_dump);
     const auto body = submission.dump(-1, ' ', false, nlohmann::json::error_handler_t::replace);
     const auto url = get_score_server_url();

@@ -216,6 +216,15 @@ const owner_type &Store::get_owner() const
 }
 
 /*!
+ * @brief 我が家・博物館で品を重ねるときに、銘と割引を無視して重ねるオプションに従うかを返す
+ * @return 我が家なら従う (博物館では銘と割引が同じ品だけを重ねる)
+ */
+bool Store::allows_stack_force() const
+{
+    return this->sale_type == StoreSaleType::HOME;
+}
+
+/*!
  * @brief 店舗タイプから対応するタグ文字列を取得する
  * @param store_type 店舗タイプ
  * @return タグ文字列

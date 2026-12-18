@@ -71,8 +71,8 @@
 static Pos2D build_arena(CreatureEntity &creature)
 {
 
-    const auto yval = SCREEN_HGT / 2;
-    const auto xval = SCREEN_WID / 2;
+    const auto yval = ARENA_HGT / 2;
+    const auto xval = ARENA_WID / 2;
     const auto y_height = yval - 15;
     const auto y_depth = yval + 15;
     const auto x_left = xval - 15;
@@ -123,11 +123,11 @@ static Pos2D build_arena(CreatureEntity &creature)
     place_bold(creature, y_height + 9, x_left + 21, GB_EXTRA_PERM);
     floor.get_grid({ y_height + 9, x_left + 21 }).info |= CAVE_GLOW | CAVE_MARK;
     place_bold(creature, y_depth - 9, x_left + 21, GB_EXTRA_PERM);
-    floor.get_grid({ y_height - 9, x_left + 21 }).info |= CAVE_GLOW | CAVE_MARK;
+    floor.get_grid({ y_depth - 9, x_left + 21 }).info |= CAVE_GLOW | CAVE_MARK;
     place_bold(creature, y_height + 9, x_right - 21, GB_EXTRA_PERM);
-    floor.get_grid({ y_height + 9, x_left - 21 }).info |= CAVE_GLOW | CAVE_MARK;
+    floor.get_grid({ y_height + 9, x_right - 21 }).info |= CAVE_GLOW | CAVE_MARK;
     place_bold(creature, y_depth - 9, x_right - 21, GB_EXTRA_PERM);
-    floor.get_grid({ y_height - 9, x_left - 21 }).info |= CAVE_GLOW | CAVE_MARK;
+    floor.get_grid({ y_depth - 9, x_right - 21 }).info |= CAVE_GLOW | CAVE_MARK;
 
     const Pos2D pos(y_height + 10, xval);
     auto &grid = floor.get_grid(pos);
@@ -146,8 +146,8 @@ static void generate_challenge_arena(CreatureEntity &creature)
 {
 
     auto &floor = *creature.get_floor();
-    floor.height = SCREEN_HGT;
-    floor.width = SCREEN_WID;
+    floor.height = ARENA_HGT;
+    floor.width = ARENA_WID;
     for (auto y = 0; y < MAX_HGT; y++) {
         for (auto x = 0; x < MAX_WID; x++) {
             place_bold(creature, y, x, GB_SOLID_PERM);
@@ -155,8 +155,8 @@ static void generate_challenge_arena(CreatureEntity &creature)
         }
     }
 
-    for (auto y = 1; y < SCREEN_HGT - 1; y++) {
-        for (auto x = 1; x < SCREEN_WID - 1; x++) {
+    for (auto y = 1; y < ARENA_HGT - 1; y++) {
+        for (auto x = 1; x < ARENA_WID - 1; x++) {
             floor.get_grid({ y, x }).set_terrain_id(TerrainTag::FLOOR);
         }
     }
@@ -184,12 +184,12 @@ static void generate_challenge_arena(CreatureEntity &creature)
 static Pos2D build_battle(CreatureEntity &creature)
 {
 
-    const auto yval = ARENA_WID / 2;
-    const auto xval = ARENA_HGT / 2;
+    const auto yval = MELEE_ARENA_HGT / 2;
+    const auto xval = MELEE_ARENA_WID / 2;
     const auto y_height = yval - 15;
     const auto y_depth = yval + 15;
-    const auto x_left = xval - 15;
-    const auto x_right = xval + 15;
+    const auto x_left = xval - 32;
+    const auto x_right = xval + 32;
     auto &floor = *creature.get_floor();
     for (auto y = y_height; y <= y_height + 5; y++) {
         for (auto x = x_left; x <= x_right; x++) {
@@ -251,6 +251,8 @@ static void generate_gambling_arena(CreatureEntity &creature)
 {
 
     auto &floor = *creature.get_floor();
+    floor.height = MELEE_ARENA_HGT;
+    floor.width = MELEE_ARENA_WID;
     for (auto y = 0; y < MAX_HGT; y++) {
         for (auto x = 0; x < MAX_WID; x++) {
             const Pos2D pos(y, x);
@@ -259,8 +261,9 @@ static void generate_gambling_arena(CreatureEntity &creature)
         }
     }
 
-    for (Pos2D pos_arena(1, 1); pos_arena.y < ARENA_HGT - 1; pos_arena.y++) {
-        for (pos_arena.x = 1; pos_arena.x < ARENA_WID - 1; pos_arena.x++) {
+    // 闘技場は中央から上下 15 マス・左右 32 マスの範囲 (build_battle() と同じ) に作る
+    for (Pos2D pos_arena(MELEE_ARENA_HGT / 2 - 15, 0); pos_arena.y <= MELEE_ARENA_HGT / 2 + 15; pos_arena.y++) {
+        for (pos_arena.x = MELEE_ARENA_WID / 2 - 32; pos_arena.x <= MELEE_ARENA_WID / 2 + 32; pos_arena.x++) {
             floor.get_grid(pos_arena).set_terrain_id(TerrainTag::FLOOR);
         }
     }

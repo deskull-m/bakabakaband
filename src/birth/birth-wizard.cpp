@@ -91,7 +91,7 @@ static std::string birth_sex_label(int cs)
     const char p2 = ')';
     std::stringstream ss;
 
-    if (cs < 0 || cs >= MAX_SEXES) {
+    if (cs < 0 || cs >= SELECTABLE_SEXES) {
         ss << '*' << p2 << _("ランダム", "Random");
     } else {
         ss << I2A(cs) << p2 << sex_info[cs].title;
@@ -108,7 +108,7 @@ static bool get_player_sex(CreatureEntity &creature)
 {
     int k = -1;
     int cs = 0;
-    int os = MAX_SEXES;
+    int os = SELECTABLE_SEXES;
     auto cur = birth_sex_label(os);
     while (true) {
         if (cs != os) {
@@ -122,7 +122,7 @@ static bool get_player_sex(CreatureEntity &creature)
             break;
         }
 
-        const auto buf = fmt::format(_("性別を選んで下さい ({:c}-{:c}) ('='初期オプション設定): ", "Choose a sex ({:c}-{:c}) ('=' for options): "), I2A(0), I2A(1));
+        const auto buf = fmt::format(_("性別を選んで下さい ({:c}-{:c}) ('='初期オプション設定): ", "Choose a sex ({:c}-{:c}) ('=' for options): "), I2A(0), I2A(SELECTABLE_SEXES - 1));
         put_str(buf, 10, 10);
         char c;
         {
@@ -139,12 +139,12 @@ static bool get_player_sex(CreatureEntity &creature)
         }
 
         if (c == ' ' || c == '\r' || c == '\n') {
-            k = cs == MAX_SEXES ? randint0(MAX_SEXES) : cs;
+            k = cs == SELECTABLE_SEXES ? randint0(SELECTABLE_SEXES) : cs;
             break;
         }
 
         if (c == '*') {
-            k = randint0(MAX_SEXES);
+            k = randint0(SELECTABLE_SEXES);
             break;
         }
 
@@ -155,13 +155,13 @@ static bool get_player_sex(CreatureEntity &creature)
         }
 
         if (c == '6') {
-            if (cs < MAX_SEXES) {
+            if (cs < SELECTABLE_SEXES) {
                 cs++;
             }
         }
 
         k = (islower(c) ? A2I(c) : -1);
-        if ((k >= 0) && (k < MAX_SEXES)) {
+        if ((k >= 0) && (k < SELECTABLE_SEXES)) {
             cs = k;
             continue;
         } else {
@@ -610,7 +610,7 @@ static void set_name_history(CreatureEntity &creature)
 bool player_birth_wizard(CreatureEntity &creature)
 {
     display_initial_birth_message(creature);
-    for (int n = 0; n < MAX_SEXES; n++) {
+    for (int n = 0; n < SELECTABLE_SEXES; n++) {
         put_str(birth_sex_label(n), 12 + (n / 5), 2 + 15 * (n % 5));
     }
 

@@ -20,7 +20,7 @@
 #include "util/string-processor.h"
 #include "view/display-messages.h"
 #include "world/world.h"
-#include <range/v3/view.hpp>
+#include <ranges>
 #include <vector>
 
 /*!
@@ -84,32 +84,16 @@ static void cave_temp_room_lite(CreatureEntity &creature, const std::vector<Pos2
 static void cave_temp_room_unlite(CreatureEntity &creature, const std::vector<Pos2D> &positions)
 {
     auto &floor = *creature.get_floor();
-    const auto &world = AngbandWorld::get_instance();
+    const auto is_dark_time = floor.is_underground() || !AngbandWorld::get_instance().is_daytime();
     for (const auto &pos : positions) {
         auto &grid = floor.get_grid(pos);
-        auto do_dark = !grid.is_mirror();
         grid.info &= ~(CAVE_TEMP);
-        if (!do_dark) {
+        if (grid.is_mirror()) {
             continue;
         }
 
-        if (floor.is_underground() || !world.is_daytime()) {
-            for (const auto &d : Direction::directions()) {
-                const Pos2D pos_neighbor = pos + d.vec();
-                if (!floor.contains(pos_neighbor, FloorBoundary::OUTER_WALL_INCLUSIVE)) {
-                    continue;
-                }
-
-                const auto &grid_neighbor = floor.get_grid(pos_neighbor);
-                if (grid_neighbor.get_terrain(TerrainKind::MIMIC).flags.has(TerrainCharacteristics::GLOW)) {
-                    do_dark = false;
-                    break;
-                }
-            }
-
-            if (!do_dark) {
-                continue;
-            }
+        if (is_dark_time && floor.has_glowing_neighbor(pos)) {
+            continue;
         }
 
         grid.info &= ~(CAVE_GLOW);
@@ -140,7 +124,7 @@ static int next_to_open(const FloorType &floor, const Pos2D &pos_center)
 {
     auto len = 0;
     auto blen = 0;
-    for (const auto cdir : ranges::views::iota(0, 8) | ranges::views::cycle | ranges::views::take(16)) {
+    for (const auto cdir : std::ranges::views::iota(0, 16) | std::ranges::views::transform([](int i) { return i % 8; })) {
         const auto pos = pos_center + Direction::from_cdir(cdir).vec();
         if (floor.has_los_terrain_at(pos)) {
             len++;

@@ -31,11 +31,12 @@
 #include "player/player-skill.h"
 #include "player/player-status-flags.h"
 #include "player/player-status-table.h"
-#include "spell/technic-info-table.h"
+#include "spell/magic-type.h"
 #include "store/pricing.h"
 #include "store/store-screen.h"
 #include "store/store-util.h"
 #include "sv-definition/sv-bow-types.h"
+#include "system/angband-exceptions.h"
 #include "system/artifact-type-definition.h"
 #include "system/artifact/artifact-record.h"
 #include "system/baseitem/baseitem-key.h"
@@ -69,6 +70,8 @@
 #include "target/target-preparation.h"
 #include "target/target-types.h"
 #include "util/enum-converter.h"
+#include "util/enum-range.h"
+#include "util/int-char-converter.h"
 #include "view/display-map.h"
 #include "view/display-messages.h"
 #include "view/status-first-page.h"
@@ -400,22 +403,32 @@ nlohmann::json make_unsafe_rows_json(const FloorType &floor)
     return rows;
 }
 
+/*!
+ * @brief grid_map の runs の 1 要素 (同じ行で隣り合い、同じパレットのマスの並び)
+ */
+struct GridMapRun {
+    int y;
+    int x;
+    int length;
+    std::size_t palette_index;
+};
+
 nlohmann::json make_grid_map_json(const PlayerType &player)
 {
     const auto &floor = *player.get_floor();
     auto palette = nlohmann::json::array();
-    auto runs = nlohmann::json::array();
+    // 並びは JSON の値を通さずに数え、最後にまとめて JSON にする
+    std::vector<GridMapRun> runs;
     auto cells = nlohmann::json::array();
     auto found_items = nlohmann::json::array();
     auto found_item_ids = nlohmann::json::array();
     auto unsafe_rows = make_unsafe_rows_json(floor);
     std::unordered_map<GridSignature, std::size_t, GridSignatureHash> palette_indices;
+    // 直前に見えたマスのパレットの要素 (unordered_map の要素への参照は再ハッシュでも無効にならない)
+    const std::pair<const GridSignature, std::size_t> *previous_palette = nullptr;
 
-    auto previous_y = -1;
-    auto previous_x = -2;
-    std::size_t previous_palette_index = 0;
-    auto has_previous_run = false;
     const auto is_hallucinated = player.is_hallucinated();
+    const MapVisibilityContext context(player);
     // Emit the player's entire memorised map (marked tiles) plus the current
     // view — not just a small window. The town is fully known from the start
     // (so the bot can see the dungeon entrance immediately, like the player),
@@ -424,12 +437,15 @@ nlohmann::json make_grid_map_json(const PlayerType &player)
     // their own observation history rather than treating omission as deletion.
     for (const auto &pos : floor.get_area()) {
         const auto &source_grid = floor.get_grid(pos);
-        const auto is_known = is_map_terrain_visible(player, pos);
+        const auto &terrain = source_grid.get_terrain(TerrainKind::MIMIC);
+        const auto is_known = is_map_terrain_visible(context, source_grid, terrain, pos);
+        // 空の nlohmann::json::array() も確保を伴うので、品の無いマス (大半のマス) で
+        // 確保しない std::vector に集め、行や cell を作るときに JSON にする
         auto found_item_count = 0;
-        auto found_item_tvals = nlohmann::json::array();
-        auto found_item_id_list = nlohmann::json::array();
+        std::vector<int> found_item_tvals;
+        std::vector<nlohmann::json> found_item_id_list;
         auto visible_object_count = 0;
-        auto visible_object_tvals = nlohmann::json::array();
+        std::vector<int> visible_object_tvals;
         for (const auto o_idx : source_grid.o_idx_list) {
             const auto &item = *floor.o_list[o_idx];
             if (!item.is_valid() || item.marked.has_not(OmType::FOUND)) {
@@ -455,8 +471,8 @@ nlohmann::json make_grid_map_json(const PlayerType &player)
         }
         if (found_item_count != 0) {
             auto found_item_row = nlohmann::json::array({ pos.y, pos.x, found_item_count });
-            for (auto &tval : found_item_tvals) {
-                found_item_row.push_back(std::move(tval));
+            for (const auto tval : found_item_tvals) {
+                found_item_row.push_back(tval);
             }
             found_items.push_back(std::move(found_item_row));
             // found_items と同じ順の ID 行。count は found_items 側にあるので持たない。
@@ -471,25 +487,26 @@ nlohmann::json make_grid_map_json(const PlayerType &player)
             continue;
         }
 
-        const auto &terrain = source_grid.get_terrain(TerrainKind::MIMIC);
         const auto has_terrain = [&terrain](TerrainCharacteristics flag) { return terrain.flags.has(flag); };
         const auto signature = make_grid_signature(source_grid);
-        const auto next_palette_index = palette_indices.size();
-        const auto [palette_it, inserted] = palette_indices.emplace(signature, next_palette_index);
-        if (inserted) {
-            palette.push_back(signature);
+        // 隣り合うマスは同じ組のことが多いので、直前に見えたマスと同じならハッシュ表を引かない
+        if ((previous_palette == nullptr) || (previous_palette->first != signature)) {
+            const auto next_palette_index = palette_indices.size();
+            const auto [palette_it, inserted] = palette_indices.try_emplace(signature, next_palette_index);
+            if (inserted) {
+                palette.push_back(signature);
+            }
+            previous_palette = &*palette_it;
         }
-        const auto palette_index = palette_it->second;
+        const auto palette_index = previous_palette->second;
 
-        if (has_previous_run && pos.y == previous_y && pos.x == previous_x + 1 && palette_index == previous_palette_index) {
-            runs.back()[2] = runs.back()[2].get<int>() + 1;
+        // 同じ行で直前の並びのすぐ右にあり、同じパレットならその並びを伸ばす
+        auto *last_run = runs.empty() ? nullptr : &runs.back();
+        if ((last_run != nullptr) && (pos.y == last_run->y) && (pos.x == last_run->x + last_run->length) && (palette_index == last_run->palette_index)) {
+            ++last_run->length;
         } else {
             runs.push_back({ pos.y, pos.x, 1, palette_index });
-            has_previous_run = true;
         }
-        previous_y = pos.y;
-        previous_x = pos.x;
-        previous_palette_index = palette_index;
 
         short visible_monster_index = 0;
         if (source_grid.is_view() && source_grid.has_monster()) {
@@ -498,13 +515,15 @@ nlohmann::json make_grid_map_json(const PlayerType &player)
                 visible_monster_index = source_grid.m_idx;
             }
         }
-        auto cell = nlohmann::json{ { "y", pos.y }, { "x", pos.x } };
+        // 追加の情報を足したときだけオブジェクトになり (null のままなら確保しない)、そのときだけ cells に載せる。
+        // オブジェクトのキーは名前の順に並ぶので、y と x を後から足しても出力は変わらない
+        nlohmann::json cell;
         if (visible_monster_index != 0) {
             cell["m"] = visible_monster_index;
         }
         if (visible_object_count != 0) {
             cell["o"] = visible_object_count;
-            cell["t"] = std::move(visible_object_tvals);
+            cell["t"] = visible_object_tvals;
         }
         // Sparse terrain metadata is kept in the same sidecar. These short keys
         // preserve the old record exactly without polluting the common palette.
@@ -521,16 +540,31 @@ nlohmann::json make_grid_map_json(const PlayerType &player)
             cell["b"] = enum2i(terrain.building_type);
             cell["p"] = source_grid.special;
         }
-        if (cell.size() > 2) {
+        if (!cell.is_null()) {
+            cell["y"] = pos.y;
+            cell["x"] = pos.x;
             cells.push_back(std::move(cell));
         }
+    }
+
+    // nlohmann::json::array({ ... }) で作ると、初期化子リスト (json_ref) の要素を 1 つずつ複製するので、
+    // 要素を直に積む (callgrind で、地図を 1 回作る命令数の 4〜5% にあたる)
+    nlohmann::json::array_t runs_json;
+    runs_json.reserve(runs.size());
+    for (const auto &run : runs) {
+        auto &row = runs_json.emplace_back(nlohmann::json::array()).get_ref<nlohmann::json::array_t &>();
+        row.reserve(4);
+        row.emplace_back(run.y);
+        row.emplace_back(run.x);
+        row.emplace_back(run.length);
+        row.emplace_back(run.palette_index);
     }
 
     return {
         { "w", floor.width },
         { "h", floor.height },
         { "palette", std::move(palette) },
-        { "runs", std::move(runs) },
+        { "runs", std::move(runs_json) },
         { "cells", std::move(cells) },
         { "found_items", std::move(found_items) },
         { "found_item_ids", std::move(found_item_ids) },
@@ -1067,9 +1101,7 @@ nlohmann::json make_store_json(PlayerType *player_ptr, const StoreScreen &screen
         // current page are selectable, so emit page-relative letters for the
         // current page only. Mirrors display_entry()'s labelling.
         const auto &item = *store.stock[page_top + page_pos];
-        const auto letter = (page_pos < 26)
-                                ? std::string(1, static_cast<char>('a' + page_pos))
-                                : std::string(1, static_cast<char>('A' + (page_pos - 26)));
+        const auto letter = std::string(1, I2AU(page_pos));
         if (is_personal_storage) {
             auto entry = make_item_json(player_ptr, item);
             entry["letter"] = letter;
@@ -1113,22 +1145,100 @@ enum class BotSnapshotMessages {
 };
 
 /*!
- * @brief スナップショット本体を組み立てる
- * @param include_map grid_map を含めるか
- * @param messages_source messages に載せるメッセージの選び方
- * @details grid_map はフロア全域を走査して作る処理で、
- * 出力量は既知の地形に依存する。地図を出さない呼び出し
- * （店内スナップショット）では作ってから消すのではなく最初から作らない。
+ * @brief スナップショットの player を作る
+ * @param player_ptr プレイヤーへの参照ポインタ
+ * @return player のJSONオブジェクト
  */
-nlohmann::json make_snapshot(PlayerType *player_ptr, bool include_map = true,
-    BotSnapshotMessages messages_source = BotSnapshotMessages::RECENT_DIFF)
+nlohmann::json make_snapshot_player_json(PlayerType *player_ptr)
+{
+    const auto &player = *player_ptr;
+    const auto known_flags = collect_player_known_flags(*player_ptr);
+    return {
+        { "y", player.y },
+        { "x", player.x },
+        { "can_see_own_grid", !no_lite(*player_ptr) },
+        { "light_radius", player.get_cur_lite() },
+        { "level", player.get_level() },
+        { "hp", player.get_current_hp() },
+        { "max_hp", player.get_max_hp() },
+        { "mp", player.get_current_mp() },
+        { "max_mp", player.get_max_mp() },
+        { "exp", player.get_exp() },
+        { "gold", player.get_au() },
+        { "food_state", food_state(player) },
+        { "speed", player.get_speed() },
+        { "recalling", player.get_timed_effect(CreatureTimedEffect::WORD_RECALL) != 0 },
+        { "food_type", enum2i(CreatureRace(player_ptr).food()) },
+        { "class_id", enum2i(player.pclass) },
+        { "race_id", enum2i(player.prace) },
+        { "personality_id", enum2i(player.ppersonality) },
+        { "ac", player.get_dis_ac() + player.get_dis_to_a() },
+        { "skills", {
+                        { "melee", player.get_skill_melee_hit() },
+                        { "shooting", player.get_skill_shoot_hit() },
+                        { "saving", player.get_skill_save() },
+                        { "device", player.get_skill_device() },
+                        { "stealth", player.get_skill_stealth() },
+                        { "two_weapon", player.skill_exp.at(PlayerSkillKindType::TWO_WEAPON) },
+                        { "shield", player.skill_exp.at(PlayerSkillKindType::SHIELD) },
+                    } },
+        { "melee", {
+                       { "main_hand_blows", player.get_num_blow(0) },
+                       { "sub_hand_blows", player.get_num_blow(1) },
+                       { "main_hand_to_h", player.get_dis_to_h(0) },
+                       { "sub_hand_to_h", player.get_dis_to_h(1) },
+                       { "main_hand_to_d", player.get_dis_to_d(0) },
+                       { "sub_hand_to_d", player.get_dis_to_d(1) },
+                   } },
+        { "status", make_player_status_json(player) },
+        { "stats", make_player_stats_json(player) },
+        { "ability_sources", make_bot_player_ability_sources_json(known_flags) },
+        { "immunities", make_player_immunities_json(player_ptr, known_flags) },
+        { "vulnerabilities", make_player_vulnerabilities_json(player_ptr, known_flags) },
+    };
+}
+
+/*!
+ * @brief スナップショットの floor を作る
+ * @param player_ptr プレイヤーへの参照ポインタ
+ * @return floor のJSONオブジェクト
+ */
+nlohmann::json make_snapshot_floor_json(PlayerType *player_ptr)
 {
     const auto &player = *player_ptr;
     const auto &floor = *player.get_floor();
-    const auto &world = AngbandWorld::get_instance();
+    return {
+        { "dungeon_id", enum2i(floor.dungeon_id) },
+        { "level", floor.dun_level },
+        // The grade is player-visible: it selects the depth-display
+        // color, and Ctrl-F reports the distinct grade message.
+        { "feeling", DungeonFeeling::get_instance().get_feeling() },
+        { "width", floor.width },
+        { "height", floor.height },
+        { "inside_arena", floor.inside_arena },
+        { "quest_id", enum2i(floor.quest_number) },
+        { "town_id", player.get_town_num() != 0 ? player.get_town_num() - 1 : -1 },
+        { "town_index", player.get_town_num() },
+        // True only while standing ON an actual town tile. Gate on
+        // dun_level == 0: is_in_any_town() (current_town_index > 0)
+        // is NOT cleared on entering a dungeon, so on its own it
+        // reads true in the dungeon too. On the surface it still
+        // separates the town from the open, out-of-depth wilderness
+        // tile (both share dungeon_id 0 / level 0).
+        { "in_town", floor.dun_level == 0 && player.get_town_num() != 0 },
+    };
+}
+
+/*!
+ * @brief スナップショットの progress を作る
+ * @param player_ptr プレイヤーへの参照ポインタ
+ * @return progress のJSONオブジェクト
+ */
+nlohmann::json make_snapshot_progress_json(PlayerType *player_ptr)
+{
+    const auto &player = *player_ptr;
     const auto &dungeons = DungeonList::get_instance();
     const auto &dungeon_records = DungeonRecords::get_instance();
-    const auto known_flags = collect_player_known_flags(*player_ptr);
     auto entered_dungeon_ids = nlohmann::json::array();
     auto dungeon_recall_depths = nlohmann::json::object();
     auto conquered_dungeon_ids = nlohmann::json::array();
@@ -1146,120 +1256,150 @@ nlohmann::json make_snapshot(PlayerType *player_ptr, bool include_map = true,
             conquered_dungeon_ids.push_back(enum2i(dungeon_id));
         }
     }
+    return {
+        { "recall_dungeon_id", enum2i(player.get_recall_dungeon()) },
+        { "entered_dungeon_ids", std::move(entered_dungeon_ids) },
+        { "dungeon_recall_depths", std::move(dungeon_recall_depths) },
+        { "conquered_dungeon_ids", std::move(conquered_dungeon_ids) },
+        // Deepest level reached in the recall-target dungeon: this
+        // is exactly where Word of Recall lands and what the player
+        // sees on the character screen, so it reveals nothing hidden.
+        // The bot uses it to seed its deepest-level watermark, which
+        // otherwise resets to 1 on every restart.
+        { "recall_depth", dungeon_records.get_record(player.get_recall_dungeon()).get_max_level() },
+        { "yeek_cave_conquered", dungeons.get_dungeon(DungeonId::GALGALS).is_conquered() },
+        // Whether the player can Word-of-Recall into Angband. A
+        // dungeon becomes recallable once its record has a max
+        // level (> 0): set either by physically entering it, or
+        // by hearing its rumor at the inn, which calls
+        // set_max_level(mindepth) and tells the player "You can
+        // recall to Angband." has_entered() alone missed the
+        // rumor-unlock case, so the bot never noticed the unlock
+        // and looped reading rumors. This is player-visible state,
+        // not hidden information.
+        { "angband_recall_unlocked", dungeon_records.get_record(DungeonId::ANGBAND).get_max_level() > 0 },
+        // Towns the player knows the way to: marked visited by
+        // physically entering them or by hearing the town's rumor
+        // at the inn ("You know the way to ..."). The inn's
+        // "Teleport to other town" menu lists exactly these towns,
+        // so this mirrors player-visible state. IDs follow the
+        // floor.town_id convention (town_index - 1).
+        { "visited_town_ids", [] {
+             std::vector<int> ids;
+             const auto &records = TownRecords::get_instance();
+             for (size_t i = 0; i < records.size(); i++) {
+                 if (records.has_visited(i2enum<TownId>(i))) {
+                     ids.push_back(static_cast<int>(i));
+                 }
+             }
+             return ids;
+         }() },
+        { "quests", make_disclosed_quests_json() },
+    };
+}
+
+/*!
+ * @brief スナップショットの最上位の項目の名前 (BotSnapshotField と同じ順)
+ */
+constexpr std::array<std::string_view, enum2i(BotSnapshotField::MAX)> SNAPSHOT_FIELD_NAMES{ {
+    "turn",
+    "player",
+    "floor",
+    "progress",
+    "visible_monsters",
+    "detected_monsters",
+    "corpses",
+    "messages",
+    "inventory",
+    "equipment",
+} };
+static_assert(
+    [] {
+        for (auto i = 0U; i < SNAPSHOT_FIELD_NAMES.size(); ++i) {
+            if (SNAPSHOT_FIELD_NAMES[i].empty()) {
+                return false;
+            }
+
+            for (auto j = i + 1; j < SNAPSHOT_FIELD_NAMES.size(); ++j) {
+                if (SNAPSHOT_FIELD_NAMES[i] == SNAPSHOT_FIELD_NAMES[j]) {
+                    return false;
+                }
+            }
+        }
+
+        return true;
+    }(),
+    "every snapshot field must have a unique name");
+
+/*!
+ * @brief スナップショットの最上位の項目を 1 つ作る
+ * @param player_ptr プレイヤーへの参照ポインタ
+ * @param field 作る項目
+ * @param messages_source messages に載せるメッセージの選び方
+ * @return 項目の値
+ * @details 項目を足したときに作り忘れないよう、default を置かずにすべての項目を挙げる
+ * (挙げ忘れるとコンパイラが -Wswitch で警告する)。
+ */
+nlohmann::json make_snapshot_field_json(PlayerType *player_ptr, BotSnapshotField field, BotSnapshotMessages messages_source)
+{
+    const auto &player = *player_ptr;
+    switch (field) {
+    case BotSnapshotField::TURN:
+        // Documented exception to the fair-play rule (user decision 2026-09-22,
+        // "例外として残す"): the exact game turn is not printed anywhere, but the
+        // bot uses it only for decision boundaries and log alignment.
+        return AngbandWorld::get_instance().game_turn;
+    case BotSnapshotField::PLAYER:
+        return make_snapshot_player_json(player_ptr);
+    case BotSnapshotField::FLOOR:
+        return make_snapshot_floor_json(player_ptr);
+    case BotSnapshotField::PROGRESS:
+        return make_snapshot_progress_json(player_ptr);
+    case BotSnapshotField::VISIBLE_MONSTERS:
+        return make_visible_monsters_json(player);
+    case BotSnapshotField::DETECTED_MONSTERS:
+        return make_detected_monsters_json(player);
+    case BotSnapshotField::CORPSES:
+        return make_corpses_json(player);
+    case BotSnapshotField::MESSAGES:
+        return (messages_source == BotSnapshotMessages::HISTORY) ? make_message_history_json(BOT_JSON_MAX_MESSAGES) : make_recent_messages_json();
+    case BotSnapshotField::INVENTORY:
+        return make_inventory_json(player_ptr);
+    case BotSnapshotField::EQUIPMENT:
+        return make_equipment_json(player_ptr);
+    case BotSnapshotField::MAX:
+        break;
+    }
+
+    THROW_EXCEPTION(std::logic_error, "Invalid snapshot field was specified!");
+}
+
+/*!
+ * @brief スナップショット本体を組み立てる
+ * @param include_map grid_map を含めるか
+ * @param messages_source messages に載せるメッセージの選び方
+ * @param fields 載せる最上位の項目 (type と protocol_version は常に載せる)
+ * @details grid_map はフロア全域を走査して作る処理で、
+ * 出力量は既知の地形に依存する。地図を出さない呼び出し
+ * （店内スナップショット）では作ってから消すのではなく最初から作らない。
+ * fields に無い項目も、作ってから消すのではなく最初から作らない。
+ */
+nlohmann::json make_snapshot(PlayerType *player_ptr, bool include_map = true,
+    BotSnapshotMessages messages_source = BotSnapshotMessages::RECENT_DIFF, const BotSnapshotFields &fields = make_all_bot_snapshot_fields())
+{
+    // JSONL の messages は前回からの差分で、作るたびに差分の位置を進める。作らずに飛ばすと、次に作ったときに古いメッセージを載せてしまう
+    assert((messages_source != BotSnapshotMessages::RECENT_DIFF) || fields.has(BotSnapshotField::MESSAGES));
+    const auto &player = *player_ptr;
     auto snapshot = nlohmann::json{
         { "type", "player_turn" },
         { "protocol_version", BOT_JSON_PROTOCOL_VERSION },
-        { "turn", world.game_turn },
-        { "player", {
-                        { "y", player.y },
-                        { "x", player.x },
-                        { "can_see_own_grid", !no_lite(*player_ptr) },
-                        { "light_radius", player.get_cur_lite() },
-                        { "level", player.get_level() },
-                        { "hp", player.get_current_hp() },
-                        { "max_hp", player.get_max_hp() },
-                        { "mp", player.get_current_mp() },
-                        { "max_mp", player.get_max_mp() },
-                        { "exp", player.get_exp() },
-                        { "gold", player.get_au() },
-                        { "food_state", food_state(player) },
-                        { "speed", player.get_speed() },
-                        { "recalling", player.get_timed_effect(CreatureTimedEffect::WORD_RECALL) != 0 },
-                        { "food_type", enum2i(CreatureRace(player_ptr).food()) },
-                        { "class_id", enum2i(player.pclass) },
-                        { "race_id", enum2i(player.prace) },
-                        { "personality_id", enum2i(player.ppersonality) },
-                        { "ac", player.get_dis_ac() + player.get_dis_to_a() },
-                        { "skills", {
-                                        { "melee", player.get_skill_melee_hit() },
-                                        { "shooting", player.get_skill_shoot_hit() },
-                                        { "saving", player.get_skill_save() },
-                                        { "device", player.get_skill_device() },
-                                        { "stealth", player.get_skill_stealth() },
-                                        { "two_weapon", player.skill_exp.at(PlayerSkillKindType::TWO_WEAPON) },
-                                        { "shield", player.skill_exp.at(PlayerSkillKindType::SHIELD) },
-                                    } },
-                        { "melee", {
-                                       { "main_hand_blows", player.get_num_blow(0) },
-                                       { "sub_hand_blows", player.get_num_blow(1) },
-                                       { "main_hand_to_h", player.get_dis_to_h(0) },
-                                       { "sub_hand_to_h", player.get_dis_to_h(1) },
-                                       { "main_hand_to_d", player.get_dis_to_d(0) },
-                                       { "sub_hand_to_d", player.get_dis_to_d(1) },
-                                   } },
-                        { "status", make_player_status_json(player) },
-                        { "stats", make_player_stats_json(player) },
-                        { "ability_sources", make_bot_player_ability_sources_json(known_flags) },
-                        { "immunities", make_player_immunities_json(player_ptr, known_flags) },
-                        { "vulnerabilities", make_player_vulnerabilities_json(player_ptr, known_flags) },
-                    } },
-        { "floor", {
-                       { "dungeon_id", enum2i(floor.dungeon_id) },
-                       { "level", floor.dun_level },
-                       // The grade is player-visible: it selects the depth-display
-                       // color, and Ctrl-F reports the distinct grade message.
-                       { "feeling", DungeonFeeling::get_instance().get_feeling() },
-                       { "width", floor.width },
-                       { "height", floor.height },
-                       { "inside_arena", floor.inside_arena },
-                       { "quest_id", enum2i(floor.quest_number) },
-                       { "town_id", player.get_town_num() != 0 ? player.get_town_num() - 1 : -1 },
-                       { "town_index", player.get_town_num() },
-                       // True only while standing ON an actual town tile. Gate on
-                       // dun_level == 0: is_in_any_town() (current_town_index > 0)
-                       // is NOT cleared on entering a dungeon, so on its own it
-                       // reads true in the dungeon too. On the surface it still
-                       // separates the town from the open, out-of-depth wilderness
-                       // tile (both share dungeon_id 0 / level 0).
-                       { "in_town", floor.dun_level == 0 && player.get_town_num() != 0 },
-                   } },
-        { "progress", {
-                          { "recall_dungeon_id", enum2i(player.get_recall_dungeon()) },
-                          { "entered_dungeon_ids", std::move(entered_dungeon_ids) },
-                          { "dungeon_recall_depths", std::move(dungeon_recall_depths) },
-                          { "conquered_dungeon_ids", std::move(conquered_dungeon_ids) },
-                          // Deepest level reached in the recall-target dungeon: this
-                          // is exactly where Word of Recall lands and what the player
-                          // sees on the character screen, so it reveals nothing hidden.
-                          // The bot uses it to seed its deepest-level watermark, which
-                          // otherwise resets to 1 on every restart.
-                          { "recall_depth", dungeon_records.get_record(player.get_recall_dungeon()).get_max_level() },
-                          { "yeek_cave_conquered", dungeons.get_dungeon(DungeonId::GALGALS).is_conquered() },
-                          // Whether the player can Word-of-Recall into Angband. A
-                          // dungeon becomes recallable once its record has a max
-                          // level (> 0): set either by physically entering it, or
-                          // by hearing its rumor at the inn, which calls
-                          // set_max_level(mindepth) and tells the player "You can
-                          // recall to Angband." has_entered() alone missed the
-                          // rumor-unlock case, so the bot never noticed the unlock
-                          // and looped reading rumors. This is player-visible state,
-                          // not hidden information.
-                          { "angband_recall_unlocked", dungeon_records.get_record(DungeonId::ANGBAND).get_max_level() > 0 },
-                          // Towns the player knows the way to: marked visited by
-                          // physically entering them or by hearing the town's rumor
-                          // at the inn ("You know the way to ..."). The inn's
-                          // "Teleport to other town" menu lists exactly these towns,
-                          // so this mirrors player-visible state. IDs follow the
-                          // floor.town_id convention (town_index - 1).
-                          { "visited_town_ids", [] {
-                               std::vector<int> ids;
-                               const auto &records = TownRecords::get_instance();
-                               for (size_t i = 0; i < records.size(); i++) {
-                                   if (records.has_visited(i2enum<TownId>(i))) {
-                                       ids.push_back(static_cast<int>(i));
-                                   }
-                               }
-                               return ids;
-                           }() },
-                          { "quests", make_disclosed_quests_json() },
-                      } },
-        { "visible_monsters", make_visible_monsters_json(player) },
-        { "detected_monsters", make_detected_monsters_json(player) },
-        { "corpses", make_corpses_json(player) },
-        { "messages", (messages_source == BotSnapshotMessages::HISTORY) ? make_message_history_json(BOT_JSON_MAX_MESSAGES) : make_recent_messages_json() },
-        { "inventory", make_inventory_json(player_ptr) },
-        { "equipment", make_equipment_json(player_ptr) },
     };
+    for (const auto field : EnumRange(BotSnapshotField::TURN, BotSnapshotField::MAX)) {
+        if (fields.has(field)) {
+            snapshot.emplace(std::string(SNAPSHOT_FIELD_NAMES[enum2i(field)]), make_snapshot_field_json(player_ptr, field, messages_source));
+        }
+    }
+
     if (include_map) {
         snapshot["grid_map"] = make_grid_map_json(player);
     }
@@ -1726,7 +1866,7 @@ nlohmann::json make_knowledge_json(PlayerType *player_ptr, BotKnowledgeCategory 
             }
             for (auto spell_id = 0; spell_id < 32; ++spell_id) {
                 const auto &spell = realm.get_spell_info(spell_id);
-                if (spell.slevel >= 99) {
+                if (!spell.is_learnable()) {
                     continue;
                 }
                 const auto exp = player_ptr->spell_exp[offset + spell_id];
@@ -1990,20 +2130,90 @@ const BotScreen *current_bot_screen = nullptr; //!< 開いている画面 (BotSc
 }
 
 /*!
+ * @brief スナップショットの最上位の項目をすべて選んだものを返す
+ * @return すべての項目
+ */
+BotSnapshotFields make_all_bot_snapshot_fields()
+{
+    return BotSnapshotFields(EnumRange(BotSnapshotField::TURN, BotSnapshotField::MAX));
+}
+
+/*!
+ * @brief スナップショットの最上位の項目を名前から探す
+ * @param name 項目の名前 (スナップショットのキー)
+ * @return 項目 (選べる項目の名前でなければ tl::nullopt)
+ */
+tl::optional<BotSnapshotField> find_bot_snapshot_field(std::string_view name)
+{
+    for (auto i = 0U; i < SNAPSHOT_FIELD_NAMES.size(); ++i) {
+        if (SNAPSHOT_FIELD_NAMES[i] == name) {
+            return i2enum<BotSnapshotField>(i);
+        }
+    }
+
+    return tl::nullopt;
+}
+
+/*!
+ * @brief 制御サーバの state の fields から、載せる最上位の項目を読む
+ * @param names fields の値 (null ならすべての項目)
+ * @return 載せる項目。読めなければエラーの内容
+ * @details 打ち間違いに気づけるよう、選べない項目の名前はエラーにする。
+ */
+tl::expected<BotSnapshotFields, std::string> parse_bot_snapshot_fields(const nlohmann::json &names)
+{
+    if (names.is_null()) {
+        return make_all_bot_snapshot_fields();
+    }
+
+    if (!names.is_array()) {
+        return tl::make_unexpected("\"fields\" must be an array of strings");
+    }
+
+    BotSnapshotFields fields;
+    for (auto i = 0U; i < names.size(); ++i) {
+        const auto &name = names[i];
+        if (!name.is_string()) {
+            return tl::make_unexpected("\"fields\"[" + std::to_string(i) + "] must be a string");
+        }
+
+        const auto &name_str = name.get_ref<const std::string &>();
+        const auto field = find_bot_snapshot_field(name_str);
+        if (!field) {
+            return tl::make_unexpected("unknown field \"" + name_str + "\" in \"fields\"");
+        }
+
+        fields.set(*field);
+    }
+
+    return fields;
+}
+
+/*!
+ * @brief 選べるスナップショットの最上位の項目の名前の一覧を返す
+ * @return 名前の配列
+ */
+nlohmann::json make_bot_snapshot_field_names_json()
+{
+    return SNAPSHOT_FIELD_NAMES;
+}
+
+/*!
  * @brief ゲームの内部状態のスナップショットをJSONで生成する
  * @param creature プレイヤーへの参照
  * @param include_map grid_mapを含めるか (登録された画面が地図を省くときは含めない)
+ * @param fields 載せる最上位の項目 (登録された画面の情報は fields によらず載せる)
  * @return スナップショットのJSONオブジェクト
  * @details
  * --bot-json-outputの有無に関わらず生成する。制御サーバから利用する。
  * messagesは差分ではなく履歴を載せる。リクエストの度に差分を進めると、
  * --bot-json-outputと併用した際にJSONL側からメッセージが失われるためである。
  */
-nlohmann::json make_bot_json_snapshot(CreatureEntity &creature, bool include_map)
+nlohmann::json make_bot_json_snapshot(CreatureEntity &creature, bool include_map, const BotSnapshotFields &fields)
 {
     auto *player_ptr = &static_cast<PlayerType &>(creature);
     const auto should_include_map = include_map && ((current_bot_screen == nullptr) || current_bot_screen->include_map);
-    auto snapshot = make_snapshot(player_ptr, should_include_map, BotSnapshotMessages::HISTORY);
+    auto snapshot = make_snapshot(player_ptr, should_include_map, BotSnapshotMessages::HISTORY, fields);
     if (current_bot_screen != nullptr) {
         current_bot_screen->add_to_snapshot(snapshot, player_ptr);
     }

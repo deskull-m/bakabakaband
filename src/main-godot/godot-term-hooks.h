@@ -20,6 +20,10 @@
 
 #include "term/z-term.h"
 
+namespace original_tiles {
+struct CatalogState;
+}
+
 namespace hengband_godot {
 class GodotTerminal;
 class GodotTileLayer;
@@ -57,6 +61,11 @@ void apply_bigtile_mode(bool enabled);
 /// @param enabled  true = タイルモード、false = テキストモード
 /// @param graf_name  "old"(8x8) / "new"(16x16) / "ne2"(32x32) / "ascii"
 void apply_tile_mode(bool enabled, const char *graf_name = "old");
+
+/// 読み込んだ Original32 の画像の追加画像の状態を、ゲームスレッドへ渡す (Godot スレッドから呼ぶ)。
+/// 地図の記号を作るゲームスレッドが読む状態なので、次の TERM_XTRA_REACT で
+/// reset_visuals() より前にゲームスレッドが公開する
+void request_original32_catalog(const original_tiles::CatalogState &state);
 
 /// 端末の大きさの変更をゲームスレッドへ頼む (Godot スレッドから呼ぶ)。
 /// 同じ端末への依頼が溜まっていれば最後の大きさだけを残す

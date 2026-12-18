@@ -10,12 +10,33 @@
 
 #include "system/angband.h"
 #include "system/h-basic.h"
+#include "term/term-char.h"
 #include <memory>
 #include <stack>
+#include <string>
 #include <string_view>
 #include <tl/optional.hpp>
 #include <utility>
 #include <vector>
+
+/*!
+ * @brief 画面の1マスの属性 (a[y][x]) に色と重ねて置く印
+ * @details 全角文字・タイルの左右のマスを色の上位ビットで識別する。色そのものは下位 4 ビット (AF_KANJIC)。
+ * 画面バッファ (term_win::a / get_cell) を直接読み書きする側 (movie 再生等) もこの印を共有する。
+ */
+constexpr auto AF_BIGTILE2 = 0xf0; //!< 拡大タイルの右半分
+constexpr auto AF_TILE1 = 0x80; //!< タイルの左のマス
+constexpr auto AF_KANJI1 = 0x10; //!< 全角文字の左のマス (文字全体を持つ)
+constexpr auto AF_KANJI2 = 0x20; //!< 全角文字の右のマス (続きの印)
+constexpr auto AF_KANJIC = 0x0f; //!< 色の部分 (印を除いた属性)
+
+/*!
+ * @brief 画面の1マスの色と文字
+ */
+struct TermCellSymbol {
+    TERM_COLOR color; //!< 色 (全角文字の印を除いた属性)
+    TermChar character; //!< 文字。全角文字は左のマスに文字全体を持ち、右のマスは文字を持たない
+};
 
 /*!
  * @brief A term_win is a "window" for a Term
@@ -25,15 +46,17 @@ public:
     static std::unique_ptr<term_win> create(TERM_LEN w, TERM_LEN h);
     std::unique_ptr<term_win> clone() const;
     void resize(TERM_LEN w, TERM_LEN h);
+    TermCellSymbol get_cell(int x, int y) const;
+    void append_text(int x, int y, int n, std::string &text) const;
 
     bool cu{}, cv{}; //!< Cursor Useless / Visible codes
     TERM_LEN cx{}, cy{}; //!< Cursor Location (see "Useless")
 
     std::vector<std::vector<TERM_COLOR>> a; //!< Array[h*w] -- Attribute array
-    std::vector<std::vector<char>> c; //!< Array[h*w] -- Character array
+    std::vector<std::vector<TermChar>> c; //!< Array[h*w] -- 文字配列。1マスに1文字(可変長の内部文字コード)を持つ。全角文字は左のマスに文字全体、右のマスに続きの印
 
     std::vector<std::vector<TERM_COLOR>> ta; //!< Note that the attr pair at(x, y) is a[y][x]
-    std::vector<std::vector<char>> tc; //!< Note that the char pair at(x, y) is c[y][x]
+    std::vector<std::vector<char>> tc; //!< タイルの文字配列。タイル番号は1バイトなので char のまま
 
 private:
     term_win(TERM_LEN w, TERM_LEN h);
@@ -63,6 +86,7 @@ struct term_type {
     bool never_frosh{}; //!< Flag "never_frosh" Never call the "TERM_XTRA_FROSH" action
     bool never_fresh{}; //!< Flag "never_fresh" Never redraw the Term
     bool never_events{}; //!< Flag "never_events" This "term" never produces input events by itself
+    bool has_drawn_zoom_tiles{}; //!< 拡大タイルを描いたことがあるか (一度立てたら戻さない。無ければセルに書くときに拡大タイルの範囲を調べない)
 
     byte attr_blank{}; //!< Value "attr_blank" Use this "attr" value for "blank" grids
     char char_blank{}; //!< Value "char_blank" Use this "char" value for "blank" grids
@@ -233,12 +257,14 @@ void term_redraw_section(int x1, int y1, int x2, int y2);
 int term_get_cursor();
 std::pair<int, int> term_get_size();
 std::pair<int, int> term_locate();
-DisplaySymbol term_what(int x, int y, const DisplaySymbol &ds);
+tl::optional<TermCellSymbol> term_what_cell(int x, int y);
 
 void term_flush();
 errr term_key_push(int k);
+int term_key_queue_pending(const term_type &term);
 int term_key_queue_room();
 errr term_keys_push(std::string_view keys);
+errr term_keys_append(std::string_view keys);
 char term_inkey(bool wait, bool take);
 
 void term_save();
@@ -251,7 +277,7 @@ void term_activate(term_type *t);
 void term_init(term_type *t, int w, int h, int k);
 
 #ifdef JP
-void term_putstr_v(int x, int y_initial, size_t n, uint8_t color, std::string_view sv);
+void term_putstr_v(int x, int y_initial, uint8_t color, std::string_view sv);
 #endif
 
 #ifndef WINDOWS

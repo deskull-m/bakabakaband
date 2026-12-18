@@ -95,9 +95,10 @@ void display_koff(CreatureEntity &creature)
         if (!PlayerRealm::is_magic(use_realm)) {
             return;
         }
-        if (pc.equals(PlayerClassType::RED_MAGE) && (use_realm != RealmType::ARCANE) && (sval > 1)) {
-            return;
-        }
+    }
+
+    if (!PlayerRealm::can_use_book(use_realm, sval)) {
+        return;
     }
 
     auto num = 0;

@@ -1649,8 +1649,8 @@ void sweep_monster_process(CreatureEntity &creature)
         monster.add_energy_need(ENERGY_NEED());
         auto m_name = monster_desc(creature, monster, 0);
 
-        if (monster.get_death_count() > 0) {
-            if (monster.decrement_death_count() == 0) {
+        if (monster.get_suicide_countdown() > 0) {
+            if (monster.decrement_suicide_countdown() == 0) {
                 bool fear;
                 monster.max_maxhp = monster.maxhp = monster.hp = -1;
                 MonsterDamageProcessor mdp(creature, m_idx, 0, &fear, AttributeType::ATTACK);

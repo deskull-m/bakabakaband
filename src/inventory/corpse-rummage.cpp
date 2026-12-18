@@ -10,14 +10,18 @@
 #include "main/sound-of-music.h"
 #include "market/loot-notoriety.h"
 #include "monster-floor/monster-corpse-leaver.h"
+#include "object-enchant/item-feeling.h"
+#include "perception/simple-perception.h"
 #include "system/creature-entity.h"
 #include "system/deferred-update-requests.h"
 #include "system/floor/floor-info.h"
 #include "system/floor/monster-corpse.h"
 #include "system/item-entity.h"
+#include "system/item/identification-flags.h"
 #include "util/candidate-selector.h"
 #include "view/display-messages.h"
 #include <fmt/format.h>
+#include <string>
 #include <vector>
 
 namespace {
@@ -38,6 +42,47 @@ std::vector<int> collect_item_slots(const MonsterCorpse &corpse)
     }
 
     return slots;
+}
+
+/*!
+ * @brief 足元の死体を伝える文を作る
+ * @details 漁って取り出せる品 (金銭を含む) の数を添える。1 つも無ければ「めぼしいもののない」と添える。
+ *          数はスタック単位で数える (漁る一覧の行数と一致する)。
+ */
+std::string describe_corpse_on_floor(const MonsterCorpse &corpse)
+{
+    const auto loot_count = collect_item_slots(corpse).size();
+    if (loot_count == 0) {
+        return fmt::format(_("めぼしいもののない{}がある。", "You see {} with nothing worth taking."), corpse.describe());
+    }
+
+#ifdef JP
+    return fmt::format("{}つの戦利品を持っている{}がある。", loot_count, corpse.describe());
+#else
+    return fmt::format("You see {} with {} piece{} of loot.", corpse.describe(), loot_count, (loot_count == 1) ? "" : "s");
+#endif
+}
+
+/*!
+ * @brief 死体の持ち物のうち、感触を得られる品 (装備品等) を重度の擬似鑑定で簡易鑑定済みにする (Issue #9594)
+ * @details 死体を漁る手間を減らすため、一覧に {高級品} {特別製} {呪われている} 等の感触を出し、
+ *          欲しい品だけを選んで取り出せるようにする。職業や運に依らず常に正しい感触を付ける。
+ *          鑑定済み・簡易鑑定済みの品はそのまま。取り出した品は感触を保ったままパックへ入る。
+ */
+void sense_corpse_belongings(MonsterCorpse &corpse)
+{
+    for (auto slot = 0; slot < INVEN_TOTAL; slot++) {
+        auto &item_ptr = corpse.body.inventory[slot];
+        if (!item_ptr || !item_ptr->is_valid() || !item_ptr->can_be_sensed()) {
+            continue;
+        }
+
+        if (item_ptr->is_known() || item_ptr->ident.has(IdentificationFlag::SENSE)) {
+            continue;
+        }
+
+        item_ptr->sense(pseudo_value_check_heavy(item_ptr.get()));
+    }
 }
 
 /*!
@@ -135,6 +180,7 @@ void rummage_one_corpse(CreatureEntity &creature, short corpse_idx)
     // 死者の持ち物を剥ぐ行為そのものを悪行として記録する (market/loot-notoriety.h の
     // 系統 5)。品を取り出せたかに依らず、死体を開けた時点で 1 回だけ記録する。
     record_rummaging_corpse(creature, floor.get_corpse(corpse_idx).body.get_r_idx());
+    sense_corpse_belongings(floor.get_corpse(corpse_idx));
 
     while (true) {
         auto &corpse = floor.get_corpse(corpse_idx);
@@ -197,7 +243,7 @@ bool rummage_corpses_here(CreatureEntity &creature, bool pickup)
 
     if (!pickup) {
         for (const auto corpse_idx : corpse_indices) {
-            msg_print(_("{}がある。", "You see {}."), floor.get_corpse(corpse_idx).describe());
+            msg_print(describe_corpse_on_floor(floor.get_corpse(corpse_idx)));
         }
 
         return false;

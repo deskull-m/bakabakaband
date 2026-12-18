@@ -1,13 +1,16 @@
 #include "io-dump/dump-util.h"
+#include "core/show-file.h"
 #include "floor/geometry.h"
 #include "game-option/keymap-directory-getter.h"
 #include "game-option/special-options.h"
+#include "io/temp-file.h"
+
 #include "system/terrain/terrain-definition.h"
 #include "term/screen-processor.h"
 #include "term/term-color-types.h"
-#include "util/angband-files.h"
 #include "util/int-char-converter.h"
 #include "view/display-messages.h"
+#include <algorithm>
 #include <fmt/format.h>
 
 DisplaySymbolsClipboard DisplaySymbolsClipboard::instance{};
@@ -25,6 +28,17 @@ void DisplaySymbolsClipboard::reset_symbols()
 void DisplaySymbolsClipboard::set_symbol(const TerrainSymbols &symbol_configs)
 {
     this->symbols = symbol_configs;
+}
+
+/*!
+ * @brief シンボルの一覧の左端の文字を、選んでいる文字の 10 文字手前に合わせて求める
+ * @param character 選んでいる文字
+ * @return 一覧の左端の文字。選んでいる文字が 10 未満なら 0
+ * @details グラフィックのタイル (0x80 以上の文字) でも負の値として扱わないよう、符号なしにしてから引く。
+ */
+byte calc_visual_list_char_left(char character)
+{
+    return static_cast<byte>(std::max(0, static_cast<uint8_t>(character) - 10));
 }
 
 /*!
@@ -77,7 +91,7 @@ bool visual_mode_command(char ch, bool *visual_list_ptr,
 
         *visual_list_ptr = true;
         *attr_top_ptr = std::max<int8_t>(0, (*cur_attr_ptr & 0x7f) - 5);
-        *char_left_ptr = std::max<int8_t>(0, *cur_char_ptr - 10);
+        *char_left_ptr = calc_visual_list_char_left(*cur_char_ptr);
         attr_old = *cur_attr_ptr;
         char_old = *cur_char_ptr;
         return true;
@@ -102,7 +116,7 @@ bool visual_mode_command(char ch, bool *visual_list_ptr,
         if (has_character) {
             /* Set the char */
             *cur_char_ptr = symbols.character;
-            *char_left_ptr = std::max<int8_t>(0, *cur_char_ptr - 10);
+            *char_left_ptr = calc_visual_list_char_left(*cur_char_ptr);
             if (!*visual_list_ptr) {
                 *need_redraw = true;
             }
@@ -161,22 +175,38 @@ bool visual_mode_command(char ch, bool *visual_list_ptr,
 }
 
 /*!
- * @brief ダンプ用の一時ファイルを開く
- * @param fff 一時ファイルへの参照ポインタ
- * @param file_name ファイル名
- * @return ファイルを開けたらTRUE、開けなかったらFALSE
- * @details
+ * @brief 一時ファイルに書いた内容を表示する
+ * @param player_name プレイヤーの名前 (表示の見出しに使う)
+ * @param file 内容を書いた一時ファイル
+ * @param title 表示の題名
+ * @details 一時ファイルを作れなかったか、書き込みに失敗したか、表示できなかったときは、メッセージを出す
  */
-bool open_temporary_file(FILE **fff, char *file_name)
+void show_temp_file(std::string_view player_name, TempFile &file, std::string_view title)
 {
-    *fff = angband_fopen_temp(file_name, FILE_NAME_SIZE);
-    if (*fff != nullptr) {
-        return true;
-    }
+    file.close();
+    const auto error_message = [&]() -> tl::optional<std::string> {
+        if (const auto &creation_error = file.get_error_message(); creation_error) {
+            return creation_error;
+        }
 
-    msg_print(_("一時ファイル {} を作成できませんでした。", "Failed to create temporary file {}."), file_name);
-    msg_erase();
-    return false;
+        const auto path_str = file.get_path().string();
+        if (file.fail()) {
+            return fmt::format(_("一時ファイルの書き込みに失敗しました: {}", "Failed to write contents of the temporary file: {}"), path_str);
+        }
+
+        // FileDisplayer は「#」の後をタグとして読むので、「#」を含むパス (一時フォルダの名前による) は渡さない。
+        // 渡すと「#」の前の別のファイルを開いてしまうことがある
+        if ((path_str.find('#') != std::string::npos) || !FileDisplayer(player_name).try_display(true, path_str, 0, 0, title)) {
+            return fmt::format(_("一時ファイルを表示できませんでした: {}", "Failed to display the temporary file: {}"), path_str);
+        }
+
+        return tl::nullopt;
+    }();
+
+    if (error_message) {
+        msg_print(*error_message);
+        msg_erase();
+    }
 }
 
 /*!

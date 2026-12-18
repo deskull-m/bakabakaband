@@ -55,7 +55,6 @@
 #include "world/world.h"
 #include <algorithm>
 #include <fmt/format.h>
-#include <range/v3/algorithm.hpp>
 #include <time.h>
 
 namespace {
@@ -245,7 +244,7 @@ static bool check_quest_placeable(const FloorType &floor, MonraceId r_idx)
         const auto &grid = floor.get_grid(pos);
         return grid.has_monster() && (floor.m_list[grid.m_idx].get_r_idx() == quest.r_idx);
     };
-    const auto number_mon = ranges::count_if(floor.get_area(), has_quest_monrace);
+    const auto number_mon = std::ranges::count_if(floor.get_area(), has_quest_monrace);
 
     if (number_mon + quest.cur_num >= quest.max_num) {
         return false;
@@ -624,8 +623,8 @@ tl::optional<MONSTER_IDX> place_monster_one(CreatureEntity &player, POSITION y, 
     // プレイヤーと同じ spell_learned データ構造へ登録し、詠唱は学習済みの書に応じて発火する。
     m_ptr->learn_realm_spellbooks(new_monrace.spellbook_realm, new_monrace.spellbook_mask);
 
-    // 種族が指定されている場合、身長・体重を設定
-    get_height_weight(*m_ptr);
+    // 種族が定まっている場合、プレイヤーと同様に年齢・身長・体重を無作為に決める
+    get_ahw(*m_ptr);
 
     // 所持金を初期化（能力値に基づいて計算）
     get_money_for_creature(*m_ptr);
@@ -747,7 +746,7 @@ tl::optional<MONSTER_IDX> place_monster_one(CreatureEntity &player, POSITION y, 
 
     m_ptr->set_dealt_damage(0);
     if (monrace.suicide_dice_num && monrace.suicide_dice_side) {
-        m_ptr->set_death_count(Dice::roll(monrace.suicide_dice_num, monrace.suicide_dice_side));
+        m_ptr->set_suicide_countdown(Dice::roll(monrace.suicide_dice_num, monrace.suicide_dice_side));
     }
 
     // [Phase 2] body_structure 由来の拡張装備スロットを初期化

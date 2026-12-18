@@ -420,7 +420,13 @@ void wiz_create_feature(CreatureEntity &creature)
         return;
     }
 
+    // 階段等の special (接続先フロア ID 等) をポータルの行き先と取り違えないよう、新たにポータルにした場合は行き先未決定に戻す
+    const auto was_portal = grid.has(TerrainCharacteristics::PORTAL);
     set_terrain_id_to_grid(creature, *pos, *f_val1);
+    if (!was_portal && grid.has(TerrainCharacteristics::PORTAL)) {
+        grid.special = 0;
+    }
+
     grid.mimic = *f_val2;
     const auto &terrain = grid.get_terrain(TerrainKind::MIMIC);
     if (terrain.flags.has(TerrainCharacteristics::RUNE_PROTECTION) || terrain.flags.has(TerrainCharacteristics::RUNE_EXPLOSION)) {
@@ -492,8 +498,9 @@ void wiz_jump_to_dungeon(CreatureEntity &creature)
     }
 
     msg_print("You jump to dungeon level {}.", *level);
+    // 新しい階に移ってから自動セーブする (ここで即座にセーブすると元の階が保存される)
     if (autosave_l) {
-        do_cmd_save_game(creature, true);
+        request_auto_save();
     }
 
     jump_floor(creature, *dungeon_id, *level);
@@ -695,8 +702,8 @@ void wiz_dump_options()
 {
     const auto path = path_build(ANGBAND_DIR_USER, "opt_info.txt");
     const auto &filename = path.string();
-    std::ofstream ofs(path);
-    if (ofs.bad()) {
+    auto ofs = open_ofstream(path, std::ios::app);
+    if (!ofs) {
         msg_print(_("ファイル {} を開けませんでした。", "Failed to open file {}."), filename);
         msg_erase();
         return;
@@ -712,7 +719,7 @@ void wiz_dump_options()
         option_count++;
     }
 
-    ofs << "[Option bits usage on %s\n]", AngbandSystem::get_instance().build_version_expression(VersionExpression::FULL);
+    ofs << fmt::format("[Option bits usage on {}]\n\n", AngbandSystem::get_instance().build_version_expression(VersionExpression::FULL));
     ofs << "Set - Bit (Page) Option Name\n";
     ofs << "------------------------------------------------\n";
     for (auto i = 0; i < num_o_set; i++) {
@@ -727,6 +734,13 @@ void wiz_dump_options()
         }
 
         ofs << '\n';
+    }
+
+    ofs.close();
+    if (!ofs) {
+        msg_print(_("ファイル {} に書き込めませんでした。", "Failed to write file {}."), filename);
+        msg_erase();
+        return;
     }
 
     msg_print(_("オプションbit使用状況をファイル {} に書き出しました。", "Option bits usage dump saved to file {}."), filename);

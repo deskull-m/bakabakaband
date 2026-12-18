@@ -2,6 +2,7 @@
 
 #include "player-info/class-types.h"
 #include "player-info/race-types.h"
+#include "player/player-history.h"
 #include "player/player-personality-types.h"
 #include "player/player-sex.h"
 #include "system/angband.h"
@@ -36,7 +37,7 @@ struct birther {
 
     std::map<Virtue, int16_t> virtues; /*!< 徳の値 / Virtue values */
 
-    char history[4][60]{};
+    PlayerHistory history{};
 
     bool quick_ok{};
 };

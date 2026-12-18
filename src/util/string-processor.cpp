@@ -15,19 +15,18 @@
  */
 
 #include "util/string-processor.h"
+#include "locale/multibyte-char.h"
 #include "system/h-basic.h"
 #include <algorithm>
 #include <array>
-#include <range/v3/range/conversion.hpp>
-#include <range/v3/view/drop_while.hpp>
-#include <range/v3/view/reverse.hpp>
+#include <ranges>
 #include <utility>
 
 namespace {
 constexpr std::array<char, 16> hex_symbol_table = { { '0', '1', '2', '3', '4', '5', '6', '7', '8', '9', 'A', 'B', 'C', 'D', 'E', 'F' } }; //!< 数値から16進数(8進数にも流用する)の文字への変換テーブル
 
-constexpr auto trim_front = ranges::views::drop_while([](char c) { return c == ' ' || c == '\t'; });
-constexpr auto trim_back = ranges::views::reverse | trim_front | ranges::views::reverse;
+constexpr auto trim_front = std::ranges::views::drop_while([](char c) { return c == ' ' || c == '\t'; });
+constexpr auto trim_back = std::ranges::views::reverse | trim_front | std::ranges::views::reverse;
 
 /*!
  * @brief 位置 i から始まる文字のバイト数を返す
@@ -41,13 +40,9 @@ constexpr auto trim_back = ranges::views::reverse | trim_front | ranges::views::
  * 前半バイトだけで終わる場合に false を返す is_multibyte_char_at() とは意図して扱いを変えている。
  * str_substr() が前半バイトだけの末尾を部分文字列に含めないことなどは、この仕様を前提にしている。
  */
-size_t char_byte_length([[maybe_unused]] std::string_view sv, [[maybe_unused]] size_t i)
+size_t char_byte_length(std::string_view sv, size_t i)
 {
-#ifdef JP
-    return iskanji(sv[i]) ? 2 : 1;
-#else
-    return 1;
-#endif
+    return mb_char_byte_length(sv[i]);
 }
 
 /*!
@@ -274,7 +269,7 @@ bool str_find(std::string_view src, std::string_view find)
  */
 std::string str_trim(std::string_view str)
 {
-    return str | trim_front | trim_back | ranges::to<std::string>();
+    return str | trim_front | trim_back | std::ranges::to<std::string>();
 }
 
 /*!
@@ -291,7 +286,7 @@ std::string str_trim(std::string_view str)
  */
 std::string str_rtrim(std::string_view str)
 {
-    return str | trim_back | ranges::to<std::string>();
+    return str | trim_back | std::ranges::to<std::string>();
 }
 
 /*!
@@ -308,7 +303,7 @@ std::string str_rtrim(std::string_view str)
  */
 std::string str_ltrim(std::string_view str)
 {
-    return str | trim_front | ranges::to<std::string>();
+    return str | trim_front | std::ranges::to<std::string>();
 }
 
 /*!
@@ -352,20 +347,20 @@ std::vector<std::string> str_split(std::string_view str, char delim, bool trim, 
 }
 
 /*!
- * @brief 文字列を指定したバイト数ごとに分割する
+ * @brief 文字列を指定した表示幅ごとに分割する
  *
- * 文字列 str を len バイトずつに分割し、分割した文字列を要素とする配列を
+ * 文字列 str を表示幅 len 桁ずつに分割し、分割した文字列を要素とする配列を
  * std::vector<std::string> 型のオブジェクトとして返す。
  *
  * @param str 操作の対象とする文字列
- * @param len 分割するバイト数。全角文字を含む文字列には2以上を指定すること
+ * @param len 分割する表示幅 (桁数)。全角文字を含む文字列には2以上を指定すること
  * @return std::vector<std::string> 分割した文字列を要素とする配列
  * @details
- * 全角文字は2バイトを占める。分割位置に全角文字がかかる場合はその手前で区切るため、
- * 各要素が len バイトちょうどになるとは限らない。
+ * 全角文字は2桁を占める。分割位置に全角文字がかかる場合はその手前で区切るため、
+ * 各要素が len 桁ちょうどになるとは限らない。
  * str が空文字列の場合は空の配列を返す。
  *
- * len が 0 の場合や、len が 1 で分割位置に全角文字が来る場合は1バイトも取り出せず
+ * len が 0 の場合や、len が 1 で分割位置に全角文字が来る場合は1文字も取り出せず
  * 分割が進まないため、そこで打ち切る(残りの文字列は戻り値に含まれない)。
  */
 std::vector<std::string> str_separate(std::string_view str, size_t len)
@@ -373,14 +368,14 @@ std::vector<std::string> str_separate(std::string_view str, size_t len)
     std::vector<std::string> result;
 
     while (!str.empty()) {
-        auto separated = str_substr(str, 0, len);
+        const auto separated = str_prefix_by_width(str, len);
         if (separated.empty()) {
             // len が小さすぎて1文字も取り出せない。これ以上分割できないので打ち切る
             break;
         }
 
         str.remove_prefix(separated.size());
-        result.push_back(std::move(separated));
+        result.emplace_back(separated);
     }
 
     return result;
@@ -559,12 +554,10 @@ std::string str_upcase_first(std::string_view str)
     std::string result_str(str);
 
     const auto first_char = static_cast<unsigned char>(result_str[0]);
-#ifdef JP
-    // 2バイト文字の前半バイトをロケール依存の変換にかけない
-    if (iskanji(first_char)) {
+    // 多バイト文字の先頭バイトをロケール依存の変換にかけない
+    if (is_mb_char_lead(static_cast<char>(first_char))) {
         return result_str;
     }
-#endif
 
     if (isalpha(first_char)) {
         result_str[0] = static_cast<char>(toupper(first_char));
@@ -598,38 +591,6 @@ std::set<int> str_find_all_multibyte_chars([[maybe_unused]] std::string_view str
     return mb_chars;
 #else
     return {};
-#endif
-}
-
-/*!
- * @brief 文字列の指定した位置から、後半バイトまでそろった2バイト文字が始まるかを返す
- * @param sv 文字列
- * @param pos 位置(バイト)
- * @return pos が2バイト文字の前半バイトを指し、その後ろに後半バイトがあれば true (英語版では常に false)
- * @details
- * 2バイト文字の後半バイトは前半バイトと同じ範囲の値もとるため、pos は文字の先頭を指していること。
- */
-bool is_multibyte_char_at([[maybe_unused]] std::string_view sv, [[maybe_unused]] size_t pos)
-{
-#ifdef JP
-    // pos + 1 は pos が大きいと桁あふれするので、残りの長さで確かめる
-    return (pos < sv.length()) && (sv.length() - pos >= 2) && iskanji(sv[pos]);
-#else
-    return false;
-#endif
-}
-
-/*!
- * @brief NUL 終端の文字列の先頭が、後半バイトまでそろった2バイト文字かを返す
- * @param s NUL 終端の文字列
- * @return s が2バイト文字の前半バイトを指し、その後ろに後半バイトがあれば true (英語版では常に false)
- */
-bool is_multibyte_char_at([[maybe_unused]] const char *s)
-{
-#ifdef JP
-    return iskanji(s[0]) && (s[1] != '\0');
-#else
-    return false;
 #endif
 }
 

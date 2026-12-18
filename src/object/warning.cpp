@@ -1,4 +1,5 @@
 #include "object/warning.h"
+#include "combat/ac-damage-reduction.h"
 #include "core/asking-player.h"
 #include "core/disturbance.h"
 #include "flavor/flavor-describer.h"
@@ -265,7 +266,7 @@ static int blow_damcalc(const CreatureEntity &monster, CreatureEntity &creature,
     bool check_wraith_form = true;
     switch (blow.effect) {
     case RaceBlowEffectType::SUPERHURT: {
-        int tmp_dam = dam - (dam * ((ac < 150) ? ac : 150) / 250);
+        const auto tmp_dam = reduce_damage_by_ac(dam, ac);
         dam = std::max(dam, tmp_dam * 2);
         break;
     }
@@ -273,7 +274,7 @@ static int blow_damcalc(const CreatureEntity &monster, CreatureEntity &creature,
     case RaceBlowEffectType::HURT:
     case RaceBlowEffectType::SHATTER:
     case RaceBlowEffectType::DEFECATE:
-        dam -= (dam * ((ac < 150) ? ac : 150) / 250);
+        dam = reduce_damage_by_ac(dam, ac);
         break;
 
     case RaceBlowEffectType::ACID:
@@ -328,7 +329,6 @@ bool process_warning(CreatureEntity &creature, const Pos2D &pos)
 {
     constexpr auto warning_aware_range = 12;
     int dam_max = 0;
-    static int old_damage = 0;
 
     auto &floor = *creature.get_floor();
     const auto &dungeon = floor.get_dungeon_definition();
@@ -500,8 +500,8 @@ bool process_warning(CreatureEntity &creature, const Pos2D &pos)
     }
 
     /* Prevent excessive warning */
-    if (dam_max > old_damage) {
-        old_damage = dam_max * 3 / 2;
+    if (dam_max > creature.get_warning_damage()) {
+        creature.set_warning_damage(dam_max * 3 / 2);
 
         if (dam_max > creature.hp / 2) {
             const auto &item = choose_warning_item(creature);
@@ -518,7 +518,7 @@ bool process_warning(CreatureEntity &creature, const Pos2D &pos)
             return input_check(_("本当にこのまま進むか？", "Really want to go ahead? "));
         }
     } else {
-        old_damage = old_damage / 2;
+        creature.set_warning_damage(creature.get_warning_damage() / 2);
     }
 
     auto is_warning = (!easy_disarm || floor.get_grid(pos).mimic) && floor.has_trap_at(pos);

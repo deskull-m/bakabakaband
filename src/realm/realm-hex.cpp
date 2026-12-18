@@ -38,7 +38,6 @@
 #include "spell-realm/spells-hex.h"
 #include "spell/spells-execution.h"
 #include "spell/spells-status.h"
-#include "spell/technic-info-table.h"
 #include "status/action-setter.h"
 #include "system/creature-entity.h"
 #include "system/deferred-update-requests.h"
@@ -141,7 +140,7 @@ tl::optional<std::string> do_hex_spell(CreatureEntity &creature, spell_hex_type 
                 return "";
             }
 
-            if (!one_in_(3) && (item->is_fixed_or_random_artifact() || item->get_flags().has(TR_BLESSED))) {
+            if (!one_in_(3) && (item->is_fixed_or_random_artifact() || item->is_blessed())) {
                 msg_print(_("{} は呪いを跳ね返した。", "{} resists the effect."), item_name);
                 if (one_in_(3)) {
                     if (item->to_d > 0) {
@@ -397,7 +396,7 @@ tl::optional<std::string> do_hex_spell(CreatureEntity &creature, spell_hex_type 
                 return "";
             }
 
-            if (!one_in_(3) && (item->is_fixed_or_random_artifact() || item->get_flags().has(TR_BLESSED))) {
+            if (!one_in_(3) && (item->is_fixed_or_random_artifact() || item->is_blessed())) {
                 msg_print(_("{} は呪いを跳ね返した。", "{} resists the effect."), item_name);
                 if (one_in_(3)) {
                     if (item->to_d > 0) {

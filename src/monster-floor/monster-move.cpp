@@ -205,6 +205,8 @@ static bool process_door(CreatureEntity &creature, turn_flags *turn_flags_ptr, c
     if (turn_flags_ptr->did_bash_door && (one_in_(2) || is_open || terrain.flags.has(TerrainCharacteristics::GLASS))) {
         cave_alter_feat(creature, pos.y, pos.x, TerrainCharacteristics::BASH);
         if (!monster.is_valid()) {
+            // 扉を壊したモンスターが死んだので do_view を立てる前に返る。
+            // 地形が変わったのでモンスターの経路 (FLOW) を計算し直し、地図サブウィンドウの再描画も要求する。
             auto &dur = DeferredUpdateRequests::get_instance();
             dur.set_flag(StatusRecalculatingFlag::FLOW);
             static constexpr auto flags = {
@@ -324,6 +326,8 @@ static bool process_post_dig_wall(CreatureEntity &creature, turn_flags *turn_fla
     cave_alter_feat(creature, pos.y, pos.x, TerrainCharacteristics::CAN_DISINTEGRATE);
 
     if (!monster.is_valid()) {
+        // 壁を掘ったモンスターが死んだので do_view を立てる前に返る。
+        // 地形が変わったのでモンスターの経路 (FLOW) を計算し直し、地図サブウィンドウの再描画も要求する。
         auto &dur = DeferredUpdateRequests::get_instance();
         dur.set_flag(StatusRecalculatingFlag::FLOW);
         static constexpr auto flags = {

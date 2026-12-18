@@ -27,40 +27,18 @@
  */
 
 #include "main-unix/unix-music.h"
-#include "dungeon/quest.h"
-#include "main-unix/unix-cfg-reader.h"
-#include "main/music-definitions-table.h"
-#include "main/scene-table.h"
-#include "main/sound-of-music.h"
-#include "system/dungeon/dungeon-definition.h"
-#include "system/dungeon/dungeon-list.h"
-#include "system/floor/town-list.h"
-#include "system/monrace/monrace-list.h"
+#include "main-unix/unix-spawn-player.h"
+#include "main/cfg-reader.h"
+#include "main/music-config.h"
 #include "term/z-term.h"
-#include "util/angband-files.h"
-#include "world/world.h"
-#include <algorithm>
 #include <csignal>
-#include <cstdlib>
-#include <cstring>
-#include <fmt/format.h>
-#include <limits>
-#include <range/v3/all.hpp>
-#include <simpleini/SimpleIni.h>
-#include <spawn.h>
-#include <string>
 #include <sys/types.h>
 #include <tl/optional.hpp>
 #include <unistd.h>
-#include <vector>
 
 #include <sys/wait.h>
-extern char **environ;
 
-static int current_music_type = TERM_XTRA_MUSIC_MUTE;
-static int current_music_id = 0;
-// current filename being played
-static std::filesystem::path current_music_path;
+static CurrentMusic current_music;
 
 static pid_t music_player_pid = 0;
 
@@ -77,125 +55,52 @@ static tl::optional<CfgData> music_cfg_data;
 namespace unix_music {
 
 /*!
- * @brief action-valに対応する[Basic]セクションのキー名を取得する
- * @param index "term_xtra()"の第2引数action-valに対応する値
- * @param buf 使用しない
- * @return 対応するキー名を返す
- */
-static tl::optional<std::string> basic_key_at(int index)
-{
-    if (index >= MUSIC_BASIC_MAX) {
-        return tl::nullopt;
-    }
-
-    return angband_music_basic_name[index];
-}
-
-/*!
- * @brief action-valに対応する[Dungeon]セクションのキー名を取得する
- * @param index "term_xtra()"の第2引数action-valに対応する値
- * @param buf バッファ
- * @return 対応するキー名を返す
- */
-static tl::optional<std::string> dungeon_key_at(int index)
-{
-    if (index >= static_cast<int>(DungeonList::get_instance().size())) {
-        return tl::nullopt;
-    }
-
-    return fmt::format("dungeon{:03}", index);
-}
-
-/*!
- * @brief action-valに対応する[Quest]セクションのキー名を取得する
- * @param index "term_xtra()"の第2引数action-valに対応する値
- * @param buf バッファ
- * @return 対応するキー名を返す
- */
-static tl::optional<std::string> quest_key_at(int index)
-{
-    const auto &quests = QuestList::get_instance();
-    if (index > enum2i(quests.rbegin()->first)) {
-        return tl::nullopt;
-    }
-
-    return fmt::format("quest{:03}", index);
-}
-
-/*!
- * @brief action-valに対応する[Town]セクションのキー名を取得する
- * @param index "term_xtra()"の第2引数action-valに対応する値
- * @param buf バッファ
- * @return 対応するキー名を返す
- */
-static tl::optional<std::string> town_key_at(int index)
-{
-    if (index >= static_cast<int>(TownList::get_instance().size())) {
-        return tl::nullopt;
-    }
-
-    return fmt::format("town{:03}", index);
-}
-
-/*!
- * @brief action-valに対応する[Monster]セクションのキー名を取得する
- * @param index "term_xtra()"の第2引数action-valに対応する値
- * @param buf バッファ
- * @return 対応するキー名を返す
- */
-static tl::optional<std::string> monster_key_at(int index)
-{
-    if (index >= static_cast<int>(MonraceList::get_instance().size())) {
-        return tl::nullopt;
-    }
-
-    return fmt::format("monster{:04}", index);
-}
-
-/*!
- * @brief BGMの設定を読み込む。
+ * @brief BGM の設定のディレクトリを覚え、設定を読み込む
+ * @param music_path BGM の設定と曲を置いたディレクトリ
  * @details
- * "music_debug.cfg"ファイルを優先して読み込む。無ければ"music.cfg"ファイルを読み込む。
- * この処理は複数回実行されることを想定していない。複数回実行した場合には前回読み込まれた設定のメモリは解放されない。
+ * 設定の読み込みはダンジョン・クエスト・町・モンスターの一覧を使うので、init_angband() の後に呼ぶこと。
+ * 読み直すことは想定していないので、呼び出し元で 1 回だけ呼ぶこと。
  */
-void load_music_prefs()
-{
-    CfgReader reader(ANGBAND_DIR_XTRA_MUSIC, { "music_debug.cfg", "music.cfg" });
-
-    // clang-format off
-    music_cfg_data = reader.read_sections({
-        { "Basic", TERM_XTRA_MUSIC_BASIC, basic_key_at },
-        { "Dungeon", TERM_XTRA_MUSIC_DUNGEON, dungeon_key_at },
-        { "Quest", TERM_XTRA_MUSIC_QUEST, quest_key_at },
-        { "Town", TERM_XTRA_MUSIC_TOWN, town_key_at },
-        { "Monster", TERM_XTRA_MUSIC_MONSTER, monster_key_at, &has_monster_music }
-        });
-    // clang-format on
-
-    if (!has_monster_music) {
-        int type = TERM_XTRA_MUSIC_BASIC;
-        for (int val = MUSIC_BASIC_UNIQUE; val <= MUSIC_BASIC_HIGHER_LEVEL_MONSTER; val++) {
-            if (music_cfg_data->has_key(type, val)) {
-                has_monster_music = true;
-                break;
-            }
-        }
-    }
-}
-
 void init_music(std::filesystem::path music_path)
 {
     ANGBAND_DIR_XTRA_MUSIC = music_path;
-    load_music_prefs();
-    return;
+    music_cfg_data = read_music_cfg(create_music_cfg_reader(ANGBAND_DIR_XTRA_MUSIC));
 }
 
-bool is_music_player_exist()
+/*!
+ * @brief BGM を鳴らしているプレイヤーが動いているかを返す
+ * @return 動いていれば true
+ * @details 終わったプレイヤーは回収し、プレイヤーが居ないことにする。
+ * kill(pid, 0) は、終わった後に回収していない子プロセスにも成功するので、終わったことを確かめられない。
+ */
+static bool is_music_player_exist()
 {
-    if (music_player_pid > 0) {
-        return kill(music_player_pid, 0) == 0;
+    if (music_player_pid <= 0) {
+        return false;
     }
+
+    auto status = 0;
+    if (waitpid(music_player_pid, &status, WNOHANG) == 0) {
+        return true;
+    }
+
+    music_player_pid = 0;
     return false;
+}
+
+/*!
+ * @brief BGM を鳴らしているプレイヤーを終わらせる
+ * @details 再生中の曲として覚えたものは変えない。曲を替えるときは、新しい曲を覚えた後に呼ぶため。
+ */
+static void terminate_music_player()
+{
+    if (is_music_player_exist()) {
+        auto status = 0;
+        kill(music_player_pid, SIGTERM);
+        waitpid(music_player_pid, &status, 0);
+    }
+
+    music_player_pid = 0;
 }
 
 /*
@@ -203,17 +108,8 @@ bool is_music_player_exist()
  */
 void stop_music()
 {
-    auto status = 0;
-    if (!is_music_player_exist()) {
-        return;
-    }
-
-    kill(music_player_pid, SIGTERM);
-    waitpid(music_player_pid, &status, 0);
-    music_player_pid = 0;
-    current_music_type = TERM_XTRA_MUSIC_MUTE;
-    current_music_id = 0;
-    current_music_path = "";
+    terminate_music_player();
+    current_music.reset();
 }
 
 /*
@@ -226,53 +122,27 @@ bool play_music(int type, int val)
         return true;
     }
 
-    if (current_music_type == type && current_music_id == val) {
-        return true;
-    } // now playing
+    // プレイヤーが終わっていれば、同じ曲を求められたときに鳴らし直すよう、覚えた曲を忘れる
+    if (!is_music_player_exist()) {
+        current_music.reset();
+    }
 
-    if (!music_cfg_data) {
+    const auto [result, path_music] = current_music.request(music_cfg_data, ANGBAND_DIR_XTRA_MUSIC, type, val);
+    if (result != MusicRequestResult::START) {
+        return result == MusicRequestResult::ALREADY_PLAYING;
+    }
+
+    // 曲を替えるので、前の曲のプレイヤーを終わらせる
+    terminate_music_player();
+
+    const auto pid = spawn_player("./playmusic.sh", path_music);
+    if (!pid || (kill(*pid, 0) == -1)) { // Test signal 0 (no action)
+        // 鳴らせなかった曲を再生中として覚えたままにすると、次に同じ曲を求められても鳴らさないので忘れる
+        current_music.reset();
         return false;
     }
 
-    auto filename = music_cfg_data->get_rand(type, val);
-    if (!filename) {
-        return false;
-    } // no setting
-
-    auto path_music = path_build(ANGBAND_DIR_XTRA_MUSIC, *filename);
-    if (current_music_type != TERM_XTRA_MUSIC_MUTE) {
-        if (current_music_path == path_music) {
-            return true;
-        }
-    } // now playing same file
-
-    current_music_type = type;
-    current_music_id = val;
-    current_music_path = path_music;
-
-    // kill the player when change music
-    if (music_player_pid) {
-        stop_music();
-    }
-
-    const std::string_view music_player = "./playmusic.sh";
-    auto argv_music_player_buf = music_player | ranges::to_vector;
-    argv_music_player_buf.push_back('\0');
-    auto argv_path_music_buf = path_music.string() | ranges::to_vector;
-    argv_path_music_buf.push_back('\0');
-    //  argv must has null end
-    char *const argv[] = { argv_music_player_buf.data(), argv_path_music_buf.data(), nullptr };
-    // explicitly pass environment
-    char **envp = environ;
-    auto ret = posix_spawnp(&music_player_pid, music_player.data(), nullptr, nullptr, argv, envp);
-    if (ret != 0) { // failed to spawn process
-        music_player_pid = 0;
-        return false;
-    }
-    if (kill(music_player_pid, 0) == -1) { // Test signal 0 (no action)
-        music_player_pid = 0;
-        return false;
-    }
+    music_player_pid = *pid;
     return true;
 }
 
@@ -303,12 +173,6 @@ void resume_music(void)
  */
 void play_music_scene(int val)
 {
-    // リストの先頭から順に再生を試み、再生できたら抜ける
-    auto &list = get_scene_type_list(val);
-    for (auto &item : list) {
-        if (play_music(item.type, item.val)) {
-            break;
-        }
-    }
+    play_music_for_scene(val, play_music);
 }
 }

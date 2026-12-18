@@ -48,10 +48,12 @@
 #include "system/system-variables.h"
 #include "util/angband-files.h"
 #include "util/enum-converter.h"
+#include "util/finalizer.h"
 #include "view/display-messages.h"
 #include "world/world-collapsion.h"
 #include "world/world.h"
 #include <fmt/format.h>
+#include <fstream>
 #include <set>
 #include <sstream>
 #include <string>
@@ -273,23 +275,23 @@ static errr exe_reading_savefile(CreatureEntity &creature)
 static errr rd_savefile(CreatureEntity &creature)
 {
     safe_setuid_grab();
-    loading_savefile = angband_fopen(savefile, FileOpenMode::READ, true);
+    auto ifs = open_ifstream(savefile, std::ios::binary);
     safe_setuid_drop();
-    if (!loading_savefile) {
+    if (!ifs) {
         return -1;
     }
 
+    loading_savefile = &ifs;
+    const auto finalizer = util::make_finalizer([] { loading_savefile = nullptr; });
     try {
         auto err = exe_reading_savefile(creature);
-        if (ferror(loading_savefile)) {
+        if (ifs.bad()) {
             err = -1;
         }
 
-        angband_fclose(loading_savefile);
         return err;
     } catch (SaveDataNotSupportedException const &e) {
         msg_print(e.what());
-        angband_fclose(loading_savefile);
         return 1;
     }
 }

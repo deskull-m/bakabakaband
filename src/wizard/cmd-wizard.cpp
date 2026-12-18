@@ -40,7 +40,7 @@
 #include "world/world.h"
 
 #include <algorithm>
-#include <range/v3/view.hpp>
+#include <ranges>
 #include <sstream>
 #include <string>
 #include <tuple>
@@ -287,7 +287,7 @@ bool exe_cmd_debug(CreatureEntity &creature, char cmd)
         gain_exp(creature, command_arg ? command_arg : (creature.get_exp() + 1));
         return true;
     case 'X':
-        for (const auto i_idx : INVEN_ALL_SLOTS | ranges::views::reverse) {
+        for (const auto i_idx : INVEN_ALL_SLOTS | std::ranges::views::reverse) {
             if (creature.inventory[i_idx]->is_valid()) {
                 drop_from_inventory(creature, i_idx, 999);
             }

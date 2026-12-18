@@ -16,7 +16,7 @@ constexpr std::string_view VARIANT_NAME("Bakabaka");
 #define H_VER_MAJOR 0 //!< ゲームのバージョン定義(メジャー番号)
 #define H_VER_MINOR 0 //!< ゲームのバージョン定義(マイナー番号)
 #define H_VER_PATCH 4 //!< ゲームのバージョン定義(パッチ番号)
-#define H_VER_EXTRA 0 //!< ゲームのバージョン定義(エクストラ番号)
+#define H_VER_EXTRA 1 //!< ゲームのバージョン定義(エクストラ番号)
 
 /*!
  * @brief セーブファイルのバージョン(3.0.0から導入)
@@ -70,6 +70,17 @@ constexpr std::string_view VARIANT_NAME("Bakabaka");
  *     byte で保存。取り除かれた死体 (released) は書かない。rd_dungeon_object() は
  *     older_than(63) なら死体の所持品に入っている同種族の死体・骨のアイテムを
  *     取り出して亡骸の形へ移す (v62 は死体・骨をアイテムとして死体の中に入れていた)。
+ * 64: 閉じて再開しても状態が失われないように、次の 2 系統を追加で保存する
+ *     (hengband#6106 相当)。(1) 呪術 (HEX) の中断して再開を待っている呪文
+ *     (spell_hex_data->interrupting_spells) を HEX クラス固有データの末尾に
+ *     FlagGroup で保存。(2) 次の行動に影響する一時状態 (dtrap / suppress_multi_reward /
+ *     riding_pinch / warning_damage / wild_regen) を rd_extra の末尾に保存。
+ *     どちらも older_than(64) なら読まず、起動時の値のままにする。
+ * 65: プレイヤーの匂い (scent) を保存する (hengband#6113 相当)。フロアの scent_when を
+ *     wr_dungeon で dungeon_id の直後に byte で、匂いの付いたグリッド (grid.when != 0) を
+ *     wr_saved_floor の末尾 (死体の後) に件数 (u16) + 各 (y,x,when) で保存。読込は
+ *     older_than(65) なら読まず、匂いなしとする。階を離れるときは forget_flow() で匂いを
+ *     消してから保存する。
  *
  * **採番の衝突に注意**: 作業ブランチごとに独立して番号を進めると、同じ番号で
  * 別フォーマットのセーブデータが 2 種類生まれ、どちらのビルドでも読めなくなる
@@ -77,7 +88,7 @@ constexpr std::string_view VARIANT_NAME("Bakabaka");
  * **バージョンを上げる前に必ず develop の最新を取り込み、この一覧の末尾に
  * 追記すること。**
  */
-constexpr uint32_t SAVEFILE_VERSION = 63;
+constexpr uint32_t SAVEFILE_VERSION = 65;
 
 /*!
  * @brief バージョンが開発版が安定版かを返す(廃止予定)

@@ -9,6 +9,7 @@
 #include "player-info/class-specific-data.h"
 #include "player-info/class-types.h"
 #include "player-info/race-types.h"
+#include "player/player-history.h"
 #include "player/player-personality-types.h"
 #include "player/player-sex.h"
 #include "player/player-skill.h"
@@ -281,6 +282,18 @@ public:
      *          hit_dice にモンスター種族のダイスを設定しておくこと。
      */
     int roll_monster_hp_table(bool force_max);
+
+    /*!
+     * @brief モンスター種族の HP ダイスから、指定レベルでの基礎最大HPの期待値を求める
+     * @param at_level レベル ([1, PY_MAX_LEVEL] にクランプ)
+     * @return 敵として生成した場合と同じ per-level ダイスを level 回累積した期待値
+     *         (FORCE_MAXHP なら最大値)。プレイヤー種族 (r_idx == PLAYER) では 0
+     * @details モンスターとしてのプレイ (player_birth_as_monster) の最大HP算出で、
+     *          プレイヤー式の hp_table[] と比べて大きい方を採るために使う (#9695)。
+     *          hit_dice はプレイヤー式に上書きされているため、種族定義の hit_dice を直接読む。
+     *          乱数を使わない期待値なので、セーブデータに追加の状態を持たない。
+     */
+    int calc_monrace_base_max_hp(int at_level) const;
 
     /*!
      * @brief 敵モンスターのレベルアップに伴い hp_table[] を上の添字へ伸ばし最大HPを成長させる
@@ -1259,18 +1272,18 @@ public:
     /*!
      * @brief 自壊までの残りターン数を取得する (提案 19)
      */
-    virtual int get_death_count() const;
+    virtual int get_suicide_countdown() const;
 
     /*!
      * @brief 自壊までの残りターン数を設定する (提案 19)
      */
-    virtual void set_death_count(int new_count);
+    virtual void set_suicide_countdown(int new_count);
 
     /*!
      * @brief 自壊までの残りターン数を 1 減らす (提案 19)
      * @return 減算後の値
      */
-    virtual int decrement_death_count();
+    virtual int decrement_suicide_countdown();
 
     /*!
      * @brief MonsterConstantFlagType (mflag2) のチェック共通ヘルパ
@@ -1538,6 +1551,11 @@ public:
     virtual void set_tval_ammo(ItemKindType value);
     virtual bool is_dtrap() const;
     virtual void set_dtrap(bool value);
+    // [hengband#6106] 閉じて再開しても失われないように保存する一時状態の virtual API。
+    virtual int get_riding_pinch() const;
+    virtual void set_riding_pinch(int value);
+    virtual int get_warning_damage() const;
+    virtual void set_warning_damage(int value);
     virtual bool is_autopick_autoregister() const;
     virtual void set_autopick_autoregister(bool value);
     virtual DungeonId get_recall_dungeon() const;
@@ -2205,7 +2223,8 @@ public:
      * @details JSON `stat_modifiers` で個別指定された能力値はその値を、指定の無い
      *          能力値は種族レベル比例の既定補正 (`DEFAULT_STAT_MODIFIER_PER_LEVEL`) を
      *          `stat_max` / `stat_cur` / `stat_use` へ加算し `[30, 2000]` にクランプする
-     *          (`stat_max_max` は必要に応じて引き上げる)。
+     *          (`stat_max_max` は必要に応じて引き上げる)。JSON `fixed_stats` の指定がある
+     *          能力値は、ロール結果も補正も使わずその値にする。
      *          モンスター生成 (`place_monster_one`) とモンスターとしてのゲーム開始
      *          (`player_birth_as_monster`) の双方から呼び、両者の能力値を揃える。
      */
@@ -2909,7 +2928,7 @@ private:
     int16_t prestige{}; /*!< 名声 / Prestige */
 
 public:
-    int32_t death_count{}; /*!< 死亡カウント / Death count */
+    int32_t death_count{}; /*!< プレイヤーの死亡回数 (スコアの除数)。モンスターの自壊カウンタは get_suicide_countdown() / Number of player deaths */
 
     // ステータス関連
     // [提案 32b] private 化済。get_stat_*(idx) / set_stat_*(idx, val) / add_stat_cur(idx, delta) 経由。
@@ -3323,7 +3342,7 @@ private:
 
 public:
     std::string last_message = ""; /* Last message on death or retirement */
-    char history[4][60]{}; /* Textual "history" for the Player */
+    PlayerHistory history{}; /* Textual "history" for the Player */
 
     bool is_dead_{}; /* Player is dead */
 
@@ -3359,6 +3378,9 @@ private:
 private:
     // [提案 48] private 化済。is_dtrap() / set_dtrap() 経由。
     bool dtrap{}; /* Whether you are on trap-safe grids */
+    // [hengband#6106] get/set_riding_pinch() / get/set_warning_damage() 経由。
+    int riding_pinch{}; /*!< 乗馬中のモンスターが痛みで逃げ出そうとした回数 (0-2) */
+    int warning_damage{}; /*!< 警告の過剰発動を抑えるための直近の警告ダメージ量 */
 
 public:
     FLOOR_IDX floor_id{}; /* Current floor location */

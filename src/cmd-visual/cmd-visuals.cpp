@@ -12,6 +12,7 @@
 #include "knowledge/knowledge-items.h"
 #include "knowledge/knowledge-monsters.h"
 #include "knowledge/lighting-level-table.h"
+#include "locale/multibyte-char.h"
 #include "main/sound-of-music.h"
 #include "system/baseitem/baseitem-config.h"
 #include "system/baseitem/baseitem-configs.h"
@@ -107,7 +108,6 @@ static void print_visuals_menu(concptr choice_msg)
  */
 void do_cmd_visuals(CreatureEntity &creature)
 {
-    FILE *auto_dump_stream;
     bool need_redraw = false;
     concptr empty_symbol = "<< ? >>";
     if (use_bigtile) {
@@ -144,20 +144,15 @@ void do_cmd_visuals(CreatureEntity &creature)
             }
 
             const auto path = path_build(ANGBAND_DIR_USER, *ask_result);
-            constexpr auto mark = "Monster attr/chars";
-            if (!open_auto_dump(&auto_dump_stream, path, mark)) {
-                continue;
-            }
-
-            auto_dump_print(auto_dump_stream, _("\n# モンスターの[色/文字]の設定\n\n", "\n# Monster attr/char definitions\n\n"));
-            for (const auto &[monrace_id, monrace] : MonraceList::get_instance()) {
-                auto_dump_print(auto_dump_stream, "# {}\n", monrace->name);
-                const auto &symbol_config = monrace->symbol_config;
-                auto_dump_print(auto_dump_stream, "R:{}:0x{:02X}/0x{:02X}\n\n", enum2i(monrace_id), symbol_config.color, static_cast<uint8_t>(symbol_config.character));
-            }
-
-            // 書き出せなかった場合は close_auto_dump() がその旨を表示するので、成功したときだけ知らせる
-            if (close_auto_dump(&auto_dump_stream, mark)) {
+            const auto is_written = write_auto_dump(path, "Monster attr/chars", [&](AutoDumpWriter &writer) {
+                writer.print(_("\n# モンスターの[色/文字]の設定\n\n", "\n# Monster attr/char definitions\n\n"));
+                for (const auto &[monrace_id, monrace] : MonraceList::get_instance()) {
+                    writer.print("# {}\n", monrace->name);
+                    const auto &symbol_config = monrace->symbol_config;
+                    writer.print("R:{}:0x{:02X}/0x{:02X}\n\n", enum2i(monrace_id), symbol_config.color, static_cast<uint8_t>(symbol_config.character));
+                }
+            });
+            if (is_written) {
                 msg_print(_("モンスターの[色/文字]をファイルに書き出しました。", "Dumped monster attr/chars."));
             }
 
@@ -171,32 +166,27 @@ void do_cmd_visuals(CreatureEntity &creature)
             }
 
             const auto path = path_build(ANGBAND_DIR_USER, *ask_result);
-            constexpr auto mark = "Object attr/chars";
-            if (!open_auto_dump(&auto_dump_stream, path, mark)) {
-                continue;
-            }
+            const auto is_written = write_auto_dump(path, "Object attr/chars", [&](AutoDumpWriter &writer) {
+                writer.print(_("\n# アイテムの[色/文字]の設定\n\n", "\n# Object attr/char definitions\n\n"));
+                const auto &baseitems = BaseitemList::get_instance();
+                const auto &baseitem_configs = BaseitemConfigs::get_instance();
+                const auto &baseitem_records = BaseitemRecords::get_instance();
+                for (short bi_id : baseitems.collect_valid_bi_ids()) {
+                    const auto &baseitem_record = baseitem_records.get_record(bi_id);
+                    std::string item_name;
+                    if (!baseitem_record.is_apparent()) {
+                        item_name = baseitems.get_baseitem(bi_id).stripped_name();
+                    } else {
+                        ItemEntity dummy(bi_id);
+                        item_name = describe_flavor(creature, dummy, OD_FORCE_FLAVOR);
+                    }
 
-            auto_dump_print(auto_dump_stream, _("\n# アイテムの[色/文字]の設定\n\n", "\n# Object attr/char definitions\n\n"));
-            const auto &baseitems = BaseitemList::get_instance();
-            const auto &baseitem_configs = BaseitemConfigs::get_instance();
-            const auto &baseitem_records = BaseitemRecords::get_instance();
-            for (short bi_id : baseitems.collect_valid_bi_ids()) {
-                const auto &baseitem_record = baseitem_records.get_record(bi_id);
-                std::string item_name;
-                if (!baseitem_record.is_apparent()) {
-                    item_name = baseitems.get_baseitem(bi_id).stripped_name();
-                } else {
-                    ItemEntity dummy(bi_id);
-                    item_name = describe_flavor(creature, dummy, OD_FORCE_FLAVOR);
+                    const auto &baseitem_config = baseitem_configs.get_config(bi_id);
+                    writer.print("# {}\n", item_name);
+                    writer.print("K:{}:0x{:02X}/0x{:02X}\n\n", bi_id, baseitem_config.get_color(), static_cast<uint8_t>(baseitem_config.get_character()));
                 }
-
-                const auto &baseitem_config = baseitem_configs.get_config(bi_id);
-                auto_dump_print(auto_dump_stream, "# {}\n", item_name);
-                auto_dump_print(auto_dump_stream, "K:{}:0x{:02X}/0x{:02X}\n\n", bi_id, baseitem_config.get_color(), static_cast<uint8_t>(baseitem_config.get_character()));
-            }
-
-            // 書き出せなかった場合は close_auto_dump() がその旨を表示するので、成功したときだけ知らせる
-            if (close_auto_dump(&auto_dump_stream, mark)) {
+            });
+            if (is_written) {
                 msg_print(_("アイテムの[色/文字]をファイルに書き出しました。", "Dumped object attr/chars."));
             }
 
@@ -210,29 +200,24 @@ void do_cmd_visuals(CreatureEntity &creature)
             }
 
             const auto path = path_build(ANGBAND_DIR_USER, *ask_result);
-            constexpr auto mark = "Feature attr/chars";
-            if (!open_auto_dump(&auto_dump_stream, path, mark)) {
-                continue;
-            }
+            const auto is_written = write_auto_dump(path, "Feature attr/chars", [&](AutoDumpWriter &writer) {
+                writer.print(_("\n# 地形の[色/文字]の設定\n\n", "\n# Feature attr/char definitions\n\n"));
+                for (const auto &terrain : TerrainList::get_instance()) {
+                    if (terrain.name.empty()) {
+                        continue;
+                    }
+                    if (terrain.mimic != terrain.idx) {
+                        continue;
+                    }
 
-            auto_dump_print(auto_dump_stream, _("\n# 地形の[色/文字]の設定\n\n", "\n# Feature attr/char definitions\n\n"));
-            for (const auto &terrain : TerrainList::get_instance()) {
-                if (terrain.name.empty()) {
-                    continue;
+                    writer.print("# {}\n", terrain.name);
+                    const auto &symbol_standard = terrain.symbol_configs.at(F_LIT_STANDARD);
+                    const auto &symbol_lite = terrain.symbol_configs.at(F_LIT_LITE);
+                    const auto &symbol_dark = terrain.symbol_configs.at(F_LIT_DARK);
+                    writer.print("F:{}:0x{:02X}/0x{:02X}:0x{:02X}/0x{:02X}:0x{:02X}/0x{:02X}\n\n", terrain.idx, symbol_standard.color, static_cast<uint8_t>(symbol_standard.character), symbol_lite.color, static_cast<uint8_t>(symbol_lite.character), symbol_dark.color, static_cast<uint8_t>(symbol_dark.character));
                 }
-                if (terrain.mimic != terrain.idx) {
-                    continue;
-                }
-
-                auto_dump_print(auto_dump_stream, "# {}\n", terrain.name);
-                const auto &symbol_standard = terrain.symbol_configs.at(F_LIT_STANDARD);
-                const auto &symbol_lite = terrain.symbol_configs.at(F_LIT_LITE);
-                const auto &symbol_dark = terrain.symbol_configs.at(F_LIT_DARK);
-                auto_dump_print(auto_dump_stream, "F:{}:0x{:02X}/0x{:02X}:0x{:02X}/0x{:02X}:0x{:02X}/0x{:02X}\n\n", terrain.idx, symbol_standard.color, static_cast<uint8_t>(symbol_standard.character), symbol_lite.color, static_cast<uint8_t>(symbol_lite.character), symbol_dark.color, static_cast<uint8_t>(symbol_dark.character));
-            }
-
-            // 書き出せなかった場合は close_auto_dump() がその旨を表示するので、成功したときだけ知らせる
-            if (close_auto_dump(&auto_dump_stream, mark)) {
+            });
+            if (is_written) {
                 msg_print(_("地形の[色/文字]をファイルに書き出しました。", "Dumped feature attr/chars."));
             }
 
@@ -249,7 +234,7 @@ void do_cmd_visuals(CreatureEntity &creature)
                 int c;
                 const auto &symbol_definition = monrace.symbol_definition;
                 auto &symbol_config = monrace.symbol_config;
-                term_putstr(5, 17, -1, TERM_WHITE, fmt::format(_("モンスター = {}, 名前 = {:<40}", "Monster = {}, Name = {:<40}"), enum2i(monrace_id), fmt::bytes(str_substr(monrace.name, 0, 40))));
+                term_putstr(5, 17, -1, TERM_WHITE, fmt::format(_("モンスター = {}, 名前 = {:<40}", "Monster = {}, Name = {:<40}"), enum2i(monrace_id), str_prefix_by_width(monrace.name, 40)));
                 term_putstr(10, 19, -1, TERM_WHITE, fmt::format(_("初期値  色 / 文字 = {:3} / {:3}", "Default attr/char = {:3} / {:3}"), symbol_definition.color, static_cast<uint8_t>(symbol_definition.character)));
                 term_putstr(40, 19, -1, TERM_WHITE, empty_symbol);
                 term_queue_bigchar(43, 19, { symbol_definition, {} });
@@ -328,7 +313,7 @@ void do_cmd_visuals(CreatureEntity &creature)
                 auto &baseitem_config = baseitem_configs.get_config(bi_id);
                 constexpr auto fmt_title = _("アイテム = {}, 名前 = {:<40}", "Object = {}, Name = {:<40}");
                 const auto &baseitem_name = baseitem_record.is_apparent() ? baseitem.flavor_name : baseitem.name;
-                const auto title = fmt::format(fmt_title, bi_id, fmt::bytes(str_substr(baseitem_name, 0, 40)));
+                const auto title = fmt::format(fmt_title, bi_id, str_prefix_by_width(baseitem_name, 40));
                 term_putstr(5, 17, -1, TERM_WHITE, title);
                 term_putstr(10, 19, -1, TERM_WHITE, fmt::format(_("初期値  色 / 文字 = {:3} / {:3}", "Default attr/char = {:3} / {:3}"), symbol_definition.color, static_cast<uint8_t>(symbol_definition.character)));
                 term_putstr(40, 19, -1, TERM_WHITE, empty_symbol);

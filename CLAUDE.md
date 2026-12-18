@@ -120,51 +120,51 @@ tl::optional<MonraceId> select_pit_nest_monrace_id(CreatureEntity &creature, uin
 
 ### CI コンパイラ固有の注意事項
 
-CI (`.github/workflows/pull-request-status-check.yml`) は **clang++-15 (`-stdlib=libc++`) /
-clang++-14 / g++-14 / MSVC** の 4 系統を回す。いずれも `-Werror` 相当なので、
-手元のコンパイラで通っても CI だけで落ちるパターンがある。以下は実際に踏んだもの。
+CI (`.github/workflows/pull-request-status-check.yml`) は **clang++-18 (`-stdlib=libc++`) /
+clang++-18 (libstdc++) / g++-14 / MSVC** の 4 系統を回す。いずれも **C++23**
+(`-std=c++23` / MSVC `stdcpp23`) + `-Werror` 相当なので、手元のコンパイラで通っても
+CI だけで落ちるパターンがある。以下は実際に踏んだもの。
 
-#### `std::ranges` のアルゴリズム・イテレータ操作 (libc++-15)
+**内部の文字コードを UTF-8 にする移行中は、日本語版を `--enable-utf8-internal` で
+ビルド・テストする 5 つ目のジョブ `build_test_japanese_utf8_internal` (g++-14) も回る**
+(変愚 #6140 相当)。既定の EUC では通っても UTF-8 でだけ落ちることがあるため、文字コードに
+関わるコード (`#ifdef EUC` / `#ifdef SJIS`・多バイト文字処理・テストが期待するバイト列) を
+変えたら、この構成でも確かめること。移行を終えたらジョブごと撤去する。
 
-libc++-15 は `std::ranges` の大部分を `_LIBCPP_HAS_NO_INCOMPLETE_RANGES` で封じており、
-`-fexperimental-library` なしでは使えない。**range concepts と CPO は使えるが、
-アルゴリズムとイテレータ操作は使えない**という半半の状態なので注意。
+#### `std::ranges` の全面採用と range-v3 の撤去 (hengband#6217 相当)
 
-| 分類 | 例 | libc++-15 |
-|---|---|---|
-| range concepts | `std::ranges::forward_range` / `sized_range` / `borrowed_range` / `random_access_range` | 利用可 |
-| CPO | `std::ranges::begin` / `end` / `size` | 利用可 |
-| イテレータ操作 | `std::ranges::next` / `prev` / `advance` / `distance` | **使用不可** |
-| アルゴリズム | `std::ranges::find` / `find_if` / `all_of` / `sort` 等 | **使用不可** |
+**同梱していた range-v3 ライブラリ (`src/external-lib/include/{range,concepts,meta,std}` /
+`module.modulemap`) を撤去し、全ての `ranges::` 使用を標準の `std::ranges` / `std::views`
+へ移行済み。** あわせて:
 
-- アルゴリズムは `std::find(first, last, value)` 等の従来形を使う。
-- イテレータを n 個進める処理では **`std::advance` / `std::next` も避けること**。
-  これらは `std::iterator_traits` に依存し、`EnumRange::iterator`
-  (`src/util/enum-range.h`) のように `iterator_category` を持たず `iterator_concept`
-  のみを持つ C++20 イテレータでは libc++ の制約を満たず、別のエラーに化ける。
-  `if constexpr (std::ranges::random_access_range<R>)` で分岐して `+= n` と `++` を
-  書き分ける (`src/term/z-rand.h` の `rand_choice()` が実例)。
-- clang++-14 ジョブは libstdc++ なので `std::ranges` は揃っている。**libc++ 固有の制約**。
+- **C++ 標準を C++20 → C++23 に引き上げた** (`configure.ac` の
+  `AX_CXX_COMPILE_STDCXX(23)` / MSVC props `stdcpp23`)。`std::ranges::to` /
+  `std::ranges::contains` / `std::views::join_with` は C++23 の機能。
+- **CI コンパイラを更新した**: 旧 clang++-15 (libc++) / clang++-14 は `std::ranges` の
+  アルゴリズム・`std::ranges::to` を欠く (libc++-15 は `_LIBCPP_HAS_NO_INCOMPLETE_RANGES`
+  で封印、libstdc++-13 も `std::ranges::to` 未収録) ため、両ジョブとも
+  **clang++-18 (ubuntu-24.04)** へ上げた (libc++-18 / libstdc++-14 とも C++23 ranges 完備)。
+  g++-14 (libstdc++-14) は据え置きで C++23 対応済み。
 
-#### 構造化束縛をラムダへ取り込まない (clang 14 / 15)
+新規コードは `std::ranges::find` / `find_if` / `sort`、`std::views::filter` / `transform`、
+`rng | std::ranges::to<std::vector>()` 等をそのまま使ってよい (`#include <ranges>` /
+`<algorithm>` を明示)。**かつて libc++-15 制約で避けていた `std::ranges` アルゴリズム・
+`std::advance` / `std::ranges::next` 等の制限は全て解消済み** (`z-rand.h` の
+`random_access_range` 分岐も歴史的理由のまま残置で構わない)。
 
-構造化束縛で導入した名前のラムダキャプチャは P1091 で許可されたが、実装は
-**clang 16 以降**。clang 14 / 15 ではエラーになる。doctest の `CAPTURE()` は内部で
-ラムダを展開するため、以下は MSVC では通るのに CI だけで落ちる。
+**range-v3 固有で std に等価名が無いものの置換**:
 
-```cpp
-// NG: "reference to local binding 'key' declared in enclosing function"
-for (const auto &[key, value] : map) {
-    CAPTURE(key);
-}
+| range-v3 | std |
+|---|---|
+| `rng \| ranges::to_vector` | `rng \| std::ranges::to<std::vector>()` |
+| `ranges::to<T>` (括弧なしの CPO) | `std::ranges::to<T>()` (呼び出し括弧が必須) |
+| `ranges::views::cycle \| views::take(n)` | `std::views::iota(0, n) \| std::views::transform([](int i){ return i % size; })` |
+| `ranges::views::remove_if(pred)` | `std::views::filter(述語の否定)` (`has_not` 等) |
+| `ranges::views::join(delim)` (区切り結合) | `std::views::join_with(delim)` (C++23) |
+| `namespace ranges { enable_view<T> = true; }` | `namespace std::ranges { enable_view<T> = true; }` |
 
-// OK: 通常の変数で受けてから渡す
-for (const auto &entry : map) {
-    const auto key = entry.first;
-    const auto &value = entry.second;
-    CAPTURE(key);
-}
-```
+**上流マージ時**: 上流も range-v3 撤去済み (`std::ranges` / `std::views` に統一) なので、
+上流コードはそのまま取り込める。bakaba 側に残る `ranges::` (range-v3) 参照は無い。
 
 #### ヘッダでの `std::numeric_limits<T>::max()` (MSVC)
 
@@ -181,7 +181,7 @@ if (total > (std::numeric_limits<int>::max)()) {
 ```
 
 - `.cpp` は自身の include 順を制御できるので従来形のままでよい
-  (`src/info-reader/` 等の既存コードは素で書いている)。
+  (`src/definitions-reader/` 等の既存コードは素で書いている)。
 - vendor の `fmt` / `nlohmann` も同じ理由で括弧形を採っている。
   なお `src/external-lib/include/xoshiro.h` は素で書いているが、
   現行の include 経路では `windows.h` より先に読まれるため顕在化していない。
@@ -206,14 +206,6 @@ constexpr std::array<FloorEdge, 4> edges = { { FloorEdge::NORTH, FloorEdge::SOUT
 - 二重波括弧の既存例は `src/artifact/random-art-misc.cpp` / `src/floor/geometry.h` 等。
 - **テストプロジェクトも同じ `Bakabakaband.Common.props` を import している**ので、
   `src/test/` 側に同じ書き方があれば一緒に直すこと。
-
-#### `ranges::to_vector` は宣言ヘッダを直接 include する (MSVC IntelliSense)
-
-`rng | ranges::views::filter(...) | ranges::to_vector` の形は、`<range/v3/view.hpp>` だけだと
-`to_vector` の宣言 (`<range/v3/range/conversion.hpp>`) が推移的 include 頼みになり、
-**IntelliSense が `E0349` (`|` のオペランド不一致) を出す**。`auto` の型が壊れるため
-後続行に `E0304` (関数の引数不一致) が連鎖する。**実コンパイラは通る**が、
-使っている宣言は直接 include すること (`src/floor/floor-object.cpp` が明示 include の例)。
 
 ---
 
@@ -348,7 +340,7 @@ API 経由に統一された。一部フィールド (r_idx / ap_r_idx / riding)
   get_all/set_all を virtual 化
 - **提案 16 / 20**: `mflag` (一時フラグ) を virtual 化
 - **提案 9b / 17 / 19 / 22**: `alliance_idx`/`sub_align`/`parent_m_idx`/
-  `smart`/`inventory`/`transform_*`/`death_count`/`r_idx`/`ap_r_idx`/
+  `smart`/`inventory`/`transform_*`/`suicide_countdown` (旧 `death_count`)/`r_idx`/`ap_r_idx`/
   `riding` の write-side virtual
 - **提案 21**: `MonsterProfile` を class 化、全メンバ private 化、
   `friend` は `CreatureEntity` / `MonsterLoader50` / `MonsterWriter`
@@ -561,6 +553,21 @@ JSON `lib/edit/MonraceDefinitions.jsonc` で個別モンスターの 6 能力値
 (`fewer monsters... but tougher` ではなく flavor 重視のバランス)。これらは Lv0 が
 中心のため既定補正もほぼ 0 で、従来どおりの弱さを保つ。
 
+### モンスター能力値の固定指定 (`fixed_stats`)
+
+`stat_modifiers` がロール結果への加算なのに対し、`fixed_stats` は**生成時の能力値そのもの**を
+表示単位 (3.0〜200.0、0.1 刻み) で指定する。
+
+```jsonc
+"fixed_stats": { "STR": 12.0, "INT": 12.0, "WIS": 12.0, "DEX": 12.0, "CON": 12.0, "CHR": 12.0 }
+```
+
+- 指定した能力値では、ロール結果・`stat_modifiers`・種族レベル比例の既定補正をいずれも使わない。
+  キーごとに独立で、省略した能力値は従来どおり。未知のキーは読込時エラー。
+- 適用は `CreatureEntity::apply_monrace_stat_modifiers()` なので、敵としての生成と
+  モンスターとしてのゲーム開始の双方に効く。後段の材質・突然変異の補正は固定値に加算される。
+- **適用済み**: 「見習〜」の 16 体 (全能力 12.0)。
+
 ### UNIQUE モンスターの個体名
 
 UNIQUE フラグ付きモンスターは生成時に `creature.name = monrace.name.string()` で
@@ -687,6 +694,34 @@ void teleport_creature_to(CreatureEntity &target, const Pos2D &pos, teleport_fla
   を 1 回ずつ累積する前方加重型。`hit_dice` は職業・種族由来の per-level ダイス。
   最終レベルHPが期待値の 75〜125% に収まるまで振り直す。`roll_hitdice()` (spell)
   から呼ばれ、プレイヤー固有の UI 更新 (体力ランク / 再描画) はそちらに残す。
+- **モンスターとしてのプレイの基礎最大HPは「プレイヤー式」と「敵として生成した場合の式」の
+  大きい方** (#9695)。`update_max_hitpoints()` が `hp_table[level-1]` と
+  `calc_monrace_base_max_hp(level)` の `max` を採る。後者は種族定義の `hit_dice` から
+  `roll_monster_hp_table()` と同じ較正の per-level ダイス (`hit_point_per_level` 指定が
+  あればそれ) を level 回累積した**期待値** (FORCE_MAXHP なら最大値の按分) で、乱数を
+  使わないのでセーブデータに状態を持たない。`player_birth_as_monster` は `hit_dice` を
+  種族定義のものにするが、直後の `get_extra()` がプレイヤー式 (種族 + 職業 + 性格) で
+  上書きするため、種族定義の `hit_dice` を直接読む。CON 補正・職業補正 (ソーサラー /
+  バーサーカー)・状態補正は従来どおりこの後段で掛かる。生成時のサイズ補正 (巨大 ×3 等) は
+  生成ごとの乱数なので含めない。通常のプレイヤー (`r_idx == PLAYER`) は 0 を返し従来どおり。
+  - **これは意図的なバランス変更 (強化)**。低レベルの種族はプレイヤー式の方が大きいことが多く
+    従来どおりだが、高レベルの種族ほど強化される。実測 (開始時の最大HP、旧 → 新):
+    洞窟オーク (Lv7) 86 → 84 (プレイヤー式のまま、差はロール) /
+    ヤング・ブルー・ドラゴン (Lv25) 314 → 474 / 黒衣の騎士『アシュラム』(Lv40) 595 → 1920 /
+    グレート・バイル・ワイアーム (Lv64) 1404 → 6016。
+  - レベルアップ時も同じ式で再計算されるので、プレイヤー式を上回る種族は 1 レベルごとに
+    per-level ダイスの期待値ずつ伸びる。
+  - **例外として `FIXED_HP` フラグを持つ種族は最大HPを固定する** (#9647)。種族の `hit_dice` の
+    期待値 (`floored_expected_value()`、`FORCE_MAXHP` なら最大値、下限 1) で、**レベル・CON 補正・
+    職業補正・一時状態補正のいずれにも依らず常に同じ値**になる (`calc_fixed_max_hitpoints()`)。
+    はぐれメタルのように「打たれ弱さ」そのものが種族の特徴である極端な種族用。
+    **効くのはモンスターとしてのプレイだけ**で、敵として生成した個体の HP は従来どおり
+    (`has_monster_fixed_hp_as_player()` が `is_playing_as_monster()` を見る)。
+    付与済み: はぐれメタル (871, `3d2` → 4) / クリスタル・キューブ (1163, `1d3` → 2)。
+    実測: はぐれメタルで開始して Lv40 → Lv60 に上げても最大HP 4 のまま (旧 1763)。
+    トークンは `monrace_misc_flags` の `"FIXED_HP"` (`MonsterMiscType::FIXED_HP`、末尾追加)。
+    `RESIST_ALL` を持つ他の種族 (『ひで』1356 / 中性子ゴーレム 1378 / キャシャリン『磯部強』1703 /
+    否定の壁 1893) には付けていないので、それらは上の「大きい方」の規則に従う。
 - `roll_monster_hp_table(force_max)`: **敵モンスター生成 (`place_monster_one`)** 用の
   ローラー。モンスター種族の `hit_dice` は「全HPの単発ロール」スケールなので、その
   per-level ダイス (1 レベルあたりHPダイス) を L レベル分累積して
@@ -767,6 +802,29 @@ void teleport_creature_to(CreatureEntity &target, const Pos2D &pos, teleport_fla
 `get_psex()` / `get_ppersonality()` は `CreatureEntity` の virtual アクセサ
 (将来モンスター固有のオーバーライド余地)。
 
+### モンスターの年齢・身長・体重 (`get_ahw`)
+
+**種族が定まっているモンスターは、プレイヤーと同じ式で年齢・身長・体重を無作為に決める**
+(`get_ahw()`、`src/birth/birth-body-spec.cpp`)。呼出は敵としての生成
+(`place_monster_one()`) とモンスターとしてのゲーム開始 (`player_birth_as_monster()`) の 2 箇所。
+
+- 「種族が定まっている」= `CreatureEntity::race` が非 null。`kind_flags` から対応する
+  プレイヤー種族が引けた個体 (`initialize_equivalent_player_races()`。オーク → オーク、
+  ハウンド → 犬 等) と、JSON `player_race` (C1) で固定指定された個体が該当する。
+  種族が引けない個体 (ドラゴン・ダークエルフ等) は従来どおり 0 のままで、`c` の画面では `----`。
+- **`assign_fixed_player_race_and_class()` は `race` ポインタも指定種族へ揃える**。
+  以前は `prace` だけを書き換えて `race` は `kind_flags` 由来の種族のまま食い違っていた
+  (`CreatureRace` は `prace` を読むので能力・耐性の判定は元から指定種族どおり)。
+- 体格の基準は性別で選ぶ: 男性・女性はそれぞれの値、**両性は男女どちらかを無作為に、
+  無性・未設定は男女の中間値**。以前は男女以外を扱わず、無性の個体
+  (およびプレイヤーの両性・無性) は身長・体重が 0 のままだった。
+- **身長・体重は 1 以上に切り上げる**。小柄な種族 (猫: 男女中間で身長 19±4 / 体重 7±12) では
+  正規分布の裾で 0 以下が出うるため。男性の猫でも起こりうる、以前からの問題でもあった。
+- 年齢はモンスターの能力に一切影響しない (表示とダンプのみ)。`c` の画面は年齢が 0 より
+  大きければ表示する (以前はモンスターの年齢を常に `----` にしていた)。
+- 実測: 洞窟オーク 15才 / 170cm / 69kg、エナジー・ハウンド (犬・無性) 4才 / 55cm / 9kg、
+  ブランドの息子『リナルド』(`player_race: AMBERITE`) 62才 / 185cm / 77kg。
+
 ### モンスターの性格指定 (`personality`)
 
 `MonraceDefinition` に `player_personality_type personality`
@@ -777,8 +835,8 @@ void teleport_creature_to(CreatureEntity &target, const Pos2D &pos, teleport_fla
 "personality": "LUCKY"
 ```
 
-指定可能なトークンは `r_info_personality`
-(`src/info-reader/race-info-tokens-table.cpp`) を参照:
+指定可能なトークンは `monrace_personality`
+(`src/definitions-reader/monrace-tokens-table.cpp`) を参照:
 `ORDINARY` / `MIGHTY` / `SHREWD` / `PIOUS` / `NIMBLE` / `FEARLESS` /
 `COMBAT` / `LAZY` / `SEXY` / `LUCKY` / `PATIENT` / `MUNCHKIN` /
 `CHARGEMAN` / `TOUGH` / `SUSHI_EATER` / `MESUGAKI`。
@@ -790,6 +848,32 @@ void teleport_creature_to(CreatureEntity &target, const Pos2D &pos, teleport_fla
   (`assign_random_personality()` 内の固定指定チェック) でも、プレイヤー運用
   開始 (`apply_monrace_personality()` で対話選択をスキップ) でも同一。
 - 性格適用は `CreatureEntity::set_personality(player_personality_type)` に集約。
+
+#### 無作為に振る性格の希少度 (`player_personality::rarity`)
+
+固定指定の無いモンスターへ性格を無作為に振るとき (`assign_random_personality()`)、
+**性格テーブル (`personality_info`、`src/player/player-personality.cpp`) の `rarity` の逆数で
+重み付けして抽選する**。重みは `PERSONALITY_RARITY_WEIGHT_BASE / rarity` (= `100 / rarity`、下限 1) で、
+モンスター種族の出現テーブル・クリーチャーパーティと同じ換算 (`calc_personality_random_weight()`)。
+抽選は `ProbabilityTable` で、性別制限 (`is_personality_allowed_for_sex()`) に合わない性格は候補に入れない。
+
+| 希少度 | 性格 | 性別制限なしの個体での確率 |
+|---|---|---|
+| 1 | ふつう | 18.3% |
+| 2 | ちからじまん / きれもの / しあわせもの / すばしっこい / いのちしらず / コンバット / なまけもの / がまんづよい | 各 9.2% |
+| 3 | タフな | 6.1% |
+| 5 | セクシーギャル (女性) / メスガキ (女性) / ラッキーマン (男性) | 性別が合う個体のみ |
+| 10 | チャージマン | 1.8% |
+| 50 | 寿司を食べないと死ぬ | 0.4% |
+| 0 | いかさま / なし (無心) | 選ばれない |
+
+- **希少度 0 は無作為には選ばれない**。以前の `k == PERSONALITY_MUNCHKIN` の直書きの除外はこれに置き換えた。
+  「なし」(`PERSONALITY_EMPTY`) は `MAX_SELECTABLE_PERSONALITIES` の外なので元から抽選対象外
+  (`EMPTY_MIND` の個体だけが充てられる)。
+- **これは意図的なバランス変更**。以前は選べる性格から一様 (各 7% 前後) で、能力値補正が
+  いかさま並みの「寿司を食べないと死ぬ」も同じ確率で出ていた。調整はテーブルの `rarity` 列で行う。
+- **プレイヤーの性格選択には影響しない** (対話選択・`player_birth_as_monster` の固定指定とも無関係)。
+- 重みの規則は `src/test/player/test-personality-sex-restriction.cpp` で検証している。
 
 ### モンスターの種族・職業指定 (`player_race` / `player_class`) — 提案 C1
 
@@ -804,8 +888,28 @@ void teleport_creature_to(CreatureEntity &target, const Pos2D &pos, teleport_fla
 "player_class": "MAGE"
 ```
 
-指定可能なトークンは `r_info_player_race` / `r_info_player_class`
-(`src/info-reader/race-info-tokens-table.cpp`) を参照（`PlayerRaceType` /
+**モンスターごとのプレイヤー種族は `player_race` で決める** (方針)。
+- 指定があれば、敵としての生成・モンスターとしてのゲーム開始の双方でその種族になる。
+  指定が無ければ従来どおり kind_flags から決める (敵側は `initialize_equivalent_player_races()`、
+  開始時は `determine_player_race_from_monrace()`)。
+- kind_flags から決まる種族が設定と合わない個体 (分類フラグが無くて人間になる 255 体等) は、
+  **今後は kind_flags を足すのではなく `player_race` を書いて直す**。kind_flags は敵の
+  生成時の体格・スレイ・思い出の表示等にも効くため、種族の割り当てだけを変えたいときは
+  `player_race` の方が副作用が無い。
+- トークンは `PlayerRaceType` の全 134 種 (ウーズ・バルログ・ゴーレム等の NPC 専用種族を含む)。
+- **既存の種族に合うものが無ければ、NPC 専用の種族を新設してよい**。例: ビーブル (`BEEBLE` = 132)、
+  航空機 (`AIRCRAFT` = 133。惑星封鎖機構大型武装ヘリ 2011 / 羽ばたき飛行機械 2127 用。能力値・技能・HP ダイス・
+  経験値係数・体格・浮遊は鳥 (`BIRD`) と同じで、生き物ではないので `NONLIVING` / 食性は魔力 (`MANA`)。
+  店の価格表は鳥の行と列を写した)。
+  ビーブル 1901 専用で、体格 (身長・体重) は妖精と同じ、能力値・技能・HP ダイス・経験値係数は
+  イークより少し弱くし、耐性などの特性は持たない。作成時には選べない (`playable: false`)。
+  新設には `race-types.h` の enum 末尾への追加、`race_info` (`race-info-table.cpp`)、
+  `race_explanations` (`birth-explanations-table.cpp`)、店の価格表 `rgold_adj`
+  (`gold-magnification-table.cpp`、行と列を 1 つずつ足す。ビーブルはイークの値を写した)、
+  トークン (`monrace_player_race`) の 5 箇所が要る。
+
+指定可能なトークンは `monrace_player_race` / `monrace_player_class`
+(`src/definitions-reader/monrace-tokens-table.cpp`) を参照（`PlayerRaceType` /
 `PlayerClassType` の enum 名がそのままトークン。例: 種族 `HUMAN` / `HIGH_ELF` /
 `DRACONIAN`…、職業 `WARRIOR` / `MAGE` / `PRIEST`…）。
 
@@ -813,10 +917,109 @@ void teleport_creature_to(CreatureEntity &target, const Pos2D &pos, teleport_fla
 - 指定時はモンスター生成 (`place_monster_one`) 内で
   `CreatureEntity::assign_fixed_player_race_and_class()` が `prace`/`pclass` に付与する
   (chameleon 判定後の実効 monrace を参照)。
+- **モンスターとしてのゲーム開始 (`player_birth_as_monster`) でもこの指定を優先する**
+  (`determine_player_race_from_monrace()` / `determine_player_class_from_monrace()`、#9735)。
+  指定が無ければ従来どおり kind_flags から決める。以前は開始時に指定を見ず、ダークエルフ等は
+  ハーフエルフ、バルログはインプ (`DEMON`)、クターは人間 (分類フラグ無し) で始まっていた。
 - **第1弾は効果未反映**（フィールド付与のみ。種族耐性・職業特典等の戦闘効果は
   反映しない）。効果反映は C トラックのバランス判断のもと段階導入する方針。
 - スキーマ `schema/MonraceDefinitions.schema.json` に `player_race`/`player_class`
   を登録済（CI の JSON 検証を通す）。
+
+#### モンスターとして始めたときの魔法領域 (`player_realm1` / `player_realm2`)
+
+モンスターとしてゲームを始めたときの魔法領域も種族定義で指定できる
+(`assign_auto_realm()`、`src/birth/monster-birth.cpp`)。
+
+```jsonc
+"player_class": "MAGE",
+"player_realm1": "SORCERY",
+"player_realm2": "TRUMP",
+```
+
+- `player_realm1` が職業の第1領域の選択肢 (`PlayerRealm::get_realm1_choices()`) にあればそれ。
+  無ければ従来どおり選択肢から無作為に決める。
+- `player_realm2` は職業の第2領域の選択肢にあり、第1領域と異なるときだけ付ける。
+  指定が無ければ従来どおり第2領域なし。
+  プリーストは通常のキャラ作成 (`impose_first_realm()`) と同じく、第1領域が生命・破邪なら
+  暗黒・悪魔を、それ以外なら生命・破邪を第2領域にできない。
+- **職業の選択肢に無い指定は無視する** (通常のキャラ作成で選べない組み合わせは作らない)。
+  例えばレンジャーの第1領域は自然だけなので、トランプを持たせたいなら `player_realm2` に書く。
+- トークンは `monrace_realm` (`realm_abilities` と同じ)。**敵として生成したときの詠唱能力
+  (`realm_abilities` / `realm_abilities2`、C6) とは独立**で、こちらは開始時の領域にしか効かない。
+- **適用済み: アンバーの血族 12 体**。アンバーの一族はトランプで連絡・移動するため、魔法を使う
+  10 体はトランプを領域に持つ。ジェラードとベネディクトは戦士で、魔法領域を持たない。
+
+  | id | 種族 | 職業 | 第1領域 | 第2領域 |
+  |---|---|---|---|---|
+  | 660 | ブランドの息子『リナルド』 | 魔法戦士 | 秘術 | トランプ |
+  | 763 | 線の巨匠『ドワーキン』 | ハイ=メイジ | トランプ | — |
+  | 773 | アンバーの狂気の夢想家『ブランド』 | メイジ | トランプ | カオス |
+  | 789 | ごまかしの名手『ブレイズ』 | 盗賊 | トランプ | — |
+  | 791 | 女魔術師『フィオナ』 | メイジ | 仙術 | トランプ |
+  | 794 | アーデンの森の主『ジュリアン』 | レンジャー | 自然 | トランプ |
+  | 799 | 陰謀家『ケイン』 | 盗賊 | トランプ | — |
+  | 807 | アンバーの強者『ジェラード』 | 戦士 | — | — |
+  | 813 | 王位簒奪者『エリック』 | 魔法戦士 | 秘術 | トランプ |
+  | 820 | アヴァロンの主『コーウィン』 | 盗賊 | トランプ | — |
+  | 824 | 理想の戦士『ベネディクト』 | 戦士 | — | — |
+  | 860 | アンバーの王『オベロン』 | プリースト | 生命 | トランプ |
+
+  - `player_class` は敵としての生成でも `pclass` に付くが、効果は未反映 (上記) なので
+    **敵の挙動は変わらない**。分類フラグ (`ROGUE` / `WARRIOR` 等) も変えていない。
+  - 実測: 12 体とも開始時に上表の職業・領域になる。第2領域を持つ 6 体は両領域の魔法書を、
+    持たない 4 体 (ドワーキン・ブレイズ・ケイン・コーウィン) は第1領域の魔法書を持って始まる。
+    戦士の 2 体 (ジェラード・ベネディクト) は魔法書を持たない。
+
+#### 種族・職業の抜けの補完
+
+名前や解説文から種族・職業が明らかなのに、対応する kind_flags も `player_race` も
+持たない個体を補完した (例: ダークエルフ・ドルイド僧が種族なし・職業なしだった)。
+
+- **種族は kind_flags で付ける** (`ELF` / `HUMAN` / `ROBOT` / `VORTEX` / `BIRD` 等)。
+  `initialize_equivalent_player_races()` が kind_flags から `race` / `prace` を決めるので、
+  `c` の画面の種族・年齢・身長・体重もこれで決まる。付与 265 体。
+- **同じ kind_flags に複数の種族が対応する場合は `player_race` で細分する**。`ELF` は
+  エルフ・ハーフエルフ・ハイエルフ・ダークエルフのうち先頭のエルフになるため、
+  ダークエルフ 11 体に `DARK_ELF` を指定した。ほかにハーフオーク・ハーフトロル・
+  ハーフオーガ・ハーフジャイアント・ハーフタイタン・サイクロプス・ドゥネダイン
+  (ヌメノール装甲歩兵)・クター・ニーベルング (4 体)・バルログ (4 体)。計 27 体。
+- **職業は kind_flags で付ける** (`PRIEST` / `MAGE` / `KARATEKA` / `WARRIOR` 等)。
+  名前が職業を名指ししている個体だけを対象にした (シャーマン・司祭・修行僧・
+  戦士・騎士・魔法使い・盗賊・貴族の称号等)。付与 66 体。
+  **職業 kind_flags は武装度充填と役割装備の条件でもある**ため、人型系・竜体の
+  これらの個体は装備を持つようになる (意図した変更。「武装度による装備枠の充填」参照)。
+- **不定形の種族には `OOZE` を付ける**。分類フラグが 1 つも無い種族は、モンスターとして始めると
+  `determine_player_race_from_monrace()` が何も返さず既定の「人間」になるため。
+  付与済み: はぐれメタル 871 (「金属に包まれたスライム」) / 酸性細胞 541 / ウボ=サスラの落とし子 626 /
+  黒 402 / 人道に対する膿 2113 / 太歳 2173。モンスターとして始めるとプレイヤー種族「ウーズ」になる。
+  種族の割り当てを明示するため `player_race: "OOZE"` も併記している (思い出の「ウーズ」表記と
+  敵の体格は分類フラグ `OOZE` 側の効果)。
+  敵として出る個体は `OOZE` で体格 (巨大・大型・小型) の付く確率が上がる (`is_actively_resizable()`)。
+  泡 1151〜1158・クリスタル・キューブ 1163 は未定。
+- **混成獣 (`H`) は `player_race` で種族を付けた** (#9742)。分類フラグを持たず人間で始まっていた 57 体のうち
+  56 体: ミノタウロス系 6 → `MINOTAUR` / キマイラ・マンティコア・鵺・ライネル・しまっちゃうおじさん・メガデス怪人・ケツ妹子等 12 → `BEASTMAN` /
+  首なし・ウンパス等 6 → `HORROR` / MUR肉 5 → `FLESH` / エルドラージ 4 → `ELDRAZI` /
+  ファイレクシア 4 → `PHYREXIAN` / ガタノソア・ヰ=ゴロゥナク → `GREAT_OLD_ONE` / ベヒーモス類 3 → `HIPPO` 等。
+  バイオスモトリ 3 体はクローン人間なので `HUMAN` を明示した。ビーブル 1901 は未定。
+  **分類フラグ (kind_flags) は変えていない**のでスレイ・思い出は従来どおり。敵として生成した個体も
+  `prace` / `race` がこの種族になるため、`c` の画面に年齢・身長・体重が出るようになる (能力には影響しない)。
+- **ゴーレム・構造体 (`g`) も `player_race` で種族を付けた**。種族の決まる分類フラグを持たず人間で始まっていた 27 体すべて:
+  石像・モアイ・水晶 (キリス・ウンゴルの番人 / モアイ 4 体 / クリスタル・キューブ / オレンジ色の水晶像) 7 → `STONE` /
+  改造人間・機械生命体 (サイバー『レムス』/『ワッハマン』/『サイクロップス先輩』/ メムナイト / マイア / 『ユラウクス』) 6 → `ANDROID` /
+  乗り物・転がるもの・レール上の砲台 (オート・ローラー / 黒塗りの高級車 / 人面機関車 / 軌道砲塔「ラハブ」) 4 → `WHEEL` /
+  飛行機械 (惑星封鎖機構大型武装ヘリ / 羽ばたき飛行機械) 2 → `AIRCRAFT` / 歩行バリスタ → `IRON` /
+  ファイレクシア (ドレッドノート / カルドラの完成体) 2 → `PHYREXIAN` /
+  コルブラン → `ELEMENTAL` / ボトルのノーム → `GOLEM` / 青銅の爆弾人形 (打撃が自爆) → `EXPLOSIVE` /
+  ダークスティールのマイア → `DARKSTEEL` / まわるポリゴン → `ALIEN`。
+  分類フラグは変えていない。
+- **『秩序のユニコーン』859 と『混沌のサーペント』862 は `player_race: "GREAT_OLD_ONE"` (旧支配者)**。
+  体構造 (四足型 / 長胴型) と分類フラグはそのままで、モンスターとして始めた時と `c` の画面の種族が変わる。
+  開始時は種族由来の能力値補正・技能・HP ダイス・経験値係数も旧支配者のものになる (経験値係数は 255)。
+- **付けなかったもの**: 神格・抽象的な存在・球体・機械兵器・アイテムの姿の怪物など
+  種族を決めにくいもの、`Lord` の称号を持つだけの悪魔・神格 (`NOBLE` を付けない)、
+  河童・雪女・キスキン等の対応する種族フラグが無いもの。種族を持たない個体は
+  残り 257 体で、大半はこの類。
 
 ### モンスターの種族属性耐性の反映 (`applies_player_race_resistances`) — 提案 C1第2弾
 
@@ -1064,8 +1267,8 @@ C トラック第 4 弾で、**JSON オプトイン方式**（既定=なし=バ�
 "mutations": [ "BERSERK", "REGEN" ]
 ```
 
-指定可能なトークンは `r_info_mutation`
-(`src/info-reader/race-info-tokens-table.cpp`、`PlayerMutationType` の enum 名) を参照。
+指定可能なトークンは `monrace_mutation`
+(`src/definitions-reader/monrace-tokens-table.cpp`、`PlayerMutationType` の enum 名) を参照。
 
 - 生成時に `CreatureEntity::assign_fixed_mutations()`（`place_monster_one`）が
   `monrace.mutations` を `add_mutation` で付与する。
@@ -1140,7 +1343,7 @@ C トラック第 4 弾で、**JSON オプトイン方式**（既定=なし=バ�
 "realm_abilities": "CHAOS"
 ```
 
-指定可能なトークンは `r_info_realm`（`RealmType` の enum 名。LIFE / SORCERY /
+指定可能なトークンは `monrace_realm`（`RealmType` の enum 名。LIFE / SORCERY /
 NATURE / CHAOS / DEATH / TRUMP / ARCANE / CRAFT / DAEMON / CRUSADE / MUSIC /
 HISSATSU / HEX）を参照。
 
@@ -1234,19 +1437,170 @@ per-turn で発火しない（切り傷・毒の inflict 経路が無い）」�
   tick 量 (1) で調整可能。cut DoT は近接由来で inflict 経路が別のため今回は poison のみ。
 - スキーマに `suffers_poison_dot` を登録済。
 
+### モンスタープレイの固有能力はレイシャルパワーで使う
+
+モンスターとしてゲームを始めた場合 (`player_birth_as_monster`)、その種族の固有能力
+(monrace の `ability_flags` のうち青魔法として発動できるもの) は**レイシャルパワーの一覧**
+(`U` / `O`、`do_cmd_racial_power()`) に種族・職業・突然変異のパワーと並んで出る。
+**`m` キーは職業の呪文 (領域魔法・必殺剣・歌等) のために空けてある**ので、領域魔法を
+使える職業のモンスターは `m` で従来どおり呪文を唱えられる。
+
+- 以前は `m` の処理が職業判定より前に固有能力を横取りしており、メイジ等でも
+  固有能力しか使えなかった。
+- 実装は `src/mind/monster-ability-caster.{h,cpp}`。一覧は `collect_monster_abilities()`、
+  1 つの行使は `use_monster_ability()` (MP 判定・失敗判定・MP 消費・MP 不足時の気絶・
+  行動エネルギーの設定まで行う)。
+- レイシャルパワーの呼び出し番号は `RC_IDX_MONSTER_ABILITY_BASE` (= -1000) から
+  能力番号を引いた負数 (`make_monster_ability_racial_number()`)。種族・職業の -1〜-4、
+  突然変異の 0 以上とは重ならない。`racial_power_cast_power()` はこの番号を
+  `check_racial_level()` より先に振り分けるので、**レイシャルパワーの失敗判定と
+  コスト (`racial_cost`) は課さない**。消費 MP・失敗率は青魔法と同じ式
+  (`mod_need_mana()` / `calculate_blue_magic_failure_probability()`) で、一覧の
+  「MP」「失率」もこの式で出す (`racial_chance()` が同じく振り分ける)。
+- 一覧の Lv は 1 固定 (固有能力にレベル制限は無い)。固有能力を使ってもインシデント
+  `USE_RACIAL` は記録しない (`racial_cost` が 0 のため)。
+- 職業の呪文を持たない職業 (戦士等) で `m` を押すと「呪文を唱えられない！」になる。
+  固有能力はレイシャルパワーから使うこと。
+
+### モンスタープレイでの種族本来の耐性・壁抜け (`has_monster_resistance_as_player`)
+
+モンスターとしてゲームを始めた場合 (`player_birth_as_monster`)、**その種族 (monrace) が本来持つ
+耐性・免疫・弱点と、壁抜け・壁破壊をプレイヤーにも反映する** (`src/player/player-status-flags.cpp`)。
+
+- 敵モンスターの耐性は `CreatureEntity::has_resist_fire()` 等の virtual が `has_monster_profile()` の
+  ときに monrace から集計するが、**プレイヤーは `monster_profile` を持たないのでその経路を通らない**。
+  そこで全ての耐性判定が通る `common_cause_flags()` で、`is_player()` かつ `get_r_idx() != PLAYER` の
+  ときに monrace の耐性を `FLAG_CAUSE_RACE` として加える。
+- 対応は敵モンスターの耐性判定と同じ (`get_monster_resistances_for()`):
+  `RESIST_*` / `IMMUNE_*` → 耐性、`IMMUNE_{ACID,ELEC,FIRE,COLD}` → **免疫**、`HURT_*` → 弱点、
+  `NO_CONF` / `NO_FEAR` → 耐混乱 / 耐恐怖。毒はプレイヤーに免疫が無いので `IMMUNE_POISON` も耐毒に留まる。
+- **全属性に完全な耐性 (`RESIST_ALL`) を持つ種族** (はぐれメタル 871 / クリスタル・キューブ 1163 等) は、
+  **敵モンスターと同じく魔法・ブレス・ボルト等の効果を完全に無効化する** (`has_monster_total_immunity_as_player()`、
+  無効化は `affect_player()` の `is_nullified_by_total_immunity()`)。「あなたには完全な耐性がある！」を出して
+  ダメージ・副作用 (持ち物の破損等) を一切受けない。敵側 (`effect-monster.cpp`) と同じく、回復・加速等の効果
+  (`OLD_HEAL` / `STAR_HEAL` / `OLD_SPEED` / `OLD_CLONE` / `CAPTURE` / `PHOTO`) と `DEBUG` /
+  `MONSTER_MELEE` / `MONSTER_SHOOT` は素通しする。**近接打撃は `project()` を通らないので従来どおり当たる**。
+  耐性フラグとしても弱点 (`HURT_*` / `TR_VUL_*`) 以外の全耐性 (敵側に対応の無い耐盲目・耐呪いを含む) と
+  四元素の免疫を持つ扱いにしてあり、
+  キャラクター画面にも出る。
+- キャラクター画面の `@` 列 (`player_flags()` / `player_immunity()` / `player_vulnerability_flags()`) にも
+  `get_monster_resistance_flags_as_player()` で同じ特性を出す。
+- 壁抜け・壁破壊は `has_pass_wall()` / `has_kill_wall()` に monrace の `PASS_WALL` / `KILL_WALL` を加える
+  (騎乗中は従来どおり乗騎で決まる)。壁抜けは幽霊の種族と同じく、壁の中にいると HP が `level/5` に
+  下がるまで「体の分子が分解した気がする！」のダメージを受ける。
+- **意図的なバランス変更** (モンスタープレイのみ)。通常のプレイヤーと敵モンスターは変わらない。
+- 速度は後述の節「モンスタープレイでの種族本来の速度」で反映する。
+- **テレパシーは種族フラグ `TELEPATHY` (`MonsterMiscType`、JSON の `flags` に書く) を持つ種族だけが得る** (#9730)。
+  敵モンスターの耐性フラグにはテレパシーに当たるものが無いため専用フラグを新設した。`has_monster_resistance_as_player()` が
+  `TR_TELEPATHY` に対してこのフラグを返すので、`has_esp_telepathy()` の種族由来 (`FLAG_CAUSE_RACE`) に入り、キャラクター画面の
+  `@` 列にも出る。**モンスタープレイ専用で、敵モンスターの AI には影響しない** (C3 の `has_telepathic_awareness()` には含めない)。
+  付与済み 11 体 (解説文・原典でテレパシー能力が明らかなもの): マインド・フレイヤー 450 / クトーニアン 619 /
+  『偉大なるクトゥルフ』857 (眠ったまま夢を通じて交信する) /
+  ブレインスティーラー・ドラゴン 1990 / ブレインスティーラー・ワイアーム 1998 / マインド・フレイヤーの祭司 2048 /
+  シルバー・イーク 2061 / ラトリアのマインド・フレイヤー 2211 / ゴールド・イーク 2218 / 超能力蛙 2292 /
+  エルダー・マインドフレイヤー 2356。超能力者 (1053〜1056) は職業 (超能力者) 側でテレパシーを得るので付けていない。
+
+### モンスター種族の暗視 (`has_see_nocto`)
+
+**モンスター種族は原則として暗がりで目が利く** (忍者の職業特性と同じ暗視を持つ)。
+`has_see_nocto()` (`src/player/player-status-flags.cpp`) が、忍者の
+`FLAG_CAUSE_CLASS` に加えて `creature.get_r_idx() != MonraceId::PLAYER`
+(= モンスター種族) のとき `FLAG_CAUSE_RACE` を返す。
+
+- 狙いはモンスターとしてプレイしたときの探索性。モンスターは光源を持たずに
+  暗いダンジョンで暮らしているのに、光源が無いと視界内の暗いグリッドが一切
+  見えなかった (蛇で開始すると暗い部屋が真っ暗)。
+- 暗視は視界 (LOS) 内の暗いグリッドの地形・アイテム・モンスターを見せる
+  (`grid.cpp` / `geometry.cpp` / `display-map.cpp` の既存の忍者用経路)。
+  **照明そのものではない**ので光源半径は 0 のまま (光源を装備すれば従来どおり照らす)。
+  床のメッセージも読める (`can_read_floor_message()`)。
+- `DARKNESS` ダンジョンでの視界半径の縮小・モンスターの暗がり判定
+  (`monster-update.cpp` の `in_darkness`) も暗視で解除される点は忍者と同じ。
+- **敵モンスターへの影響は無い**。`set_see_nocto()` は `update_creature()`
+  (プレイヤー経路) からしか呼ばれず、モンスター AI は暗視を参照しない。
+- 吸血鬼 (種族・変身) の暗がり適性は `TR_LITE_1` による光源半径 1 で表しており、
+  こちらとは別の仕組み (モンスター種族には適用していない)。
+- 通常のプレイヤー (`r_idx == PLAYER`) は従来どおり忍者のみ。
+- 実測 (同一セーブを新旧バイナリでロード): 大白ヘビ (id 21) で鉄獄 45 階の暗い部屋に
+  立つと、変更前は部屋の中が全て未知 (真っ暗) で、変更後は部屋の床・アイテム・
+  モンスターと東の通路が見える。
+
+### モンスタープレイでの種族本来の速度 (`PlayerSpeed::race_bonus`)
+
+モンスターとしてゲームを始めた場合 (`player_birth_as_monster`)、**その種族 (monrace) 本来の速度を
+種族の加速として使う** (`src/player-status/player-speed.cpp`)。`race_bonus()` が `is_player()` かつ
+`get_r_idx() != MonraceId::PLAYER` のとき `monrace.speed - STANDARD_SPEED` を返す。
+
+- 以前も `monster-birth.cpp` が開始時に `set_speed(monrace.speed)` していたが、速度は
+  `update_creature()` のたびに `PlayerSpeed` で計算し直されるため、すぐ 110 基準に戻っていた (#9693)。
+- **kind_flags 由来のプレイヤー種族の加速 (`CreatureRace::speed()`) とは重ねない**。monrace の速度が
+  種族の性質を既に織り込んでいるため、置き換える形にしてある。装備・時限効果・重量等の補正は従来どおり乗る。
+- 実測: ポルターガイスト (+20) で開始 → 加速(+20)、ぬりかべ (-15) → 加速(-15)。
+- 通常のプレイヤーと敵モンスターは変わらない。テレパシーは前節の `TELEPATHY` フラグで反映する (#9730)。
+
+### モンスタープレイでの種族本来の AC (`calc_base_ac`)
+
+モンスターとしてゲームを始めた場合、**その種族 (monrace) の `armor_class` をプレイヤーの基礎 AC に加える**
+(`calc_base_ac()`、`src/player/player-status.cpp`)。敵として生成した個体の AC (`set_ac(monrace.ac)` に
+装備の AC を足したもの) と同じ考え方で、装備・盾技能・回避技能の AC はこの上に従来どおり加わる。
+
+- 基礎 AC (`ac` / 表示用の `dis_ac`) に入るので、キャラクター画面の AC 表示にも出る。
+  宵闇 (`yoiyami`) の間は従来どおり 0。
+- **意図的なバランス変更** (モンスタープレイのみ、強化)。種族の AC は中央値 60・平均 77。
+  実測: 洞窟オーク (32) で開始して AC 6 → 38、やせこけた猫 (1) は 2 → 3。
+- **はぐれメタル (871) / 中性子ゴーレム (1378) は AC 10000** なので近接・射撃がほぼ当たらなくなる。
+  これら極端な種族と、種族の AC と装備の AC が二重になる装備の豊富な種族は、データ側で個別に調整する方針。
+- 通常のプレイヤー (`r_idx == PLAYER`) と敵モンスターは変わらない。
+
+### モンスタープレイで素手のときの種族の打撃 (`exe_monster_blows_as_player`) — #9728
+
+モンスターとしてゲームを始めた場合 (`player_birth_as_monster`)、**両手とも近接武器を持たないときは
+プレイヤーの素手打撃の代わりに、その種族 (monrace) の打撃 (最大 `MAX_NUM_BLOWS` = 4 回) で攻撃する**
+(`src/player-attack/monster-blow-attack.{h,cpp}`、発火点は `do_cmd_attack()`)。
+
+- 判定は `can_use_monster_blows_as_player()`: モンスタープレイ (`get_r_idx() != PLAYER`) かつ
+  利き手・逆手とも `has_melee_weapon()` が偽、かつ使える打撃が 1 つ以上ある。
+  **使えない打撃は爆発 (`EXPLODE`、自爆なので) と効果の無い打撃 (`NONE` / `DR_MANA`)**。
+  使える打撃が無ければ従来の素手打撃になる。武器を持てば従来どおり武器で攻撃する。
+- 命中は敵の打撃と同じ `check_hit_from_monster_to_monster(power, rlev, ac, 朦朧)`。
+  `power` = `mbe_info[effect].power` + 打撃命中修正 `get_to_h(0)`、`rlev` = 種族レベル +
+  (プレイヤーレベル - 種族レベル/2、0 下限) (敵の `get_melee_proficiency_bonus()` と同じ考え方)。
+- ダメージは打撃ダイス + 打撃ダメージ修正 `get_to_d(0)` (0 下限)。効果は敵の打撃
+  (`decide_monster_attack_effect()`) と同じ対応で `project()` する (HURT / SUPERHURT / SHATTER は
+  AC で軽減、毒・元素・混乱・地獄・時間・劣化・轟音等は属性、TERRIFY は恐怖、PARALYZE は眠り、
+  DR_LIFE は生命力吸収でプレイヤーが回復)。CHAOS は生命力吸収か混乱で、**対象の変身は行わない**。
+  打撃が触れる種類 (噛む・殴る等) ならオーラの反撃 (`touch_zap_player()`) を受ける。
+- 打撃のメッセージは日本語が「あなたは〈対象〉を噛んだ。」(`describe_melee_method()` の文)、
+  英語が「You bite 〈対象〉.」(思い出の打撃名)。外れれば「ミス！ 〈対象〉にかわされた。」。
+- **キャラクター画面 (とダンプ) では、打撃修正 (右手/左手)・打撃回数・平均ダメージの 4 行の代わりに
+  種族の打撃 (「打撃1 噛む 5d4+54」等) を最大 4 行並べる** (`ENTRY_MONSTER_BLOW1` 〜 +3、
+  `display_player_middle()`。`display_first_page()` は打撃回数・平均ダメージを出さない)。
+- **意図的な仕様変更** (モンスタープレイのみ)。通常のプレイヤーと敵モンスターは変わらない。
+- 実測: 大白ヘビ (Lv1) で開始すると画面は「打撃1 噛む 1d3+3 / 打撃2 押し潰す 1d3+3」で、
+  きこりを噛み殺せる。量子ザメで開始すると 1 手番に 4 回噛み、混乱・恐怖の効果も出る。
+
 ### モンスターの体構造 (`body_structure`) と装備枠
 
 `MonraceDefinition::body_structure` (`BodyStructureType`) が、その種族が
 **どの装備スロットを使えるか**を決める。JSON の `body_structure` キーで指定し、
-未指定なら `HUMANOID` (全スロット可)。トークンは `r_info_body_structure`
-(`src/info-reader/race-info-tokens-table.cpp`)、スロット可否は
+未指定なら `HUMANOID` (全スロット可)。トークンは `monrace_body_structure`
+(`src/definitions-reader/monrace-tokens-table.cpp`)、スロット可否は
 `get_body_slot_policy()` (`src/system/monrace/body-structure-policy.cpp`) が返す。
 
 **通常装備スロットを持つのは人型系 3 種と竜体だけで、それ以外の体構造は
-1 つも持たない。** 人間用の装具は人型の体に合わせた形をしているため、獣・鳥・
+光源スロットしか持たない。** 人間用の装具は人型の体に合わせた形をしているため、獣・鳥・
 蟲・蠕虫に「首と胴と頭だけ」のような部分的な人型スロットを与えるのは不整合
 であり、**倒して身ぐるみを剥げるのは人型が主**という方針に合わせて閉じてある。
 獣側の装飾は身体に合った**拡張スロット** (尾の指輪・両翼の装飾) で表現する。
+
+**光源スロット (`INVEN_LITE`) だけは全体構造に一律で許可する** (`BodySlotPolicy`
+のコンストラクタが体構造ごとのマスクに必ず OR する)。モンスターとしてプレイすると
+光源が無ければ暗がりを進めないため (蛇で開始すると暗い階を探索できなかった)、
+手足の無い体でも「光を灯して纏う」扱いで最低限光源だけは身に着けられるようにしてある。
+敵モンスター側への影響はほぼ無い: 実データで非人型に光源を `equip_*` で与えている
+種族は 0 体で、武装度充填と役割装備は光源を扱わない。変わるのは `TAKE_ITEM` を持つ
+非人型が床の光源を拾ったときに所持品ではなく光源枠へ装備する点だけで、どちらでも
+死亡時は死体に残る。モンスターの照明は種族フラグで決まり、装備した光源は効かない。
 
 | トークン | 表示名 | 装備できるスロット |
 |---|---|---|
@@ -1254,22 +1608,22 @@ per-turn で発火しない（切り傷・毒の inflict 経路が無い）」�
 | `WINGED_HUMANOID` | 有翼人 | 全 13 スロットから**体の上 (クローク) を除く** (+ 拡張: 両翼の装飾) |
 | `WING_ARMED_HUMANOID` | 翼腕人 | 全 13 スロットから**利き手・逆手を除く** (+ 拡張: 両翼の装飾) |
 | `DRACONIC` | 竜体 | 全 13 スロット (+ 拡張: 尾の指輪・両翼) |
-| `BIPEDAL` | 二足型 | **なし** |
-| `AVIAN` | 鳥型 | **なし** (拡張: 両翼の装飾のみ) |
-| `QUADRUPED` | 四足型 | **なし** |
-| `INSECTOID` | 節足型 | **なし** |
-| `WORM` | 長胴型 | **なし** (拡張: 尾の指輪のみ) |
-| `SERPENTINE` | 蛇型 | **なし** (拡張: 尾の指輪のみ) ※現在はコカトリスのみ |
-| `AMORPHOUS` | 粘体型 | **なし** |
-| `INCORPOREAL` | 非実体 | **なし** |
-| `FORMLESS` | 不定形 | **なし** |
-| `GASEOUS` | 気体 | **なし** |
-| `VORTEX` | ボルテックス | **なし** |
-| `XAREN` | ザレン型 | **なし** |
-| `SPHERE` | 球体 | **なし** |
+| `BIPEDAL` | 二足型 | **光源のみ** |
+| `AVIAN` | 鳥型 | **光源のみ** (拡張: 両翼の装飾のみ) |
+| `QUADRUPED` | 四足型 | **光源のみ** |
+| `INSECTOID` | 節足型 | **光源のみ** |
+| `WORM` | 長胴型 | **光源のみ** (拡張: 尾の指輪のみ) |
+| `SERPENTINE` | 蛇型 | **光源のみ** (拡張: 尾の指輪のみ) ※現在はコカトリスのみ |
+| `AMORPHOUS` | 粘体型 | **光源のみ** |
+| `INCORPOREAL` | 非実体 | **光源のみ** |
+| `FORMLESS` | 不定形 | **光源のみ** |
+| `GASEOUS` | 気体 | **光源のみ** |
+| `VORTEX` | ボルテックス | **光源のみ** |
+| `XAREN` | ザレン型 | **光源のみ** |
+| `SPHERE` | 球体 | **光源のみ** |
 
 - **通常スロットの集合は 4 通りだけ**: 全 13 / 全 13 − クローク /
-  全 13 − 両手 / なし。**部分的な集合を持つ体構造は存在しない**。
+  全 13 − 両手 / 光源のみ。**部分的な集合を持つ体構造は存在しない**。
   体構造を追加する際もこの 4 通りから選ぶこと (獣に部分スロットを足すと
   同じ不整合が再発する)。
 - **獣への装備付与は経路ごとに結果が違う**。
@@ -1291,8 +1645,9 @@ per-turn で発火しない（切り傷・毒の inflict 経路が無い）」�
   両翼の装飾は死亡時に落ちない。獣の装飾を表すだけの枠として機能する。
 - **プレイヤーがモンスターとして開始する経路への影響**: `can_equip_to()` は
   プレイヤー・モンスター共通なので、`player_birth_as_monster` で四足型等を
-  選ぶと**装備品を一切身に着けられなくなる** (拡張スロットがある鳥型・長胴型・
-  蛇型はそれのみ)。体構造に忠実な帰結だが、実験的モードの難度が上がる点は注意。
+  選ぶと**光源以外の装備品を身に着けられなくなる** (拡張スロットがある鳥型・長胴型・
+  蛇型はそれに加えて拡張スロットのみ)。体構造に忠実な帰結だが、実験的モードの難度が
+  上がる点は注意。光源は全体構造で装備できるので、暗がりの探索は可能。
 - **竜体 (`DRACONIC`) だけは非人型だが全 13 スロットを持つ**。体構造ポリシー
   自身が「武具を手にする存在」として設計しており、部分的な集合ではないため
   本方針の対象外とした。竜から装備を剥がせなくしたい場合は
@@ -2154,7 +2509,7 @@ true は**人型系 3 種と `DRACONIC` のみ**で、武装度 (`armament_level
 - **enum 値の順序がそのまま文明の進み具合を表す**。中間への挿入はせず
   **末尾 (`MAX` の直前) に追加**すること。ベースアイテム定義は JSON 由来で
   セーブデータに載らないため、**セーブデータバージョンの更新は不要**。
-- トークンは `baseitem_civilizations` (`src/info-reader/baseitem-tokens-table.cpp`)、
+- トークンは `baseitem_civilizations` (`src/definitions-reader/baseitem-tokens-table.cpp`)、
   読込は `BaseitemReader::set_baseitem_civilization()`。**未知のトークンは
   読込時エラー**なので、起動できること自体がトークンとデータの検証になる。
   スキーマ `schema/BaseitemDefinitions.schema.json` に 8 トークンの `enum` を登録済。
@@ -2227,7 +2582,7 @@ true は**人型系 3 種と `DRACONIC` のみ**で、武装度 (`armament_level
 `MonraceDefinition::civilization` (`CivilizationLevel`) が、その種族が
 **どの文明段階に属する存在か**を表す。ベースアイテム側の
 `BaseitemDefinition::civilization` と**同一の列挙型・同一のトークン**を使う
-(トークン表は `r_info_civilization`、`src/info-reader/race-info-tokens-table.cpp`)。
+(トークン表は `monrace_civilization`、`src/definitions-reader/monrace-tokens-table.cpp`)。
 JSON `lib/edit/MonraceDefinitions.jsonc` の `civilization` キーで指定する。
 
 ```jsonc
@@ -2615,7 +2970,7 @@ JSON の `flags` 配列に書く (`lib/edit/BaseitemDefinitions.jsonc`)。
   sval >= 2 かつ ARCANE_BOOK を除く**点に注意。
 - **`category` 指定時は必ず深度加重抽選**になる (`make_object` と同じ経路)。
   `tval` は省略でき、書いても無視される。`use_allocation_table` の指定も不要。
-- トークンは `r_info_drop_category` (`race-info-tokens-table.cpp`)。
+- トークンは `monrace_drop_category` (`monrace-tokens-table.cpp`)。
 - **移行済み**: ラアルの破壊集大成 (557)。旧実装の
   「10 階未満は無し / 50 階以上は 1/5 で高位書 / それ以外は通常書」を
   `min_dun_level` + `exclusive_group` の 2 エントリで表現している。
@@ -2639,6 +2994,47 @@ JSON の `flags` 配列に書く (`lib/edit/BaseitemDefinitions.jsonc`)。
 - 省略時は false (従来どおり固定アーティファクト化しない) で既存エントリの挙動は不変。
 - `grade: 3` は元から `AM_NO_FIXED_ART` を付けないため本キーの影響を受けない。
   `apply_magic: false` のときも無意味 (強化自体を行わないため)。
+
+**固定アーティファクト指定 (`fixed_artifact`, `*_kind` 専用)**: エントリが発火したとき、
+指定した固定アーティファクト (`ArtifactDefinitions.jsonc` の `id`) が未生成なら
+**必ずそれを生成する**。`allows_fixed_artifact` が「確率的に化けうる」指定なのに対し、
+こちらは「この品はこの固定アーティファクトである」という名指し。
+
+```jsonc
+"equip_kind": [
+  { "id": 108, "probability": "1_IN_1", "grade": 0, "dice": "1d1", "fixed_artifact": 23 },
+],
+```
+
+- 生成はアーティファクトのベースアイテム (`ArtifactType::bi_key`) で行い、
+  `make_named_art_item()` (`src/artifact/fixed-art-generator.cpp`) が床に置かずに作る。
+  作った時点で生成済み (`ArtifactRecords::set_generated`) にする。
+  `grade` / `apply_magic` は無視する。
+- **既に生成済みなら `id` のベースアイテムを従来どおり生成する** (個数ダイスで 2 個目
+  以降になった分も同じ)。`id` はアーティファクトのベースアイテムに揃えておくこと。
+- `equip_*` なら敵としての生成とモンスタープレイの開始 (#9716) の双方で効く。
+  `drop_*` でも書けるが、死亡時に落とす固定アーティファクトは従来の `artifacts` で書ける。
+- 未知のアーティファクト ID・`*_tval` への指定は読込時エラー。
+- **適用済み**: アーデンの森の主『ジュリアン』(794) の鎧 → ★アーデンの森の主ジュリアンの (23)。
+- **モンスター・死体の所持品も床の品と同じ規則で扱う** (`for_each_item_held_by_monsters()`、
+  `src/floor/floor-util.cpp`)。`equip_*` / `TAKE_ITEM` 等で持っている固定アーティファクトについて:
+
+  | 時点 | 床の品 | モンスター・死体の所持品 |
+  |---|---|---|
+  | フロアの保存 (`exe_leave_floor()`) | 落とした時点で `drop_near()` が所在フロアを記録 | 保存直前に所在フロア (`set_floor_id`) を記録 |
+  | フロアの破棄 | `wipe_o_list()` | `wipe_monsters_list()` |
+  | 破棄時の差し戻し | 保存モード (または生成中) なら未鑑定のものを未生成に戻す | 同じ条件で同じ |
+  | 保存フロアの読込 (`new_floor_allocation()`) | 所在がこの階なら生成済みに戻し、違えば消す | 同じ (違えば所持品から消す) |
+
+  よって保存モードでは、所持者ごとフロアを離れれば (倒さなくても) その固定アーティファクトは
+  再び生成されうる。離れている間に別の場所で生成し直されて所在が書き換わっていれば、戻ったときに
+  旧所持者の分が消えるので重複しない。**所在を書き換えるため、通常の生成 (`ItemMagicApplier`) と
+  `fixed_artifact` 指定の生成は `ArtifactRecords::mark_newly_generated()` で生成済みにし、旧い所在を消す**
+  (床に置けば `drop_near()` が、フロアを保存すれば `exe_leave_floor()` が新しい所在を記録する)。
+  これが無いと、作り直した品を床に置かず装備したまま離れた場合に旧い所在が残り、旧所持者の分も復元されてしまう。
+  **死亡以外の経路で 1 体だけ消える場合 (`delete_monster_idx()`、
+  抹殺等) は差し戻さない**。死亡時は所持品を死体へ複製してから `delete_monster_idx()` を呼ぶので、
+  ここで戻すと死体の分と重複するため (床の品を `delete_object_idx()` で消す場合と同じ扱い)。
 
 **浅階ガード (`min_dun_level`, 4 キー共通)**: 生成階 (`dun_level`) がこの値未満なら
 発火しない。
@@ -3294,8 +3690,17 @@ id 47 = 折れた剣 `1_IN_1`。いずれも grade 0, `1d1`, `exclusive_group: 1
 あった (ボトルのノーム `g` と血戮悪魔 `U` は無害な `default: return` 落ちだった)。
 **現在この罠は存在しない**ので、`case` の削除はシンボルに関係なく安全に行える。
 
-- プレイヤーがモンスターとして開始する経路 (`player_birth_as_monster`) は従来どおり
-  固定アイテムを付与しない。
+- プレイヤーがモンスターとして開始する経路 (`player_birth_as_monster`) も、
+  **生成時装備 (`equip_*`) は敵と同じく `equip_monster_fixed_items()` で付与する** (#9716)。
+  `fixed_artifact` を指定した品はその固定アーティファクトになる (ジュリアンの鎧等)。
+  呼出順も敵と同じく一般ドロップ (`generate_monster_drop_items`) より先。
+  **金銭 (銅塊・金塊・オパール等の `ItemKindType::GOLD`) はプレイヤーには渡さない** (`is_gold_for_player()`)。
+  敵は金銭を所持品として持って死亡時に床へ落とすが、プレイヤーの所持品に入ると落とすことも使うこともできない品になるため。
+  一般ドロップ・`equip_*`・役割装備のいずれの経路でも、プレイヤーに渡る金銭は生成後に捨てる。
+  初期所持金は従来どおり `get_money_for_creature()` と性格・種族の補正で決まる。
+  死亡時ドロップ (`drop_*`) は敵でも死亡時に初めて生成される品なので付与しない。
+  役割装備 (SOLDIER / WARRIOR 等の初期武器・弓・ローブ) と武装度充填は
+  開始経路では呼んでいない。
 - **既知のフレーバー上の粗**: 武装度充填は価値基準のため、高価だが弱いネタ装備
   (`サングラス` 500G、`伸縮性のあるボクサー型のパンツ` 200G 等) が選ばれることが
   ある。気になる場合は当該ベースアイテムの候補除外か価値の見直しで対応する。
@@ -3389,6 +3794,14 @@ MonraceId rightful_owner{};   // MonraceId::PLAYER (= 0) は「記録なし」
 インシデント (`CreatureEntity::incident_tree`) に記録した上で 4 系統の社会的問題を
 引き起こす。発火点は `process_player_pickup_item()`
 (`src/inventory/player-inventory.cpp`) の `record_looted_rightful_property()` 1 箇所のみ。
+
+**自分の種族の刻印が付いた品は盗品として扱わない** (`is_property_of_others()`、#9715)。
+モンスターとしてゲームを始めると、初期所持品は敵として生成される時と同じ経路
+(`give_item_to_monster()`) で渡すため自分の種族の刻印が付く。これを置いて拾い直しても
+略奪にはならず、店での買い叩き・買取拒否も受けない。判定は刻印の種族と
+`creature.get_r_idx()` の比較で、通常のプレイヤー (`MonraceId::PLAYER`) には影響しない。
+略奪かどうかを判定する箇所 (記録・買い叩き・買取拒否) は `has_rightful_owner()` ではなく
+**必ず `is_property_of_others()` を使うこと**。`*鑑定*` の所有者表示は従来どおり出る。
 
 **状態は全てインシデントに持ち、効果はその集計値から都度算出する。**
 `CreatureEntity` にフィールドを増やしていないので、**セーブデータバージョンの更新は
@@ -3583,8 +3996,8 @@ $65000 / ランク 3 に達する (= 正業の店が盗品を買わなくなる)
 },
 ```
 
-- `attribute` のトークンは `r_info_attribute`
-  (`src/info-reader/race-info-tokens-table.cpp`) を参照。`AttributeType` の
+- `attribute` のトークンは `monrace_attribute`
+  (`src/definitions-reader/monrace-tokens-table.cpp`) を参照。`AttributeType` の
   enum 名がそのままトークンで、`NONE` を除く全 112 種を登録済み。
 - **固定ダメージは `"Nd1"` と書く**。`Dice::roll` は `randint1(1)` を N 回呼ぶが、
   `rand_range(1, 1)` は `a >= b` で即 return し**乱数を消費しない**ため、
@@ -3631,7 +4044,7 @@ $65000 / ランク 3 に達する (= 正業の店が盗品を買わなくなる)
   グロンドと混沌の王冠を**同時に**落とす種族を表現できなかった。使用種族 0 だった
   ため互換性の問題なく変更している。
 - **`required_attribute`** (任意): その属性で止めを刺したときだけ落とす。
-  トークンは `r_info_attribute`。メカジキを冷気で倒したときだけ
+  トークンは `monrace_attribute`。メカジキを冷気で倒したときだけ
   『フローズン・ソードフィッシュ』が出る、といった条件用。**確率抽選より先に**
   判定するので、条件を満たさない場合は乱数を消費しない。
 - 既に生成済みのアーティファクトは `drop_single_artifact()` が弾く。
@@ -3876,12 +4289,17 @@ if (md.leaves_corpse) {
 
 | 操作 | 挙動 |
 |---|---|
-| 死体の上へ移動 (`pickup` が偽) | 「〜の死体がある。」と伝えるだけ |
+| 死体の上へ移動 (`pickup` が偽) | 「Nつの戦利品を持っている〜の死体がある。」と伝えるだけ。中身が 1 つも無ければ「めぼしいもののない〜の死体がある。」。数は漁る一覧の行数 (スタック単位・金銭を含む、「持ち去る」は含まない) |
 | `g` / `,` (拾う、`pickup` が真) | 死体が 1 体なら「〜を漁りますか？」、複数なら `CandidateSelector` でどの死体かを選ぶ |
 | 死体を選んだ後 | その死体の所持品を一覧表示し、`a)` `b)` … で 1 品ずつ取り出す。中身が尽きるか ESC で終了 |
 
 - **`easy_floor` の分岐より前**に置いてあるので、床のアイテム表示の設定に
   依らず同じ操作で漁れる。
+- **死体の装備品は開けた時点で重度の擬似鑑定が済む** (`sense_corpse_belongings()`、Issue #9594)。
+  一覧に {並} {上質} {高級品} {特別製} {呪われている} 等の感触が出るので、欲しい品だけを選んで取り出せる。
+  判定は `pseudo_value_check_heavy()` で、職業・運 (BAD_LUCK の取り違え) に依らず常に正しい感触。
+  対象は `can_be_sensed()` の品 (装備品・人形) で、鑑定済み・感触付きの品はそのまま。
+  取り出した品は感触 (SENSE) を保ったままパックへ入る。
 - **パック・装備枠の区別をしない**。生前に装備していた品を剥ぎ取る操作なので、
   `inventory[0..INVEN_TOTAL)` の有効な品を全て一覧に並べる。
 - ザックが満杯なら「ザックには〜を入れる隙間がない。」と出して漁るのを打ち切る。
@@ -4085,7 +4503,7 @@ if (md.leaves_corpse) {
 
 | 要素 | 内容 |
 |---|---|
-| ベースアイテム | id 832 「の鱗」/ `Scale~` (`ItemKindType::MONSTER_REMAINS` = tval 10, **sval 7 = `SV_SCALE`**)。重量 10 (0.5kg)・価値 0・**`allocations` なし** |
+| ベースアイテム | id 832 「の鱗」/ `Scale~` (`ItemKindType::MONSTER_REMAINS` = tval 10, **sval 8 = `SV_SCALE`**。当初 7 にしていたが糞便 (id 763) と重複し、糞便の生成時に `generate_corpse()` が鱗を持つ種族を探し続けてフリーズしていた (#9670)。**`MONSTER_REMAINS` の sval を足す時は既存の 0〜7 と重ならないこと**)。重量 10 (0.5kg)・価値 0・**`allocations` なし** |
 | 個体識別 | `ItemEntity::pval` = monrace ID。死体/骨/ソウル/血/脳/生き肝/がらくたと同じ機構 |
 | 種族への割当 | モンスタードロップフラグ **`DROP_SCALE`** (`MonsterDropType`、`flags` 配列に書く) |
 
@@ -4125,6 +4543,7 @@ if (md.leaves_corpse) {
   `DROP_SKELETON` を持たない個体に `DROP_SCALE` を書いても無効
   (闘技場・クローン体・その日のペットも同様)。
 - 死体が作れなかったとき (`MAX_FLOOR_CORPSES` 到達等) は他の遺物と同じく床へ逃がす。
+- `generate_corpse()` の種族抽選は**最大 10000 回で打ち切り**、条件を満たす種族が居なければ最後に引いた種族を使う (同種のデータ不整合でフリーズさせないため)。
 - `OtherItemsEnchanter::generate_corpse()` の sval→フラグ対応表にも
   `SV_SCALE` → `DROP_SCALE` を登録済。通常生成はしないが、ウィザードの
   アイテム生成等でこの経路を通ったときに鱗を持たない種族が選ばれないようにするため。
@@ -4753,7 +5172,7 @@ while (is_first_level_area || is_max_area) {   // ← true 初期化なので必
 | `members[].probability` | そのメンバーを生成する確率 [%] (`randint1(100) <= probability`)。範囲 `0〜100` |
 
 - スキーマは `schema/CreatureParty.schema.json`。読込は
-  `src/info-reader/party-reader.cpp` で、`id` は**非減少順**でなければ
+  `src/definitions-reader/party-reader.cpp` で、`id` は**非減少順**でなければ
   読込時エラー (`NON_SEQUENTIAL_RECORDS`)。
 - 実装は `src/system/creature-party/creature-party-{definition,list}.{h,cpp}` と
   `src/monster-floor/party-generator.cpp`。初期化は
@@ -4905,7 +5324,7 @@ WIZ-MONS:パーティ「オークの斥候隊」を生成しました (6体)
    「選択されたが 0 体配置」で終わっていた。`alloc_monster()` が使う
    `decide_monster_allocation_position()` と同じ要領で、配置可能な床を引くまで
    振り直す `decide_creature_party_center()` を追加して解消した。
-2. **パーティ名を UTF-8 のまま保持していた** (`src/info-reader/party-reader.cpp`)。
+2. **パーティ名を UTF-8 のまま保持していた** (`src/definitions-reader/party-reader.cpp`)。
    `set_party_name()` が JSON の文字列をそのまま `LocalizedString` に入れており、
    日本語版 (内部エンコーディング EUC-JP) では表示が `<encoding-error>` に化けた。
    `RaceReader::set_mon_name()` と同じく `utf8_to_sys()` を通すようにした。
@@ -5070,7 +5489,7 @@ JSON キー `alliance`)。宣言があるパーティは、生成したメンバ
 ```
 
 - タグは monrace の `alliance` と同じ文字列 (`alliance_list` の `tag`)。照合は
-  `set_party_alliance()` (`src/info-reader/party-reader.cpp`) が
+  `set_party_alliance()` (`src/definitions-reader/party-reader.cpp`) が
   `RaceReader::set_mon_alliance()` と同じく `alliance_list` の走査で行い、
   **未知のタグは読込時エラー** (`INVALID_FLAG`)。
 - 未指定 (キー省略) なら無所属のままで、同化処理は走らない (`belongs_to_alliance()` が false)。
@@ -5197,6 +5616,33 @@ if (lore_ptr->monrace->kind_flags.has(MonsterKindType::ORC)) {
   「はい」にする必要がある。
 - **検証上の注意 2**: デバッグコマンドへ番号を渡す書式は `0N^aX`
   (例: `01024^An` で monrace 1024 を召喚)。`^A` の後に番号を打っても効かない。
+
+### 闘技場の広さ (`ARENA_*` / `MELEE_ARENA_*`) — #9711
+
+`SCREEN_HGT` / `SCREEN_WID` はフロアサイズの抽選単位で、bakabakaband では **3** に縮めてある
+(上流 hengband は 22 / 66)。上流の闘技場はこの値を広さとして使っているため、そのままでは壊れる。
+**闘技場の広さは専用の定数で決めること** (`src/floor/floor-base-definitions.h`):
+
+| 闘技場 | 定数 | フロア | 作り |
+|---|---|---|---|
+| アリーナ (挑戦時、`generate_challenge_arena()`) | `ARENA_HGT` / `ARENA_WID` = 33 / 33 | 33×33 | 中央から縦横 15 マス。上下 6 段・左右 6 列の壁 |
+| モンスター闘技場 (カジノ、`generate_gambling_arena()`) | `MELEE_ARENA_HGT` / `MELEE_ARENA_WID` = 33 / 69 | 33×69 | 中央から上下 15・左右 32 マス。左右 18 列の観客席の壁の間に幅 29 マスの試合場 |
+
+- どちらも生成時にフロアの縦横を上の値に設定する (以前のモンスター闘技場は直前のフロアの縦横を引き継いでいた)。
+  `SCREEN_*` の倍数にすること。
+- 以前はアリーナが `SCREEN_* / 2` を中心にしていたため負の座標へ書き込み、**入場した時点でゲームが落ちていた**。
+  モンスター闘技場は幅 33 のフロアに左右 18 列の壁を置いていたため**全面が壁になり**、闘士を 1 体も置けずに
+  毎回「相打ちに終わりました。」になっていた (#9711)。
+- 上流から闘技場まわりを取り込むときは、`SCREEN_HGT` / `SCREEN_WID` を広さとして使っている箇所を
+  これらの定数へ置き換えること。
+
+### モンスタープレイの初期所持金への性格・種族補正 — #9712
+
+モンスターとしてゲームを始めた場合 (`player_birth_as_monster()`) も、初期所持金
+(`get_money_for_creature()`、最低 100) の後で**通常のプレイヤーと同じ性格・種族の補正**を掛ける
+(`apply_personality_and_race_money_modifiers()`、`src/birth/birth-body-spec.cpp`)。
+なまけもの 1/2、**いかさま 10000000**、アンドロイド 1/5。以前はモンスター側の経路がこれを通らず、
+いかさまでも 100 で始まっていた。
 
 ### セーブ/ロードの統合 (CreatureEntity 共通シリアライズ) — フェーズ 1〜4
 
@@ -5380,13 +5826,13 @@ GitHub Actions の `build_test_japanese` ジョブと同等のビルドを行う
 sh .github/scripts/ci-build-test.sh
 
 # コンパイラ・フラグを変更する場合
-sh .github/scripts/ci-build-test.sh --cxx clang++-15 --cxxflags "-pipe -O3 -Werror -Wall -Wextra -stdlib=libc++"
+sh .github/scripts/ci-build-test.sh --cxx clang++-18 --cxxflags "-pipe -O3 -Werror -Wall -Wextra -stdlib=libc++"
 
 # 英語版ビルド
 sh .github/scripts/ci-build-test.sh --configure-opts "--disable-pch --disable-japanese"
 ```
 
-- 依存パッケージ: `sudo apt-get install libncursesw5-dev libcurl4-openssl-dev nkf libc++-15-dev libc++abi-15-dev`
+- 依存パッケージ: `sudo apt-get install libncursesw5-dev libcurl4-openssl-dev nkf libc++-18-dev libc++abi-18-dev`
 - 内部で `./bootstrap` → `./configure` → `make -j$(nproc)` を順に実行する
 
 #### Windows (MSVC) ビルド確認
@@ -5461,6 +5907,9 @@ godot --path godot_project
   止まる位置を決める (知らない壁では止めない)。
   クリーチャー・プレイヤーは文字を押し出した立体 (`TextMesh`、黒の縁取り付き) と足元のグラデーションの円で描き、
   平行光とプレイヤーの光源で影を落とす (地形は影を落とさない)。床アイテムは同じ立体の文字を床に寝かせて描く。
+  タイルを Original32 にしている間は、地形にタイルを貼り、クリーチャー・プレイヤーはタイルの立像、
+  床アイテムは寝かせたタイルで描く (スナップショットの `tiles` / `tile` / `player_tile`。
+  詳細は `docs/godot-interface.md` の「3D ビューでのタイル」)。
 
 ---
 
@@ -5644,7 +6093,7 @@ bakabakaband 側と上流側でよくある構造的差異を以下のルール�
 | `monster.get_monster_profile().mflag.clear()` / `mflag2.clear()` 一括クリア | `clear_temporary_flags()` / `clear_constant_flags()` (提案 20) |
 | `monster.get_monster_profile().alliance_idx = X` / `.sub_align = X` / `.parent_m_idx = X` 書込 | `set_alliance_idx(X)` / `set_sub_align(X)` / `add_sub_align(mask)` / `set_parent_m_idx(X)` (提案 9b) |
 | `monster.get_monster_profile().smart.set(...)` / `.clear()` | `monster.add_smart_flag(flag)` / `monster.clear_smart_flags()` (提案 9b) |
-| `monster.get_monster_profile().transform_r_idx = X` / `.transform_hp_threshold = X` / `.has_transformed = X` / `.death_count = X` | `set_transform_r_idx(X)` / `set_transform_hp_threshold(X)` / `set_has_transformed(X)` / `set_death_count(X)`、減算は `decrement_death_count()`、読取は `get_transform_r_idx()` / `get_transform_hp_threshold()` / `has_transformed()` / `get_death_count()` (提案 19) |
+| `monster.get_monster_profile().transform_r_idx = X` / `.transform_hp_threshold = X` / `.has_transformed = X` / `.death_count = X` | `set_transform_r_idx(X)` / `set_transform_hp_threshold(X)` / `set_has_transformed(X)` / `set_suicide_countdown(X)`、減算は `decrement_suicide_countdown()`、読取は `get_transform_r_idx()` / `get_transform_hp_threshold()` / `has_transformed()` / `get_suicide_countdown()` (提案 19。自壊カウンタは旧 `get_death_count()` 等から改名済み。**プレイヤーの死亡回数 `creature.death_count` とは別物**) |
 | `monster.r_idx = X` / `monster.ap_r_idx = X` 書込 | `monster.set_r_idx(X)` / `monster.set_ap_r_idx(X)`、両方同期は `monster.polymorph_to(X)` (提案 22) |
 | `monster.r_idx == X` / `monster.ap_r_idx` 読取り (`m_ptr->r_idx` 含む) | `monster.get_r_idx() == X` / `monster.get_ap_r_idx()` / `m_ptr->get_r_idx()` 等の getter 経由 (提案 28 / 28b) |
 | `creature.riding = X` 書込 (compaction/floor 切替等の付替え) | `creature.set_riding(X)` (提案 22)。通常の騎乗開始/終了は `creature.ride_monster(X)` |

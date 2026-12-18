@@ -1,4 +1,5 @@
 #include "spell/spell-info.h"
+#include "avatar/avatar.h"
 #include "bot/bot-json-output.h"
 #include "io/input-key-requester.h"
 #include "player-base/player-class.h"
@@ -10,6 +11,8 @@
 #include "player/player-status.h"
 #include "realm/realm-types.h"
 #include "spell/spells-execution.h"
+#include "status/bad-status-setter.h"
+#include "status/base-status.h"
 #include "system/creature-entity.h"
 #include "system/floor/floor-info.h"
 #include "system/monrace/monrace-definition.h"
@@ -69,6 +72,28 @@ TIME_EFFECT roll_spell_over_exertion_duration(MANA_POINT need_mana)
     const auto maximum = std::clamp<int64_t>(5LL * need_mana + 1, 1, std::numeric_limits<int>::max());
     // 抽選後に上限へ丸め、shortへの変換で負の麻痺時間にならないようにする。
     return static_cast<TIME_EFFECT>(std::min(randint1(static_cast<int>(maximum)), 10000));
+}
+
+/*!
+ * @brief MP が足りないまま唱えたときに、気絶して体を悪くする
+ * @param creature クリーチャーへの参照
+ * @param need_mana 唱えるのに必要だった MP
+ * @param virtue 変化する徳
+ * @param virtue_amount 徳の変化量
+ * @details MP を 0 にし、MP に応じた時間だけ麻痺する。徳が変わり、1/2 の確率で耐久力が下がる (さらに 1/4 の確率で永続的に)。
+ */
+void process_spell_over_exertion(CreatureEntity &creature, MANA_POINT need_mana, Virtue virtue, int virtue_amount)
+{
+    creature.set_current_mp(0);
+    creature.current_mp_frac = 0;
+    msg_print(_("精神を集中しすぎて気を失ってしまった！", "You faint from the effort!"));
+    (void)BadStatusSetter(creature).mod_paralysis(roll_spell_over_exertion_duration(need_mana));
+    chg_virtue(creature, virtue, virtue_amount);
+    if (one_in_(2)) {
+        const auto perm = one_in_(4);
+        msg_print(_("体を悪くしてしまった！", "You have damaged your health!"));
+        (void)dec_stat(creature, A_CON, 15 + randint1(10), perm);
+    }
 }
 
 /*!
@@ -139,10 +164,14 @@ PERCENTAGE spell_chance(CreatureEntity &creature, SPELL_IDX spell_id, RealmType 
         return 0;
     }
 
-    const auto &spell = PlayerRealm::get_spell_info(use_realm, spell_id);
+    PlayerRealm pr(creature);
+    const auto &spell = PlayerRealm::get_spell_info(use_realm, spell_id, pr.position_of(use_realm));
+    if (!spell.is_learnable()) {
+        return 100;
+    }
 
     PERCENTAGE chance = spell.sfail;
-    chance -= 3 * (creature.get_level() - spell.slevel);
+    chance -= 3 * (creature.get_level() - spell.get_learn_level());
     chance -= 3 * (adj_mag_stat[creature.get_stat_index(mp_ptr->spell_stat)] - 1);
     if (creature.get_riding()) {
         const auto &riding_monrace = creature.get_floor()->get_monster(creature.get_riding()).get_monrace();
@@ -155,7 +184,6 @@ PERCENTAGE spell_chance(CreatureEntity &creature, SPELL_IDX spell_id, RealmType 
     }
 
     CreatureClass pc(creature);
-    PlayerRealm pr(creature);
     if (!pr.realm1().equals(use_realm) && (pc.equals(PlayerClassType::MAGE) || pc.equals(PlayerClassType::PRIEST))) {
         chance += 5;
     }
@@ -269,7 +297,7 @@ void print_spells(CreatureEntity &creature, SPELL_IDX target_spell_id, const SPE
     std::vector<BotSpellListRow> bot_rows;
     for (i = 0; i < num; i++) {
         const auto spell_id = spell_ids[i];
-        const auto &spell = PlayerRealm::get_spell_info(use_realm, spell_id);
+        const auto &spell = PlayerRealm::get_spell_info(use_realm, spell_id, pr.position_of(use_realm));
 
         MANA_POINT need_mana;
         if (use_realm == RealmType::HISSATSU) {
@@ -278,7 +306,7 @@ void print_spells(CreatureEntity &creature, SPELL_IDX target_spell_id, const SPE
             auto exp = PlayerSkill(creature).exp_of_spell(use_realm, spell_id);
             need_mana = mod_need_mana(creature, spell.smana, spell_id, use_realm);
             PlayerSkillRank skill_rank;
-            if ((increment == 64) || (spell.slevel >= 99)) {
+            if ((increment == 64) || !spell.is_learnable()) {
                 skill_rank = PlayerSkillRank::UNSKILLED;
             } else {
                 skill_rank = PlayerSkill::spell_skill_rank(exp);
@@ -289,7 +317,7 @@ void print_spells(CreatureEntity &creature, SPELL_IDX target_spell_id, const SPE
                 max = true;
             } else if ((increment == 32) && (skill_rank >= PlayerSkillRank::EXPERT)) {
                 max = true;
-            } else if (spell.slevel >= 99) {
+            } else if (!spell.is_learnable()) {
                 max = true;
             } else if (pc.equals(PlayerClassType::RED_MAGE) && (skill_rank >= PlayerSkillRank::SKILLED)) {
                 max = true;
@@ -313,8 +341,8 @@ void print_spells(CreatureEntity &creature, SPELL_IDX target_spell_id, const SPE
 
         BotSpellListRow bot_row{};
         bot_row.spell_id = spell_id;
-        if (spell.slevel >= 99) {
-            out_val.append(fmt::format("{:<30}", fmt::bytes(_("(判読不能)", "(illegible)"))));
+        if (!spell.is_learnable()) {
+            out_val.append(fmt::format("{:<30}", _("(判読不能)", "(illegible)")));
             c_prt(TERM_L_DARK, out_val, y + i + 1, x);
             bot_row.status = "illegible";
             bot_rows.push_back(std::move(bot_row));
@@ -328,11 +356,11 @@ void print_spells(CreatureEntity &creature, SPELL_IDX target_spell_id, const SPE
         PlayerSpellStatus pss(creature);
         const auto realm_status = pr.realm1().equals(use_realm) ? pss.realm1() : pss.realm2();
         if (pc.is_every_magic()) {
-            if (spell.slevel > creature.get_max_plv()) {
+            if (!spell.can_learn_at(creature.get_max_plv())) {
                 comment = _("未知", "unknown");
                 line_attr = TERM_L_BLUE;
                 bot_row.status = "unknown";
-            } else if (spell.slevel > creature.get_level()) {
+            } else if (!spell.can_learn_at(creature.get_level())) {
                 comment = _("忘却", "forgotten");
                 line_attr = TERM_YELLOW;
                 bot_row.status = "forgotten";
@@ -357,13 +385,13 @@ void print_spells(CreatureEntity &creature, SPELL_IDX target_spell_id, const SPE
 
         const auto &spell_name = PlayerRealm::get_spell_name(use_realm, spell_id);
         bot_row.name = spell_name;
-        bot_row.level = spell.slevel;
+        bot_row.level = spell.get_learn_level();
         bot_row.mana = need_mana;
         if (use_realm == RealmType::HISSATSU) {
-            out_val.append(fmt::format("{:<25} {:2} {:4}", fmt::bytes(spell_name), spell.slevel, need_mana));
+            out_val.append(fmt::format("{:<25} {:2} {:4}", spell_name, spell.get_learn_level(), need_mana));
         } else {
             const auto chance = spell_chance(creature, spell_id, use_realm);
-            out_val.append(fmt::format("{:<25}{:c}{:<4} {:2} {:4} {:3}% {}", fmt::bytes(spell_name), (max ? '!' : ' '), fmt::bytes(ryakuji), spell.slevel, need_mana, chance, comment));
+            out_val.append(fmt::format("{:<25}{:c}{:<4} {:2} {:4} {:3}% {}", spell_name, (max ? '!' : ' '), ryakuji, spell.get_learn_level(), need_mana, chance, comment));
             bot_row.fail = chance;
             bot_row.proficiency = ryakuji;
             bot_row.proficiency_mark = max;

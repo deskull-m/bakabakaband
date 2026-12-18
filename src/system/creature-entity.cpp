@@ -61,13 +61,13 @@
 #include "timed-effect/player-stun.h"
 #include "util/bit-flags-calculator.h"
 #include "util/enum-converter.h"
+#include "util/probability-table.h"
 #include "util/string-processor.h"
 #include "view/display-messages.h"
 #include "view/view-event.h"
 #include "world/world.h"
 #include <algorithm>
 #include <fmt/format.h>
-#include <range/v3/algorithm.hpp>
 
 /*!
  * @brief CreatureEntity のデフォルトコンストラクタ
@@ -80,7 +80,7 @@
 CreatureEntity::CreatureEntity()
 {
     this->inventory.resize(INVEN_TOTAL);
-    ranges::generate(this->inventory, [] { return std::make_shared<ItemEntity>(); });
+    std::ranges::generate(this->inventory, [] { return std::make_shared<ItemEntity>(); });
 }
 
 bool CreatureEntity::try_set_position(const Pos2D &pos)
@@ -426,7 +426,7 @@ bool CreatureEntity::is_time_limit_stealth() const
  */
 bool CreatureEntity::is_wielding(FixedArtifactId fa_id) const
 {
-    return ranges::any_of(INVEN_WIELDING_SLOTS,
+    return std::ranges::any_of(INVEN_WIELDING_SLOTS,
         [&](auto slot) {
             const auto &item = this->inventory[slot];
             return item->is_valid() && item->is_specific_artifact(fa_id);
@@ -1205,12 +1205,13 @@ void CreatureEntity::apply_monrace_stat_modifiers(const MonraceDefinition &monra
 {
     const auto default_modifier = monrace.level * DEFAULT_STAT_MODIFIER_PER_LEVEL * 10;
     for (auto stat = 0; stat < A_MAX; ++stat) {
+        const auto &fixed_stat = monrace.fixed_stats[stat];
         const auto modifier = monrace.stat_modifiers[stat].value_or(default_modifier);
-        if (modifier == 0) {
+        if (!fixed_stat && (modifier == 0)) {
             continue;
         }
 
-        const auto adjusted = std::clamp(static_cast<int>(this->get_stat_max(stat)) + modifier, STAT_MIN_VALUE, STAT_MAX_VALUE);
+        const auto adjusted = std::clamp(fixed_stat.value_or(this->get_stat_max(stat) + modifier), STAT_MIN_VALUE, STAT_MAX_VALUE);
         this->set_stat_max(stat, static_cast<short>(adjusted));
         this->set_stat_cur(stat, static_cast<short>(adjusted));
         if (this->get_stat_max_max(stat) < this->get_stat_max(stat)) {
@@ -1712,12 +1713,16 @@ void CreatureEntity::assign_random_personality()
         }
     }
 
-    const auto psex_value = static_cast<int>(this->get_psex());
-    int k;
-    do {
-        k = randint0(MAX_SELECTABLE_PERSONALITIES);
-    } while ((k == PERSONALITY_MUNCHKIN) || ((personality_info[k].sex != 0) && (personality_info[k].sex != (psex_value + 1))));
+    // 性格ごとの希少度の逆数で重み付けして抽選する (希少度 0 のいかさま・無心は選ばれない)
+    const auto sex = this->get_psex();
+    ProbabilityTable<int> table;
+    for (auto k = 0; k < MAX_SELECTABLE_PERSONALITIES; k++) {
+        if (is_personality_allowed_for_sex(k, sex)) {
+            table.entry_item(k, calc_personality_random_weight(personality_info[k]));
+        }
+    }
 
+    const auto k = table.empty() ? static_cast<int>(PERSONALITY_ORDINARY) : table.pick_one_at_random();
     this->set_personality(static_cast<player_personality_type>(k));
 }
 
@@ -1752,6 +1757,8 @@ void CreatureEntity::assign_fixed_player_race_and_class()
     const auto &monrace = this->get_monrace();
     if (monrace.player_race != PlayerRaceType::NONE) {
         this->set_prace(monrace.player_race);
+        // 種族情報 (年齢・体格等の基準値) も指定した種族のものに揃える
+        this->race = &race_info[enum2i(monrace.player_race)];
     }
     if (monrace.player_class != PlayerClassType::NONE) {
         this->set_pclass(monrace.player_class);
@@ -2772,6 +2779,29 @@ int CreatureEntity::roll_monster_hp_table(bool force_max)
     return this->hp_table[effective_level - 1];
 }
 
+int CreatureEntity::calc_monrace_base_max_hp(int at_level) const
+{
+    if (this->get_r_idx() == MonraceId::PLAYER) {
+        return 0;
+    }
+
+    const auto &monrace = this->get_monrace();
+    const auto target_level = std::clamp(at_level, 1, PY_MAX_LEVEL);
+    const auto natural_level = std::clamp<int>(monrace.level / 2, 1, PY_MAX_LEVEL);
+    if (monrace.misc_flags.has(MonsterMiscType::FORCE_MAXHP)) {
+        return monrace.hit_dice.maxroll() * target_level / natural_level;
+    }
+
+    // make_monster_per_level_die() と同じ較正。ただし hit_dice は種族定義から読む。
+    auto per_level_die = monrace.hit_dice_per_level;
+    if (!per_level_die.is_valid()) {
+        const auto num = std::max(1, (monrace.hit_dice.num + natural_level / 2) / natural_level);
+        per_level_die = Dice(num, monrace.hit_dice.sides);
+    }
+
+    return per_level_die.floored_expected_value_multiplied_by(target_level);
+}
+
 void CreatureEntity::grow_hp_table_to_level(int new_level)
 {
     // 本メソッドは敵モンスター専用 (プレイヤー / モンスター運用は roll_hp_table() と
@@ -3190,6 +3220,12 @@ int16_t CreatureEntity::get_stat_use(int idx) const
 
 int16_t CreatureEntity::get_stat_top(int idx) const
 {
+    // stat_top はプレイヤーの能力値計算 (update_creature() 経由) でだけ求まる派生値。
+    // モンスターは種族・職業・性格・装備の補正を受けないので、本来の最大値がそのまま上限になる。
+    if (!this->is_player()) {
+        return this->stat_max[idx];
+    }
+
     return this->stat_top[idx];
 }
 
@@ -4338,22 +4374,22 @@ void CreatureEntity::set_has_transformed(bool transformed)
     }
 }
 
-int CreatureEntity::get_death_count() const
+int CreatureEntity::get_suicide_countdown() const
 {
-    return this->has_monster_profile() ? this->get_monster_profile().death_count : 0;
+    return this->has_monster_profile() ? this->get_monster_profile().suicide_countdown : 0;
 }
 
-void CreatureEntity::set_death_count(int new_count)
+void CreatureEntity::set_suicide_countdown(int new_count)
 {
     if (this->has_monster_profile()) {
-        this->get_monster_profile().death_count = new_count;
+        this->get_monster_profile().suicide_countdown = new_count;
     }
 }
 
-int CreatureEntity::decrement_death_count()
+int CreatureEntity::decrement_suicide_countdown()
 {
     if (this->has_monster_profile()) {
-        return --this->get_monster_profile().death_count;
+        return --this->get_monster_profile().suicide_countdown;
     }
     return 0;
 }
@@ -4913,6 +4949,26 @@ bool CreatureEntity::is_dtrap() const
 void CreatureEntity::set_dtrap(bool value)
 {
     this->dtrap = value;
+}
+
+int CreatureEntity::get_riding_pinch() const
+{
+    return this->riding_pinch;
+}
+
+void CreatureEntity::set_riding_pinch(int value)
+{
+    this->riding_pinch = value;
+}
+
+int CreatureEntity::get_warning_damage() const
+{
+    return this->warning_damage;
+}
+
+void CreatureEntity::set_warning_damage(int value)
+{
+    this->warning_damage = value;
 }
 
 bool CreatureEntity::is_autopick_autoregister() const

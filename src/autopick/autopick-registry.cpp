@@ -20,9 +20,24 @@
 #include "system/item-entity.h"
 #include "util/angband-files.h"
 #include "view/display-messages.h"
-#include <fmt/format.h>
+#include <algorithm>
+#include <filesystem>
+#include <string>
+#include <string_view>
+#include <utility>
+#include <vector>
 
 static const char autoregister_header[] = "?:$AUTOREGISTER";
+
+/*!
+ * @brief 自動拾いの設定ファイルを開けなかったことを表示する
+ * @param path 開けなかったファイルのパス
+ */
+static void report_cannot_open(const std::filesystem::path &path)
+{
+    msg_print(_("{} を開くことができませんでした。", "Failed to open {}."), path.string());
+    msg_erase();
+}
 
 /*!
  * @brief Clear auto registered lines in the picktype.prf .
@@ -33,44 +48,39 @@ static bool clear_auto_register(std::string_view player_base_name)
     if (path_pref.empty()) {
         return true;
     }
-    auto *pref_fff = angband_fopen(path_pref, FileOpenMode::READ);
-    if (!pref_fff) {
-        return true;
-    }
-
-    char tmp_file[1024];
-    auto *tmp_fff = angband_fopen_temp(tmp_file, sizeof(tmp_file));
-    if (!tmp_fff) {
-        fclose(pref_fff);
-        msg_print(_("一時ファイル {} を作成できませんでした。", "Failed to create temporary file {}."), tmp_file);
-        msg_erase();
+    auto ifs = open_ifstream(path_pref);
+    if (!ifs) {
+        // search_pickpref_path() はあるファイルだけを返すので、開けなければ読めない (読み取りの権限が無いなど) ものとする。
+        // 前回の自動登録の部分を残したまま追記して見出しが 2 つにならないよう、失敗にする
+        report_cannot_open(path_pref);
         return false;
     }
 
+    auto lines = read_lines_to_write_back_or_report(ifs, path_pref);
+    if (!lines) {
+        return false;
+    }
+
+    ifs.close();
+
+    // 書き戻す行 (自動登録の部分より前の行)
+    std::vector<std::string> kept_lines;
     auto autoregister = false;
     auto num = 0;
-    while (true) {
-        const auto buf = angband_fgets(pref_fff, MAX_LINELEN);
-        if (!buf) {
-            break;
-        }
-
+    for (auto &line : *lines) {
         if (autoregister) {
-            if (!buf->starts_with('#') && !buf->starts_with('?')) {
+            if (!line.starts_with('#') && !line.starts_with('?')) {
                 num++;
             }
             continue;
         }
 
-        if (streq(*buf, autoregister_header)) {
+        if (streq(line, autoregister_header)) {
             autoregister = true;
         } else {
-            fmt::println(tmp_fff, "{}", *buf);
+            kept_lines.push_back(std::move(line));
         }
     }
-
-    angband_fclose(pref_fff);
-    angband_fclose(tmp_fff);
 
     bool okay = true;
     if (num) {
@@ -85,23 +95,11 @@ static bool clear_auto_register(std::string_view player_base_name)
         }
     }
 
-    if (autoregister) {
-        tmp_fff = angband_fopen(tmp_file, FileOpenMode::READ);
-        pref_fff = angband_fopen(path_pref, FileOpenMode::WRITE);
-        while (true) {
-            const auto buf = angband_fgets(tmp_fff, MAX_LINELEN);
-            if (!buf) {
-                break;
-            }
-            fmt::println(pref_fff, "{}", *buf);
-        }
-
-        angband_fclose(pref_fff);
-        angband_fclose(tmp_fff);
+    if (!autoregister) {
+        return okay;
     }
 
-    fd_kill(tmp_file);
-    return okay;
+    return write_back_lines_or_report(path_pref, kept_lines);
 }
 
 /*!
@@ -141,58 +139,60 @@ bool autopick_autoregister(CreatureEntity &creature, const ItemEntity *o_ptr)
     }
 
     const auto path_pref = search_pickpref_path(creature.base_name);
-    auto *pref_fff = !path_pref.empty() ? angband_fopen(path_pref, FileOpenMode::READ) : nullptr;
-
-    if (pref_fff) {
-        while (true) {
-            const auto buf = angband_fgets(pref_fff, MAX_LINELEN);
-            if (!buf) {
-                creature.set_autopick_autoregister(false);
-                break;
-            }
-
-            if (streq(*buf, autoregister_header)) {
-                creature.set_autopick_autoregister(true);
-                break;
-            }
+    // ファイルが無ければ、見出しは無いものとする。clear_auto_register() と同じく、整形していない行で探す
+    auto has_header = false;
+    if (!path_pref.empty()) {
+        auto ifs = open_ifstream(path_pref);
+        if (!ifs) {
+            // あるのに読めなければ、見出しがあるか分からないので、見出しを重ねて書かないよう追記しない
+            report_cannot_open(path_pref);
+            return false;
         }
 
-        fclose(pref_fff);
-    } else {
-        /*
-         * File could not be opened for reading.  Assume header not
-         * present.
-         */
-        creature.set_autopick_autoregister(false);
+        // 途中で読めなくなったときも、見出しがあるか分からないので追記しない
+        // (ifs は、追記のために開き直す前に、このブロックを抜けるところで閉じる)
+        const auto lines = read_lines_to_write_back_or_report(ifs, path_pref);
+        if (!lines) {
+            return false;
+        }
+
+        has_header = std::ranges::contains(*lines, std::string_view(autoregister_header));
     }
+
+    creature.set_autopick_autoregister(has_header);
 
     /* ファイルが存在しなかった場合はプレイヤー個別の新規ファイルを作成する */
     const auto path_pref_append = !path_pref.empty() ? path_pref : path_build(ANGBAND_DIR_USER, pickpref_filename(creature.base_name, PickType::WITH_PNAME));
-    pref_fff = angband_fopen(path_pref_append, FileOpenMode::APPEND);
-    if (!pref_fff) {
-        const auto filename_pref = path_pref_append.string();
-        msg_print(_("{} を開くことができませんでした。", "Failed to open {}."), filename_pref);
-        msg_erase();
+    const AppendRollback rollback(path_pref_append);
+    auto ofs = open_ofstream_to_append_lines(path_pref_append);
+    if (!ofs) {
+        report_cannot_open(path_pref_append);
         return false;
     }
 
     if (!creature.is_autopick_autoregister()) {
-        fmt::println(pref_fff, "{}", autoregister_header);
-
-        fmt::println(pref_fff, "{}", _("# *警告!!* 以降の行は自動登録されたものです。", "# *Warning!* The lines below will be deleted later."));
-        fmt::println(pref_fff, "{}",
-            _("# 後で自動的に削除されますので、必要な行は上の方へ移動しておいてください。",
-                "# Keep it by cut & paste if you need these lines for future characters."));
-        creature.set_autopick_autoregister(true);
+        ofs << autoregister_header << '\n';
+        ofs << _("# *警告!!* 以降の行は自動登録されたものです。", "# *Warning!* The lines below will be deleted later.") << '\n';
+        ofs << _("# 後で自動的に削除されますので、必要な行は上の方へ移動しておいてください。", "# Keep it by cut & paste if you need these lines for future characters.") << '\n';
     }
 
     autopick_entry_from_object(creature, entry, o_ptr);
     entry->action.clear();
     entry->action.set(AutopickMethod::AUTODESTROY);
-    autopick_list.push_back(*entry);
+    ofs << autopick_line_from_entry(*entry) << '\n';
+    ofs.close();
+    if (!ofs) {
+        // 見出しの書きかけが残ると、次の登録の見出しと一続きの行になって見出しと一致しなくなるので、追記した分を取り消す
+        rollback.rollback();
+        msg_print(_("ファイル {} に書き込めませんでした。", "Failed to write file {}."), path_pref_append.string());
+        msg_erase();
+        return false;
+    }
 
-    const auto line = autopick_line_from_entry(*entry);
-    fmt::println(pref_fff, "{}", line);
-    fclose(pref_fff);
+    // 書き込めたときだけ、見出しを書いた印と登録を覚える。
+    // 書けなかったときは追記した分を取り消してあるので、次の登録で見出しから書き直す
+    // (印を先に立てると、見出しが書けなかったときに次の登録の行が見出しの無い利用者の行になってしまう)
+    creature.set_autopick_autoregister(true);
+    autopick_list.push_back(*entry);
     return true;
 }

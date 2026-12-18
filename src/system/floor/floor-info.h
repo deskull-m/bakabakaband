@@ -14,6 +14,8 @@
 #include <array>
 #include <map>
 #include <memory>
+#include <set>
+#include <span>
 #include <tl/optional.hpp>
 #include <utility>
 #include <vector>
@@ -77,6 +79,7 @@ public:
     POSITION width = 0; /*!< Current dungeon width */
     POSITION height = 0; /*!< Current dungeon height */
     MONSTER_NUMBER num_repro = 0; /*!< Current reproducer count */
+    int scent_when = 0; /*!< 今の匂いの時刻 (grid.when と比べる)。階を移っても戻さない */
 
     GAME_TURN generated_turn = 0; /* Turn when level began */
 
@@ -126,6 +129,9 @@ public:
     bool has_marked_grid_at(const Pos2D &pos) const;
     bool has_closed_door_at(const Pos2D &pos, bool is_mimic = false) const;
     bool has_trap_at(const Pos2D &pos) const;
+    bool has_glowing_neighbor(const Pos2D &pos) const;
+    std::vector<Pos2D> get_positions_within_distance(const Pos2D &center, int distance) const;
+    void relight_area(std::span<const Pos2D> area);
     std::pair<int, Direction> count_doors_traps(const Pos2D &p_pos, GridCountKind gck, bool under) const;
     bool check_terrain_state(const Pos2D &pos, GridCountKind gck) const;
     bool order_pet_whistle(short index1, short index2) const;

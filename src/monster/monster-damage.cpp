@@ -488,10 +488,7 @@ void MonsterDamageProcessor::get_exp_from_mon(const CreatureEntity &target, int 
 void MonsterDamageProcessor::set_redraw()
 {
     auto &monster = creature.get_floor()->get_monster(this->m_idx);
-    HealthBarTracker::get_instance().set_flag_if_tracking(this->m_idx);
-    if (monster.is_riding()) {
-        DeferredUpdateRequests::get_instance().set_flag(MainWindowRedrawingFlag::UHEALTH);
-    }
+    HealthBarTracker::get_instance().set_flags_if_shown(this->m_idx, monster);
 }
 
 void MonsterDamageProcessor::add_monster_fear()

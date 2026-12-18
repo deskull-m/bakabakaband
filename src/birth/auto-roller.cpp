@@ -180,7 +180,7 @@ static std::string cursor_of_adjusted_stat(CreatureEntity &creature, const int *
     m = adjust_stat(cval[cs] * 10, j);
     auto inp = fmt::format("{:4.1f}", m / 10.0);
 
-    return fmt::format("{:>6}     {:4}   {:+3}  {:+3}  {:+3}  =  {:>6}  {:>6}", fmt::bytes(stat_names[cs]), cval[cs], creature.get_race_info()->r_adj[cs], (*creature.get_class_info()).c_adj[cs], (*creature.get_personality_info()).a_adj[cs], fmt::bytes(inp), fmt::bytes(maxv));
+    return fmt::format("{:>6}     {:4}   {:+3}  {:+3}  {:+3}  =  {:>6}  {:>6}", stat_names[cs], cval[cs], creature.get_race_info()->r_adj[cs], (*creature.get_class_info()).c_adj[cs], (*creature.get_personality_info()).a_adj[cs], inp, maxv);
 }
 
 /*!
@@ -452,7 +452,7 @@ bool get_chara_limits(CreatureEntity &creature, chara_limit_type *chara_limit_pt
     }
 
     for (int i = 0; i < 4; i++) {
-        auto buf = fmt::format("{:<12} ({:3} - {:3})", fmt::bytes(item_names[i]), mval[i * 2], mval[i * 2 + 1]);
+        auto buf = fmt::format("{:<12} ({:3} - {:3})", item_names[i], mval[i * 2], mval[i * 2 + 1]);
         put_str(buf, 14 + i, 20);
         for (int j = 0; j < 2; j++) {
             buf = fmt::format("     {:3}", cval[i * 2 + j]);

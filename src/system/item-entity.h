@@ -141,6 +141,8 @@ public:
     bool is_valid() const;
     bool is_broken() const;
     bool is_cursed() const;
+    bool is_blessed() const;
+    bool is_unsuitable_weapon_for_priest(tr_type blessing) const;
     bool is_held_by_monster() const;
     bool is_known() const;
     bool is_fully_known() const;
@@ -190,8 +192,8 @@ public:
     bool has_monrace() const;
     const MonraceDefinition &get_monrace() const;
     void track_baseitem() const;
-    bool is_similar(const ItemEntity &other) const;
-    int is_similar_part(const ItemEntity &other) const;
+    bool is_similar(const ItemEntity &other, bool allow_stack_force = true) const;
+    int is_similar_part(const ItemEntity &other, bool allow_stack_force = true) const;
     bool is_similar_for_store(const ItemEntity &other) const;
     int get_baseitem_level() const;
     short get_baseitem_pval() const;
@@ -218,7 +220,11 @@ public:
 
     void set_position(const Pos2D &pos);
     bool try_become_artifact(int dungeon_level);
-    void absorb(ItemEntity &other);
+    bool add_random_artifact_flag(tr_type flag, int stop_chance = 2);
+    void add_random_artifact_immunity(tr_type flag, RandomArtifactBias bias);
+    void add_random_artifact_aura(tr_type flag, RandomArtifactBias bias);
+    void absorb(ItemEntity &other, bool allow_stack_force = true);
+    void absorb_partially(ItemEntity &other, bool allow_stack_force = true);
 
 private:
     int get_baseitem_price() const;

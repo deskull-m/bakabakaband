@@ -8,6 +8,7 @@
 #include "object-enchant/special-object-flags.h"
 #include "object/tval-types.h"
 #include "perception/object-perception.h"
+#include "player-attack/monster-blow-attack.h"
 #include "player-base/player-class.h"
 #include "player-base/player-race.h"
 #include "player-info/equipment-info.h"
@@ -280,10 +281,9 @@ static void display_player_exp(CreatureEntity &creature)
 
     if (creature.get_level() >= PY_MAX_LEVEL) {
         display_player_one_line(e, "*****", TERM_L_GREEN);
-    } else if (pr.equals(PlayerRaceType::ANDROID)) {
-        display_player_one_line(e, fmt::format("{}", (int32_t)(player_exp_a[creature.get_level() - 1] * creature.expfact / 100L)), TERM_L_GREEN);
     } else {
-        display_player_one_line(e, fmt::format("{}", (int32_t)(player_exp[creature.get_level() - 1] * creature.expfact / 100L)), TERM_L_GREEN);
+        const auto exp = calc_next_level_exp(creature.get_level(), creature.expfact, pr.equals(PlayerRaceType::ANDROID));
+        display_player_one_line(e, fmt::format("{}", exp), TERM_L_GREEN);
     }
 }
 
@@ -329,11 +329,19 @@ static void display_playtime_in_game(CreatureEntity &creature)
 void display_player_middle(CreatureEntity &creature)
 {
     if (creature.is_player()) {
-        if (can_attack_with_main_hand(creature)) {
-            display_player_melee_bonus(creature, 0, left_hander ? ENTRY_LEFT_HAND1 : ENTRY_RIGHT_HAND1);
-        }
+        if (can_use_monster_blows_as_player(creature)) {
+            // モンスタープレイで素手のときは、両手の打撃修正の代わりに種族の打撃を並べる
+            auto entry = ENTRY_MONSTER_BLOW1;
+            for (const auto &summary : describe_monster_blows_as_player(creature)) {
+                display_player_one_line(entry++, fmt::format("{} {}", summary.method, summary.damage), TERM_L_BLUE);
+            }
+        } else {
+            if (can_attack_with_main_hand(creature)) {
+                display_player_melee_bonus(creature, 0, left_hander ? ENTRY_LEFT_HAND1 : ENTRY_RIGHT_HAND1);
+            }
 
-        display_sub_hand(creature);
+            display_sub_hand(creature);
+        }
         display_bow_hit_damage(creature);
         display_shoot_magnification(creature);
     }

@@ -9,6 +9,7 @@
 #include "core/stuff-handler.h"
 #include "dungeon/dungeon-flag-types.h"
 #include "dungeon/quest.h"
+#include "floor/dungeon-portal.h"
 #include "floor/floor-mode-changer.h"
 #include "floor/geometry.h"
 #include "floor/wild.h"
@@ -146,10 +147,6 @@ void do_cmd_go_up(CreatureEntity &creature)
 
     PlayerEnergy(creature).set_player_turn_energy(100);
 
-    if (autosave_l) {
-        do_cmd_save_game(creature, true);
-    }
-
     const auto quest_number = floor.quest_number;
     auto &quest = quests.get_quest(quest_number);
 
@@ -207,6 +204,11 @@ void do_cmd_go_up(CreatureEntity &creature)
     }
 
     sound(SoundKind::STAIRWAY);
+
+    // 新しい階に移ってから自動セーブする (ここで即座にセーブすると元の階が保存される)
+    if (autosave_l) {
+        request_auto_save();
+    }
 
     creature.set_leaving(true);
 }
@@ -308,9 +310,6 @@ void do_cmd_go_down(CreatureEntity &creature)
     }
 
     PlayerEnergy(creature).set_player_turn_energy(100);
-    if (autosave_l) {
-        do_cmd_save_game(creature, true);
-    }
 
     auto down_num = 0;
     if (terrain.flags.has(TerrainCharacteristics::SHAFT)) {
@@ -365,6 +364,11 @@ void do_cmd_go_down(CreatureEntity &creature)
         sound(SoundKind::STAIRWAY);
     }
 
+    // 新しい階に移ってから自動セーブする (ここで即座にセーブすると元の階が保存される)
+    if (autosave_l) {
+        request_auto_save();
+    }
+
     creature.set_leaving(true);
     if (is_fall_trap) {
         fcms->set({ FloorChangeMode::SAVE_FLOORS, FloorChangeMode::DOWN, FloorChangeMode::RANDOM_PLACE, FloorChangeMode::RANDOM_CONNECT });
@@ -387,51 +391,50 @@ void do_cmd_walk(CreatureEntity &creature, bool pickup)
 {
     set_command_repeat_from_arg();
 
-    auto more = false;
     const auto is_wild_mode = AngbandWorld::get_instance().is_wild_mode();
-    if (const auto dir = get_rep_dir(creature)) {
-        PlayerEnergy energy(creature);
-        energy.set_player_turn_energy(100);
-        if (dir.has_direction()) {
-            CreatureClass(creature).break_samurai_stance({ SamuraiStanceType::MUSOU });
-        }
-
-        if (is_wild_mode) {
-            energy.mul_player_turn_energy((MAX_HGT + MAX_WID) / 2);
-        }
-
-        if (creature.get_action() == ACTION_HAYAGAKE) {
-            auto energy_use = (ENERGY)(creature.get_energy_use() * (45 - (creature.get_level() / 2)) / 100);
-            energy.set_player_turn_energy(energy_use);
-        }
-
-        exe_movement(creature, dir, pickup, false);
-        more = true;
+    const auto dir = get_rep_dir(creature);
+    if (!dir) {
+        disturb(creature, false, false);
+        return;
     }
 
+    PlayerEnergy energy(creature);
+    energy.set_player_turn_energy(100);
+    if (dir.has_direction()) {
+        CreatureClass(creature).break_samurai_stance({ SamuraiStanceType::MUSOU });
+    }
+
+    if (is_wild_mode) {
+        energy.mul_player_turn_energy((MAX_HGT + MAX_WID) / 2);
+    }
+
+    if (creature.get_action() == ACTION_HAYAGAKE) {
+        auto energy_use = (ENERGY)(creature.get_energy_use() * (45 - (creature.get_level() / 2)) / 100);
+        energy.set_player_turn_energy(energy_use);
+    }
+
+    exe_movement(creature, dir, pickup, false);
+
+    // 移動を拒否されると行動エネルギーの消費は 0 に戻る。広域マップを進んでいないので襲撃判定をしない。
     const auto &floor = *creature.get_floor();
     const auto p_pos = creature.get_position();
-    if (is_wild_mode && !floor.has_terrain_characteristics(p_pos, TerrainCharacteristics::TOWN)) {
-        const auto wild_level = WildernessGrids::get_instance().get_player_grid().get_level();
-        auto tmp = 120 + creature.get_level() * 10 - wild_level + 5;
-        if (tmp < 1) {
-            tmp = 1;
-        }
-
-        if (((wild_level + 5) > (creature.get_level() / 2)) && randint0(tmp) < (21 - creature.get_skill_stealth())) {
-            // TODO: 広域マップの領域ごとのアライアンス情報を取得する機能が未実装のため、
-            // 今回はデフォルトメッセージを使用。将来的にはアライアンス固有のメッセージを表示予定
-            msg_print(_("襲撃だ！", "You are ambushed !"));
-            creature.oldpy = randint1(MAX_HGT - 2);
-            creature.oldpx = randint1(MAX_WID - 2);
-            change_wild_mode(creature, true);
-            PlayerEnergy(creature).set_player_turn_energy(100);
-        }
+    if (!is_wild_mode || (creature.get_energy_use() <= 0) || floor.has_terrain_characteristics(p_pos, TerrainCharacteristics::TOWN)) {
+        return;
     }
 
-    if (!more) {
-        disturb(creature, false, false);
+    const auto wild_level = WildernessGrids::get_instance().get_player_grid().get_level();
+    const auto ambush_chance = std::max(120 + creature.get_level() * 10 - wild_level + 5, 1);
+    if (((wild_level + 5) <= (creature.get_level() / 2)) || (randint0(ambush_chance) >= (21 - creature.get_skill_stealth()))) {
+        return;
     }
+
+    // TODO: 広域マップの領域ごとのアライアンス情報を取得する機能が未実装のため、
+    // 今回はデフォルトメッセージを使用。将来的にはアライアンス固有のメッセージを表示予定
+    msg_print(_("襲撃だ！", "You are ambushed !"));
+    creature.oldpy = randint1(MAX_HGT - 2);
+    creature.oldpx = randint1(MAX_WID - 2);
+    change_wild_mode(creature, true);
+    PlayerEnergy(creature).set_player_turn_energy(100);
 }
 
 /*!
@@ -574,40 +577,31 @@ void do_cmd_go_portal(CreatureEntity &creature)
     msg_print(_("ポータルに足を踏み入れた。", "You step into the portal."));
     sound(SoundKind::STAIRWAY);
 
-    // 現在のダンジョンと階層を記録
-    const auto current_dungeon = floor.dungeon_id;
-    const auto current_level = floor.dun_level;
-
-    // ランダムで他のダンジョンを選択
-    const auto &dungeons = DungeonList::get_instance();
-    std::vector<DungeonId> available_dungeons;
-
-    for (auto d_idx = DungeonId::ANGBAND; d_idx < DungeonId::MAX; d_idx = static_cast<DungeonId>(static_cast<int>(d_idx) + 1)) {
-        if (d_idx == current_dungeon || d_idx == DungeonId::WILDERNESS) {
-            continue;
-        }
-
-        const auto &dungeon = dungeons.get_dungeon(d_idx);
-        // 現在の階層がダンジョンの範囲内かチェック
-        if (current_level <= dungeon.maxdepth) {
-            available_dungeons.push_back(d_idx);
-        }
+    // 行き先はフロア生成時に決まっている。旧セーブ等で未決定、または行き先にこの階層が無い
+    // (以前の版で階層範囲外のダンジョンが選ばれた) なら今抽選し直す
+    auto destination = get_portal_destination(grid);
+    if (destination && !DungeonList::get_instance().get_dungeon(*destination).is_in_depth_range(floor.dun_level)) {
+        destination = tl::nullopt;
     }
 
-    if (available_dungeons.empty()) {
+    if (!destination) {
+        destination = choose_portal_destination(floor.dungeon_id, floor.dun_level);
+    }
+
+    if (!destination) {
         msg_print(_("ポータルは反応しなかった。", "The portal does not respond."));
         return;
     }
 
-    // ランダムに選択
-    const auto target_dungeon = available_dungeons[randint0(available_dungeons.size())];
+    const auto target_dungeon = *destination;
+    const auto &dungeons = DungeonList::get_instance();
 
     // エネルギー消費
     PlayerEnergy(creature).set_player_turn_energy(100);
 
-    // オートセーブ
+    // オートセーブ (新しい階に移ってから実際に行う)
     if (autosave_l) {
-        do_cmd_save_game(creature, true);
+        request_auto_save();
     }
 
     // 階層移動処理

@@ -7,6 +7,7 @@
 #include "artifact/random-art-generator.h"
 #include "autopick/autopick.h"
 #include "avatar/avatar.h"
+#include "birth/birth-body-spec.h"
 #include "birth/birth-explanations-table.h"
 #include "birth/birth-select-personality.h"
 #include "birth/birth-stat.h"
@@ -87,7 +88,8 @@ void setup_default_player_attributes(CreatureEntity &creature)
 
 /*!
  * @brief モンスター種族の kind_flags から対応するプレイヤー職業を求める
- * @details CreatureEntity::initialize_equivalent_player_classes() と同じ
+ * @details 種族定義の player_class 指定があればそれを返す。無ければ
+ *          CreatureEntity::initialize_equivalent_player_classes() と同じ
  *          対応表・優先順位を用いる。複数該当する場合は最初に一致したものを
  *          採用し、該当フラグがなければ tl::nullopt を返す。
  * @param monrace モンスター種族定義
@@ -95,6 +97,12 @@ void setup_default_player_attributes(CreatureEntity &creature)
  */
 tl::optional<PlayerClassType> determine_player_class_from_monrace(const MonraceDefinition &monrace)
 {
+    // 種族定義で職業を固定指定 (player_class) していれば、敵として生成するとき
+    // (CreatureEntity::assign_fixed_player_race_and_class()) と同じくそれを優先する
+    if (monrace.player_class != PlayerClassType::NONE) {
+        return monrace.player_class;
+    }
+
     const auto &kind_flags = monrace.kind_flags;
     if (kind_flags.has(MonsterKindType::WARRIOR)) {
         return PlayerClassType::WARRIOR;
@@ -176,29 +184,62 @@ tl::optional<PlayerClassType> determine_player_class_from_monrace(const MonraceD
 }
 
 /*!
- * @brief 職業に応じた魔法領域を自動的に決定する
+ * @brief 職業に応じた魔法領域を決定する
  * @details 通常のキャラ作成 (get_player_realms) ではプレイヤーが選択するが、
- *          モンスター運用時は選択可能な第一領域があればランダムに 1 つ
- *          割り当てる。選択可能領域を持たない職業 (戦士・忍者等) は領域なし。
- *          第二領域は付与しない (第一領域のみでも妥当なプレイ状態となる)。
+ *          モンスター運用時は次のように決める。
+ *          - 第一領域: 種族定義の player_realm1 が職業の選択肢にあればそれ、
+ *            無ければ選択可能な第一領域から無作為に 1 つ。
+ *            選択可能領域を持たない職業 (戦士・忍者等) は領域なし。
+ *          - 第二領域: 種族定義の player_realm2 が職業の第二領域の選択肢にあり、
+ *            第一領域と異なればそれ。指定が無ければ付与しない。プリーストは通常の
+ *            キャラ作成と同じく、第一領域と善悪の相反する領域を選べない。
+ *          職業の選択肢に無い指定は無視する (通常のキャラ作成で選べない組み合わせを作らない)。
  * @param creature クリーチャーへの参照
+ * @param monrace 開始モンスターの種族定義
  */
-void assign_auto_realm(CreatureEntity &creature)
+void assign_auto_realm(CreatureEntity &creature, const MonraceDefinition &monrace)
 {
     PlayerRealm pr(creature);
     pr.reset();
 
     const auto choices = PlayerRealm::get_realm1_choices(creature.pclass);
-    std::vector<RealmType> candidates;
-    for (auto realm : EnumRange(RealmType::LIFE, RealmType::MAX)) {
-        if (choices.has(realm)) {
-            candidates.push_back(realm);
+    auto realm1 = RealmType::NONE;
+    if (monrace.player_realm1 != RealmType::NONE && choices.has(monrace.player_realm1)) {
+        realm1 = monrace.player_realm1;
+    } else {
+        std::vector<RealmType> candidates;
+        for (auto realm : EnumRange(RealmType::LIFE, RealmType::MAX)) {
+            if (choices.has(realm)) {
+                candidates.push_back(realm);
+            }
+        }
+
+        if (!candidates.empty()) {
+            realm1 = candidates[randint0(static_cast<int>(candidates.size()))];
         }
     }
 
-    if (!candidates.empty()) {
-        pr.set(candidates[randint0(static_cast<int>(candidates.size()))]);
+    if (realm1 == RealmType::NONE) {
+        return;
     }
+
+    auto realm2 = RealmType::NONE;
+    auto realm2_choices = PlayerRealm::get_realm2_choices(creature.pclass);
+    if (creature.pclass == PlayerClassType::PRIEST) {
+        // 通常のキャラ作成 (impose_first_realm) と同じく、プリーストは善と悪の領域を併せ持てない
+        const auto is_good_realm1 = (realm1 == RealmType::LIFE) || (realm1 == RealmType::CRUSADE);
+        if (is_good_realm1) {
+            realm2_choices.reset({ RealmType::DEATH, RealmType::DAEMON });
+        } else {
+            realm2_choices.reset({ RealmType::LIFE, RealmType::CRUSADE });
+        }
+    }
+
+    if (monrace.player_realm2 != RealmType::NONE && monrace.player_realm2 != realm1 && realm2_choices.has(monrace.player_realm2)) {
+        realm2 = monrace.player_realm2;
+    }
+
+    pr.set(realm1, realm2);
 }
 
 /*!
@@ -223,12 +264,13 @@ void apply_monrace_class(CreatureEntity &creature, MonraceId monrace_id)
     creature.pclass_ref = &class_info.at(creature.pclass);
     mp_ptr = &class_magics_info[enum2i(creature.pclass)];
 
-    assign_auto_realm(creature);
+    assign_auto_realm(creature, monrace);
 }
 
 /*!
  * @brief モンスター種族の kind_flags から対応するプレイヤー種族を求める
- * @details CreatureEntity::initialize_equivalent_player_races() と同じ対応表を
+ * @details 種族定義の player_race 指定があればそれを返す。無ければ
+ *          CreatureEntity::initialize_equivalent_player_races() と同じ対応表を
  *          用いるが、複数該当する場合は「無難な (癖の少ない) 種族」を優先する
  *          順序で判定する。特殊な食性・制約を持つ天使/悪魔/不死系は後回しとし、
  *          該当フラグがなければ tl::nullopt を返す。
@@ -237,6 +279,12 @@ void apply_monrace_class(CreatureEntity &creature, MonraceId monrace_id)
  */
 tl::optional<PlayerRaceType> determine_player_race_from_monrace(const MonraceDefinition &monrace)
 {
+    // 種族定義で種族を固定指定 (player_race) していれば、敵として生成するとき
+    // (CreatureEntity::assign_fixed_player_race_and_class()) と同じくそれを優先する
+    if (monrace.player_race != PlayerRaceType::NONE) {
+        return monrace.player_race;
+    }
+
     const auto &kind_flags = monrace.kind_flags;
     // 無難な種族を優先する順序 (人間 → 一般的なファンタジー種族 → 大型 →
     // 特殊種族 → 食性等に制約のあるゴーレム/悪魔/天使/不死系)
@@ -702,7 +750,7 @@ void apply_initial_level(CreatureEntity &creature, MonraceId monrace_id)
     const auto initial_plv = static_cast<PLAYER_LEVEL>(std::clamp(monrace.level / 2, 1, PY_MAX_LEVEL));
 
     if (initial_plv >= 2) {
-        const auto required_exp = static_cast<EXP>(player_exp[initial_plv - 2] * creature.expfact / 100L);
+        const auto required_exp = static_cast<EXP>(calc_next_level_exp(initial_plv - 1, creature.expfact, false));
         creature.set_exp(required_exp);
         creature.set_max_exp(required_exp);
         creature.set_max_max_exp(required_exp);
@@ -738,6 +786,9 @@ bool player_birth_as_monster(CreatureEntity &creature)
     // モンスター種族に対応するプレイヤー種族があれば反映する
     // (複数該当時は無難な種族を優先。能力値計算に影響するため先に確定させる)
     apply_monrace_race(creature, *monrace_id);
+
+    // 年齢・身長・体重を通常のキャラクター作成と同様に種族と性別から決める
+    get_ahw(creature);
 
     // モンスター種族に対応する職業があれば反映し、魔法領域を自動決定する
     // (HP/MP 計算に影響するため get_extra() より前に確定させる)
@@ -777,11 +828,16 @@ bool player_birth_as_monster(CreatureEntity &creature)
     apply_initial_level(creature, *monrace_id);
 
     // 初期アイテム所持を「敵として生成される時」と同様にする。
-    // place_monster_one() と同じく、所持金 (get_money_for_creature) と
+    // place_monster_one() と同じく、所持金 (get_money_for_creature)・
+    // 種族固有の生成時装備 (equip_monster_fixed_items: equip_kinds / equip_tvals) と
     // 一般ドロップ品 (generate_monster_drop_items: drop_flags ベース) を付与する。
+    // 生成時装備は敵と同じく一般ドロップより先に与え、種族固有の装備が先にスロットを取る (#9716)。
     // drop_kinds (固定ドロップ) は敵でも死亡時のみのドロップであり生成時には
     // 所持しないため、ここでは付与しない。
     get_money_for_creature(creature);
+    // 性格 (なまけもの・いかさま) と種族 (アンドロイド) の補正は通常のプレイヤーと同じく掛ける (#9712)
+    apply_personality_and_race_money_modifiers(creature);
+    equip_monster_fixed_items(creature, creature);
     generate_monster_drop_items(creature, creature);
 
     // プレイヤー名入力 (モンスター種族名がデフォルト)

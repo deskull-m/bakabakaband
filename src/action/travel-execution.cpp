@@ -19,11 +19,12 @@
 #include "system/terrain/terrain-definition.h"
 #include "util/bit-flags-calculator.h"
 #include "view/display-messages.h"
+#include <limits>
 #include <queue>
 #include <vector>
 
 namespace {
-constexpr auto TRAVEL_UNABLE = 9999;
+constexpr auto COST_UNREACHED = std::numeric_limits<int>::max(); //!< 目的地からの行程をまだ求めていない、または目的地まで行けないマス
 
 /*!
  * @brief トラベル処理中に地形に応じた移動コスト基準を返す
@@ -79,10 +80,9 @@ int travel_flow_cost(CreatureEntity &creature, const Pos2D &pos)
  * @param creature	クリーチャーへの参照
  * @param pos 隣接するマスの座標
  * @param current_cost 現在のマスのコスト
- * @param wall プレイヤーが壁の中にいるならばTRUE
  * @return 隣接するマスのコスト。移動不可ならばtl::nullopt
  */
-tl::optional<int> travel_flow_aux(CreatureEntity &creature, const Pos2D pos, int current_cost, bool wall)
+tl::optional<int> travel_flow_aux(CreatureEntity &creature, const Pos2D pos, int current_cost)
 {
     const auto &floor = *creature.get_floor();
     const auto &grid = floor.get_grid(pos);
@@ -95,26 +95,21 @@ tl::optional<int> travel_flow_aux(CreatureEntity &creature, const Pos2D pos, int
         return tl::nullopt;
     }
 
-    const auto from_wall = (current_cost / TRAVEL_UNABLE);
+    // 壁や、浮遊しないと入れない地形などは通れないマスとして扱う
     auto is_wall = terrain.flags.has_any_of({ TerrainCharacteristics::WALL, TerrainCharacteristics::CAN_DIG });
     is_wall |= terrain.flags.has(TerrainCharacteristics::DOOR) && (grid.mimic > 0);
-    auto can_move = terrain.flags.has_not(TerrainCharacteristics::MOVE);
-    can_move &= terrain.flags.has(TerrainCharacteristics::CAN_FLY);
-    can_move &= !creature.has_levitation();
-
-    auto add_cost = 1;
-    if (is_wall || can_move) {
-        if (!wall || !from_wall) {
-            return tl::nullopt;
-        }
-
-        add_cost += TRAVEL_UNABLE;
-    } else {
-        add_cost = travel_flow_cost(creature, pos);
+    if (is_wall) {
+        return tl::nullopt;
     }
 
-    const auto base_cost = (current_cost % TRAVEL_UNABLE);
-    return base_cost + add_cost;
+    auto needs_levitation = terrain.flags.has_not(TerrainCharacteristics::MOVE);
+    needs_levitation &= terrain.flags.has(TerrainCharacteristics::CAN_FLY);
+    needs_levitation &= !creature.has_levitation();
+    if (needs_levitation) {
+        return tl::nullopt;
+    }
+
+    return current_cost + travel_flow_cost(creature, pos);
 }
 
 /*!
@@ -233,7 +228,6 @@ void Travel::set_goal(CreatureEntity &creature, const Pos2D &pos)
         }
     }
 
-    this->forget_flow();
     this->update_flow(creature);
     this->state = TravelState::STANDBY_TO_EXECUTE;
 }
@@ -275,6 +269,12 @@ int Travel::get_cost(const Pos2D &pos) const
  */
 void Travel::step(CreatureEntity &creature)
 {
+    // 行程は前回の探索で自分がいたマスまでしか確定していないので、そこから外れていたら求め直す
+    const auto p_pos = creature.get_position();
+    if (this->costs[p_pos.y][p_pos.x] > this->settled_cost_limit) {
+        this->update_flow(creature);
+    }
+
     this->dir = decide_travel_step_dir(creature, this->dir, this->costs);
     if (!this->dir) {
         if (this->state != TravelState::EXECUTING) {
@@ -303,15 +303,19 @@ void Travel::step(CreatureEntity &creature)
 /*!
  * @brief トラベルの目標到達地点までの行程を得る
  * @param creature クリーチャーへの参照
+ * @details 目的地から行程の短い順に確定させ、自分のいるマスが確定したら探索をやめる。
+ * 自分より行程の短いマスはすべて確定しているので、行程の短いほうへ進む限り、フロア全体を求めたときと同じ道筋になる。
+ * 自分のマスまで行けないときは、フロア全体を求める。
  */
 void Travel::update_flow(CreatureEntity &creature)
 {
+    this->forget_flow();
+    this->settled_cost_limit = std::numeric_limits<int>::max();
     if (!this->pos_goal) {
         return;
     }
 
-    const auto &terrain = creature.get_floor()->get_grid(creature.get_position()).get_terrain();
-    const auto wall = terrain.flags.has(TerrainCharacteristics::MOVE);
+    const auto p_pos = creature.get_position();
 
     using CostAndPos = std::pair<int, Pos2D>;
     auto compare = [](const auto &a, const auto &b) { return a.first > b.first; }; // costが小さいものを優先
@@ -325,11 +329,15 @@ void Travel::update_flow(CreatureEntity &creature)
         const auto cost = pq.top().first;
         const auto pos = pq.top().second;
         pq.pop();
+        if (pos == p_pos) {
+            this->settled_cost_limit = cost;
+            return;
+        }
 
         for (const auto &d : Direction::directions_8()) {
             const auto pos_neighbor = pos + d.vec();
             auto &cost_neighbor = this->costs[pos_neighbor.y][pos_neighbor.x];
-            const auto new_cost = travel_flow_aux(creature, pos_neighbor, cost, wall);
+            const auto new_cost = travel_flow_aux(creature, pos_neighbor, cost);
             if (new_cost && *new_cost < cost_neighbor) {
                 cost_neighbor = *new_cost;
                 pq.emplace(cost_neighbor, pos_neighbor);
@@ -340,10 +348,13 @@ void Travel::update_flow(CreatureEntity &creature)
 
 /*!
  * @brief トラベル処理の記憶配列を初期化する Hack: forget the "flow" information
+ * @details 確定している行程も無くなるので、次の step() では行程を求め直す
  */
 void Travel::forget_flow()
 {
     for (auto &row : this->costs) {
-        row.fill(MAX_SHORT);
+        row.fill(COST_UNREACHED);
     }
+
+    this->settled_cost_limit = 0;
 }

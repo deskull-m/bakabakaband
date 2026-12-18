@@ -4,6 +4,7 @@
 #include "floor/dungeon-feeling.h"
 #include "floor/geometry.h"
 #include "game-option/birth-options.h"
+#include "hpmp/hp-mp-regenerator.h"
 #include "io/input-key-requester.h"
 #include "market/arena-entry.h"
 #include "object/tval-types.h"
@@ -101,6 +102,21 @@ static void wr_continuous_actions(CreatureEntity &creature)
 }
 
 /*!
+ * @brief 次の行動に影響する一時的な状態を書き込む (セーブファイルバージョン 64 以降)
+ * @param creature クリーチャーへの参照
+ * @details トラップ感知の範囲内にいるか、パトロンの報酬を受け取った直後か、乗っているモンスターが逃れようとした回数、
+ * 警告を抑える目安のダメージ、広域マップでの自然回復の間隔を書く
+ */
+static void wr_transient_states(CreatureEntity &creature)
+{
+    wr_bool(creature.is_dtrap());
+    wr_bool(creature.is_suppress_multi_reward());
+    wr_s32b(creature.get_riding_pinch());
+    wr_s32b(creature.get_warning_damage());
+    wr_s32b(wild_regen);
+}
+
+/*!
  * @brief セーブデータにプレイヤー情報を書き込む / Write some "player" info
  * @param creature クリーチャーへの参照
  */
@@ -117,8 +133,8 @@ void wr_player(CreatureEntity &creature)
     wr_string(creature.last_message);
 
     save_quick_start();
-    for (int i = 0; i < 4; i++) {
-        wr_string(creature.history[i]);
+    for (const auto &line : creature.history) {
+        wr_string(line);
     }
 
     // prace / pclass は wr_creature_common() の全時限効果後 (v54 拡張) に集約済み
@@ -343,4 +359,5 @@ void wr_player(CreatureEntity &creature)
     wr_s16b(static_cast<int16_t>(creature.get_riding_t_m_idx()));
     wr_last_target();
     wr_continuous_actions(creature);
+    wr_transient_states(creature);
 }

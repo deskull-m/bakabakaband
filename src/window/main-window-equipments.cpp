@@ -21,6 +21,7 @@
 #include "util/enum-converter.h"
 #include "util/string-processor.h"
 #include "view/display-symbol.h"
+#include "view/display-util.h"
 #include <array>
 #include <fmt/format.h>
 #include <vector>
@@ -126,7 +127,7 @@ COMMAND_CODE show_equipment(CreatureEntity &creature, int target_item, BIT_FLAGS
         }
 
         if (show_labels) {
-            const auto label = fmt::format(_("{:<7}: ", "{:<14}: "), fmt::bytes(mention_use(creature, i)));
+            const auto label = fmt::format(_("{:<7}: ", "{:<14}: "), mention_use(creature, i));
             put_str(label, j + 1, cur_col);
             c_put_str(out_color[j], out_desc[j], j + 1, _(cur_col + 9, cur_col + 16));
         } else {
@@ -137,9 +138,7 @@ COMMAND_CODE show_equipment(CreatureEntity &creature, int target_item, BIT_FLAGS
             continue;
         }
 
-        auto wgt = item.weight * item.number;
-        const auto weight = fmt::format(_("{:3}.{:1} kg", "{:3}.{} lb"), _(lb_to_kg_integer(wgt), wgt / 10), _(lb_to_kg_fraction(wgt), wgt % 10));
-        prt(weight, j + 1, wid - 9);
+        prt(format_item_weight(item.weight * item.number), j + 1, wid - 9);
     }
 
     if (j && (j < 23)) {

@@ -5,6 +5,7 @@
 #include "flavor/tval-description-switcher.h"
 #include "game-option/text-display-options.h"
 #include "locale/english.h"
+#include "locale/multibyte-char.h"
 #include "mind/mind-weaponsmith.h"
 #include "object-enchant/object-ego.h"
 #include "object-enchant/special-object-flags.h"
@@ -110,7 +111,7 @@ static std::string describe_unique_name_before_body_ja(const ItemEntity &item, c
     if (item.is_fixed_artifact() && item.get_flags().has_not(TR_FULL_NAME)) {
         const auto &artifact = item.get_fixed_artifact();
         /* '『' から始まらない伝説のアイテムの名前は最初に付加する */
-        if (artifact.name.find("『", 0, 2) != 0) {
+        if (!artifact.name.starts_with("『")) {
             return artifact.name;
         }
 
@@ -185,7 +186,7 @@ static std::string describe_unique_name_after_body_ja(const ItemEntity &item, co
 
     if (item.is_fixed_artifact()) {
         const auto &artifact = item.get_fixed_artifact();
-        if (artifact.name.find("『", 0, 2) == 0) {
+        if (artifact.name.starts_with("『")) {
             return artifact.name;
         }
 

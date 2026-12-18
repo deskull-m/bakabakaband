@@ -16,22 +16,26 @@
 
 namespace {
 /*!
- * @brief 矩形領域 [y1,y2]×[x1,x2] を部屋の床で敷き詰める (部屋生成の定型集約)
- * @param should_brighten 部屋を明るくする場合 true (CAVE_GLOW を付与)
- * @details rooms-normal 内で 6 箇所重複していた「床設置 + CAVE_ROOM + 任意の CAVE_GLOW」の
- *          二重ループを集約したもの。挙動不変。
+ * @brief 重なった 2 つの部屋の床を敷き、外壁で囲む
+ * @param creature クリーチャーへの参照
+ * @param room_a 1 つ目の部屋の範囲 (外壁を含まない)
+ * @param room_b 2 つ目の部屋の範囲 (外壁を含まない)
+ * @param should_brighten 明るい部屋にするか
+ * @details 両方の床を敷いてから外壁で囲み、もう一方の部屋に重なった外壁を床に敷き直す
  */
-void fill_room_floor(CreatureEntity &creature, FloorType &floor, POSITION y1, POSITION y2, POSITION x1, POSITION x2, bool should_brighten)
+void place_overlapping_rooms(CreatureEntity &creature, const Rect2D &room_a, const Rect2D &room_b, bool should_brighten)
 {
-    for (auto y = y1; y <= y2; y++) {
-        for (auto x = x1; x <= x2; x++) {
-            auto &grid = floor.get_grid({ y, x });
-            place_grid(creature, grid, GB_FLOOR);
-            grid.info |= (CAVE_ROOM);
-            if (should_brighten) {
-                grid.info |= (CAVE_GLOW);
-            }
-        }
+    place_room_floor(creature, room_a, should_brighten);
+    place_room_floor(creature, room_b, should_brighten);
+    place_room_outer_walls(creature, room_a);
+    place_room_outer_walls(creature, room_b);
+    auto &floor = *creature.get_floor();
+    for (const auto &pos : room_a) {
+        place_grid(creature, floor.get_grid(pos), GB_FLOOR);
+    }
+
+    for (const auto &pos : room_b) {
+        place_grid(creature, floor.get_grid(pos), GB_FLOOR);
     }
 }
 }
@@ -73,19 +77,7 @@ bool build_type1(CreatureEntity &creature, DungeonData *dd_ptr)
     const auto bottom = center->y + (height - 1) / 2;
     const auto right = center->x + (width - 1) / 2;
 
-    /* Place a full floor under the room */
-    fill_room_floor(creature, floor, top - 1, bottom + 1, left - 1, right + 1, should_brighten);
-
-    /* Walls around the room */
-    for (auto y = top - 1; y <= bottom + 1; y++) {
-        place_grid(creature, floor.get_grid({ y, left - 1 }), GB_OUTER);
-        place_grid(creature, floor.get_grid({ y, right + 1 }), GB_OUTER);
-    }
-
-    for (auto x = left - 1; x <= right + 1; x++) {
-        place_grid(creature, floor.get_grid({ top - 1, x }), GB_OUTER);
-        place_grid(creature, floor.get_grid({ bottom + 1, x }), GB_OUTER);
-    }
+    place_room_with_outer_walls(creature, Rect2D(top, left, bottom, right), should_brighten);
 
     /* Hack -- Occasional curtained room */
     if (is_curtain && (bottom - top > 2) && (right - left > 2)) {
@@ -207,37 +199,7 @@ bool build_type2(CreatureEntity &creature, DungeonData *dd_ptr)
     auto x1b = center->x - randint1(11);
     auto x2b = center->x + randint1(10);
 
-    /* Place a full floor for room "a" */
-    fill_room_floor(creature, floor, y1a - 1, y2a + 1, x1a - 1, x2a + 1, should_brighten);
-
-    /* Place a full floor for room "b" */
-    fill_room_floor(creature, floor, y1b - 1, y2b + 1, x1b - 1, x2b + 1, should_brighten);
-
-    /* Place the walls around room "a" */
-    for (auto y = y1a - 1; y <= y2a + 1; y++) {
-        place_grid(creature, floor.get_grid({ y, x1a - 1 }), GB_OUTER);
-        place_grid(creature, floor.get_grid({ y, x2a + 1 }), GB_OUTER);
-    }
-    for (auto x = x1a - 1; x <= x2a + 1; x++) {
-        place_grid(creature, floor.get_grid({ y1a - 1, x }), GB_OUTER);
-        place_grid(creature, floor.get_grid({ y2a + 1, x }), GB_OUTER);
-    }
-
-    /* Place the walls around room "b" */
-    for (auto y = y1b - 1; y <= y2b + 1; y++) {
-        place_grid(creature, floor.get_grid({ y, x1b - 1 }), GB_OUTER);
-        place_grid(creature, floor.get_grid({ y, x2b + 1 }), GB_OUTER);
-    }
-    for (auto x = x1b - 1; x <= x2b + 1; x++) {
-        place_grid(creature, floor.get_grid({ y1b - 1, x }), GB_OUTER);
-        place_grid(creature, floor.get_grid({ y2b + 1, x }), GB_OUTER);
-    }
-
-    /* Replace the floor for room "a" */
-    fill_room_floor(creature, floor, y1a, y2a, x1a, x2a, should_brighten);
-
-    /* Replace the floor for room "b" */
-    fill_room_floor(creature, floor, y1b, y2b, x1b, x2b, should_brighten);
+    place_overlapping_rooms(creature, Rect2D(y1a, x1a, y2a, x2a), Rect2D(y1b, x1b, y2b, x2b), should_brighten);
 
     return true;
 }
@@ -289,37 +251,7 @@ bool build_type3(CreatureEntity &creature, DungeonData *dd_ptr)
     auto x1b = center->x - dx;
     auto x2b = center->x + dx;
 
-    /* Place a full floor for room "a" */
-    fill_room_floor(creature, floor, y1a - 1, y2a + 1, x1a - 1, x2a + 1, should_brighten);
-
-    /* Place a full floor for room "b" */
-    fill_room_floor(creature, floor, y1b - 1, y2b + 1, x1b - 1, x2b + 1, should_brighten);
-
-    /* Place the walls around room "a" */
-    for (auto y = y1a - 1; y <= y2a + 1; y++) {
-        place_grid(creature, floor.get_grid({ y, x1a - 1 }), GB_OUTER);
-        place_grid(creature, floor.get_grid({ y, x2a + 1 }), GB_OUTER);
-    }
-    for (auto x = x1a - 1; x <= x2a + 1; x++) {
-        place_grid(creature, floor.get_grid({ y1a - 1, x }), GB_OUTER);
-        place_grid(creature, floor.get_grid({ y2a + 1, x }), GB_OUTER);
-    }
-
-    /* Place the walls around room "b" */
-    for (auto y = y1b - 1; y <= y2b + 1; y++) {
-        place_grid(creature, floor.get_grid({ y, x1b - 1 }), GB_OUTER);
-        place_grid(creature, floor.get_grid({ y, x2b + 1 }), GB_OUTER);
-    }
-    for (auto x = x1b - 1; x <= x2b + 1; x++) {
-        place_grid(creature, floor.get_grid({ y1b - 1, x }), GB_OUTER);
-        place_grid(creature, floor.get_grid({ y2b + 1, x }), GB_OUTER);
-    }
-
-    /* Replace the floor for room "a" */
-    fill_room_floor(creature, floor, y1a, y2a, x1a, x2a, should_brighten);
-
-    /* Replace the floor for room "b" */
-    fill_room_floor(creature, floor, y1b, y2b, x1b, x2b, should_brighten);
+    place_overlapping_rooms(creature, Rect2D(y1a, x1a, y2a, x2a), Rect2D(y1b, x1b, y2b, x2b), should_brighten);
 
     const Rect2D rect_inner(y1b, x1a, y2b, x2a);
     /* Special features (3/4) */
@@ -334,26 +266,11 @@ bool build_type3(CreatureEntity &creature, DungeonData *dd_ptr)
 
     /* Inner treasure vault */
     case 2: {
-        /* Build the vault */
-        rect_inner.each_edge([&](const auto &pos) {
-            place_grid(creature, floor.get_grid(pos), GB_INNER);
-        });
+        const auto vault = rect_inner.resized(-1);
+        place_room_inner_walls(creature, vault);
 
         /* Place a secret door on the inner room */
-        switch (randint0(4)) {
-        case 0:
-            place_secret_door(creature, { y1b, center->x });
-            break;
-        case 1:
-            place_secret_door(creature, { y2b, center->x });
-            break;
-        case 2:
-            place_secret_door(creature, { center->y, x1a });
-            break;
-        case 3:
-            place_secret_door(creature, { center->y, x2a });
-            break;
-        }
+        place_secret_door(creature, select_random_side_center(vault));
 
         /* Place a treasure in the vault */
         place_object(creature, *center, 0);
@@ -450,58 +367,22 @@ bool build_type4(CreatureEntity &creature, DungeonData *dd_ptr)
     const auto should_brighten = ((floor.dun_level <= randint1(25)) && dungeon.flags.has_not(DungeonFeatureType::DARKNESS));
 
     /* Large room */
-    const auto y1_outer = center->y - 4;
-    const auto y2_outer = center->y + 4;
-    const auto x1_outer = center->x - 11;
-    const auto x2_outer = center->x + 11;
+    const Rect2D outer_rectangle(*center, Pos2DVec(4, 11));
+    place_room_with_outer_walls(creature, outer_rectangle, should_brighten);
 
-    /* Place a full floor under the room */
-    fill_room_floor(creature, floor, y1_outer - 1, y2_outer + 1, x1_outer - 1, x2_outer + 1, should_brighten);
-
-    /* Outer Walls */
-    for (auto y = y1_outer - 1; y <= y2_outer + 1; y++) {
-        place_grid(creature, floor.get_grid({ y, x1_outer - 1 }), GB_OUTER);
-        place_grid(creature, floor.get_grid({ y, x2_outer + 1 }), GB_OUTER);
-    }
-    for (auto x = x1_outer - 1; x <= x2_outer + 1; x++) {
-        place_grid(creature, floor.get_grid({ y1_outer - 1, x }), GB_OUTER);
-        place_grid(creature, floor.get_grid({ y2_outer + 1, x }), GB_OUTER);
-    }
-
-    const auto y1_inner = y1_outer + 2;
-    const auto y2_inner = y2_outer - 2;
-    const auto x1_inner = x1_outer + 2;
-    const auto x2_inner = x2_outer - 2;
-
-    /* The inner walls */
-    for (auto y = y1_inner - 1; y <= y2_inner + 1; y++) {
-        place_grid(creature, floor.get_grid({ y, x1_inner - 1 }), GB_INNER);
-        place_grid(creature, floor.get_grid({ y, x2_inner + 1 }), GB_INNER);
-    }
-    for (auto x = x1_inner - 1; x <= x2_inner + 1; x++) {
-        place_grid(creature, floor.get_grid({ y1_inner - 1, x }), GB_INNER);
-        place_grid(creature, floor.get_grid({ y2_inner + 1, x }), GB_INNER);
-    }
+    const auto inner_rectangle = outer_rectangle.resized(-2);
+    place_room_inner_walls(creature, inner_rectangle);
+    const auto y1_inner = inner_rectangle.top_left.y;
+    const auto y2_inner = inner_rectangle.bottom_right.y;
+    const auto x1_inner = inner_rectangle.top_left.x;
+    const auto x2_inner = inner_rectangle.bottom_right.x;
 
     /* Inner room variations */
     switch (randint1(5)) {
         /* Just an inner room with a monster */
     case 1: {
         /* Place a secret door */
-        switch (randint1(4)) {
-        case 1:
-            place_secret_door(creature, { y1_inner - 1, center->x });
-            break;
-        case 2:
-            place_secret_door(creature, { y2_inner + 1, center->x });
-            break;
-        case 3:
-            place_secret_door(creature, { center->y, x1_inner - 1 });
-            break;
-        case 4:
-            place_secret_door(creature, { center->y, x2_inner + 1 });
-            break;
-        }
+        place_secret_door(creature, select_random_side_center(inner_rectangle));
 
         /* Place a monster in the room */
         vault_monsters(creature, *center, 1);
@@ -512,47 +393,14 @@ bool build_type4(CreatureEntity &creature, DungeonData *dd_ptr)
     /* Treasure Vault (with a door) */
     case 2: {
         /* Place a secret door */
-        switch (randint1(4)) {
-        case 1:
-            place_secret_door(creature, { y1_inner - 1, center->x });
-            break;
-        case 2:
-            place_secret_door(creature, { y2_inner + 1, center->x });
-            break;
-        case 3:
-            place_secret_door(creature, { center->y, x1_inner - 1 });
-            break;
-        case 4:
-            place_secret_door(creature, { center->y, x2_inner + 1 });
-            break;
-        }
+        place_secret_door(creature, select_random_side_center(inner_rectangle));
 
         /* Place another inner room */
-        for (auto y = center->y - 1; y <= center->y + 1; y++) {
-            for (auto x = center->x - 1; x <= center->x + 1; x++) {
-                if ((x == center->x) && (y == center->y)) {
-                    continue;
-                }
-
-                place_grid(creature, floor.get_grid({ y, x }), GB_INNER);
-            }
-        }
+        const Rect2D treasure_room(*center, *center);
+        place_room_inner_walls(creature, treasure_room);
 
         /* Place a locked door on the inner room */
-        switch (randint1(4)) {
-        case 1:
-            place_locked_door(creature, *center + Pos2DVec(-1, 0));
-            break;
-        case 2:
-            place_locked_door(creature, *center + Pos2DVec(1, 0));
-            break;
-        case 3:
-            place_locked_door(creature, *center + Pos2DVec(0, -1));
-            break;
-        case 4:
-            place_locked_door(creature, *center + Pos2DVec(0, 1));
-            break;
-        }
+        place_locked_door(creature, select_random_side_center(treasure_room));
 
         /* Monsters to guard the "treasure" */
         vault_monsters(creature, *center, randint1(3) + 2);
@@ -572,20 +420,7 @@ bool build_type4(CreatureEntity &creature, DungeonData *dd_ptr)
     /* Inner pillar(s). */
     case 3: {
         /* Place a secret door */
-        switch (randint1(4)) {
-        case 1:
-            place_secret_door(creature, { y1_inner - 1, center->x });
-            break;
-        case 2:
-            place_secret_door(creature, { y2_inner + 1, center->x });
-            break;
-        case 3:
-            place_secret_door(creature, { center->y, x1_inner - 1 });
-            break;
-        case 4:
-            place_secret_door(creature, { center->y, x2_inner + 1 });
-            break;
-        }
+        place_secret_door(creature, select_random_side_center(inner_rectangle));
 
         /* Large Inner Pillar */
         for (auto y = center->y - 1; y <= center->y + 1; y++) {
@@ -647,27 +482,12 @@ bool build_type4(CreatureEntity &creature, DungeonData *dd_ptr)
     /* Maze inside. */
     case 4: {
         /* Place a secret door */
-        switch (randint1(4)) {
-        case 1:
-            place_secret_door(creature, { y1_inner - 1, center->x });
-            break;
-        case 2:
-            place_secret_door(creature, { y2_inner + 1, center->x });
-            break;
-        case 3:
-            place_secret_door(creature, { center->y, x1_inner - 1 });
-            break;
-        case 4:
-            place_secret_door(creature, { center->y, x2_inner + 1 });
-            break;
-        }
+        place_secret_door(creature, select_random_side_center(inner_rectangle));
 
         /* Maze (really a checkerboard) */
-        for (auto y = y1_inner; y <= y2_inner; y++) {
-            for (auto x = x1_inner; x <= x2_inner; x++) {
-                if (0x1 & (x + y)) {
-                    place_grid(creature, floor.get_grid({ y, x }), GB_INNER);
-                }
+        for (const auto &pos : inner_rectangle) {
+            if (0x1 & (pos.x + pos.y)) {
+                place_grid(creature, floor.get_grid(pos), GB_INNER);
             }
         }
 

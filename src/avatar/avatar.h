@@ -1,6 +1,6 @@
 #pragma once
 
-#include "system/angband.h"
+#include <iosfwd>
 #include <map>
 #include <string>
 
@@ -35,4 +35,4 @@ bool compare_virtue(CreatureEntity &creature, Virtue virtue, int threshold);
 int virtue_number(CreatureEntity &creature, Virtue virtue);
 void chg_virtue(CreatureEntity &creature, Virtue virtue, int amount);
 void set_virtue(CreatureEntity &creature, Virtue virtue, int amount);
-void dump_virtues(CreatureEntity &creature, FILE *out_file);
+void dump_virtues(CreatureEntity &creature, std::ostream &out_file);

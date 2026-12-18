@@ -15,7 +15,6 @@
 #include "dungeon/quest.h"
 #include "floor/dungeon-feeling.h"
 #include "floor/floor-base-definitions.h"
-#include "io-dump/dump-remover.h"
 #include "io-dump/dump-util.h"
 #include "io/files-util.h"
 #include "io/input-context.h"
@@ -48,6 +47,7 @@
 #include "world/world.h"
 #include <algorithm>
 #include <fmt/format.h>
+#include <fstream>
 #include <string_view>
 #include <vector>
 
@@ -138,7 +138,6 @@ void do_cmd_pref(CreatureEntity &creature)
  */
 void do_cmd_colors(CreatureEntity &creature)
 {
-    FILE *auto_dump_stream;
     screen_save();
     const auto initial_filename = fmt::format("{}.prf", creature.base_name);
     while (true) {
@@ -168,7 +167,6 @@ void do_cmd_colors(CreatureEntity &creature)
             break;
         }
         case '2': {
-            constexpr auto mark = "Colors";
             prt(_("コマンド: カラーの設定をファイルに書き出します", "Command: Dump colors"), 8, 0);
             const auto ask_result = input_string_on_row(_("ファイル: ", "File: "), 10, 70, initial_filename);
             if (!ask_result) {
@@ -176,32 +174,28 @@ void do_cmd_colors(CreatureEntity &creature)
             }
 
             const auto path = path_build(ANGBAND_DIR_USER, *ask_result);
-            if (!open_auto_dump(&auto_dump_stream, path, mark)) {
-                continue;
-            }
+            const auto is_written = write_auto_dump(path, "Colors", [&](AutoDumpWriter &writer) {
+                writer.print(_("\n# カラーの設定\n\n", "\n# Color redefinitions\n\n"));
+                for (auto i = 0; i < 256; i++) {
+                    int kv = angband_color_table[i][0];
+                    int rv = angband_color_table[i][1];
+                    int gv = angband_color_table[i][2];
+                    int bv = angband_color_table[i][3];
 
-            auto_dump_print(auto_dump_stream, _("\n# カラーの設定\n\n", "\n# Color redefinitions\n\n"));
-            for (auto i = 0; i < 256; i++) {
-                int kv = angband_color_table[i][0];
-                int rv = angband_color_table[i][1];
-                int gv = angband_color_table[i][2];
-                int bv = angband_color_table[i][3];
+                    auto name = _("未知", "unknown");
+                    if (!kv && !rv && !gv && !bv) {
+                        continue;
+                    }
 
-                auto name = _("未知", "unknown");
-                if (!kv && !rv && !gv && !bv) {
-                    continue;
+                    if (i < 16) {
+                        name = color_names[i];
+                    }
+
+                    writer.print(_("# カラー '{}'\n", "# Color '{}'\n"), name);
+                    writer.print("V:{}:0x{:02X}:0x{:02X}:0x{:02X}:0x{:02X}\n\n", i, kv, rv, gv, bv);
                 }
-
-                if (i < 16) {
-                    name = color_names[i];
-                }
-
-                auto_dump_print(auto_dump_stream, _("# カラー '{}'\n", "# Color '{}'\n"), name);
-                auto_dump_print(auto_dump_stream, "V:{}:0x{:02X}:0x{:02X}:0x{:02X}:0x{:02X}\n\n", i, kv, rv, gv, bv);
-            }
-
-            // 書き出せなかった場合は close_auto_dump() がその旨を表示するので、成功したときだけ知らせる
-            if (close_auto_dump(&auto_dump_stream, mark)) {
+            });
+            if (is_written) {
                 msg_print(_("カラーの設定をファイルに書き出しました。", "Dumped color redefinitions."));
             }
 
@@ -399,8 +393,8 @@ void do_cmd_time(CreatureEntity &creature)
         path = path_build(ANGBAND_DIR_FILE, _("timenorm_j.txt", "timenorm.txt"));
     }
 
-    auto *fff = angband_fopen(path, FileOpenMode::READ);
-    if (!fff) {
+    auto ifs = open_ifstream(path);
+    if (!ifs) {
         return;
     }
 
@@ -409,11 +403,7 @@ void do_cmd_time(CreatureEntity &creature)
     auto start = 9999;
     auto end = -9999;
     auto num = 0;
-    while (true) {
-        const auto line_str = angband_fgets(fff);
-        if (!line_str) {
-            break;
-        }
+    while (const auto line_str = angband_fgets(ifs)) {
         const auto *buf = line_str->data();
         if (!buf[0] || (buf[0] == '#')) {
             continue;
@@ -448,5 +438,4 @@ void do_cmd_time(CreatureEntity &creature)
     }
 
     msg_print(desc);
-    angband_fclose(fff);
 }

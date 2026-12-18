@@ -54,8 +54,6 @@
 #include "spell/spells-execution.h"
 #include "spell/spells-summon.h"
 #include "status/action-setter.h"
-#include "status/bad-status-setter.h"
-#include "status/base-status.h"
 #include "status/experience.h"
 #include "system/baseitem/baseitem-key.h"
 #include "system/creature-entity.h"
@@ -71,6 +69,7 @@
 #include "view/display-util.h"
 #include <fmt/format.h>
 #include <string_view>
+#include <utility>
 #include <vector>
 
 concptr KWD_DAM = _("損傷:", "dam ");
@@ -267,15 +266,15 @@ std::string info_weight(WEIGHT weight)
 static bool spell_okay(CreatureEntity &creature, int spell_id, bool learned, bool study_pray, RealmType use_realm)
 {
     /* Access the spell */
-    const auto &spell = PlayerRealm::get_spell_info(use_realm, spell_id);
+    PlayerRealm pr(creature);
+    const auto &spell = PlayerRealm::get_spell_info(use_realm, spell_id, pr.position_of(use_realm));
 
     /* Spell is illegal */
-    if (spell.slevel > creature.get_level()) {
+    if (!spell.can_learn_at(creature.get_level())) {
         return false;
     }
 
     /* Spell is forgotten */
-    PlayerRealm pr(creature);
     PlayerSpellStatus pss(creature);
     const auto realm_status = pr.realm2().equals(use_realm) ? pss.realm2() : pss.realm1();
     if (realm_status.is_forgotten(spell_id)) {
@@ -370,7 +369,7 @@ static int get_spell(CreatureEntity &creature, SPELL_IDX *sn, std::string_view p
     if (is_every_magic && !PlayerRealm::is_magic(use_realm)) {
         return false;
     }
-    if (pc.equals(PlayerClassType::RED_MAGE) && ((use_realm) != RealmType::ARCANE) && (sval > 1)) {
+    if (!PlayerRealm::can_use_book(use_realm, sval)) {
         return false;
     }
 
@@ -896,6 +895,31 @@ void do_cmd_study(CreatureEntity &creature)
 }
 
 /*!
+ * @brief MP が足りないまま唱えたときに変化する徳を、呪文の領域から求める
+ * @param realm 呪文の領域
+ * @return 変化する徳と変化量
+ */
+static std::pair<Virtue, int> get_over_exertion_virtue(RealmType realm)
+{
+    switch (realm) {
+    case RealmType::LIFE:
+        return { Virtue::VITALITY, -10 };
+    case RealmType::DEATH:
+        return { Virtue::UNLIFE, -10 };
+    case RealmType::DAEMON:
+        return { Virtue::JUSTICE, 10 };
+    case RealmType::NATURE:
+        return { Virtue::NATURE, -10 };
+    case RealmType::CRUSADE:
+        return { Virtue::JUSTICE, -10 };
+    case RealmType::HEX:
+        return { Virtue::COMPASSION, 10 };
+    default:
+        return { Virtue::KNOWLEDGE, -10 };
+    }
+}
+
+/*!
  * @brief 魔法を詠唱するコマンドのメインルーチン /
  * Cast a spell
  * @param creature クリーチャーへの参照
@@ -973,7 +997,7 @@ bool do_cmd_cast(CreatureEntity &creature)
     const auto tval = item->bi_key.tval();
     const auto sval = *item->bi_key.sval();
     const auto use_realm = PlayerRealm::get_realm_of_book(tval);
-    if (!is_every_magic && PlayerRealm(creature).realm2().equals(use_realm)) {
+    if (!is_every_magic && pr.realm2().equals(use_realm)) {
         increment = 32;
     }
 
@@ -1009,7 +1033,7 @@ bool do_cmd_cast(CreatureEntity &creature)
         }
     }
 
-    const auto &spell = PlayerRealm::get_spell_info(use_realm, spell_id);
+    const auto &spell = PlayerRealm::get_spell_info(use_realm, spell_id, pr.position_of(use_realm));
 
     /* Extract mana consumption rate */
     need_mana = mod_need_mana(creature, spell.smana, spell_id, use_realm);
@@ -1136,7 +1160,7 @@ bool do_cmd_cast(CreatureEntity &creature)
             /* The spell worked */
             realm_status.set_worked(spell_id);
 
-            gain_exp(creature, e * spell.slevel);
+            gain_exp(creature, e * spell.get_learn_level());
 
             switch (use_realm) {
             case RealmType::LIFE:
@@ -1279,40 +1303,8 @@ bool do_cmd_cast(CreatureEntity &creature)
 
     /* Over-exert the player */
     if (over_exerted) {
-        creature.set_current_mp(0);
-        creature.current_mp_frac = 0;
-        msg_print(_("精神を集中しすぎて気を失ってしまった！", "You faint from the effort!"));
-        (void)BadStatusSetter(creature).mod_paralysis(roll_spell_over_exertion_duration(need_mana));
-        switch (use_realm) {
-        case RealmType::LIFE:
-            chg_virtue(creature, Virtue::VITALITY, -10);
-            break;
-        case RealmType::DEATH:
-            chg_virtue(creature, Virtue::UNLIFE, -10);
-            break;
-        case RealmType::DAEMON:
-            chg_virtue(creature, Virtue::JUSTICE, 10);
-            break;
-        case RealmType::NATURE:
-            chg_virtue(creature, Virtue::NATURE, -10);
-            break;
-        case RealmType::CRUSADE:
-            chg_virtue(creature, Virtue::JUSTICE, -10);
-            break;
-        case RealmType::HEX:
-            chg_virtue(creature, Virtue::COMPASSION, 10);
-            break;
-        default:
-            chg_virtue(creature, Virtue::KNOWLEDGE, -10);
-            break;
-        }
-
-        /* Damage CON (possibly permanently) */
-        if (one_in_(2)) {
-            const auto perm = one_in_(4);
-            msg_print(_("体を悪くしてしまった！", "You have damaged your health!"));
-            (void)dec_stat(creature, A_CON, 15 + randint1(10), perm);
-        }
+        const auto [virtue, amount] = get_over_exertion_virtue(use_realm);
+        process_spell_over_exertion(creature, need_mana, virtue, amount);
     }
 
     DeferredUpdateRequests::get_instance().set_flag(SubWindowRedrawingFlag::PLAYER);

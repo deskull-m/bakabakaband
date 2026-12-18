@@ -29,80 +29,80 @@
 #include "system/player-type-definition.h"
 #include "util/string-processor.h"
 #include "view/display-messages.h"
+#include <fmt/format.h>
+#include <string>
+#include <string_view>
 
-static void aura_fire_by_monster_attack(CreatureEntity &creature, MonsterAttackPlayer *monap_ptr)
+/*!
+ * @brief オーラの反撃を受けない耐性をモンスターが持つかを調べる
+ * @param creature プレイヤーへの参照
+ * @param monap_ptr モンスターからプレイヤーへの直接攻撃の情報
+ * @param immune_mask 反撃を受けない耐性
+ * @return 耐性を持つか
+ * @details 耐性を持っていれば、見えているときに思い出に記録する
+ */
+static bool is_immune_to_aura(CreatureEntity &creature, MonsterAttackPlayer *monap_ptr, const EnumClassFlagGroup<MonsterResistanceType> &immune_mask)
 {
-    if (!creature.has_sh_fire() || !monap_ptr->alive || creature.is_dead()) {
-        return;
-    }
-
     auto &monrace = monap_ptr->m_ptr->get_monrace();
-    if (monrace.resistance_flags.has_any_of(RFR_EFF_IM_FIRE_MASK)) {
-        if (is_original_ap_and_seen(creature, *monap_ptr->m_ptr)) {
-            monrace.r_resistance_flags.set(monrace.resistance_flags & RFR_EFF_IM_FIRE_MASK);
-        }
-
-        return;
+    if (monrace.resistance_flags.has_none_of(immune_mask)) {
+        return false;
     }
 
-    int dam = Dice::roll(2, 6);
-    dam = mon_damage_mod(creature, *monap_ptr->m_ptr, dam, false);
-    msg_print(_("{}は突然熱くなった！", "{} is suddenly very hot!"), str_upcase_first(monap_ptr->m_name));
-    MonsterDamageProcessor mdp(creature, monap_ptr->m_idx, dam, &monap_ptr->fear, AttributeType::FIRE);
-    if (mdp.mon_take_hit(_("は灰の山になった。", " turns into a pile of ash."))) {
-        monap_ptr->blinked = false;
-        monap_ptr->alive = false;
+    if (is_original_ap_and_seen(creature, *monap_ptr->m_ptr)) {
+        monrace.r_resistance_flags.set(monrace.resistance_flags & immune_mask);
     }
+
+    return true;
 }
 
-static void aura_elec_by_monster_attack(CreatureEntity &creature, MonsterAttackPlayer *monap_ptr)
+/*!
+ * @brief オーラの反撃でモンスターにダメージを与える
+ * @param creature プレイヤーへの参照
+ * @param monap_ptr モンスターからプレイヤーへの直接攻撃の情報
+ * @param dam ダメージ (モンスターによる補正の前)
+ * @param message 反撃したときのメッセージ
+ * @param attribute 反撃の属性
+ * @param note_dies モンスターが倒れたときのメッセージ
+ * @return モンスターが倒れたか
+ */
+static bool damage_by_aura(CreatureEntity &creature, MonsterAttackPlayer *monap_ptr, int dam, std::string_view message, AttributeType attribute, std::string_view note_dies)
 {
-    if (!creature.has_sh_elec() || !monap_ptr->alive || creature.is_dead()) {
-        return;
-    }
-
-    auto &monrace = monap_ptr->m_ptr->get_monrace();
-    if (monrace.resistance_flags.has_any_of(RFR_EFF_IM_ELEC_MASK)) {
-        if (is_original_ap_and_seen(creature, *monap_ptr->m_ptr)) {
-            monrace.r_resistance_flags.set(monrace.resistance_flags & RFR_EFF_IM_ELEC_MASK);
-        }
-
-        return;
-    }
-
-    int dam = Dice::roll(2, 6);
     dam = mon_damage_mod(creature, *monap_ptr->m_ptr, dam, false);
-    msg_print(_("{}は電撃をくらった！", "{} gets zapped!"), str_upcase_first(monap_ptr->m_name));
-    MonsterDamageProcessor mdp(creature, monap_ptr->m_idx, dam, &monap_ptr->fear, AttributeType::ELEC);
-    if (mdp.mon_take_hit(_("は燃え殻の山になった。", " turns into a pile of cinders."))) {
-        monap_ptr->blinked = false;
-        monap_ptr->alive = false;
+    msg_print(message);
+    MonsterDamageProcessor mdp(creature, monap_ptr->m_idx, dam, &monap_ptr->fear, attribute);
+    if (!mdp.mon_take_hit(note_dies)) {
+        return false;
     }
+
+    monap_ptr->blinked = false;
+    monap_ptr->alive = false;
+    return true;
 }
 
-static void aura_cold_by_monster_attack(CreatureEntity &creature, MonsterAttackPlayer *monap_ptr)
+/*!
+ * @brief 2d6 のダメージを与えるオーラで反撃する
+ * @param creature プレイヤーへの参照
+ * @param monap_ptr モンスターからプレイヤーへの直接攻撃の情報
+ * @param immune_mask 反撃を受けない耐性
+ * @param message 反撃したときのメッセージ (モンスターの名前を埋め込む)
+ * @param attribute 反撃の属性
+ * @param note_dies モンスターが倒れたときのメッセージ
+ * @return 反撃したか (モンスターが倒れているか、耐性を持っていれば反撃しない)
+ */
+static bool aura_by_monster_attack(CreatureEntity &creature, MonsterAttackPlayer *monap_ptr, const EnumClassFlagGroup<MonsterResistanceType> &immune_mask,
+    fmt::format_string<std::string> message, AttributeType attribute, std::string_view note_dies)
 {
-    if (!creature.has_sh_cold() || !monap_ptr->alive || creature.is_dead()) {
-        return;
+    if (!monap_ptr->alive || creature.is_dead()) {
+        return false;
     }
 
-    auto &monrace = monap_ptr->m_ptr->get_monrace();
-    if (monrace.resistance_flags.has_any_of(RFR_EFF_IM_COLD_MASK)) {
-        if (is_original_ap_and_seen(creature, *monap_ptr->m_ptr)) {
-            monrace.r_resistance_flags.set(monrace.resistance_flags & RFR_EFF_IM_COLD_MASK);
-        }
-
-        return;
+    if (is_immune_to_aura(creature, monap_ptr, immune_mask)) {
+        return false;
     }
 
-    int dam = Dice::roll(2, 6);
-    dam = mon_damage_mod(creature, *monap_ptr->m_ptr, dam, false);
-    msg_print(_("{}は冷気をくらった！", "{} is very cold!"), str_upcase_first(monap_ptr->m_name));
-    MonsterDamageProcessor mdp(creature, monap_ptr->m_idx, dam, &monap_ptr->fear, AttributeType::COLD);
-    if (mdp.mon_take_hit(_("は凍りついた。", " was frozen."))) {
-        monap_ptr->blinked = false;
-        monap_ptr->alive = false;
-    }
+    const auto dam = Dice::roll(2, 6);
+    damage_by_aura(creature, monap_ptr, dam, fmt::format(message, str_upcase_first(monap_ptr->m_name)), attribute, note_dies);
+    return true;
 }
 
 static void aura_shards_by_monster_attack(CreatureEntity &creature, MonsterAttackPlayer *monap_ptr)
@@ -111,21 +111,8 @@ static void aura_shards_by_monster_attack(CreatureEntity &creature, MonsterAttac
         return;
     }
 
-    auto &monrace = monap_ptr->m_ptr->get_monrace();
-    if (monrace.resistance_flags.has_any_of(RFR_EFF_RESIST_SHARDS_MASK)) {
-        if (is_original_ap_and_seen(creature, *monap_ptr->m_ptr)) {
-            monrace.r_resistance_flags.set(monrace.resistance_flags & RFR_EFF_RESIST_SHARDS_MASK);
-        }
-    } else {
-        int dam = Dice::roll(2, 6);
-        dam = mon_damage_mod(creature, *monap_ptr->m_ptr, dam, false);
-        msg_print(_("{}は鏡の破片をくらった！", "{} gets sliced!"), str_upcase_first(monap_ptr->m_name));
-        MonsterDamageProcessor mdp(creature, monap_ptr->m_idx, dam, &monap_ptr->fear, AttributeType::SHARDS);
-        if (mdp.mon_take_hit(_("はズタズタになった。", " is torn to pieces."))) {
-            monap_ptr->blinked = false;
-            monap_ptr->alive = false;
-        }
-    }
+    aura_by_monster_attack(creature, monap_ptr, RFR_EFF_RESIST_SHARDS_MASK, _("{}は鏡の破片をくらった！", "{} gets sliced!"), AttributeType::SHARDS,
+        _("はズタズタになった。", " is torn to pieces."));
 
     if (creature.get_floor()->grid_array[creature.y][creature.x].is_mirror()) {
         teleport_player(creature, 10, TELEPORT_SPONTANEOUS);
@@ -143,49 +130,13 @@ static void aura_holy_by_monster_attack(CreatureEntity &creature, MonsterAttackP
         return;
     }
 
-    if (monrace.resistance_flags.has(MonsterResistanceType::RESIST_ALL)) {
-        if (is_original_ap_and_seen(creature, *monap_ptr->m_ptr)) {
-            monrace.r_resistance_flags.set(MonsterResistanceType::RESIST_ALL);
-        }
-
+    if (!aura_by_monster_attack(creature, monap_ptr, { MonsterResistanceType::RESIST_ALL }, _("{}は聖なるオーラで傷ついた！", "{} is injured by holy power!"),
+            AttributeType::HOLY_FIRE, _("は倒れた。", " is destroyed."))) {
         return;
-    }
-
-    int dam = Dice::roll(2, 6);
-    dam = mon_damage_mod(creature, *monap_ptr->m_ptr, dam, false);
-    msg_print(_("{}は聖なるオーラで傷ついた！", "{} is injured by holy power!"), str_upcase_first(monap_ptr->m_name));
-    MonsterDamageProcessor mdp(creature, monap_ptr->m_idx, dam, &monap_ptr->fear, AttributeType::HOLY_FIRE);
-    if (mdp.mon_take_hit(_("は倒れた。", " is destroyed."))) {
-        monap_ptr->blinked = false;
-        monap_ptr->alive = false;
     }
 
     if (is_original_ap_and_seen(creature, *monap_ptr->m_ptr)) {
         monrace.r_kind_flags.set(MonsterKindType::EVIL);
-    }
-}
-
-static void aura_force_by_monster_attack(CreatureEntity &creature, MonsterAttackPlayer *monap_ptr)
-{
-    if (!creature.get_timed_effect(CreatureTimedEffect::TIM_SH_TOUKI) || !monap_ptr->alive || creature.is_dead()) {
-        return;
-    }
-
-    auto &monrace = monap_ptr->m_ptr->get_monrace();
-    if (monrace.resistance_flags.has(MonsterResistanceType::RESIST_ALL)) {
-        if (is_original_ap_and_seen(creature, *monap_ptr->m_ptr)) {
-            monrace.r_resistance_flags.set(MonsterResistanceType::RESIST_ALL);
-        }
-        return;
-    }
-
-    int dam = Dice::roll(2, 6);
-    dam = mon_damage_mod(creature, *monap_ptr->m_ptr, dam, false);
-    msg_print(_("{}が鋭い闘気のオーラで傷ついた！", "{} is injured by the Force"), str_upcase_first(monap_ptr->m_name));
-    MonsterDamageProcessor mdp(creature, monap_ptr->m_idx, dam, &monap_ptr->fear, AttributeType::MANA);
-    if (mdp.mon_take_hit(_("は倒れた。", " is destroyed."))) {
-        monap_ptr->blinked = false;
-        monap_ptr->alive = false;
     }
 }
 
@@ -195,18 +146,12 @@ static void aura_shadow_by_monster_attack(CreatureEntity &creature, MonsterAttac
         return;
     }
 
-    int dam = 1;
-    ItemEntity *o_armed_ptr = creature.inventory[INVEN_MAIN_HAND].get();
-    auto &monrace = monap_ptr->m_ptr->get_monrace();
-    const EnumClassFlagGroup<MonsterResistanceType> resist_flags = { MonsterResistanceType::RESIST_ALL, MonsterResistanceType::RESIST_DARK };
-
-    if (monrace.resistance_flags.has_any_of(resist_flags)) {
-        if (is_original_ap_and_seen(creature, *monap_ptr->m_ptr)) {
-            monrace.r_resistance_flags.set(monrace.resistance_flags & resist_flags);
-        }
-
+    if (is_immune_to_aura(creature, monap_ptr, { MonsterResistanceType::RESIST_ALL, MonsterResistanceType::RESIST_DARK })) {
         return;
     }
+
+    int dam = 1;
+    ItemEntity *o_armed_ptr = creature.inventory[INVEN_MAIN_HAND].get();
 
     if (o_armed_ptr->is_valid()) {
         const auto num = (o_armed_ptr->damage_dice.num + creature.damage_dice_bonus[0].num);
@@ -219,12 +164,8 @@ static void aura_shadow_by_monster_attack(CreatureEntity &creature, MonsterAttac
         dam *= 2;
     }
 
-    dam = mon_damage_mod(creature, *monap_ptr->m_ptr, dam, false);
-    msg_print(_("影のオーラが{}に反撃した！", "Enveloping shadows attack {}."), monap_ptr->m_name);
-    MonsterDamageProcessor mdp(creature, monap_ptr->m_idx, dam, &monap_ptr->fear, AttributeType::DARK);
-    if (mdp.mon_take_hit(_("は倒れた。", " is destroyed."))) {
-        monap_ptr->blinked = false;
-        monap_ptr->alive = false;
+    const auto message = fmt::format(_("影のオーラが{}に反撃した！", "Enveloping shadows attack {}."), monap_ptr->m_name);
+    if (damage_by_aura(creature, monap_ptr, dam, message, AttributeType::DARK, _("は倒れた。", " is destroyed."))) {
         return;
     }
 
@@ -254,11 +195,26 @@ void process_aura_counterattack(CreatureEntity &creature, MonsterAttackPlayer *m
         return;
     }
 
-    aura_fire_by_monster_attack(creature, monap_ptr);
-    aura_elec_by_monster_attack(creature, monap_ptr);
-    aura_cold_by_monster_attack(creature, monap_ptr);
+    if (creature.has_sh_fire()) {
+        aura_by_monster_attack(creature, monap_ptr, RFR_EFF_IM_FIRE_MASK, _("{}は突然熱くなった！", "{} is suddenly very hot!"), AttributeType::FIRE,
+            _("は灰の山になった。", " turns into a pile of ash."));
+    }
+
+    if (creature.has_sh_elec()) {
+        aura_by_monster_attack(creature, monap_ptr, RFR_EFF_IM_ELEC_MASK, _("{}は電撃をくらった！", "{} gets zapped!"), AttributeType::ELEC,
+            _("は燃え殻の山になった。", " turns into a pile of cinders."));
+    }
+
+    if (creature.has_sh_cold()) {
+        aura_by_monster_attack(creature, monap_ptr, RFR_EFF_IM_COLD_MASK, _("{}は冷気をくらった！", "{} is very cold!"), AttributeType::COLD,
+            _("は凍りついた。", " was frozen."));
+    }
+
     aura_shards_by_monster_attack(creature, monap_ptr);
     aura_holy_by_monster_attack(creature, monap_ptr);
-    aura_force_by_monster_attack(creature, monap_ptr);
+    if (creature.get_timed_effect(CreatureTimedEffect::TIM_SH_TOUKI)) {
+        aura_by_monster_attack(creature, monap_ptr, { MonsterResistanceType::RESIST_ALL }, _("{}が鋭い闘気のオーラで傷ついた！", "{} is injured by the Force"),
+            AttributeType::MANA, _("は倒れた。", " is destroyed."));
+    }
     aura_shadow_by_monster_attack(creature, monap_ptr);
 }

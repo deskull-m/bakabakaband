@@ -2328,6 +2328,39 @@ const player_race_info race_info[MAX_RACES] =
 			{ TR_SEE_INVIS },
 		},
     },
+	{
+		{ "ビーブル", "Beeble" }, "H",
+		{ -3, 0, 0, 0, -3, -5 },
+		1, 3, 5, 3, 4, 14, -7, -7,
+		6, 90,
+		10, 3,
+		32,  2, 75,  2,
+		29,  2, 65,  2,
+		2,
+		0x1667360F,
+		PlayerRaceLifeType::LIVING,
+		PlayerRaceFoodType::RATION,
+		false,
+        {
+		},
+    },
+	{
+		{ "航空機", "Aircraft" }, "B",
+		{ -3,  -1,  -1,  2,  -2,  0},
+		4,  2,  3,  3, 8,  14, -2,  3,
+		6,  110,
+		1, 1,
+		12,  4, 2, 15,
+		11,  4, 2, 10,
+		2,
+		0x00000000,
+		PlayerRaceLifeType::NONLIVING,
+		PlayerRaceFoodType::MANA,
+		false,
+        {
+			{ TR_LEVITATION },
+		},
+    },
 };
 
 // clang-format on

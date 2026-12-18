@@ -4,6 +4,7 @@
  */
 
 #include "monster-floor/monster-drop-generator.h"
+#include "artifact/fixed-art-generator.h"
 #include "artifact/random-art-generator.h"
 #include "floor/floor-object.h"
 #include "inventory/inventory-slot-types.h"
@@ -19,6 +20,7 @@
 #include "sv-definition/sv-bow-types.h"
 #include "sv-definition/sv-weapon-types.h"
 #include "system/angband-system.h"
+#include "system/artifact/artifact-record.h"
 #include "system/baseitem/baseitem-definition.h"
 #include "system/baseitem/baseitem-key.h"
 #include "system/baseitem/baseitem-list.h"
@@ -648,6 +650,21 @@ int calc_equipped_armament_cost(const CreatureEntity &monster)
 }
 
 /*!
+ * @brief プレイヤーへ渡そうとしている金銭かを判定する
+ * @param monster 持たせる対象
+ * @param item 与える品
+ * @return プレイヤーに金銭を渡そうとしているなら true
+ * @details モンスターとしてゲームを始めると、初期所持品は敵として生成される時と同じ経路で渡す。
+ *          敵は金銭を所持品として持ち、死亡時に床へ落とすが、プレイヤーの所持品には金銭を入れる
+ *          枠が無い (拾った金銭は即座に所持金になる)。所持品に入ると落とすことも使うこともできない
+ *          品になるので、プレイヤーには渡さずに捨てる。初期所持金は get_money_for_creature() で別に決まる。
+ */
+bool is_gold_for_player(const CreatureEntity &monster, const ItemEntity &item)
+{
+    return monster.is_player() && (item.bi_key.tval() == ItemKindType::GOLD);
+}
+
+/*!
  * @brief モンスターの持ち物として品を与える (正当な所有権を刻んでから渡す)
  * @param monster 持たせる対象のモンスター
  * @param item 与える品
@@ -662,6 +679,10 @@ int calc_equipped_armament_cost(const CreatureEntity &monster)
  */
 int16_t give_item_to_monster(CreatureEntity &monster, ItemEntity &item)
 {
+    if (is_gold_for_player(monster, item)) {
+        return -1;
+    }
+
     if (item.bi_key.tval() != ItemKindType::GOLD) {
         item.set_rightful_owner(monster.get_r_idx());
     }
@@ -684,6 +705,10 @@ int16_t give_item_to_monster(CreatureEntity &monster, ItemEntity &item)
  */
 int16_t give_drop_item_to_monster(CreatureEntity &monster, ItemEntity &item)
 {
+    if (is_gold_for_player(monster, item)) {
+        return -1;
+    }
+
     if (item.bi_key.tval() != ItemKindType::GOLD) {
         item.set_rightful_owner(monster.get_r_idx());
     }
@@ -994,6 +1019,16 @@ short resolve_fixed_item_bi_id(CreatureEntity &creature, const MonraceDropKind &
 
 tl::optional<ItemEntity> generate_fixed_item(CreatureEntity &creature, const MonraceDropKind &entry, bool is_itemkind)
 {
+    // 固定アーティファクト指定は、未生成なら必ずその固定アーティファクトにする。
+    if (entry.fixed_artifact != FixedArtifactId::NONE) {
+        auto &records = ArtifactRecords::get_instance();
+        if (!records.get_generated(entry.fixed_artifact)) {
+            auto item = make_named_art_item(creature, entry.fixed_artifact);
+            records.mark_newly_generated(entry.fixed_artifact);
+            return item;
+        }
+    }
+
     // 深度加重抽選 (use_allocation_table) で候補が無かった場合は 0 が返るので生成しない。
     const auto bi_id = resolve_fixed_item_bi_id(creature, entry, is_itemkind);
     if (bi_id == 0) {

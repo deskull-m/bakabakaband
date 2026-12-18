@@ -12,10 +12,10 @@
 #include "autopick/autopick-util.h"
 #include "io/pref-file-expressor.h"
 #include "io/read-pref-file.h"
+#include "locale/multibyte-char.h"
 #include "system/creature-entity.h"
 #include "term/screen-processor.h"
 #include "term/term-color-types.h"
-#include "util/string-processor.h"
 #include "view/display-util.h"
 #include <algorithm>
 #include <fmt/format.h>
@@ -92,13 +92,10 @@ void draw_text_editor(CreatureEntity &creature, AutopickTextBody *tb)
      */
     tb->hgt -= 2 + DESCRIPT_HGT;
 
-    // カーソルを2バイト文字の2バイト目に置かないよう、左右どちらかの文字の境界へ動かす
-    if (tb->is_cursor_on_second_byte_of_kanji()) {
-        if (tb->cx & 1) {
-            tb->cx--;
-        } else {
-            tb->cx++;
-        }
+    // カーソルを多バイト文字の途中に置かないよう、その文字の先頭へ動かす
+    const auto &cursor_line = *tb->lines_list[tb->cy];
+    if (!is_mb_char_boundary(cursor_line, std::min<size_t>(tb->cx, cursor_line.length()))) {
+        tb->cx = static_cast<int>(mb_char_start_pos(cursor_line, static_cast<size_t>(tb->cx)));
     }
     if (tb->cy < tb->upper || tb->upper + tb->hgt <= tb->cy) {
         tb->upper = tb->cy - (tb->hgt) / 2;
@@ -106,8 +103,9 @@ void draw_text_editor(CreatureEntity &creature, AutopickTextBody *tb)
     if (tb->upper < 0) {
         tb->upper = 0;
     }
-    if ((tb->cx < tb->left + 10 && tb->left > 0) || tb->left + tb->wid - 5 <= tb->cx) {
-        tb->left = tb->cx - (tb->wid) * 2 / 3;
+    const auto cursor_column = tb->get_cursor_column();
+    if ((cursor_column < tb->left + 10 && tb->left > 0) || tb->left + tb->wid - 5 <= cursor_column) {
+        tb->left = cursor_column - (tb->wid) * 2 / 3;
     }
     if (tb->left < 0) {
         tb->left = 0;
@@ -145,7 +143,6 @@ void draw_text_editor(CreatureEntity &creature, AutopickTextBody *tb)
 
     int i;
     for (i = 0; i < tb->hgt; i++) {
-        int leftcol = 0;
         byte color;
         int y = tb->upper + i;
 
@@ -157,22 +154,16 @@ void draw_text_editor(CreatureEntity &creature, AutopickTextBody *tb)
             break;
         }
 
+        // 表示を始める桁より左の文字を除く。全角文字がその桁にまたがるときは、その文字も除いて1桁右から描く
         std::string_view msg(*tb->lines_list[y]);
-        for (auto j = 0; !msg.empty(); msg.remove_prefix(1), j++) {
-            if (j == tb->left) {
-                break;
-            }
-#ifdef JP
-            if (j > tb->left) {
-                leftcol = 1;
-                break;
-            }
-            if (is_multibyte_char_at(msg)) {
-                msg.remove_prefix(1);
-                j++;
-            }
-#endif
+        auto skipped_width = 0;
+        while (!msg.empty() && (skipped_width < tb->left)) {
+            const auto ch = mb_first_char(msg);
+            msg.remove_prefix(ch.length());
+            skipped_width += static_cast<int>(str_display_width(ch));
         }
+
+        const auto leftcol = (skipped_width > tb->left) ? 1 : 0;
 
         term_erase(0, i + 1, tb->wid);
         if (tb->states[y] & LSTAT_AUTOREGISTER) {
@@ -197,13 +188,9 @@ void draw_text_editor(CreatureEntity &creature, AutopickTextBody *tb)
             const std::string_view line(*tb->lines_list[y]);
             const auto x0 = line.length() - msg.length();
             auto bx1 = std::max<size_t>(std::min(tb->mx, tb->cx), x0);
-            if (is_second_byte_of_kanji(line, static_cast<int>(bx1))) {
-                bx1--;
-            }
+            bx1 = mb_char_start_pos(line, bx1);
             auto bx2 = std::clamp<size_t>(std::max(tb->mx, tb->cx), bx1, line.length());
-            if (is_second_byte_of_kanji(line, static_cast<int>(bx2))) {
-                bx2++;
-            }
+            bx2 = mb_next_char_boundary(line, bx2);
 
             term_gotoxy(leftcol, i + 1);
             term_addstr(-1, color, line.substr(x0, bx1 - x0));

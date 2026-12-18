@@ -25,6 +25,8 @@
 #include "core/stuff-handler.h"
 #include "core/visuals-reseter.h"
 #include "core/window-redrawer.h"
+#include "definitions-reader/town-map-loader.h"
+#include "definitions-reader/wilderness-reader.h"
 #include "dungeon/dungeon-processor.h"
 #include "dungeon/quest.h"
 #include "flavor/object-flavor.h"
@@ -39,8 +41,6 @@
 #include "game-option/input-options.h"
 #include "game-option/play-record-options.h"
 #include "game-option/runtime-arguments.h"
-#include "info-reader/fixed-map-parser.h"
-#include "info-reader/wilderness-reader.h"
 #include "io/files-util.h"
 #include "io/input-context.h"
 #include "io/input-key-acceptor.h"
@@ -71,7 +71,6 @@
 #include "racial/racial-android.h"
 #include "save/save.h"
 #include "spell/spells-status.h"
-#include "spell/technic-info-table.h"
 #include "status/buff-setter.h"
 #include "store/home.h"
 #include "store/store-util.h"
@@ -138,9 +137,6 @@ static void send_waiting_record(CreatureEntity &creature)
     world.play_time.pause();
     signals_ignore_tstp();
     world.character_icky_depth = 1;
-    const auto path = path_build(ANGBAND_DIR_APEX, "scores.raw");
-    highscore_fd = fd_open(path, O_RDWR);
-
     /* 町名消失バグ対策(#38205)のためここで世界マップ情報を読み出す */
     (void)apply_wilderness_definition();
     bool success = send_world_score(creature, true);
@@ -156,8 +152,6 @@ static void send_waiting_record(CreatureEntity &creature)
         }
     }
 
-    (void)fd_close(highscore_fd);
-    highscore_fd = -1;
     signals_handle_tstp();
     quit("");
 }

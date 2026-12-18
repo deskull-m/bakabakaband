@@ -8,6 +8,7 @@
 #include "io/input-context.h"
 #include "io/input-key-acceptor.h"
 #include "locale/japanese.h"
+#include "locale/multibyte-char.h"
 #include "main/sound-of-music.h"
 #include "player-base/player-race.h"
 #include "player-info/race-types.h"
@@ -127,10 +128,9 @@ static tl::optional<int> input_status_command(CreatureEntity &creature, int page
         if (!filename.empty()) {
             AngbandWorld::get_instance().play_time.update();
             const auto path = path_build(ANGBAND_DIR_USER, filename);
-            FILE *fff = angband_fopen(path, FileOpenMode::WRITE);
-            if (fff) {
-                dump_player_status_json_to_file(creature, fff);
-                angband_fclose(fff);
+            auto ofs = open_ofstream(path);
+            if (ofs) {
+                dump_player_status_json_to_file(creature, ofs);
                 msg_print(_("ステータスを {} に書き出しました。", "Character status dumped to {}."), filename);
             } else {
                 msg_print(_("ファイル {} を開けませんでした。", "Failed to open {}."), filename);
@@ -283,9 +283,9 @@ static int display_message_history(int base_msg_num, int num_now, int num_lines,
                     break;
                 }
 
-                const auto len = shower.length();
-                term_putstr(str - line.data(), y, len, TERM_YELLOW, shower);
-                str += len;
+                const auto x = static_cast<int>(str_display_width(std::string_view(line.data(), str - line.data())));
+                term_putstr(x, y, -1, TERM_YELLOW, shower);
+                str += shower.length();
             }
         }
     }

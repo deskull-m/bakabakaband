@@ -1,35 +1,6 @@
 #include "io/tokenizer.h"
-#include "system/h-basic.h"
-
-#ifdef JP
-namespace {
-/*!
- * @brief 有効なローカル文字コードの文字長を返す。不正・不完全な並びは1バイトとして扱う。
- */
-size_t multibyte_character_length(std::string_view text)
-{
-    if (text.size() < 2) {
-        return 1;
-    }
-
-    const auto lead = static_cast<unsigned char>(text[0]);
-    const auto trail = static_cast<unsigned char>(text[1]);
-#ifdef _WIN32
-    const auto valid_trail = (trail >= 0x40 && trail <= 0x7e) || (trail >= 0x80 && trail <= 0xfc);
-    return iskanji(lead) && valid_trail ? 2 : 1;
-#else
-    const auto valid_trail = trail >= 0xa1 && trail <= 0xfe;
-    if (lead == 0x8f) {
-        return text.size() >= 3 && valid_trail && static_cast<unsigned char>(text[2]) >= 0xa1 && static_cast<unsigned char>(text[2]) <= 0xfe ? 3 : 1;
-    }
-    if (lead == 0x8e) {
-        return trail >= 0xa1 && trail <= 0xdf ? 2 : 1;
-    }
-    return lead >= 0xa1 && lead <= 0xfe && valid_trail ? 2 : 1;
-#endif
-}
-}
-#endif
+#include "locale/multibyte-char.h"
+#include <algorithm>
 
 /*!
  * @brief 各種データテキストをトークン単位に分解する
@@ -56,12 +27,10 @@ std::vector<std::string> tokenize(std::string_view buf, size_t num)
 
             if (c == '\\') {
                 token_end++;
+            } else {
+                // 不正な並びの多バイト文字のために、後ろの区切りを読み飛ばさない
+                token_end += mb_valid_char_length_at(remaining, token_end) - 1;
             }
-#ifdef JP
-            else {
-                token_end += multibyte_character_length(remaining.substr(token_end)) - 1;
-            }
-#endif
         }
 
         tokens.emplace_back(remaining.substr(0, token_end));
@@ -73,5 +42,31 @@ std::vector<std::string> tokenize(std::string_view buf, size_t num)
     }
 
     tokens.emplace_back(remaining);
+    return tokens;
+}
+
+/*!
+ * @brief 文字列を空白で区切ってトークンに分ける
+ * @param str 文字列
+ * @param num 最大トークン数。これより後ろのトークンは捨てる
+ * @return トークンの配列 (str の一部を指す)
+ * @details 連続した空白は 1 つの区切りとみなし、空のトークンは返さない。空白は ASCII の空白文字だけで、多バイト文字のバイトは区切りにならない。
+ */
+std::vector<std::string_view> tokenize_whitespace(std::string_view str, size_t num)
+{
+    constexpr std::string_view whitespaces = " \t\n\v\f\r";
+    std::vector<std::string_view> tokens;
+    while (tokens.size() < num) {
+        const auto start = str.find_first_not_of(whitespaces);
+        if (start == std::string_view::npos) {
+            break;
+        }
+
+        str.remove_prefix(start);
+        const auto length = std::min(str.find_first_of(whitespaces), str.length());
+        tokens.push_back(str.substr(0, length));
+        str.remove_prefix(length);
+    }
+
     return tokens;
 }

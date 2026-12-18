@@ -24,6 +24,7 @@
 #include "object/tval-types.h"
 #include "perception/object-perception.h"
 #include "pet/pet-util.h"
+#include "player-attack/monster-blow-attack.h"
 #include "player-base/player-class.h"
 #include "player-info/equipment-info.h"
 #include "player-info/monk-data-type.h"
@@ -118,7 +119,7 @@ static bool calc_weapon_damage_limit(CreatureEntity &creature, int hand, int *da
     WEIGHT weight = creature.get_level() * calc_monk_attack_weight(creature);
     int to_h = creature.get_level() * 7 / 10; // 命中計算が煩雑なのでおよその値を使用する
 
-    *basedam = calc_expect_crit(creature, weight, to_h, *basedam, creature.get_to_h(0), false, impact, 100);
+    *basedam = calc_expect_crit(creature, weight, to_h, *basedam, creature.get_dis_to_h(0), false, impact, 100);
 
     damage[hand] += *basedam;
     if (o_ptr->bi_key == BaseitemKey(ItemKindType::SWORD, SV_POISON_NEEDLE)) {
@@ -260,8 +261,8 @@ void calc_player_two_hands(CreatureEntity &creature, int *damage, int *to_h)
         const auto mindice = (o_ptr->damage_dice.num + creature.damage_dice_bonus[i].num);
         const auto maxdice = mindice * (o_ptr->damage_dice.sides + creature.damage_dice_bonus[i].sides);
 
-        basedam = calc_expect_dice(creature, mindice, creature.get_to_h(i), o_ptr);
-        basedam += calc_expect_dice(creature, maxdice, creature.get_to_h(i), o_ptr);
+        basedam = calc_expect_dice(creature, mindice, creature.get_dis_to_h(i), o_ptr);
+        basedam += calc_expect_dice(creature, maxdice, creature.get_dis_to_h(i), o_ptr);
         damage[i] += basedam * 50; // x100 for display
 
         if (o_ptr->bi_key == BaseitemKey(ItemKindType::SWORD, SV_POISON_NEEDLE)) {
@@ -399,10 +400,14 @@ static void display_first_page(CreatureEntity &creature, int xthb, int *damage, 
     sd = likert(xdig, 4);
     display_player_one_line(ENTRY_SKILL_DIG, sd.first, sd.second);
 
-    if (!muta_att) {
-        display_player_one_line(ENTRY_BLOWS, fmt::format("{}+{}", blows1, blows2), TERM_L_BLUE);
-    } else {
-        display_player_one_line(ENTRY_BLOWS, fmt::format("{}+{}+{}", blows1, blows2, muta_att), TERM_L_BLUE);
+    // モンスタープレイで素手のときは、打撃回数と平均ダメージの行に種族の打撃を表示する (display_player_middle())
+    const auto uses_monster_blows = can_use_monster_blows_as_player(creature);
+    if (!uses_monster_blows) {
+        if (!muta_att) {
+            display_player_one_line(ENTRY_BLOWS, fmt::format("{}+{}", blows1, blows2), TERM_L_BLUE);
+        } else {
+            display_player_one_line(ENTRY_BLOWS, fmt::format("{}+{}+{}", blows1, blows2, muta_att), TERM_L_BLUE);
+        }
     }
 
     display_player_one_line(ENTRY_SHOTS, fmt::format("{}.{:02}", shots, shot_frac), TERM_L_BLUE);
@@ -414,7 +419,9 @@ static void display_first_page(CreatureEntity &creature, int xthb, int *damage, 
         desc = fmt::format("{}+{}", blows1 * damage[0] / 100, blows2 * damage[1] / 100);
     }
 
-    display_player_one_line(ENTRY_AVG_DMG, desc, TERM_L_BLUE);
+    if (!uses_monster_blows) {
+        display_player_one_line(ENTRY_AVG_DMG, desc, TERM_L_BLUE);
+    }
     display_player_one_line(ENTRY_INFRA, fmt::format("{} feet", creature.get_infravision() * 10), TERM_WHITE);
 
     // HP回復量/100ターンの計算

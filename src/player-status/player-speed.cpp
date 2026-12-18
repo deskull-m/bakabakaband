@@ -21,6 +21,7 @@
 #include "spell-realm/spells-hex.h"
 #include "system/creature-entity.h"
 #include "system/floor/floor-info.h"
+#include "system/gamevalue.h"
 #include "system/grid-type-definition.h"
 #include "system/item-entity.h"
 #include "system/monrace/monrace-definition.h"
@@ -75,6 +76,12 @@ void PlayerSpeed::set_locals()
  */
 int16_t PlayerSpeed::race_bonus()
 {
+    // モンスターとしてプレイしている場合は、その種族 (monrace) 本来の速度を種族の加速とする。
+    // monrace の速度は種族の性質を既に織り込んでいるため、kind_flags 由来のプレイヤー種族の加速とは重ねない。
+    if (this->creature.is_player() && (this->creature.get_r_idx() != MonraceId::PLAYER)) {
+        return static_cast<int16_t>(this->creature.get_monrace().speed - STANDARD_SPEED);
+    }
+
     return CreatureRace(&this->creature).speed();
 }
 

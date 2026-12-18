@@ -4,6 +4,7 @@
 #include "core/window-redrawer.h"
 #include "game-option/game-play-options.h"
 #include "io/input-context.h"
+#include "locale/multibyte-char.h"
 #include "lore/lore-util.h"
 #include "system/creature-entity.h"
 #include "system/monrace/monrace-definition.h"
@@ -95,12 +96,11 @@ bool research_mon(CreatureEntity &creature)
         /* 名前検索 */
         if (!monster_name.empty()) {
             for (size_t xx = 0; (xx < monster_name.length()); xx++) {
-#ifdef JP
-                if (iskanji(monster_name[xx])) {
-                    xx++;
+                if (const auto mb_len = mb_char_byte_length(monster_name[xx]); mb_len > 1) {
+                    // 多バイト文字は小文字化の対象にしない (for ループの xx++ と合わせて mb_len バイト進む)
+                    xx += mb_len - 1;
                     continue;
                 }
-#endif
                 if (isupper(monster_name[xx])) {
                     monster_name[xx] = (char)tolower(monster_name[xx]);
                 }

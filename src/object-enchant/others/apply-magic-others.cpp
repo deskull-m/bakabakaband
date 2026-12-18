@@ -137,17 +137,18 @@ void OtherItemsEnchanter::generate_corpse()
     get_mon_num_prep_enum(this->creature, MonraceHook::FIGURINE);
     const auto &floor = *this->creature.get_floor();
     const auto &monraces = MonraceList::get_instance();
-    MonraceId monrace_id;
-    while (true) {
+    const auto sval = this->o_ptr->bi_key.sval();
+    const auto required_flag = sval ? match.find(*sval) : match.end();
+
+    // 条件を満たす種族がこの階に居ないと永遠に抜けられないので、試行回数で打ち切る。
+    // 打ち切った場合は最後に引いた種族をそのまま使う。
+    constexpr auto max_attempts = 10000;
+    MonraceId monrace_id{};
+    for (auto attempt = 0; attempt < max_attempts; attempt++) {
         monrace_id = get_mon_num(this->creature, 0, floor.dun_level, PM_NONE | PM_IGNORE_LEVEL);
         const auto &monrace = monraces.get_monrace(monrace_id);
         const auto check = (floor.dun_level < monrace.level) ? (monrace.level - floor.dun_level) : 0;
-        const auto sval = this->o_ptr->bi_key.sval();
-        if (!sval.has_value()) {
-            continue;
-        }
-
-        if ((match.find(*sval) != match.end() && monrace.drop_flags.has_not(match.at(*sval))) || (randint0(check) > 0)) {
+        if ((required_flag != match.end() && monrace.drop_flags.has_not(required_flag->second)) || (randint0(check) > 0)) {
             continue;
         }
 

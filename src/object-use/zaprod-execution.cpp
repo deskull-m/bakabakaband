@@ -12,6 +12,7 @@
 #include "main/sound-definitions-table.h"
 #include "main/sound-of-music.h"
 #include "object-use/item-use-checker.h"
+#include "object-use/magic-device-chance.h"
 #include "object/object-info.h"
 #include "perception/object-perception.h"
 #include "player-base/player-class.h"
@@ -64,34 +65,7 @@ void ObjectZapRodEntity::execute(INVENTORY_IDX i_idx)
     }
 
     const auto item_level = item->get_baseitem_level();
-    auto chance = creature.get_skill_device();
-    if (creature.is_confused()) {
-        chance = chance / 2;
-    }
-
-    auto fail = item_level + 5;
-    if (chance > fail) {
-        fail -= (chance - fail) * 2;
-    } else {
-        chance -= (fail - chance) * 2;
-    }
-
-    if (fail < USE_DEVICE) {
-        fail = USE_DEVICE;
-    }
-
-    if (chance < USE_DEVICE) {
-        chance = USE_DEVICE;
-    }
-
-    bool success;
-    if (CreatureClass(creature).equals(PlayerClassType::BERSERKER)) {
-        success = false;
-    } else if (chance > fail) {
-        success = randint0(chance * 2) >= fail;
-    } else {
-        success = randint0(fail * 2) < chance;
-    }
+    const auto success = try_zap_rod_or_activate(creature, item_level);
 
     if (!success) {
         if (flush_failure) {

@@ -1,5 +1,5 @@
 dnl Process this file with autoconf to produce a configure script.
-AC_INIT(bakabakaband, 0.0.4.0)
+AC_INIT(bakabakaband, 0.0.4.1)
 
 AC_CONFIG_MACRO_DIRS([m4])
 AC_CONFIG_HEADERS(src/autoconf.h)
@@ -84,7 +84,7 @@ if test "x$arflags_given" != xyes; then
 fi
 saved_CXXFLAGS="$CXXFLAGS"
 CXXFLAGS=$(echo "$CXXFLAGS" | sed 's/-Werror//g')
-AX_CXX_COMPILE_STDCXX(20, [noext], [mandatory])
+AX_CXX_COMPILE_STDCXX(23, [noext], [mandatory])
 CXXFLAGS="$saved_CXXFLAGS"
 PKG_PROG_PKG_CONFIG
 
@@ -110,14 +110,31 @@ AC_COMPILE_IFELSE(
 AM_CONDITIONAL([COMPILER_IS_CLANG], [test "x$is_clang" = "xyes"])
 
 AC_ARG_ENABLE(japanese,
-[  --disable-japanese      build english version], use_japanese=no, [AC_DEFINE(JP, 1, [Enable Japanese]) AC_DEFINE(EUC, 1, [Use Extended Unix Code])])
+[  --disable-japanese      build english version], [use_japanese=$enableval], [use_japanese=yes])
+dnl 内部の文字コードを UTF-8 にする移行のための仮の構成。日本語版だけで意味を持ち、移行を終えたら撤去する
+AC_ARG_ENABLE([utf8-internal],
+	AS_HELP_STRING([--enable-utf8-internal], [use UTF-8 instead of EUC-JP as the internal character encoding of the Japanese version (experimental)]),
+	[use_utf8_internal=$enableval], [use_utf8_internal=no])
+dnl use_euc_literals は、文字列リテラルを EUC-JP に変換してビルドするか
+use_euc_literals=no
+if test "$use_japanese" != no; then
+  AC_DEFINE(JP, 1, [Enable Japanese])
+  if test "$use_utf8_internal" = yes; then
+    AC_DEFINE(UTF8, 1, [Use UTF-8 as the internal character encoding])
+  else
+    AC_DEFINE(EUC, 1, [Use Extended Unix Code])
+    use_euc_literals=yes
+  fi
+fi
 
 AC_ARG_ENABLE(xim,
 [  --disable-xim           disable xim support], use_xim=no, use_xim=yes)
 AC_ARG_ENABLE(fontset,
 [  --disable-fontset       disable fontset support], use_fontset=no, use_fontset=yes)
 AC_ARG_ENABLE([xft],
-	AS_HELP_STRING([--enable-xft], [Enable xft support]))
+	AS_HELP_STRING([--disable-xft], [Do not use Xft (disables TrueType fonts on X11). Xft is checked only when building the X11 version. By default Xft is used if found; --enable-xft makes configure fail if it is not found]))
+AC_ARG_WITH([libpng],
+	AS_HELP_STRING([--without-libpng], [Do not use libpng (disables Original32 tiles on X11)]))
 AC_ARG_ENABLE(worldscore,
 [  --disable-worldscore    disable worldscore support], worldscore=no)
 AC_ARG_ENABLE([pch],
@@ -208,13 +225,30 @@ if test "$have_x" = yes; then
     AC_CHECK_LIB(xpg4, setlocale, LIBS="$LIBS -lxpg4")
   fi
 
-  AS_IF([test "x$enable_xft" = "xyes"], [
+  dnl X11 版で TrueType フォントを表示するために使う。無ければビットマップフォントだけになるが、ビルドはできる。
+  dnl 実行時に -- -fb / -- -ft でどちらのフォントを使うか選べるので、見つかれば既定で有効にする。
+  dnl --enable-xft なら見つからないときに失敗し、指定が無ければ見つからない理由を知らせて無効にする。
+  AS_IF([test "x$enable_xft" != "xno"], [
     PKG_CHECK_MODULES(XFT, [xft],
-      [AC_DEFINE([USE_XFT], [1], [Use XFT])])
+      [AC_DEFINE([USE_XFT], [1], [Use XFT])],
+      [AS_IF([test -z "$PKG_CONFIG"],
+         [xft_missing="a usable pkg-config was not found"],
+         [xft_missing="pkg-config could not find a usable xft (see config.log)"])
+       AS_IF([test "x$enable_xft" = "xyes"],
+         [AC_MSG_ERROR([Xft was requested, but $xft_missing${XFT_PKG_ERRORS:+:
+$XFT_PKG_ERRORS}])],
+         [AC_MSG_NOTICE([TrueType fonts on X11 are disabled because $xft_missing])])])
+  ])
+
+  dnl Original32 のタイル (original32.png) を X11 版で読むために使う。無ければタイルを使えないだけでビルドはできる。
+  AS_IF([test "x$with_libpng" != "xno"], [
+    PKG_CHECK_MODULES(LIBPNG, [libpng >= 1.6],
+      [AC_DEFINE([HAVE_LIBPNG], [1], [Use libpng to read Original32 tiles on X11])],
+      [AS_IF([test "x$with_libpng" = "xyes"], [AC_MSG_ERROR([libpng was requested but not found])])])
   ])
 fi
 
-if test "$use_japanese" != no; then
+if test "$use_euc_literals" = yes; then
   AC_MSG_CHECKING([whether the compiler supports -fexec-charset=euc-jp-ms])
   saved_CXXFLAGS="$CXXFLAGS"
   CXXFLAGS="$CXXFLAGS -fexec-charset=euc-jp-ms"
@@ -238,8 +272,8 @@ if test "$use_japanese" != no; then
   fi
 fi
 
-AM_CONDITIONAL([COMPILER_HAVE_EXEC_CHARSET_EUC_JP_MS], [test x"$use_japanese" != xno -a x"$ac_cv_compile_exec_charset" = xyes])
-AM_CONDITIONAL([USE_NKF], [test x"$use_japanese" != xno -a x"$ac_cv_compile_exec_charset" = xno])
+AM_CONDITIONAL([COMPILER_HAVE_EXEC_CHARSET_EUC_JP_MS], [test x"$use_euc_literals" = xyes -a x"$ac_cv_compile_exec_charset" = xyes])
+AM_CONDITIONAL([USE_NKF], [test x"$use_euc_literals" = xyes -a x"$ac_cv_compile_exec_charset" = xno])
 
 if test "$enable_pch" != no; then
   dnl md5sum, sha224sum, sha256sum, sha384sum, sha512sum and b2sum are

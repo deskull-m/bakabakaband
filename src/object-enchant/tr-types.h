@@ -100,7 +100,7 @@ enum tr_type : int {
     TR_DRAIN_EXP = 89, /* Item drains Experience */
     TR_TELEPORT = 90, /* Item teleports player */
     TR_AGGRAVATE = 91, /* Item aggravates monsters */
-    TR_BLESSED = 92, /* Item is Blessed */
+    TR_BLESSED = 92, //!< 善の神の祝福 / Item is blessed by the gods of good
     TR_NASTY_AGGRAVATE = 93, /* Item aggravates only nasty monsters */
     TR_XXX_94 = 94, //!< 未使用 / Unused
     TR_KILL_GOOD = 95, //!< 善良スレイ(X善)
@@ -191,8 +191,9 @@ enum tr_type : int {
     TR_STANDARDIZED = 176, //!< 規格品
     TR_IM_LITE = 177, //!< 閃光免疫
     TR_JOKE = 178, //!< ネタ装備 (下着・水着・衣装・かぶりもの等、まともな装具ではない品)
+    TR_BLESSED_EVIL = 179, //!< 邪の神の祝福 / Item is blessed by the gods of evil
 
-    TR_FLAG_MAX = 179,
+    TR_FLAG_MAX = 180,
 };
 
 /** 能力値(STR,INT,WIS,DEX,CON,CHR)のpvalを増減させるフラグのリスト */

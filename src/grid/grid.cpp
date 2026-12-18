@@ -42,6 +42,8 @@
 #include "view/display-map.h"
 #include "view/display-messages.h"
 #include "view/map-info-cache.h"
+#include "view/map-tile-layout.h"
+#include "view/original-tiles.h"
 #include "view/view-observer.h"
 #include "window/main-window-util.h"
 #include "window/overview-map-cache.h"
@@ -65,8 +67,13 @@ void set_terrain_id_to_grid(CreatureEntity &creature, const Pos2D &pos, TerrainT
     set_terrain_id_to_grid(creature, pos, TerrainList::get_instance().get_terrain_id(tag));
 }
 
-/*
- * Change the "feat" flag for a grid, and notice/redraw the grid
+/*!
+ * @brief グリッドの地形を変え、表示と再計算を要求する
+ * @param creature クリーチャーへの参照
+ * @param pos グリッドの座標
+ * @param terrain_id 新しい地形のID
+ * @details 視界を遮るかが変わったときは、視界・明るさ・モンスターの光と見え方の計算し直しを要求する。
+ * モンスターの経路 (FLOW) の計算し直しは、地形を変えた呼び出し側が別に要求する。
  */
 void set_terrain_id_to_grid(CreatureEntity &creature, const Pos2D &pos, short terrain_id)
 {
@@ -307,6 +314,32 @@ bool no_lite(CreatureEntity &creature)
     return !player_can_see_bold(creature, creature.y, creature.x);
 }
 
+/*!
+ * @brief 床に刻まれたメッセージを読めるか
+ * @param creature 読もうとするクリーチャー
+ * @param pos メッセージの刻まれた座標
+ * @return 読めるならtrue
+ * @details 盲目なら読めない。目が見えていても、自分の光源・地形の明かり・暗視のいずれも無ければ暗くて読めない。
+ * 光源の範囲 (CAVE_LITE) は移動直後に更新されないため、自分の光源は所持の有無で判定する。
+ */
+bool can_read_floor_message(CreatureEntity &creature, const Pos2D &pos)
+{
+    if (creature.is_blind()) {
+        return false;
+    }
+
+    if ((creature.get_cur_lite() > 0) || creature.has_see_nocto()) {
+        return true;
+    }
+
+    const auto &grid = creature.get_floor()->get_grid(pos);
+    if (grid.info & (CAVE_LITE | CAVE_MNLT)) {
+        return true;
+    }
+
+    return (grid.info & (CAVE_GLOW | CAVE_MNDK)) == CAVE_GLOW;
+}
+
 /*
  * Place an attr/char pair at the given map coordinate, if legal.
  */
@@ -315,7 +348,7 @@ void print_rel(CreatureEntity &creature, const DisplaySymbol &symbol, const Pos2
     /* Only do "legal" locations */
     if (panel_contains(pos)) {
         const auto color = get_monochrome_display_color(creature).value_or(symbol.color);
-        term_queue_bigchar(panel_col_of(pos.x), pos.y - panel_row_prt, { { color, symbol.character }, {} });
+        original_tiles::queue_map_tile(panel_col_of(pos.x), panel_row_of(pos.y), { { color, symbol.character }, {} });
     }
 }
 
@@ -454,7 +487,33 @@ void note_spot(CreatureEntity &creature, const Pos2D &pos)
  *
  * This function should only be called on "legal" grids
  */
-void lite_spot(CreatureEntity &creature, const Pos2D &pos)
+namespace {
+/*!
+ * @brief メイン画面のグリッドを描き直した結果
+ */
+struct SpotDrawResult {
+    bool is_main_window_changed; //!< メイン画面の表示が変わったか
+    bool is_cache_changed; //!< 覚えていた map_info() の結果と違うか (覚えていた結果が無効だったときを含む)
+};
+}
+
+/*!
+ * @brief メイン画面のグリッドを map_info() で求めた表示で描き直す
+ * @param creature クリーチャーへの参照
+ * @param pos メイン画面に入っているグリッドの座標
+ * @return 描き直した結果
+ */
+static SpotDrawResult draw_spot_on_main_window(CreatureEntity &creature, const Pos2D &pos)
+{
+    // メイン画面の表示が変わらなくても、覚える結果は変わることがある (単色表示で色だけ変わったときなど) ので、必ず覚える
+    auto symbol_pair = map_info(creature, pos);
+    const auto is_cache_changed = MapInfoCache::get_instance().store(pos, symbol_pair);
+    symbol_pair.symbol_foreground.color = get_monochrome_display_color(creature).value_or(symbol_pair.symbol_foreground.color);
+    const auto is_main_window_changed = original_tiles::queue_map_tile(panel_col_of(pos.x), panel_row_of(pos.y), symbol_pair);
+    return { is_main_window_changed, is_cache_changed };
+}
+
+static void lite_spot_one(CreatureEntity &creature, const Pos2D &pos)
 {
     if (!creature.get_floor()->contains(pos, FloorBoundary::OUTER_WALL_INCLUSIVE)) {
         return;
@@ -464,24 +523,75 @@ void lite_spot(CreatureEntity &creature, const Pos2D &pos)
     // 描き直すかは、サブウィンドウを描くときに印を付けたグリッドを求め直して決める
     OverviewMapCache::get_instance().mark_dirty(pos);
     notify_view_grid_changed(pos);
-    auto &map_info_cache = MapInfoCache::get_instance();
     if (!panel_contains(pos)) {
         // メイン画面の外のグリッドは表示が変わったか分からないので、自分の周囲を描き直す
-        map_info_cache.invalidate(pos);
+        MapInfoCache::get_instance().invalidate(pos);
         DeferredUpdateRequests::get_instance().set_flag(SubWindowRedrawingFlag::DUNGEON);
         return;
     }
 
-    // メイン画面の表示が変わらなくても、覚える結果は変わることがある (単色表示で色だけ変わったときなど) ので、必ず覚える
-    auto symbol_pair = map_info(creature, pos);
-    const auto is_cache_changed = map_info_cache.store(pos, symbol_pair);
-    symbol_pair.symbol_foreground.color = get_monochrome_display_color(creature).value_or(symbol_pair.symbol_foreground.color);
-
     // 自分の周囲は、メイン画面の表示が変わったときと、覚えていた結果 (表示しているかもしれない) と違うときに描き直す
-    const auto is_main_window_changed = term_queue_bigchar(panel_col_of(pos.x), pos.y - panel_row_prt, symbol_pair);
-    if (is_main_window_changed || is_cache_changed) {
+    const auto result = draw_spot_on_main_window(creature, pos);
+    if (result.is_main_window_changed || result.is_cache_changed) {
         DeferredUpdateRequests::get_instance().set_flag(SubWindowRedrawingFlag::DUNGEON);
     }
+}
+
+/*!
+ * @brief メイン画面に重ねて描いた印を消すために、グリッドを描き直す (1 グリッド分)
+ * @param creature クリーチャーへの参照
+ * @param pos グリッドの座標
+ * @details グリッドの表示そのものは変わっていないので、全体図には印を付けない。
+ * メイン画面の外のグリッドには何も描いていないので、何もしない。
+ */
+static void erase_overlay_spot_one(CreatureEntity &creature, const Pos2D &pos)
+{
+    if (!creature.get_floor()->contains(pos, FloorBoundary::OUTER_WALL_INCLUSIVE) || !panel_contains(pos)) {
+        return;
+    }
+
+    // 重ねて描いた印はサブウィンドウには出ていないので、自分の周囲は覚えていた結果と違うときだけ描き直す
+    if (draw_spot_on_main_window(creature, pos).is_cache_changed) {
+        DeferredUpdateRequests::get_instance().set_flag(SubWindowRedrawingFlag::DUNGEON);
+    }
+}
+
+/*!
+ * @brief グリッドを描き、タイルで隣の表示に関わるグリッドも描き直す
+ * @param creature クリーチャーへの参照
+ * @param pos グリッドの座標
+ * @param draw 1 グリッド分を描く関数
+ */
+static void draw_spot_with_neighbors(CreatureEntity &creature, const Pos2D &pos, void (*draw)(CreatureEntity &, const Pos2D &))
+{
+    draw(creature, pos);
+    if (!original_tiles::is_enabled()) {
+        return;
+    }
+    const auto &floor = *creature.get_floor();
+    for (const auto &direction : Direction::directions_8()) {
+        const auto neighbor = pos + direction.vec();
+        if (floor.contains(neighbor, FloorBoundary::OUTER_WALL_INCLUSIVE) && original_tiles::needs_neighbor_redraw(creature, neighbor)) {
+            draw(creature, neighbor);
+        }
+    }
+}
+
+void lite_spot(CreatureEntity &creature, const Pos2D &pos)
+{
+    draw_spot_with_neighbors(creature, pos, lite_spot_one);
+}
+
+/*!
+ * @brief メイン画面に重ねて描いた印 (射線の * など) を消す
+ * @param creature クリーチャーへの参照
+ * @param pos 印を描いたグリッドの座標
+ * @details lite_spot() と同じくグリッドを描き直すが、グリッドの表示そのものは変わっていないので、
+ * サブウィンドウの描き直しは覚えていた結果と違うときだけ要求する。
+ */
+void erase_overlay_spot(CreatureEntity &creature, const Pos2D &pos)
+{
+    draw_spot_with_neighbors(creature, pos, erase_overlay_spot_one);
 }
 
 /*

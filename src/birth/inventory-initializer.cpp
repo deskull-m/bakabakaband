@@ -35,7 +35,7 @@
 #include "system/creature-entity.h"
 #include "system/item-entity.h"
 #include "util/enum-converter.h"
-#include <range/v3/view.hpp>
+#include <ranges>
 #include <tuple>
 
 /*!
@@ -44,7 +44,7 @@
 void wield_all(CreatureEntity &creature)
 {
 
-    for (const auto i_idx : INVEN_PACK_SLOTS | ranges::views::reverse) {
+    for (const auto i_idx : INVEN_PACK_SLOTS | std::ranges::views::reverse) {
         const auto &item = *creature.inventory[i_idx];
         if (!item.is_valid()) {
             continue;
@@ -290,8 +290,8 @@ void player_outfit(CreatureEntity &creature)
             // この 2 つは「第一領域 / 第二領域の魔法書」を指すプレースホルダ。
             // 領域が未設定 (RealmType::NONE) だと対応する魔法書が存在せず、
             // get_book() が例外を投げるため、その場合はこの初期アイテムを飛ばす。
-            // (モンスターとしてゲーム開始した場合、assign_auto_realm() が第一領域
-            //  しか割り当てないため第二領域が未設定になり得る)
+            // (モンスターとしてゲーム開始した場合、種族定義に player_realm2 が無ければ
+            //  assign_auto_realm() は第一領域しか割り当てないため第二領域が未設定になり得る)
             const auto &realm = (tval == ItemKindType::SORCERY_BOOK) ? prealm.realm1() : prealm.realm2();
             if (!realm.is_available()) {
                 continue;

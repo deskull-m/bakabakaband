@@ -83,7 +83,7 @@ TEST_CASE("The overlay region encloses the cells that differ from the saved map"
     CHECK_FALSE(calc_screen_overlay_region(*base, *current, 1));
 
     // 一覧を重ねた範囲 (文字か色が変わったセル) を囲む
-    current->c[2][3] = 'a';
+    current->c[2][3] = TermChar::from_byte('a');
     current->a[4][6] = 5;
     const auto region = calc_screen_overlay_region(*base, *current, 1);
     REQUIRE(region);
@@ -91,7 +91,7 @@ TEST_CASE("The overlay region encloses the cells that differ from the saved map"
 
     // first_row より上 (メッセージの行) の変化は数えない
     auto message_only = base->clone();
-    message_only->c[0][0] = 'x';
+    message_only->c[0][0] = TermChar::from_byte('x');
     CHECK_FALSE(calc_screen_overlay_region(*base, *message_only, 1));
     CHECK(calc_screen_overlay_region(*base, *message_only, 0) == ScreenRegion{ 0, 0, 1, 1 });
 

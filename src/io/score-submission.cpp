@@ -97,7 +97,8 @@ nlohmann::json make_progress_section(CreatureEntity &creature)
     const auto real_turns = igd.get_real_turns(world.game_turn);
     const auto play_time_sec = world.play_time.elapsed_sec();
     const auto max_depth_overall = DungeonService::find_max_level();
-    const auto death_count = creature.get_death_count();
+    // プレイヤーの死亡回数。calc_score() と同じ値を送らないとサーバの再計算と食い違う
+    const auto death_count = creature.death_count;
     const auto total_winner = world.total_winner > 0;
     const auto true_winner = creature.is_true_winner();
 

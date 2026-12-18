@@ -1,8 +1,6 @@
 #include "room/rooms-nest.h"
 #include "game-option/cheat-options.h"
 #include "game-option/cheat-types.h"
-#include "grid/door.h"
-#include "grid/grid.h"
 #include "monster-floor/monster-generator.h"
 #include "monster-floor/place-monster-types.h"
 #include "monster-race/monster-race-hook.h"
@@ -15,7 +13,6 @@
 #include "system/creature-entity.h"
 #include "system/dungeon/dungeon-definition.h"
 #include "system/floor/floor-info.h"
-#include "system/grid-type-definition.h"
 #include "system/monrace/monrace-definition.h"
 #include "system/monrace/monrace-list.h"
 #include "util/probability-table.h"
@@ -66,54 +63,6 @@ tl::optional<std::array<NestMonsterInfo, NUM_NEST_MON_TYPE>> pick_nest_monraces(
     }
 
     return nest_mon_info_list;
-}
-
-Rect2D generate_large_room(CreatureEntity &creature, const Pos2D &center)
-{
-    auto &floor = *creature.get_floor();
-    constexpr Vector2D vec(4, 11);
-    const Rect2D rectangle(center, vec);
-    for (const auto &pos : rectangle.resized(1)) {
-        auto &grid = floor.get_grid(pos);
-        place_grid(creature, grid, GB_FLOOR);
-        grid.add_info(CAVE_ROOM);
-    }
-
-    rectangle.resized(1).each_edge([&creature, &floor](const Pos2D &pos) {
-        place_grid(creature, floor.get_grid(pos), GB_OUTER);
-    });
-
-    return rectangle;
-}
-
-void generate_inner_room(CreatureEntity &creature, const Pos2D &center, Rect2D &rectangle)
-{
-    auto &floor = *creature.get_floor();
-    const auto inner_rectangle = rectangle.resized(-2);
-
-    inner_rectangle.resized(1).each_edge([&creature, &floor](const Pos2D &pos) {
-        place_grid(creature, floor.get_grid(pos), GB_INNER);
-    });
-
-    for (const auto &pos : inner_rectangle) {
-        floor.get_grid(pos).add_info(CAVE_NO_TELEPORT_DEST);
-    }
-
-    /* Place a secret door */
-    switch (randint1(4)) {
-    case 1:
-        place_secret_door(creature, { inner_rectangle.top_left.y - 1, center.x });
-        break;
-    case 2:
-        place_secret_door(creature, { inner_rectangle.bottom_right.y + 1, center.x });
-        break;
-    case 3:
-        place_secret_door(creature, { center.y, inner_rectangle.top_left.x - 1 });
-        break;
-    case 4:
-        place_secret_door(creature, { center.y, inner_rectangle.bottom_right.x + 1 });
-        break;
-    }
 }
 
 void place_monsters_in_nest(CreatureEntity &creature, const Pos2D &center, std::array<NestMonsterInfo, NUM_NEST_MON_TYPE> &nest_mon_info_list)
@@ -219,8 +168,7 @@ bool build_type5(CreatureEntity &creature, DungeonData *dd_ptr)
         return false;
     }
 
-    auto rectangle = generate_large_room(creature, *center);
-    generate_inner_room(creature, *center, rectangle);
+    place_pit_nest_rooms(creature, *center);
 
     constexpr auto fmt_nest = _("モンスター部屋(nest)({}{})を生成します。", "Monster nest ({}{})");
     const auto &nest_filter = PitNestFilter::get_instance();

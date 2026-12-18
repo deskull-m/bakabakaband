@@ -1,10 +1,13 @@
 #pragma once
 
 #include "system/angband.h"
+#include <cstdint>
 #include <filesystem>
+#include <fstream>
 #include <string>
 #include <string_view>
 #include <tl/optional.hpp>
+#include <vector>
 
 /* Force definitions -- see fd_seek() */
 #ifndef SEEK_SET
@@ -37,24 +40,46 @@ extern int usleep(ulong usecs);
 
 constexpr auto FILE_READ_BUFF_SIZE = 65535;
 
-enum class FileOpenMode {
-    READ,
-    WRITE,
-    APPEND,
-};
-
 std::filesystem::path path_parse(const std::filesystem::path &path);
 std::filesystem::path path_build(const std::filesystem::path &path, std::string_view file);
-FILE *angband_fopen(const std::filesystem::path &path, const FileOpenMode mode, const bool is_binary = false);
-FILE *angband_fopen_temp(char *buf, int max);
-tl::optional<std::string> angband_fgets(FILE *fp, size_t n = std::string::npos);
-errr angband_fclose(FILE *fff);
+std::ofstream open_ofstream(const std::filesystem::path &path, std::ios::openmode mode = std::ios::out);
+std::ifstream open_ifstream(const std::filesystem::path &path, std::ios::openmode mode = std::ios::in);
+std::ofstream open_ofstream_to_append_lines(const std::filesystem::path &path);
+
+/*!
+ * @brief 追記する前のファイルの大きさを覚えておき、追記に失敗したときに元に戻す
+ * @details 書きかけの行が残ると、次に読むときに見出しや目印と一致しなくなるので、失敗した追記は丸ごと取り消す。
+ * 追記する前に作り、書き込めなかったときに閉じてから rollback() を呼ぶ。
+ */
+class AppendRollback {
+public:
+    explicit AppendRollback(const std::filesystem::path &path_to_append);
+    void rollback() const;
+
+private:
+    std::filesystem::path path; //!< 追記するファイル (path_parse() を通したもの)
+    bool existed = false; //!< 追記する前にファイルがあったか
+    tl::optional<std::uintmax_t> size_before; //!< 追記する前の大きさ。あったのに調べられなければ nullopt
+};
+
+tl::optional<std::string> angband_fgets(std::istream &is, size_t n = std::string::npos);
+std::vector<std::string> read_converted_lines(std::istream &is);
+
+//! write_back_lines() の結果
+enum class WriteBackResult {
+    SUCCESS, //!< 書き戻した
+    CANNOT_OPEN, //!< ファイルか一時ファイルを書き込みで開けなかった (元のファイルは変わらない)
+    CANNOT_WRITE, //!< 書き込めなかった (一時ファイルに書けなければ元のファイルは変わらない。直接書き戻したときは途中まで書かれていることがある)
+};
+
+WriteBackResult write_back_lines(const std::filesystem::path &path, const std::vector<std::string> &lines);
 void fd_kill(const std::filesystem::path &path);
 void fd_move(const std::filesystem::path &path_from, const std::filesystem::path &path_to);
 int fd_make(const std::filesystem::path &path, bool can_write_group = false);
 int fd_open(const std::filesystem::path &path, int mode);
 errr fd_lock(int fd, int what);
 errr fd_seek(int fd, ulong n);
+tl::optional<ulong> fd_size(int fd);
 errr fd_read(int fd, char *buf, ulong n);
 errr fd_write(int fd, concptr buf, ulong n);
 errr fd_close(int fd);

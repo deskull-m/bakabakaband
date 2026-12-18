@@ -26,8 +26,14 @@ public:
     static constexpr int SLOT_COUNT = INVEN_TOTAL - INVEN_MAIN_HAND;
     using SlotMask = std::bitset<SLOT_COUNT>;
 
+    /*!
+     * @details 光源スロット (INVEN_LITE) は体構造に依らず常に許可する。
+     *          モンスターとしてプレイすると光源が無ければ暗がりを進めないため、
+     *          手足の無い体 (蛇・粘体・非実体等) でも最低限光源だけは身に着けられる
+     *          (光を灯して纏う、という扱い)。
+     */
     BodySlotPolicy(SlotMask mask = SlotMask{}, std::vector<ExtendedSlotType> extended = {}, bool armament_capable = false)
-        : allowed_slots(mask)
+        : allowed_slots(mask.set(INVEN_LITE - INVEN_MAIN_HAND))
         , extended_slots(std::move(extended))
         , armament_capable(armament_capable)
     {

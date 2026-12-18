@@ -84,6 +84,22 @@ static void town_history(CreatureEntity &creature)
 }
 
 /*!
+ * @brief 施設から店舗へ飛び、戻ったら施設の画面を描き直す
+ * @param creature クリーチャーへの参照
+ * @param bldg 施設
+ * @param store_sale_type 飛び先の店舗
+ * @details 店舗は出る際に画面を消し、character_icky_depth を 0 に戻すので、施設の状態に戻す
+ */
+static void visit_store_from_building(CreatureEntity &creature, const building_type &bldg, StoreSaleType store_sale_type)
+{
+    auto &world = AngbandWorld::get_instance();
+    const auto icky_depth = world.character_icky_depth;
+    do_cmd_store(creature, store_sale_type);
+    world.character_icky_depth = icky_depth;
+    display_building_service(creature, bldg);
+}
+
+/*!
  * @brief 施設の処理実行メインルーチン
  * @param creature クリーチャーへの参照
  * @param bldg 施設構造体の参照ポインタ
@@ -92,7 +108,6 @@ static void town_history(CreatureEntity &creature)
  */
 static bool bldg_process_command(CreatureEntity &creature, const building_type &bldg, int i)
 {
-    auto &world = AngbandWorld::get_instance();
     msg_flag = false;
     msg_erase();
     const auto can_be_owner = is_owner(creature, bldg);
@@ -216,6 +231,7 @@ static bool bldg_process_command(CreatureEntity &creature, const building_type &
 
         return false;
     case BACT_TELEPORT_LEVEL:
+        screen_save();
         clear_bldg(4, 20);
         if (free_level_recall(creature)) {
             creature.sub_au(building_cost);
@@ -304,52 +320,40 @@ static bool bldg_process_command(CreatureEntity &creature, const building_type &
         return false;
 
     case BACT_SHOP_GENERAL:
-        do_cmd_store(creature, StoreSaleType::GENERAL);
-        world.character_icky_depth = 1;
+        visit_store_from_building(creature, bldg, StoreSaleType::GENERAL);
         return false;
     case BACT_SHOP_ARMOURY:
-        do_cmd_store(creature, StoreSaleType::ARMOURY);
-        world.character_icky_depth = 1;
+        visit_store_from_building(creature, bldg, StoreSaleType::ARMOURY);
         return false;
     case BACT_SHOP_WEAPON:
-        do_cmd_store(creature, StoreSaleType::WEAPON);
-        world.character_icky_depth = 1;
+        visit_store_from_building(creature, bldg, StoreSaleType::WEAPON);
         return false;
     case BACT_SHOP_TEMPLE:
-        do_cmd_store(creature, StoreSaleType::TEMPLE);
-        world.character_icky_depth = 1;
+        visit_store_from_building(creature, bldg, StoreSaleType::TEMPLE);
         return false;
     case BACT_SHOP_ALCHEMIST:
-        do_cmd_store(creature, StoreSaleType::ALCHEMIST);
-        world.character_icky_depth = 1;
+        visit_store_from_building(creature, bldg, StoreSaleType::ALCHEMIST);
         return false;
     case BACT_SHOP_MAGIC:
-        do_cmd_store(creature, StoreSaleType::MAGIC);
-        world.character_icky_depth = 1;
+        visit_store_from_building(creature, bldg, StoreSaleType::MAGIC);
         return false;
     case BACT_SHOP_BLACK:
-        do_cmd_store(creature, StoreSaleType::BLACK);
-        world.character_icky_depth = 1;
+        visit_store_from_building(creature, bldg, StoreSaleType::BLACK);
         return false;
     case BACT_SHOP_HOME:
-        do_cmd_store(creature, StoreSaleType::HOME);
-        world.character_icky_depth = 1;
+        visit_store_from_building(creature, bldg, StoreSaleType::HOME);
         return false;
     case BACT_SHOP_BOOK:
-        do_cmd_store(creature, StoreSaleType::BOOK);
-        world.character_icky_depth = 1;
+        visit_store_from_building(creature, bldg, StoreSaleType::BOOK);
         return false;
     case BACT_SHOP_MUSEUM:
-        do_cmd_store(creature, StoreSaleType::MUSEUM);
-        world.character_icky_depth = 1;
+        visit_store_from_building(creature, bldg, StoreSaleType::MUSEUM);
         return false;
     case BACT_SHOP_MELINLAITO_POTION:
-        do_cmd_store(creature, StoreSaleType::MELINLAITO);
-        world.character_icky_depth = 1;
+        visit_store_from_building(creature, bldg, StoreSaleType::MELINLAITO);
         return false;
     case BACT_SHOP_HUNAHYANDA_WEAPON:
-        do_cmd_store(creature, StoreSaleType::HUNAHYANDA);
-        world.character_icky_depth = 1;
+        visit_store_from_building(creature, bldg, StoreSaleType::HUNAHYANDA);
         return false;
     default:
         THROW_EXCEPTION(std::logic_error, "Invalid building action is specified!");
@@ -423,9 +427,11 @@ void do_cmd_building(CreatureEntity &creature)
     command_rep = 0;
     command_new = 0;
 
+    // 施設の画面は入った時に 1 回だけ描く (上流と同じ)。コマンドごとに描き直すと、
+    // コマンドが出したメッセージや画面への表示がキー入力を待たずに消えてしまう
+    display_building_service(creature, bldg);
     play_music(TERM_XTRA_MUSIC_BASIC, MUSIC_BASIC_BUILD);
     while (true) {
-        display_building_service(creature, bldg);
         prt("", 1, 0);
         building_prt_gold(creature.get_au());
         const auto command = input_key_with_context(InputKind::BUILDING, "");

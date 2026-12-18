@@ -29,7 +29,9 @@
 #include "util/angband-files.h"
 #include "util/enum-converter.h"
 #include "util/finalizer.h"
+#include <algorithm>
 #include <fmt/format.h>
+#include <fstream>
 
 namespace {
 /*!
@@ -53,6 +55,34 @@ void extract_remains_from_belongings(MonsterCorpse &corpse)
         item_ptr->wipe();
         return;
     }
+}
+
+/*!
+ * @brief 匂いの付いたグリッドを読み込む
+ * @param floor 読み込み先のフロア (大きさと scent_when は読み込み済み)
+ * @return エラーコード (数や位置がフロアに収まらなければ 171)
+ * @details 匂いは scent_when に周りの補正の 2 までを足して付くので、壊れたセーブでそれより新しい匂いがあれば、その範囲に収める
+ */
+errr rd_scented_grids(FloorType &floor)
+{
+    const auto num_scented_grids = rd_u16b();
+    if (num_scented_grids > floor.height * floor.width) {
+        return 171;
+    }
+
+    for (auto i = 0; i < num_scented_grids; i++) {
+        const auto y = rd_byte();
+        const auto x = rd_byte();
+        const auto when = rd_byte();
+        const Pos2D pos(y, x);
+        if (!floor.contains(pos, FloorBoundary::OUTER_WALL_INCLUSIVE)) {
+            return 171;
+        }
+
+        floor.get_grid(pos).when = static_cast<byte>(std::min<int>(when, floor.scent_when + 2));
+    }
+
+    return 0;
 }
 }
 
@@ -269,6 +299,12 @@ errr rd_saved_floor(CreatureEntity &creature, saved_floor_type *sf_ptr)
         corpse_grid.corpse_idx = corpse_idx;
     }
 
+    if (!loading_savefile_version_is_older_than(65)) {
+        if (const auto err = rd_scented_grids(floor); err != 0) {
+            return err;
+        }
+    }
+
     return 0;
 }
 
@@ -324,18 +360,9 @@ bool load_floor(CreatureEntity &creature, saved_floor_type *sf_ptr, BIT_FLAGS mo
      * Temporary files are always written in system depended kanji
      * code.
      */
-#ifdef JP
-#ifdef EUC
-    loading_character_encoding = CharacterEncoding::EUC_JP;
-#endif
-#ifdef SJIS
-    loading_character_encoding = CharacterEncoding::SHIFT_JIS;
-#endif
-#else
-    loading_character_encoding = CharacterEncoding::US_ASCII;
-#endif
+    loading_character_encoding = SYSTEM_CHARACTER_ENCODING;
 
-    FILE *old_fff = nullptr;
+    std::istream *old_fff = nullptr;
     byte old_xor_byte = 0;
     uint32_t old_v_check = 0;
     uint32_t old_x_check = 0;
@@ -356,21 +383,20 @@ bool load_floor(CreatureEntity &creature, saved_floor_type *sf_ptr, BIT_FLAGS mo
     floor_savefile.append(ext);
 
     safe_setuid_grab();
-    loading_savefile = angband_fopen(floor_savefile, FileOpenMode::READ, true);
+    auto ifs = open_ifstream(floor_savefile, std::ios::binary);
     safe_setuid_drop();
 
-    bool is_save_successful = true;
-    if (!loading_savefile) {
-        is_save_successful = false;
-    }
-
+    // 例外で抜けても破棄した ifs を指したままにしない (SLF_SECOND なら呼び出し元のストリームに戻す)
+    const auto restore_stream = util::make_finalizer([old_fff] { loading_savefile = old_fff; });
+    bool is_save_successful = static_cast<bool>(ifs);
     if (is_save_successful) {
+        loading_savefile = &ifs;
         is_save_successful = load_floor_aux(creature, sf_ptr);
-        if (ferror(loading_savefile)) {
+        if (ifs.bad()) {
             is_save_successful = false;
         }
 
-        angband_fclose(loading_savefile);
+        ifs.close();
         safe_setuid_grab();
         if (!(mode & SLF_NO_KILL)) {
             (void)fd_kill(floor_savefile);
@@ -380,7 +406,6 @@ bool load_floor(CreatureEntity &creature, saved_floor_type *sf_ptr, BIT_FLAGS mo
     }
 
     if (mode & SLF_SECOND) {
-        loading_savefile = old_fff;
         load_xor_byte = old_xor_byte;
         v_check = old_v_check;
         x_check = old_x_check;

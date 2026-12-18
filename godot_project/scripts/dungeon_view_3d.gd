@@ -20,9 +20,13 @@ extends SubViewportContainer
 ##   明るさで描き、未知のグリッドは描かない。盲目なら全て記憶だけとして描く。プレイヤーの光源と
 ##   光を持つモンスターには OmniLight3D を置く。見え方の判定はすべてゲーム側の値 (スナップショット)
 ##   に従い、3D の光の届き方で見えるかどうかを決めることはしない
+## - Original32 (32×32) のタイル表示中は、スナップショットのタイルの番号 (tiles / tile / player_tile) を使い、
+##   地形の箱・板にタイルを貼り、クリーチャーとプレイヤーはタイルの立像 (切り抜いた板)、床アイテムは
+##   床に寝かせたタイルで描く。タイルの無い記号 (文字で描く記号) は従来どおり立体の文字で描く
 
 const VisualCatalog = preload("res://scripts/visual_catalog.gd")
 const TerrainShader = preload("res://shaders/terrain.gdshader")
+const TileStandeeShader = preload("res://shaders/tile_standee.gdshader")
 ## 地形のテクスチャの置き場所 (<名前>.png、tools/godot/gen-terrain-textures.py で生成)
 const TERRAIN_TEXTURE_DIR := "res://assets/textures/terrain/"
 const TERRAIN_TEXTURE_SIZE := 128
@@ -94,6 +98,18 @@ var _dragging := false
 ## テクスチャの名前 → Texture2DArray の層 (0 は無地)
 var _texture_layers := {}
 var _terrain_material: ShaderMaterial
+
+## Original32 のタイル (#9626 の 2D 表示と同じ画像)。_use_tiles が真の間だけ使う
+var _use_tiles := false
+var _tiles := PackedInt32Array() ## グリッドごとに背景 (地形)・床アイテムのタイルの番号 (無ければ -1) の 2 つ
+var _tile_material: ShaderMaterial ## 立像・床アイテムのタイルの板が共有する材質
+## タイルを貼った地形の色 (タイル自体が端末と同じ明るさの段階を持つので、段階を重ねて暗くしない)
+const TILE_TERRAIN_COLOR := Color(1, 1, 1)
+## 立像の大きさ (グリッド = 1.0、クリーチャーの見た目の大きさを掛ける) と、床アイテムのタイルの大きさ
+const STANDEE_SIZE := 0.95
+const ITEM_TILE_SIZE := 0.7
+## 感知しただけで直接見えていないクリーチャーの立像の明るさ
+const UNSEEN_STANDEE_TINT := Color(0.6, 0.6, 0.6)
 
 ## 計測 (ミリ秒)
 var last_full_build_ms := 0.0
@@ -388,8 +404,8 @@ func _set_token(token: Node3D, text: String, color: Color, scale_factor: float) 
 	material.albedo_color = color
 	material.emission = color
 	material.emission_energy_multiplier = TOKEN_EMISSION
-	if token.get_child_count() > 1:
-		var disc: MeshInstance3D = token.get_child(1)
+	var disc := token.get_node_or_null("Disc") as MeshInstance3D
+	if disc != null:
 		(disc.material_override as StandardMaterial3D).albedo_color = disc_color(color)
 
 
@@ -400,10 +416,13 @@ static func disc_color(color: Color) -> Color:
 	return tint
 
 
-## 立体の文字をカメラの水平方向へ向け、少し後ろへ傾けて上から読みやすくする
+## 立体の文字 (とタイルの立像) をカメラの水平方向へ向け、少し後ろへ傾けて上から読みやすくする
 func _face_token_to_camera(token: Node3D) -> void:
 	var glyph: Node3D = token.get_child(0)
 	glyph.rotation = Vector3(-deg_to_rad(TOKEN_TILT_DEG), -_camera_yaw, 0.0)
+	var standee := token.get_node_or_null("Standee") as Node3D
+	if standee != null:
+		standee.rotation = glyph.rotation
 
 
 ## 床アイテムの大きさ (クリーチャーの文字を 1.0 として) と、寝かせた文字の中心の高さ (厚みの半分だけ床から浮かせる)
@@ -434,10 +453,65 @@ func _make_item_token(text: String, color: Color) -> Node3D:
 	return token
 
 
-## 床アイテムの文字を床に寝かせ (表を上へ)、カメラの水平の向きに合わせて回す
+## 床アイテムの文字 (とタイル) を床に寝かせ (表を上へ)、カメラの水平の向きに合わせて回す
 func _lay_item_token(token: Node3D) -> void:
 	var glyph: Node3D = token.get_child(0)
 	glyph.rotation = Vector3(-PI / 2.0, -_camera_yaw, 0.0)
+	var standee := token.get_node_or_null("Standee") as Node3D
+	if standee != null:
+		standee.rotation = glyph.rotation
+
+
+# ---- Original32 のタイル ----
+
+## タイルの画像を読んで、地形と立像の材質に渡す。タイル表示中でない・画像が無いなら偽
+func _prepare_tile_atlas() -> bool:
+	if _tile_material != null:
+		return true
+	if game == null or not game.has_method("get_original32_atlas"):
+		return false
+	var atlas: Dictionary = game.get_original32_atlas()
+	if atlas.is_empty():
+		return false
+	_tile_material = ShaderMaterial.new()
+	_tile_material.shader = TileStandeeShader
+	for material: ShaderMaterial in [_tile_material, _terrain_material]:
+		material.set_shader_parameter("tile_atlas", atlas["texture"])
+		material.set_shader_parameter("tile_columns", int(atlas["columns"]))
+		material.set_shader_parameter("tile_page_rows", int(atlas["page_rows"]))
+	return true
+
+
+## クリーチャー・プレイヤー・床アイテムの節にタイルの板 (Standee) を出す・隠す。
+## タイルがあれば立体の文字の代わりにタイルを見せ、無ければ (-1・タイル表示中でない) 文字に戻す。
+## 床アイテム (足元の円が無い節) は床に寝かせ、それ以外は足元から立てる。
+## size は寝かせる板なら一辺の長さ、立てる板ならクリーチャーの見た目の大きさ (STANDEE_SIZE に掛ける)
+func _set_token_tile(token: Node3D, tile: int, tint: Color, size: float) -> void:
+	var glyph: Node3D = token.get_child(0)
+	var standee := token.get_node_or_null("Standee") as MeshInstance3D
+	var show := _use_tiles and tile >= 0 and _tile_material != null
+	glyph.visible = not show
+	if not show:
+		if standee != null:
+			standee.visible = false
+		return
+	var lying := token.get_node_or_null("Disc") == null
+	if standee == null:
+		standee = MeshInstance3D.new()
+		standee.name = "Standee"
+		standee.mesh = QuadMesh.new()
+		standee.material_override = _tile_material
+		standee.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+		token.add_child(standee)
+		standee.rotation = glyph.rotation
+	var quad: QuadMesh = standee.mesh
+	var edge := size if lying else STANDEE_SIZE * size
+	quad.size = Vector2(edge, edge)
+	# 立てる板は足元を節の位置 (床) に合わせる。寝かせる板は中心を合わせる
+	quad.center_offset = Vector3.ZERO if lying else Vector3(0, edge / 2.0, 0)
+	standee.set_instance_shader_parameter("tile_index", tile)
+	standee.set_instance_shader_parameter("tint", tint)
+	standee.visible = true
 
 
 func _face_tokens_to_camera() -> void:
@@ -466,6 +540,14 @@ func _pull() -> void:
 	var changes: Dictionary = game.get_world_snapshot_changes(_version)
 	if changes.is_empty():
 		return
+	# タイル表示に切り替わった・戻ったら、全グリッドの見た目が変わるので全体を作り直す
+	var use_tiles := changes.has("tiles") and _prepare_tile_atlas()
+	if use_tiles != _use_tiles:
+		_use_tiles = use_tiles
+		if not changes["full"]:
+			changes = game.get_world_snapshot_changes(0)
+			if changes.is_empty():
+				return
 	var start := Time.get_ticks_usec()
 	var blind: bool = changes.get("player_blind", false)
 	var blind_changed := blind != _blind
@@ -481,6 +563,7 @@ func _pull() -> void:
 				_update_grid(i)
 		last_update_ms = (Time.get_ticks_usec() - start) / 1000.0
 	_sync_creatures(changes["creatures"])
+	_set_token_tile(_player_token, int(changes.get("player_tile", -1)), Color.WHITE, 1.0)
 	_player = Vector2i(changes["player_x"], changes["player_y"])
 	_player_token.position = InputIntents.floor_to_world(_player)
 	_place_light(_player_light, _player, int(changes.get("player_light_radius", 0)) if not _blind else 0)
@@ -499,6 +582,7 @@ func _rebuild(full: Dictionary) -> void:
 	_tvals = full["object_tvals"]
 	_object_symbols = full.get("object_symbols", PackedByteArray())
 	_symbols = full["symbols"]
+	_tiles = full.get("tiles", PackedInt32Array()) if _use_tiles else PackedInt32Array()
 	var count := _width * _height
 	_grid_kind.resize(count)
 	for label in _item_labels.values():
@@ -518,10 +602,10 @@ func _rebuild(full: Dictionary) -> void:
 		_grid_kind[i] = placed[0]
 		var target := box_buffer if placed[0] == KIND_BOX else plane_buffer
 		if placed[0] == KIND_BOX or placed[0] == KIND_PLANE:
-			_write_instance(target, i, placed[1], placed[2], placed[3])
+			_write_instance(target, i, placed[1], placed[2], placed[3], placed[7])
 		else:
 			# 置かないインスタンスは大きさ 0 にする (バッファの既定の 0 は変換も 0 だが、明示しておく)
-			_write_instance(target, i, HIDDEN, Color.BLACK, 0)
+			_write_instance(target, i, HIDDEN, Color.BLACK, 0, -1)
 		_update_terrain_label(i, placed)
 		_update_item(i)
 	_box_mm.instance_count = count
@@ -534,9 +618,9 @@ func _rebuild(full: Dictionary) -> void:
 ## MultiMesh の 1 インスタンスの float の数 (変換 12 + 色 4 + カスタムデータ 4)
 const INSTANCE_STRIDE := 20
 
-## バッファの i 番目に変換・色・テクスチャの層を書く
+## バッファの i 番目に変換・色・テクスチャの層・タイルの番号 (無ければ -1) を書く
 ## (MultiMesh の TRANSFORM_3D + 色 + カスタムデータの並び: 3x4 の行優先 + RGBA + RGBA)
-static func _write_instance(buffer: PackedFloat32Array, i: int, xform: Transform3D, color: Color, layer: int) -> void:
+static func _write_instance(buffer: PackedFloat32Array, i: int, xform: Transform3D, color: Color, layer: int, tile: int) -> void:
 	var o := i * INSTANCE_STRIDE
 	var b := xform.basis
 	buffer[o + 0] = b.x.x
@@ -556,7 +640,7 @@ static func _write_instance(buffer: PackedFloat32Array, i: int, xform: Transform
 	buffer[o + 14] = color.b
 	buffer[o + 15] = color.a
 	buffer[o + 16] = float(layer)
-	buffer[o + 17] = 0.0
+	buffer[o + 17] = float(tile + 1)
 	buffer[o + 18] = 0.0
 	buffer[o + 19] = 0.0
 
@@ -568,6 +652,7 @@ func _apply_changes(changes: Dictionary) -> void:
 	var tvals: PackedByteArray = changes["object_tvals"]
 	var object_symbols: PackedByteArray = changes.get("object_symbols", PackedByteArray())
 	var symbols: PackedByteArray = changes["symbols"]
+	var tiles: PackedInt32Array = changes.get("tiles", PackedInt32Array())
 	for n in indices.size():
 		var i := indices[n]
 		_terrain[i] = terrain[n]
@@ -578,6 +663,9 @@ func _apply_changes(changes: Dictionary) -> void:
 			_object_symbols[i * 2 + 1] = object_symbols[n * 2 + 1]
 		for k in 4:
 			_symbols[i * 4 + k] = symbols[n * 4 + k]
+		if _use_tiles and tiles.size() >= (n + 1) * 2 and _tiles.size() >= (i + 1) * 2:
+			_tiles[i * 2] = tiles[n * 2]
+			_tiles[i * 2 + 1] = tiles[n * 2 + 1]
 		_update_grid(i)
 	last_changed_grids = indices.size()
 
@@ -618,20 +706,46 @@ func _terrain_visual(terrain_id: int) -> Array:
 	return cached
 
 
-## 1 グリッドに何を置くか: [KIND_*, 変換, 色, テクスチャの層, 文字, 文字の色, 文字の高さ]
+## 1 グリッドに何を置くか: [KIND_*, 変換, 色, テクスチャの層, 文字, 文字の色, 文字の高さ, タイルの番号 (無ければ -1)]
 func _compute_grid(i: int) -> Array:
 	var visual := _terrain_visual(_terrain[i])
 	var kind: int = visual[0]
 	if kind == KIND_NONE:
-		return [KIND_NONE, HIDDEN, Color.BLACK, 0, "", Color.BLACK, 0.0]
+		return [KIND_NONE, HIDDEN, Color.BLACK, 0, "", Color.BLACK, 0.0, -1]
+	var tile := terrain_tile(i)
+	if tile >= 0:
+		return _compute_tiled_grid(i, visual, tile)
 	var color := grid_color(visual[3], _flags[i], _blind)
 	var glyph_color := grid_color(visual[6], _flags[i], _blind)
 	var center := Vector3((i % _width) + 0.5, 0.0, (i / _width) + 0.5)
 	if kind == KIND_BOX:
-		return [KIND_BOX, Transform3D(visual[1], center + Vector3(0, float(visual[2]) / 2.0, 0)), color, visual[4], visual[5], glyph_color, float(visual[2]) + TERRAIN_GLYPH_HEIGHT]
+		return [KIND_BOX, Transform3D(visual[1], center + Vector3(0, float(visual[2]) / 2.0, 0)), color, visual[4], visual[5], glyph_color, float(visual[2]) + TERRAIN_GLYPH_HEIGHT, -1]
 	if kind == KIND_GLYPH:
-		return [KIND_GLYPH, HIDDEN, color, 0, visual[5], glyph_color, TERRAIN_GLYPH_HEIGHT]
-	return [KIND_PLANE, Transform3D(Basis(), center), color, visual[4], visual[5], glyph_color, TERRAIN_GLYPH_HEIGHT]
+		return [KIND_GLYPH, HIDDEN, color, 0, visual[5], glyph_color, TERRAIN_GLYPH_HEIGHT, -1]
+	return [KIND_PLANE, Transform3D(Basis(), center), color, visual[4], visual[5], glyph_color, TERRAIN_GLYPH_HEIGHT, -1]
+
+
+## タイルを貼る地形: 箱は箱のまま、それ以外 (板・文字で描く地形) は床の板にしてタイルを貼る。
+## タイルが罠などの印も含むので、地形の文字は重ねない。明るさの段階もタイルが持つので色は掛けない
+func _compute_tiled_grid(i: int, visual: Array, tile: int) -> Array:
+	var center := Vector3((i % _width) + 0.5, 0.0, (i / _width) + 0.5)
+	if visual[0] == KIND_BOX:
+		return [KIND_BOX, Transform3D(visual[1], center + Vector3(0, float(visual[2]) / 2.0, 0)), TILE_TERRAIN_COLOR, 0, "", Color.BLACK, 0.0, tile]
+	return [KIND_PLANE, Transform3D(Basis(), center), TILE_TERRAIN_COLOR, 0, "", Color.BLACK, 0.0, tile]
+
+
+## グリッドの地形のタイルの番号 (タイル表示中でない・タイルが無ければ -1)
+func terrain_tile(i: int) -> int:
+	if not _use_tiles or _tiles.size() < (i + 1) * 2:
+		return -1
+	return _tiles[i * 2]
+
+
+## グリッドの床アイテムのタイルの番号 (タイル表示中でない・タイルが無ければ -1)
+func item_tile(i: int) -> int:
+	if not _use_tiles or _tiles.size() < (i + 1) * 2:
+		return -1
+	return _tiles[i * 2 + 1]
 
 
 ## 地形の文字のビルボードの高さ (床アイテムの文字より低くし、同じグリッドで重ならないようにする)
@@ -663,12 +777,12 @@ func _update_grid(i: int) -> void:
 	if placed[0] == KIND_BOX:
 		_box_mm.set_instance_transform(i, placed[1])
 		_box_mm.set_instance_color(i, placed[2])
-		_box_mm.set_instance_custom_data(i, Color(float(placed[3]), 0, 0, 0))
+		_box_mm.set_instance_custom_data(i, Color(float(placed[3]), float(placed[7] + 1), 0, 0))
 		_plane_mm.set_instance_transform(i, HIDDEN)
 	elif placed[0] == KIND_PLANE:
 		_plane_mm.set_instance_transform(i, placed[1])
 		_plane_mm.set_instance_color(i, placed[2])
-		_plane_mm.set_instance_custom_data(i, Color(float(placed[3]), 0, 0, 0))
+		_plane_mm.set_instance_custom_data(i, Color(float(placed[3]), float(placed[7] + 1), 0, 0))
 		_box_mm.set_instance_transform(i, HIDDEN)
 	else:
 		_box_mm.set_instance_transform(i, HIDDEN)
@@ -709,6 +823,7 @@ func _update_item(i: int) -> void:
 			_item_labels[i] = label
 		else:
 			_set_token(label, item_visual["glyph"], item_visual["color"], ITEM_TOKEN_SCALE)
+		_set_token_tile(label, item_tile(i), Color.WHITE, ITEM_TILE_SIZE)
 		label.position = InputIntents.floor_to_world(Vector2i(i % _width, i / _width), 1.0, ITEM_TOKEN_HEIGHT)
 	elif _item_labels.has(i):
 		_item_labels[i].queue_free()
@@ -723,8 +838,10 @@ func _sync_creatures(creatures: Array) -> void:
 		seen[id] = true
 		var visual := catalog.resolve_creature(c)
 		var color: Color = visual["color"]
+		var tint := Color.WHITE
 		if (int(c["flags"]) & CREATURE_IN_VIEW) == 0:
 			color = color.darkened(0.4)
+			tint = UNSEEN_STANDEE_TINT
 		var target := InputIntents.floor_to_world(Vector2i(c["x"], c["y"]))
 		var label: Node3D = _creature_tokens.get(id)
 		if label == null:
@@ -745,6 +862,7 @@ func _sync_creatures(creatures: Array) -> void:
 				_creature_tweens[id] = tween
 			else:
 				label.position = target
+		_set_token_tile(label, int(c.get("tile", -1)), tint, float(visual["scale"]))
 	for id in _creature_tokens.keys():
 		if not seen.has(id):
 			var tween: Tween = _creature_tweens.get(id)

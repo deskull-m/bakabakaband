@@ -52,7 +52,7 @@
 #include "world/world.h"
 #include <algorithm>
 #include <fmt/format.h>
-#include <range/v3/view.hpp>
+#include <ranges>
 
 /*!
  * @brief 階段移動先のフロアが生成できない時に簡単な行き止まりマップを作成する / Builds the dead end
@@ -281,17 +281,17 @@ static void new_floor_allocation(CreatureEntity &creature, saved_floor_type *sf_
 {
 
     GAME_TURN tmp_last_visit = sf_ptr->last_visit;
-    const auto &floor = *creature.get_floor();
+    auto &floor = *creature.get_floor();
     auto alloc_chance = floor.get_dungeon_definition().additional_monster_spawn_chance;
     const auto &world = AngbandWorld::get_instance();
     while (tmp_last_visit > world.game_turn) {
-        tmp_last_visit -= TURNS_PER_TICK * TOWN_DAWN;
+        tmp_last_visit -= TURNS_PER_DAY;
     }
 
     GAME_TURN absence_ticks = (world.game_turn - tmp_last_visit) / TURNS_PER_TICK;
     reset_unique_by_floor_change(creature);
     std::vector<OBJECT_IDX> delete_i_idx_list;
-    for (const auto &[i_idx, item_ptr] : floor.o_list | ranges::views::enumerate) {
+    for (const auto &[i_idx, item_ptr] : std::views::zip(std::views::iota(0), floor.o_list)) {
         if (!item_ptr->is_valid() || !item_ptr->is_fixed_artifact()) {
             continue;
         }
@@ -303,6 +303,21 @@ static void new_floor_allocation(CreatureEntity &creature, saved_floor_type *sf_
         }
     }
     delete_items(creature, std::move(delete_i_idx_list));
+
+    // モンスターと死体が持っている固定アーティファクトも床の品と同じ規則で扱う。
+    // 離れている間に別の場所で生成し直された品は、この階の分を消して重複を防ぐ
+    for_each_item_held_by_monsters(floor, [](ItemEntity &item) {
+        if (!item.is_fixed_artifact()) {
+            return;
+        }
+
+        auto &records = ArtifactRecords::get_instance();
+        if (records.get_floor_id(item.fa_id) == new_floor_id) {
+            records.set_generated(item.fa_id, true);
+        } else {
+            item.wipe();
+        }
+    });
 
     (void)place_quest_monsters(creature);
     GAME_TURN alloc_times = absence_ticks / alloc_chance;
@@ -437,6 +452,9 @@ void change_floor(CreatureEntity &creature)
     Target::clear_last_target();
     creature.reset_pet_riding_targets();
     update_floor(creature);
+
+    // 襲撃の予約は荒野を作るときにだけ使うので、作った階によらずここで消し、後の階に持ち越さない
+    init_wilderness_encounter();
     place_pet(creature);
     Travel::get_instance().reset_goal();
     auto &floor = *creature.get_floor();

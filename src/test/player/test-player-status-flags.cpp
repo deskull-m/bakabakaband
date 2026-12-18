@@ -15,6 +15,7 @@
 #include "system/baseitem/baseitem-definition.h"
 #include "system/baseitem/baseitem-list.h"
 #include "system/creature-timed-effect-types.h"
+#include "system/enums/monrace/monrace-id.h"
 #include "system/item-entity.h"
 #include "system/player-type-definition.h"
 #include "test/scoped-vector-wrapper.h"
@@ -84,5 +85,32 @@ TEST_CASE("has_lite excludes only the munchkin and vampire light for ninjas")
         helm.bi_id = 1;
         helm.art_flags.set(TR_SH_FIRE);
         CHECK(has_lite(player) == FLAG_CAUSE_INVEN_HEAD);
+    }
+}
+
+TEST_CASE("has_see_nocto is granted to ninjas and to monster species")
+{
+    PlayerType player;
+    player.set_level(1);
+
+    SUBCASE("an ordinary player has no noctovision")
+    {
+        player.pclass = PlayerClassType::WARRIOR;
+        CHECK(has_see_nocto(player) == FLAG_CAUSE_NONE);
+    }
+
+    SUBCASE("a ninja has noctovision by class")
+    {
+        player.pclass = PlayerClassType::NINJA;
+        CHECK(has_see_nocto(player) == FLAG_CAUSE_CLASS);
+    }
+
+    SUBCASE("a player playing as a monster species has noctovision by race")
+    {
+        player.pclass = PlayerClassType::WARRIOR;
+        player.set_r_idx(static_cast<MonraceId>(21));
+        CHECK(has_see_nocto(player) == FLAG_CAUSE_RACE);
+        player.pclass = PlayerClassType::NINJA;
+        CHECK(has_see_nocto(player) == (FLAG_CAUSE_RACE | FLAG_CAUSE_CLASS));
     }
 }

@@ -180,6 +180,33 @@ static void describe_effect_source(CreatureEntity &creature, EffectPlayerType *e
 }
 
 /*!
+ * @brief 全属性に完全な耐性を持つ種族としてのプレイで、効果が無効化されるか
+ * @details 敵モンスターの RESIST_ALL (effect-monster.cpp) と同じく、回復・加速等の効果と
+ * 近接・射撃の打撃は素通しする (#9647)
+ */
+static bool is_nullified_by_total_immunity(const CreatureEntity &creature, AttributeType attribute)
+{
+    if (!has_monster_total_immunity_as_player(creature)) {
+        return false;
+    }
+
+    switch (attribute) {
+    case AttributeType::OLD_CLONE:
+    case AttributeType::STAR_HEAL:
+    case AttributeType::OLD_HEAL:
+    case AttributeType::OLD_SPEED:
+    case AttributeType::CAPTURE:
+    case AttributeType::PHOTO:
+    case AttributeType::DEBUG:
+    case AttributeType::MONSTER_MELEE:
+    case AttributeType::MONSTER_SHOOT:
+        return false;
+    default:
+        return true;
+    }
+}
+
+/*!
  * @brief 汎用的なビーム/ボルト/ボール系によるプレイヤーへの効果処理 / Helper function for "project()" below.
  * @param src_idx 魔法を発動したモンスター(0ならばプレイヤー、負値ならば自然発生) / Index of "source" monster (zero for "player")
  * @param src_name 効果を起こしたモンスターの名前
@@ -208,6 +235,13 @@ bool affect_player(MONSTER_IDX src_idx, CreatureEntity &creature, concptr src_na
 
     ep_ptr->dam = (ep_ptr->dam + r) / (r + 1);
     describe_effect_source(creature, ep_ptr, src_name);
+    if (is_nullified_by_total_immunity(creature, ep_ptr->attribute)) {
+        msg_print(_("あなたには完全な耐性がある！", "You are immune."));
+        ep_ptr->dam = 0;
+        disturb(creature, true, true);
+        return true;
+    }
+
     switch_effects_player(creature, ep_ptr);
 
     SpellHex(creature).store_vengeful_damage(ep_ptr->get_damage);

@@ -321,7 +321,7 @@ void process_monsters_timed_effect(CreatureEntity &creature, CreatureTimedEffect
             awakened_m_idx_list.push_back(m_idx);
         }
 
-        HealthBarTracker::get_instance().set_flag_if_tracking(m_idx);
+        HealthBarTracker::get_instance().set_flags_if_shown(m_idx, floor.get_monster(m_idx));
     }
 
     // 集団AI: 覚醒伝播はループを抜けてから行う。
@@ -332,6 +332,18 @@ void process_monsters_timed_effect(CreatureEntity &creature, CreatureTimedEffect
     for (const auto m_idx : awakened_m_idx_list) {
         alert_party_members(creature, m_idx);
     }
+}
+
+/*!
+ * @brief モンスターの HP を最大 HP を超えない範囲で回復し、ヘルスバーの描き直しを要求する
+ * @param m_idx モンスターのフロア内の番号
+ * @param monster モンスター
+ * @param amount 回復量
+ */
+void heal_monster(short m_idx, CreatureEntity &monster, int amount)
+{
+    monster.heal_hp(amount);
+    HealthBarTracker::get_instance().set_flags_if_shown(m_idx, monster);
 }
 
 /*!

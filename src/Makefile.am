@@ -245,6 +245,7 @@ libhengband_a_SOURCES = \
 	\
 	combat/attack-power-table.cpp combat/attack-power-table.h \
 	combat/aura-counterattack.cpp combat/aura-counterattack.h \
+	combat/ac-damage-reduction.h \
 	combat/hallucination-attacks-table.cpp combat/hallucination-attacks-table.h \
 	combat/martial-arts-table.cpp combat/martial-arts-table.h \
 	combat/martial-arts-style.cpp combat/martial-arts-style.h \
@@ -263,6 +264,7 @@ libhengband_a_SOURCES = \
 	core/magic-effects-timeout-reducer.cpp core/magic-effects-timeout-reducer.h \
 	core/object-compressor.cpp core/object-compressor.h \
 	core/player-processor.cpp core/player-processor.h \
+	core/score-file.cpp core/score-file.h \
 	core/score-util.cpp core/score-util.h \
 	core/scores.cpp core/scores.h \
 	core/show-file.cpp core/show-file.h \
@@ -308,325 +310,6 @@ libhengband_a_SOURCES = \
 	external-lib/include/nlohmann/json.hpp \
 	external-lib/include/nlohmann/json_fwd.hpp \
 	external-lib/include/simpleini/SimpleIni.h \
-	external-lib/include/std/detail/associated_types.hpp \
-	external-lib/include/std/iterator \
-	external-lib/include/concepts/compare.hpp \
-	external-lib/include/concepts/swap.hpp \
-	external-lib/include/concepts/type_traits.hpp \
-	external-lib/include/concepts/concepts.hpp \
-	external-lib/include/module.modulemap \
-	external-lib/include/range/v3/range_traits.hpp \
-	external-lib/include/range/v3/view_adaptor.hpp \
-	external-lib/include/range/v3/functional.hpp \
-	external-lib/include/range/v3/view_facade.hpp \
-	external-lib/include/range/v3/iterator.hpp \
-	external-lib/include/range/v3/begin_end.hpp \
-	external-lib/include/range/v3/algorithm.hpp \
-	external-lib/include/range/v3/view_interface.hpp \
-	external-lib/include/range/v3/experimental/utility/generator.hpp \
-	external-lib/include/range/v3/experimental/view/shared.hpp \
-	external-lib/include/range/v3/range_access.hpp \
-	external-lib/include/range/v3/numeric/inner_product.hpp \
-	external-lib/include/range/v3/numeric/iota.hpp \
-	external-lib/include/range/v3/numeric/partial_sum.hpp \
-	external-lib/include/range/v3/numeric/adjacent_difference.hpp \
-	external-lib/include/range/v3/numeric/accumulate.hpp \
-	external-lib/include/range/v3/view.hpp \
-	external-lib/include/range/v3/index.hpp \
-	external-lib/include/range/v3/detail/range_access.hpp \
-	external-lib/include/range/v3/detail/adl_get.hpp \
-	external-lib/include/range/v3/detail/satisfy_boost_range.hpp \
-	external-lib/include/range/v3/detail/prologue.hpp \
-	external-lib/include/range/v3/detail/epilogue.hpp \
-	external-lib/include/range/v3/detail/variant.hpp \
-	external-lib/include/range/v3/detail/with_braced_init_args.hpp \
-	external-lib/include/range/v3/detail/config.hpp \
-	external-lib/include/range/v3/span.hpp \
-	external-lib/include/range/v3/range_concepts.hpp \
-	external-lib/include/range/v3/action/split.hpp \
-	external-lib/include/range/v3/action/reverse.hpp \
-	external-lib/include/range/v3/action/erase.hpp \
-	external-lib/include/range/v3/action/sort.hpp \
-	external-lib/include/range/v3/action/remove_if.hpp \
-	external-lib/include/range/v3/action/unique.hpp \
-	external-lib/include/range/v3/action/push_back.hpp \
-	external-lib/include/range/v3/action/drop.hpp \
-	external-lib/include/range/v3/action/push_front.hpp \
-	external-lib/include/range/v3/action/adjacent_remove_if.hpp \
-	external-lib/include/range/v3/action/shuffle.hpp \
-	external-lib/include/range/v3/action/join.hpp \
-	external-lib/include/range/v3/action/remove.hpp \
-	external-lib/include/range/v3/action/insert.hpp \
-	external-lib/include/range/v3/action/drop_while.hpp \
-	external-lib/include/range/v3/action/transform.hpp \
-	external-lib/include/range/v3/action/unstable_remove_if.hpp \
-	external-lib/include/range/v3/action/stable_sort.hpp \
-	external-lib/include/range/v3/action/take_while.hpp \
-	external-lib/include/range/v3/action/stride.hpp \
-	external-lib/include/range/v3/action/slice.hpp \
-	external-lib/include/range/v3/action/take.hpp \
-	external-lib/include/range/v3/action/action.hpp \
-	external-lib/include/range/v3/action/concepts.hpp \
-	external-lib/include/range/v3/action/split_when.hpp \
-	external-lib/include/range/v3/iterator_range.hpp \
-	external-lib/include/range/v3/algorithm/partial_sort_copy.hpp \
-	external-lib/include/range/v3/algorithm/search.hpp \
-	external-lib/include/range/v3/algorithm/remove_copy.hpp \
-	external-lib/include/range/v3/algorithm/aux_/sort_n_with_buffer.hpp \
-	external-lib/include/range/v3/algorithm/aux_/equal_range_n.hpp \
-	external-lib/include/range/v3/algorithm/aux_/upper_bound_n.hpp \
-	external-lib/include/range/v3/algorithm/aux_/lower_bound_n.hpp \
-	external-lib/include/range/v3/algorithm/aux_/partition_point_n.hpp \
-	external-lib/include/range/v3/algorithm/aux_/merge_n.hpp \
-	external-lib/include/range/v3/algorithm/aux_/merge_n_with_buffer.hpp \
-	external-lib/include/range/v3/algorithm/find_end.hpp \
-	external-lib/include/range/v3/algorithm/fold.hpp \
-	external-lib/include/range/v3/algorithm/reverse.hpp \
-	external-lib/include/range/v3/algorithm/swap_ranges.hpp \
-	external-lib/include/range/v3/algorithm/max.hpp \
-	external-lib/include/range/v3/algorithm/fold_left.hpp \
-	external-lib/include/range/v3/algorithm/replace.hpp \
-	external-lib/include/range/v3/algorithm/fold_right.hpp \
-	external-lib/include/range/v3/algorithm/mismatch.hpp \
-	external-lib/include/range/v3/algorithm/tagspec.hpp \
-	external-lib/include/range/v3/algorithm/fill_n.hpp \
-	external-lib/include/range/v3/algorithm/sort.hpp \
-	external-lib/include/range/v3/algorithm/remove_if.hpp \
-	external-lib/include/range/v3/algorithm/unique.hpp \
-	external-lib/include/range/v3/algorithm/count_if.hpp \
-	external-lib/include/range/v3/algorithm/max_element.hpp \
-	external-lib/include/range/v3/algorithm/replace_copy.hpp \
-	external-lib/include/range/v3/algorithm/equal_range.hpp \
-	external-lib/include/range/v3/algorithm/copy_backward.hpp \
-	external-lib/include/range/v3/algorithm/copy_if.hpp \
-	external-lib/include/range/v3/algorithm/move_backward.hpp \
-	external-lib/include/range/v3/algorithm/contains.hpp \
-	external-lib/include/range/v3/algorithm/find_if_not.hpp \
-	external-lib/include/range/v3/algorithm/for_each_n.hpp \
-	external-lib/include/range/v3/algorithm/rotate.hpp \
-	external-lib/include/range/v3/algorithm/rotate_copy.hpp \
-	external-lib/include/range/v3/algorithm/adjacent_remove_if.hpp \
-	external-lib/include/range/v3/algorithm/generate_n.hpp \
-	external-lib/include/range/v3/algorithm/lexicographical_compare.hpp \
-	external-lib/include/range/v3/algorithm/find.hpp \
-	external-lib/include/range/v3/algorithm/shuffle.hpp \
-	external-lib/include/range/v3/algorithm/adjacent_find.hpp \
-	external-lib/include/range/v3/algorithm/remove.hpp \
-	external-lib/include/range/v3/algorithm/reverse_copy.hpp \
-	external-lib/include/range/v3/algorithm/result_types.hpp \
-	external-lib/include/range/v3/algorithm/partial_sort.hpp \
-	external-lib/include/range/v3/algorithm/permutation.hpp \
-	external-lib/include/range/v3/algorithm/partition_copy.hpp \
-	external-lib/include/range/v3/algorithm/replace_copy_if.hpp \
-	external-lib/include/range/v3/algorithm/sample.hpp \
-	external-lib/include/range/v3/algorithm/for_each.hpp \
-	external-lib/include/range/v3/algorithm/starts_with.hpp \
-	external-lib/include/range/v3/algorithm/minmax.hpp \
-	external-lib/include/range/v3/algorithm/partition.hpp \
-	external-lib/include/range/v3/algorithm/find_if.hpp \
-	external-lib/include/range/v3/algorithm/is_sorted_until.hpp \
-	external-lib/include/range/v3/algorithm/stable_partition.hpp \
-	external-lib/include/range/v3/algorithm/min_element.hpp \
-	external-lib/include/range/v3/algorithm/partition_point.hpp \
-	external-lib/include/range/v3/algorithm/find_first_of.hpp \
-	external-lib/include/range/v3/algorithm/unique_copy.hpp \
-	external-lib/include/range/v3/algorithm/is_sorted.hpp \
-	external-lib/include/range/v3/algorithm/minmax_element.hpp \
-	external-lib/include/range/v3/algorithm/fill.hpp \
-	external-lib/include/range/v3/algorithm/ends_with.hpp \
-	external-lib/include/range/v3/algorithm/remove_copy_if.hpp \
-	external-lib/include/range/v3/algorithm/inplace_merge.hpp \
-	external-lib/include/range/v3/algorithm/transform.hpp \
-	external-lib/include/range/v3/algorithm/is_partitioned.hpp \
-	external-lib/include/range/v3/algorithm/any_of.hpp \
-	external-lib/include/range/v3/algorithm/none_of.hpp \
-	external-lib/include/range/v3/algorithm/unstable_remove_if.hpp \
-	external-lib/include/range/v3/algorithm/move.hpp \
-	external-lib/include/range/v3/algorithm/heap_algorithm.hpp \
-	external-lib/include/range/v3/algorithm/stable_sort.hpp \
-	external-lib/include/range/v3/algorithm/copy.hpp \
-	external-lib/include/range/v3/algorithm/search_n.hpp \
-	external-lib/include/range/v3/algorithm/lower_bound.hpp \
-	external-lib/include/range/v3/algorithm/replace_if.hpp \
-	external-lib/include/range/v3/algorithm/min.hpp \
-	external-lib/include/range/v3/algorithm/merge.hpp \
-	external-lib/include/range/v3/algorithm/copy_n.hpp \
-	external-lib/include/range/v3/algorithm/set_algorithm.hpp \
-	external-lib/include/range/v3/algorithm/binary_search.hpp \
-	external-lib/include/range/v3/algorithm/upper_bound.hpp \
-	external-lib/include/range/v3/algorithm/nth_element.hpp \
-	external-lib/include/range/v3/algorithm/equal.hpp \
-	external-lib/include/range/v3/algorithm/all_of.hpp \
-	external-lib/include/range/v3/algorithm/count.hpp \
-	external-lib/include/range/v3/algorithm/generate.hpp \
-	external-lib/include/range/v3/getlines.hpp \
-	external-lib/include/range/v3/size.hpp \
-	external-lib/include/range/v3/compare.hpp \
-	external-lib/include/range/v3/front.hpp \
-	external-lib/include/range/v3/utility/functional.hpp \
-	external-lib/include/range/v3/utility/iterator.hpp \
-	external-lib/include/range/v3/utility/associated_types.hpp \
-	external-lib/include/range/v3/utility/compressed_pair.hpp \
-	external-lib/include/range/v3/utility/dangling.hpp \
-	external-lib/include/range/v3/utility/tagged_tuple.hpp \
-	external-lib/include/range/v3/utility/any.hpp \
-	external-lib/include/range/v3/utility/infinity.hpp \
-	external-lib/include/range/v3/utility/unreachable.hpp \
-	external-lib/include/range/v3/utility/static_const.hpp \
-	external-lib/include/range/v3/utility/scope_exit.hpp \
-	external-lib/include/range/v3/utility/addressof.hpp \
-	external-lib/include/range/v3/utility/semiregular_box.hpp \
-	external-lib/include/range/v3/utility/counted_iterator.hpp \
-	external-lib/include/range/v3/utility/get.hpp \
-	external-lib/include/range/v3/utility/tuple_algorithm.hpp \
-	external-lib/include/range/v3/utility/memory.hpp \
-	external-lib/include/range/v3/utility/variant.hpp \
-	external-lib/include/range/v3/utility/swap.hpp \
-	external-lib/include/range/v3/utility/invoke.hpp \
-	external-lib/include/range/v3/utility/common_iterator.hpp \
-	external-lib/include/range/v3/utility/common_type.hpp \
-	external-lib/include/range/v3/utility/move.hpp \
-	external-lib/include/range/v3/utility/tagged_pair.hpp \
-	external-lib/include/range/v3/utility/copy.hpp \
-	external-lib/include/range/v3/utility/box.hpp \
-	external-lib/include/range/v3/utility/in_place.hpp \
-	external-lib/include/range/v3/utility/polymorphic_cast.hpp \
-	external-lib/include/range/v3/utility/iterator_traits.hpp \
-	external-lib/include/range/v3/utility/optional.hpp \
-	external-lib/include/range/v3/utility/nullptr_v.hpp \
-	external-lib/include/range/v3/utility/basic_iterator.hpp \
-	external-lib/include/range/v3/utility/common_tuple.hpp \
-	external-lib/include/range/v3/utility/iterator_concepts.hpp \
-	external-lib/include/range/v3/utility/semiregular.hpp \
-	external-lib/include/range/v3/utility/random.hpp \
-	external-lib/include/range/v3/utility/concepts.hpp \
-	external-lib/include/range/v3/functional/indirect.hpp \
-	external-lib/include/range/v3/functional/identity.hpp \
-	external-lib/include/range/v3/functional/pipeable.hpp \
-	external-lib/include/range/v3/functional/bind.hpp \
-	external-lib/include/range/v3/functional/bind_back.hpp \
-	external-lib/include/range/v3/functional/comparisons.hpp \
-	external-lib/include/range/v3/functional/overload.hpp \
-	external-lib/include/range/v3/functional/invoke.hpp \
-	external-lib/include/range/v3/functional/not_fn.hpp \
-	external-lib/include/range/v3/functional/compose.hpp \
-	external-lib/include/range/v3/functional/on.hpp \
-	external-lib/include/range/v3/functional/arithmetic.hpp \
-	external-lib/include/range/v3/functional/reference_wrapper.hpp \
-	external-lib/include/range/v3/functional/concepts.hpp \
-	external-lib/include/range/v3/empty.hpp \
-	external-lib/include/range/v3/iterator/traits.hpp \
-	external-lib/include/range/v3/iterator/diffmax_t.hpp \
-	external-lib/include/range/v3/iterator/move_iterators.hpp \
-	external-lib/include/range/v3/iterator/operations.hpp \
-	external-lib/include/range/v3/iterator/counted_iterator.hpp \
-	external-lib/include/range/v3/iterator/access.hpp \
-	external-lib/include/range/v3/iterator/common_iterator.hpp \
-	external-lib/include/range/v3/iterator/default_sentinel.hpp \
-	external-lib/include/range/v3/iterator/insert_iterators.hpp \
-	external-lib/include/range/v3/iterator/unreachable_sentinel.hpp \
-	external-lib/include/range/v3/iterator/reverse_iterator.hpp \
-	external-lib/include/range/v3/iterator/basic_iterator.hpp \
-	external-lib/include/range/v3/iterator/stream_iterators.hpp \
-	external-lib/include/range/v3/iterator/concepts.hpp \
-	external-lib/include/range/v3/range_for.hpp \
-	external-lib/include/range/v3/range_fwd.hpp \
-	external-lib/include/range/v3/utility.hpp \
-	external-lib/include/range/v3/to_container.hpp \
-	external-lib/include/range/v3/at.hpp \
-	external-lib/include/range/v3/back.hpp \
-	external-lib/include/range/v3/range/dangling.hpp \
-	external-lib/include/range/v3/range/conversion.hpp \
-	external-lib/include/range/v3/range/primitives.hpp \
-	external-lib/include/range/v3/range/traits.hpp \
-	external-lib/include/range/v3/range/operations.hpp \
-	external-lib/include/range/v3/range/access.hpp \
-	external-lib/include/range/v3/range/concepts.hpp \
-	external-lib/include/range/v3/distance.hpp \
-	external-lib/include/range/v3/all.hpp \
-	external-lib/include/range/v3/version.hpp \
-	external-lib/include/range/v3/core.hpp \
-	external-lib/include/range/v3/data.hpp \
-	external-lib/include/range/v3/action.hpp \
-	external-lib/include/range/v3/istream_range.hpp \
-	external-lib/include/range/v3/view/enumerate.hpp \
-	external-lib/include/range/v3/view/zip_with.hpp \
-	external-lib/include/range/v3/view/linear_distribute.hpp \
-	external-lib/include/range/v3/view/split.hpp \
-	external-lib/include/range/v3/view/concat.hpp \
-	external-lib/include/range/v3/view/take_exactly.hpp \
-	external-lib/include/range/v3/view/any_view.hpp \
-	external-lib/include/range/v3/view/reverse.hpp \
-	external-lib/include/range/v3/view/cache1.hpp \
-	external-lib/include/range/v3/view/indices.hpp \
-	external-lib/include/range/v3/view/replace.hpp \
-	external-lib/include/range/v3/view/sliding.hpp \
-	external-lib/include/range/v3/view/view.hpp \
-	external-lib/include/range/v3/view/intersperse.hpp \
-	external-lib/include/range/v3/view/remove_if.hpp \
-	external-lib/include/range/v3/view/zip.hpp \
-	external-lib/include/range/v3/view/filter.hpp \
-	external-lib/include/range/v3/view/unique.hpp \
-	external-lib/include/range/v3/view/group_by.hpp \
-	external-lib/include/range/v3/view/cartesian_product.hpp \
-	external-lib/include/range/v3/view/drop.hpp \
-	external-lib/include/range/v3/view/indirect.hpp \
-	external-lib/include/range/v3/view/adjacent_filter.hpp \
-	external-lib/include/range/v3/view/const.hpp \
-	external-lib/include/range/v3/view/iota.hpp \
-	external-lib/include/range/v3/view/istream.hpp \
-	external-lib/include/range/v3/view/span.hpp \
-	external-lib/include/range/v3/view/adjacent_remove_if.hpp \
-	external-lib/include/range/v3/view/generate_n.hpp \
-	external-lib/include/range/v3/view/join.hpp \
-	external-lib/include/range/v3/view/drop_last.hpp \
-	external-lib/include/range/v3/view/remove.hpp \
-	external-lib/include/range/v3/view/getlines.hpp \
-	external-lib/include/range/v3/view/take_last.hpp \
-	external-lib/include/range/v3/view/c_str.hpp \
-	external-lib/include/range/v3/view/facade.hpp \
-	external-lib/include/range/v3/view/sample.hpp \
-	external-lib/include/range/v3/view/addressof.hpp \
-	external-lib/include/range/v3/view/for_each.hpp \
-	external-lib/include/range/v3/view/empty.hpp \
-	external-lib/include/range/v3/view/ref.hpp \
-	external-lib/include/range/v3/view/bounded.hpp \
-	external-lib/include/range/v3/view/common.hpp \
-	external-lib/include/range/v3/view/drop_exactly.hpp \
-	external-lib/include/range/v3/view/subrange.hpp \
-	external-lib/include/range/v3/view/drop_while.hpp \
-	external-lib/include/range/v3/view/single.hpp \
-	external-lib/include/range/v3/view/transform.hpp \
-	external-lib/include/range/v3/view/interface.hpp \
-	external-lib/include/range/v3/view/move.hpp \
-	external-lib/include/range/v3/view/counted.hpp \
-	external-lib/include/range/v3/view/unbounded.hpp \
-	external-lib/include/range/v3/view/tokenize.hpp \
-	external-lib/include/range/v3/view/chunk.hpp \
-	external-lib/include/range/v3/view/all.hpp \
-	external-lib/include/range/v3/view/replace_if.hpp \
-	external-lib/include/range/v3/view/take_while.hpp \
-	external-lib/include/range/v3/view/tail.hpp \
-	external-lib/include/range/v3/view/cycle.hpp \
-	external-lib/include/range/v3/view/stride.hpp \
-	external-lib/include/range/v3/view/set_algorithm.hpp \
-	external-lib/include/range/v3/view/repeat_n.hpp \
-	external-lib/include/range/v3/view/partial_sum.hpp \
-	external-lib/include/range/v3/view/exclusive_scan.hpp \
-	external-lib/include/range/v3/view/slice.hpp \
-	external-lib/include/range/v3/view/map.hpp \
-	external-lib/include/range/v3/view/take.hpp \
-	external-lib/include/range/v3/view/delimit.hpp \
-	external-lib/include/range/v3/view/adaptor.hpp \
-	external-lib/include/range/v3/view/generate.hpp \
-	external-lib/include/range/v3/view/trim.hpp \
-	external-lib/include/range/v3/view/repeat.hpp \
-	external-lib/include/range/v3/view/chunk_by.hpp \
-	external-lib/include/range/v3/view/split_when.hpp \
-	external-lib/include/range/v3/numeric.hpp \
-	external-lib/include/range/v3/range.hpp \
-	external-lib/include/meta/meta.hpp \
-	external-lib/include/meta/meta_fwd.hpp \
 	external-lib/include/tl/expected.hpp \
 	external-lib/include/tl/optional.hpp \
 	external-lib/include/fmt/core.h \
@@ -656,6 +339,7 @@ libhengband_a_SOURCES = \
 	\
 	floor/cave-generator.cpp floor/cave-generator.h \
 	floor/dungeon-feeling.cpp floor/dungeon-feeling.h \
+	floor/dungeon-portal.cpp floor/dungeon-portal.h \
 	floor/dungeon-tunnel-util.cpp floor/dungeon-tunnel-util.h \
 	floor/fixed-map-generator.cpp floor/fixed-map-generator.h \
 	floor/floor-allocation-types.h \
@@ -709,39 +393,40 @@ libhengband_a_SOURCES = \
 	hpmp/hp-mp-processor.cpp hpmp/hp-mp-processor.h \
 	hpmp/hp-mp-regenerator.cpp hpmp/hp-mp-regenerator.h \
 	\
-	info-reader/activation-reader.cpp info-reader/activation-reader.h \
-	info-reader/artifact-reader.cpp info-reader/artifact-reader.h \
-	info-reader/baseitem-reader.cpp info-reader/baseitem-reader.h \
-	info-reader/baseitem-tokens-table.cpp info-reader/baseitem-tokens-table.h \
-	info-reader/dungeon-info-tokens-table.cpp info-reader/dungeon-info-tokens-table.h \
-	info-reader/dungeon-reader.cpp info-reader/dungeon-reader.h \
-	info-reader/ego-reader.cpp info-reader/ego-reader.h \
-	info-reader/feature-info-tokens-table.cpp info-reader/feature-info-tokens-table.h \
-	info-reader/feature-reader.cpp info-reader/feature-reader.h \
-	info-reader/definition-hash-data.cpp info-reader/definition-hash-data.h \
-	info-reader/fixed-map-parser.cpp info-reader/fixed-map-parser.h \
-	info-reader/general-parser.cpp info-reader/general-parser.h \
-	info-reader/info-reader-util.cpp info-reader/info-reader-util.h \
-	info-reader/item-flag-reader.cpp info-reader/item-flag-reader.h \
-	info-reader/json-reader-util.cpp info-reader/json-reader-util.h \
-	info-reader/jsonc-document-loader.cpp info-reader/jsonc-document-loader.h \
-	info-reader/magic-info-tokens-table.cpp info-reader/magic-info-tokens-table.h \
-	info-reader/magic-reader.cpp info-reader/magic-reader.h \
-	info-reader/message-reader.cpp info-reader/message-reader.h \
-	info-reader/monster-flag-reader.cpp info-reader/monster-flag-reader.h \
-	info-reader/parse-error-types.h \
-	info-reader/party-reader.cpp info-reader/party-reader.h \
-	info-reader/quest-reader.cpp info-reader/quest-reader.h \
-	info-reader/race-info-tokens-table.cpp info-reader/race-info-tokens-table.h \
-	info-reader/race-reader.cpp info-reader/race-reader.h \
-	info-reader/random-grid-effect-types.h \
-	info-reader/skill-reader.cpp info-reader/skill-reader.h \
-	info-reader/symbol-reader-util.h \
-	info-reader/spell-reader.cpp info-reader/spell-reader.h \
-	info-reader/terrain-reader.cpp info-reader/terrain-reader.h \
-	info-reader/vault-reader.cpp info-reader/vault-reader.h \
-	info-reader/vault-info-tokens-table.h \
-	info-reader/wilderness-reader.cpp info-reader/wilderness-reader.h \
+	definitions-reader/activation-reader.cpp definitions-reader/activation-reader.h \
+	definitions-reader/artifact-reader.cpp definitions-reader/artifact-reader.h \
+	definitions-reader/baseitem-reader.cpp definitions-reader/baseitem-reader.h \
+	definitions-reader/baseitem-tokens-table.cpp definitions-reader/baseitem-tokens-table.h \
+	definitions-reader/dungeon-tokens-table.cpp definitions-reader/dungeon-tokens-table.h \
+	definitions-reader/dungeon-reader.cpp definitions-reader/dungeon-reader.h \
+	definitions-reader/ego-reader.cpp definitions-reader/ego-reader.h \
+	definitions-reader/terrain-tokens-table.cpp definitions-reader/terrain-tokens-table.h \
+	definitions-reader/feature-reader.cpp definitions-reader/feature-reader.h \
+	definitions-reader/definition-hash-data.cpp definitions-reader/definition-hash-data.h \
+	definitions-reader/town-map-condition.cpp definitions-reader/town-map-condition.h \
+	definitions-reader/town-map-loader.cpp definitions-reader/town-map-loader.h \
+	definitions-reader/dungeon-grid.cpp definitions-reader/dungeon-grid.h \
+	definitions-reader/definitions-reader-util.cpp definitions-reader/definitions-reader-util.h \
+	definitions-reader/item-flag-reader.cpp definitions-reader/item-flag-reader.h \
+	definitions-reader/json-reader-util.cpp definitions-reader/json-reader-util.h \
+	definitions-reader/jsonc-document-loader.cpp definitions-reader/jsonc-document-loader.h \
+	definitions-reader/magic-tokens-table.cpp definitions-reader/magic-tokens-table.h \
+	definitions-reader/magic-reader.cpp definitions-reader/magic-reader.h \
+	definitions-reader/message-reader.cpp definitions-reader/message-reader.h \
+	definitions-reader/monster-flag-reader.cpp definitions-reader/monster-flag-reader.h \
+	definitions-reader/parse-error-types.h \
+	definitions-reader/party-reader.cpp definitions-reader/party-reader.h \
+	definitions-reader/quest-reader.cpp definitions-reader/quest-reader.h \
+	definitions-reader/monrace-tokens-table.cpp definitions-reader/monrace-tokens-table.h \
+	definitions-reader/race-reader.cpp definitions-reader/race-reader.h \
+	definitions-reader/random-grid-effect-types.h \
+	definitions-reader/skill-reader.cpp definitions-reader/skill-reader.h \
+	definitions-reader/symbol-reader-util.h \
+	definitions-reader/spell-reader.cpp definitions-reader/spell-reader.h \
+	definitions-reader/terrain-reader.cpp definitions-reader/terrain-reader.h \
+	definitions-reader/vault-reader.cpp definitions-reader/vault-reader.h \
+	definitions-reader/vault-info-tokens-table.h \
+	definitions-reader/wilderness-reader.cpp definitions-reader/wilderness-reader.h \
 	\
 	inventory/floor-item-getter.cpp inventory/floor-item-getter.h \
 	inventory/inventory-curse.cpp inventory/inventory-curse.h \
@@ -849,6 +534,7 @@ libhengband_a_SOURCES = \
 	locale/english.cpp locale/english.h \
 	locale/japanese.cpp locale/japanese.h \
 	locale/localized-string.cpp locale/localized-string.h \
+	locale/multibyte-char.cpp locale/multibyte-char.h \
 	locale/language-switcher.h \
 	\
 	lore/combat-types-setter.cpp lore/combat-types-setter.h \
@@ -861,13 +547,16 @@ libhengband_a_SOURCES = \
 	main-x11.cpp main-gcu.cpp \
 	\
 	main/angband-initializer.cpp main/angband-initializer.h \
+	main/cfg-reader.cpp main/cfg-reader.h \
 	main/game-data-initializer.cpp main/game-data-initializer.h \
 	main/info-initializer.cpp main/info-initializer.h \
 	main/init-error-messages-table.cpp main/init-error-messages-table.h \
+	main/music-config.cpp main/music-config.h \
 	main/music-definitions-table.cpp main/music-definitions-table.h \
 	main/scene-table.cpp main/scene-table.h \
 	main/scene-table-floor.cpp main/scene-table-floor.h \
 	main/scene-table-monster.cpp main/scene-table-monster.h \
+	main/sound-config.cpp main/sound-config.h \
 	main/sound-definitions-table.cpp main/sound-definitions-table.h \
 	main/sound-of-music.cpp main/sound-of-music.h \
 	\
@@ -877,8 +566,9 @@ libhengband_a_SOURCES = \
 	main-unix/x11-helper.cpp main-unix/x11-helper.h \
 	main-unix/x11-type-string.cpp main-unix/x11-type-string.h \
 	main-unix/unix-music.cpp main-unix/unix-music.h \
-	main-unix/unix-cfg-reader.cpp main-unix/unix-cfg-reader.h \
+	main-unix/unix-cfg-reader.cpp \
 	main-unix/unix-sound.cpp main-unix/unix-sound.h \
+	main-unix/unix-spawn-player.cpp main-unix/unix-spawn-player.h \
 	\
 	market/arena.cpp market/arena.h \
 	market/arena-entry.cpp market/arena-entry.h \
@@ -1137,6 +827,7 @@ libhengband_a_SOURCES = \
 	object-hook/hook-weapon.cpp object-hook/hook-weapon.h \
 	\
 	object-use/item-use-checker.cpp object-use/item-use-checker.h \
+	object-use/magic-device-chance.cpp object-use/magic-device-chance.h \
 	object-use/throw-execution.cpp object-use/throw-execution.h \
 	object-use/use-execution.cpp object-use/use-execution.h \
 	object-use/zaprod-execution.cpp object-use/zaprod-execution.h \
@@ -1171,6 +862,7 @@ libhengband_a_SOURCES = \
 	player/temporary-resistances.cpp player/temporary-resistances.h \
 	player/digestion-processor.cpp player/digestion-processor.h \
 	player/player-damage.cpp player/player-damage.h \
+	player/player-history.cpp player/player-history.h \
 	player/player-known-flags.cpp player/player-known-flags.h \
 	player/player-move.cpp player/player-move.h \
 	player/player-personality.cpp player/player-personality.h \
@@ -1196,6 +888,7 @@ libhengband_a_SOURCES = \
 	\
 	player-attack/attack-chaos-effect.cpp player-attack/attack-chaos-effect.h \
 	player-attack/blood-sucking-processor.cpp player-attack/blood-sucking-processor.h \
+	player-attack/monster-blow-attack.cpp player-attack/monster-blow-attack.h \
 	player-attack/player-attack.cpp player-attack/player-attack.h \
 	\
 	player-base/player-class.cpp player-base/player-class.h \
@@ -1322,6 +1015,8 @@ libhengband_a_SOURCES = \
 	specific-object/toragoroshi.cpp specific-object/toragoroshi.h \
 	specific-object/torch.cpp specific-object/torch.h \
 	\
+	spell/magic-aptitude.cpp spell/magic-aptitude.h \
+	spell/magic-type.cpp spell/magic-type.h \
 	spell/range-calc.cpp spell/range-calc.h \
 	spell/spells-describer.cpp spell/spells-describer.h \
 	spell/spells-diceroll.cpp spell/spells-diceroll.h \
@@ -1333,7 +1028,6 @@ libhengband_a_SOURCES = \
 	spell/spells-status.cpp spell/spells-status.h \
 	spell/spells-util.h \
 	spell/summon-types.h \
-	spell/technic-info-table.cpp spell/technic-info-table.h \
 	\
 	spell-class/spells-mirror-master.cpp spell-class/spells-mirror-master.h \
 	\
@@ -1510,6 +1204,7 @@ libhengband_a_SOURCES = \
 	\
 	term/gameterm.cpp term/gameterm.h \
 	term/screen-processor.cpp term/screen-processor.h \
+	term/term-char.h \
 	term/term-color-types.h \
 	term/z-rand.cpp term/z-rand.h \
 	term/z-term.cpp term/z-term.h term/z-util.cpp term/z-util.h \
@@ -1554,6 +1249,7 @@ libhengband_a_SOURCES = \
 	view/display-lore-status.cpp view/display-lore-status.h \
 	view/display-lore.cpp view/display-lore.h \
 	view/display-map.cpp view/display-map.h \
+	view/original-tiles.cpp view/original-item-tiles.cpp view/original-monster-tiles.cpp view/original-monster-catalog.h view/original-monster-catalog.inc view/original-player-tiles.cpp view/original-player-tiles.h view/original-tiles.h view/original-symbol-tiles.h view/original-item-catalog.h view/original-catalog-base.inc view/original-catalog-artifacts.inc view/original-catalog-colors.inc view/original-tile-supplement.inc view/actor-readability.h view/map-tile-layout.h term/tile-layout.h \
 	view/display-messages.cpp view/display-messages.h \
 	view/display-player-stat-info.cpp view/display-player-stat-info.h \
 	view/display-player-misc-info.cpp view/display-player-misc-info.h \
@@ -1570,6 +1266,7 @@ libhengband_a_SOURCES = \
 	view/observable-inventory.cpp view/observable-inventory.h \
 	view/observable-world.cpp view/observable-world.h \
 	view/screen-state.cpp view/screen-state.h \
+	view/unique-monrace-lines.cpp view/unique-monrace-lines.h \
 	view/view-event.cpp view/view-event.h \
 	view/view-observer.cpp view/view-observer.h \
 	view/status-first-page.cpp view/status-first-page.h \
@@ -1615,7 +1312,7 @@ EXTRA_libhengband_a_SOURCES = \
 	main-win/commandline-win.cpp main-win/commandline-win.h \
 	main-win/graphics-win.cpp main-win/graphics-win.h \
 	main-win/main-win-bg.cpp main-win/main-win-bg.h \
-	main-win/main-win-cfg-reader.cpp main-win/main-win-cfg-reader.h \
+	main-win/main-win-cfg-reader.cpp \
 	main-win/main-win-define.h \
 	main-win/main-win-exception.cpp main-win/main-win-exception.h \
 	main-win/main-win-mci.cpp main-win/main-win-mci.h \
@@ -1624,7 +1321,6 @@ EXTRA_libhengband_a_SOURCES = \
 	main-win/main-win-music.cpp main-win/main-win-music.h \
 	main-win/main-win-sound.cpp main-win/main-win-sound.h \
 	main-win/main-win-term.cpp main-win/main-win-term.h \
-	main-win/main-win-tokenizer.cpp main-win/main-win-tokenizer.h \
 	main-win/main-win-utils.cpp main-win/main-win-utils.h \
 	main-win/stack-trace-win.cpp \
 	main-win/wav-reader.cpp main-win/wav-reader.h \
@@ -1643,14 +1339,28 @@ hengband_test_SOURCES = \
 	test/scoped-rng.h \
 	test/scoped-vector-wrapper.h \
 	test/string-helpers.h \
-	test/info-reader/scoped-reader-state.h \
+	test/temporary-json-files.h \
+	test/definitions-reader/scoped-reader-state.h \
 	test/save/scoped-save-io.h \
+	\
+	test/artifact/test-random-art-characteristics.cpp \
 	\
 	test/autopick/test-autopick-editor-util.cpp \
 	\
+	test/birth/test-history-editor.cpp \
+	\
 	test/bot/test-bot-json-output.cpp \
 	\
+	test/cmd-action/test-cmd-hissatsu.cpp \
+	\
 	test/cmd-io/test-cmd-autopick.cpp \
+	\
+	test/combat/test-ac-damage-reduction.cpp \
+	test/combat/test-shoot.cpp \
+	test/combat/test-slaying.cpp \
+	\
+	test/core/test-score-file.cpp \
+	test/core/test-score-util.cpp \
 	\
 	test/flavor/test-flavor-util.cpp \
 	\
@@ -1662,18 +1372,21 @@ hengband_test_SOURCES = \
 	test/monster-floor/test-monster-corpse.cpp \
 	test/object/test-magic-device-shatter.cpp \
 	\
-	test/info-reader/test-ego-reader.cpp \
-	test/info-reader/test-general-parser.cpp \
-	test/info-reader/test-info-reader-util.cpp \
-	test/info-reader/test-item-flag-reader.cpp \
-	test/info-reader/test-baseitem-reader.cpp \
-	test/info-reader/test-json-reader-util.cpp \
-	test/info-reader/test-jsonc-document-loader.cpp \
-	test/info-reader/test-monster-flag-reader.cpp \
-	test/info-reader/test-quest-reader.cpp \
-	test/info-reader/test-skill-reader.cpp \
-	test/info-reader/test-vault-reader.cpp \
-	test/info-reader/test-wilderness-reader.cpp \
+	test/definitions-reader/test-ego-reader.cpp \
+	test/definitions-reader/test-dungeon-grid.cpp \
+	test/definitions-reader/test-definitions-reader-util.cpp \
+	test/definitions-reader/test-item-flag-reader.cpp \
+	test/definitions-reader/test-baseitem-reader.cpp \
+	test/definitions-reader/test-spell-reader.cpp \
+	test/definitions-reader/test-json-reader-util.cpp \
+	test/definitions-reader/test-jsonc-document-loader.cpp \
+	test/definitions-reader/test-monster-flag-reader.cpp \
+	test/definitions-reader/test-quest-reader.cpp \
+	test/definitions-reader/test-skill-reader.cpp \
+	test/definitions-reader/test-vault-reader.cpp \
+	test/definitions-reader/test-wilderness-reader.cpp \
+	\
+	test/io-dump/test-dump-util.cpp \
 	\
 	test/io/test-condition-expression.cpp \
 	test/io/test-input-context.cpp \
@@ -1686,6 +1399,7 @@ hengband_test_SOURCES = \
 	test/knowledge/test-knowledge-features.cpp \
 	\
 	test/load/test-floor-loader.cpp \
+	test/load/test-load-util.cpp \
 	test/load/test-savefile-version.cpp \
 	\
 	test/locale/test-character-encoding.cpp \
@@ -1693,29 +1407,44 @@ hengband_test_SOURCES = \
 	test/lore/test-lore-calculator.cpp \
 	test/lore/test-monster-lore-snapshot.cpp \
 	\
+	test/main/test-cfg-reader.cpp \
+	test/main/test-music-config.cpp \
+	test/main/test-sound-config.cpp \
+	\
+	test/market/test-building-craft-fix.cpp \
 	test/market/test-building-recharger.cpp \
 	test/market/test-loot-notoriety.cpp \
+	\
+	test/mind/test-mind-priest.cpp \
 	\
 	test/mspell/mspell-attack/test-mspell-ball.cpp \
 	test/mspell/test-mspell-projection-table.cpp \
 	\
 	test/object-enchant/test-item-feeling.cpp \
 	\
+	test/object-hook/test-hook-weapon.cpp \
+	\
 	test/object-use/quaff/test-quaff-execution.cpp \
+	test/object-use/test-magic-device-chance.cpp \
 	\
 	test/object/test-object-info.cpp \
 	test/object/test-object-value.cpp \
+	test/object/test-object-value-calc.cpp \
 	\
 	test/player-status/test-player-speed.cpp \
 	test/player-status/test-player-status-base.cpp \
 	\
+	test/player/test-personality-sex-restriction.cpp \
+	test/player/test-player-realm.cpp \
 	test/player/test-player-status-flags.cpp \
 	test/player/test-player-status-resist.cpp \
+	test/player/test-player-status-table.cpp \
 	\
 	test/racial/test-racial-android.cpp \
 	\
 	test/save/test-item-writer.cpp \
 	\
+	test/spell/test-magic-aptitude.cpp \
 	test/spell/test-spell-info.cpp \
 	\
 	test/spell-realm/test-spells-hex.cpp \
@@ -1727,6 +1456,7 @@ hengband_test_SOURCES = \
 	test/system/test-building-type-definition.cpp \
 	test/system/test-deferred-update-requests.cpp \
 	test/system/test-dungeon-record.cpp \
+	test/system/test-item-entity.cpp \
 	\
 	test/system/baseitem/test-baseitem-allocation.cpp \
 	test/system/baseitem/test-baseitem-definition.cpp \
@@ -1740,7 +1470,10 @@ hengband_test_SOURCES = \
 	test/system/monrace/test-monrace-definition.cpp \
 	test/system/monrace/test-monrace-max-level.cpp \
 	\
+	test/term/test-gameterm.cpp \
+	test/term/test-term-char.cpp \
 	test/term/test-z-rand.cpp \
+	test/term/test-z-term.cpp \
 	\
 	test/timed-effect/test-player-cut.cpp \
 	test/timed-effect/test-player-stun.cpp \
@@ -1757,15 +1490,20 @@ hengband_test_SOURCES = \
 	test/util/test-string-processor.cpp \
 	\
 	test/view/test-display-lore.cpp \
+	test/view/test-display-util.cpp \
 	test/view/test-map-info-cache.cpp \
+	test/view/test-original-tiles.cpp test/view/original-terrain-coverage.inc test/view/original-item-coverage.inc test/view/original-monster-coverage.inc test/view/original-symbol-coverage.inc \
 	test/view/test-map-terrain-visibility.cpp \
 	test/view/test-observable-inventory.cpp \
 	test/view/test-observable-world.cpp \
 	test/view/test-screen-state.cpp \
+	test/view/test-unique-monrace-lines.cpp \
 	test/view/test-view-event.cpp \
 	\
 	test/window/test-overview-map-cache.cpp \
 	test/window/test-shrunk-overview-map.cpp \
+	\
+	test/wizard/test-spoiler-util.cpp \
 	\
 	test/world/test-world-revive-turn.cpp
 
@@ -1792,8 +1530,8 @@ EXTRA_DIST = \
 DEFAULT_INCLUDES = \
 	-I. -I$(srcdir) -isystem $(srcdir)/external-lib/include
 
-CPPFLAGS += $(XFT_CFLAGS) $(libcurl_CFLAGS)
-LIBS += $(XFT_LIBS) $(libcurl_LIBS)
+CPPFLAGS += $(XFT_CFLAGS) $(LIBPNG_CFLAGS) $(libcurl_CFLAGS)
+LIBS += $(XFT_LIBS) $(LIBPNG_LIBS) $(libcurl_LIBS)
 
 AM_CXXFLAGS =
 

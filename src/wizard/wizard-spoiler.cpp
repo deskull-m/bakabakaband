@@ -16,6 +16,7 @@
 #include "io/files-util.h"
 #include "io/input-key-acceptor.h"
 #include "main/sound-of-music.h"
+#include "player-base/player-class.h"
 #include "player-info/class-info.h"
 #include "player/player-realm.h"
 #include "spell/spells-execution.h"
@@ -38,6 +39,7 @@
 #include <algorithm>
 #include <array>
 #include <fmt/format.h>
+#include <fmt/ostream.h>
 #include <iterator>
 #include <set>
 #include <sstream>
@@ -97,38 +99,38 @@ static auto get_mon_evol_roots()
 static SpoilerOutputResultType spoil_mon_evol()
 {
     const auto path = path_build(ANGBAND_DIR_USER, "mon-evol.txt");
-    spoiler_file = angband_fopen(path, FileOpenMode::WRITE);
-    if (!spoiler_file) {
+    auto ofs = open_ofstream(path);
+    if (!ofs) {
         return SpoilerOutputResultType::FILE_OPEN_FAILED;
     }
 
     std::stringstream ss;
     ss << "Monster Spoilers for " << AngbandSystem::get_instance().build_version_expression(VersionExpression::FULL) << '\n';
-    spoil_out(ss.str());
-    spoil_out("------------------------------------------\n\n");
+    spoil_out(ofs, ss.str());
+    spoil_out(ofs, "------------------------------------------\n\n");
     const auto &monraces = MonraceList::get_instance();
     for (auto monrace_id : get_mon_evol_roots()) {
         auto monrace = monraces.get_monrace_shared(monrace_id);
         constexpr auto fmt_before = _("[{}]: {} (レベル{}, '{:c}')\n", "[{}]: {} (Level {}, '{:c}')\n");
-        fmt::print(spoiler_file, fmt_before, enum2i(monrace_id), monrace->name, monrace->level, monrace->symbol_definition.character);
+        fmt::print(ofs, fmt_before, enum2i(monrace_id), monrace->name, monrace->level, monrace->symbol_definition.character);
         for (auto n = 1;; n++) {
             const auto monrace_next = monrace->get_next_shared();
             if (!monrace_next->is_valid()) {
                 break;
             }
 
-            fmt::print(spoiler_file, "{}-({})-> ", std::string(n * 2, ' '), monrace->next_exp);
+            fmt::print(ofs, "{}-({})-> ", std::string(n * 2, ' '), monrace->next_exp);
             monrace = monrace_next;
-            fmt::print(spoiler_file, "[{}]: ", enum2i(monrace->idx));
+            fmt::print(ofs, "[{}]: ", enum2i(monrace->idx));
             constexpr auto fmt_after = _("{} (レベル{}, '{:c}')\n", "{} (Level {}, '{:c}')\n");
-            fmt::print(spoiler_file, fmt_after, monrace->name, monrace->level, monrace->symbol_definition.character);
+            fmt::print(ofs, fmt_after, monrace->name, monrace->level, monrace->symbol_definition.character);
         }
 
-        fputc('\n', spoiler_file);
+        ofs << '\n';
     }
 
-    return ferror(spoiler_file) || angband_fclose(spoiler_file) ? SpoilerOutputResultType::FILE_CLOSE_FAILED
-                                                                : SpoilerOutputResultType::SUCCESSFUL;
+    ofs.close();
+    return ofs ? SpoilerOutputResultType::SUCCESSFUL : SpoilerOutputResultType::FILE_CLOSE_FAILED;
 }
 
 static SpoilerOutputResultType spoil_categorized_mon_desc()
@@ -180,18 +182,18 @@ static SpoilerOutputResultType spoil_categorized_mon_desc()
 static SpoilerOutputResultType spoil_player_spell()
 {
     const auto path = path_build(ANGBAND_DIR_USER, "spells.txt");
-    spoiler_file = angband_fopen(path, FileOpenMode::WRITE);
-    if (!spoiler_file) {
+    auto ofs = open_ofstream(path);
+    if (!ofs) {
         return SpoilerOutputResultType::FILE_OPEN_FAILED;
     }
 
-    spoil_out(fmt::format("Player spells for {}\n", AngbandSystem::get_instance().build_version_expression(VersionExpression::FULL)));
-    spoil_out("------------------------------------------\n\n");
+    spoil_out(ofs, fmt::format("Player spells for {}\n", AngbandSystem::get_instance().build_version_expression(VersionExpression::FULL)));
+    spoil_out(ofs, "------------------------------------------\n\n");
 
     PlayerType dummy_p;
     dummy_p.set_level(1);
     for (const auto pclass : EnumRange(PlayerClassType::WARRIOR, PlayerClassType::MAX)) {
-        spoil_out(fmt::format("[[Class: {}]]\n", class_info.at(pclass).title));
+        spoil_out(ofs, fmt::format("[[Class: {}]]\n", class_info.at(pclass).title));
         // 英語版の魔法書の名前の書式は職業で決まるので、出力する職業にする
         dummy_p.set_pclass(pclass);
 
@@ -212,32 +214,46 @@ static SpoilerOutputResultType spoil_player_spell()
         auto glove = magic_ptr->has_glove_mp_penalty ? "GlovePenalty " : "";
         auto failcap = magic_ptr->has_magic_fail_rate_cap ? "5%FailCap " : "";
         auto spell_type = enum2i(magic_ptr->spell_book);
-        spoil_out(fmt::format(mes, book_name, spell_stat_txt, glove, failcap, trainable, spell_type, magic_ptr->spell_weight));
+        spoil_out(ofs, fmt::format(mes, book_name, spell_stat_txt, glove, failcap, trainable, spell_type, magic_ptr->spell_weight));
         if (magic_ptr->spell_book == ItemKindType::NONE) {
-            spoil_out(_("呪文なし\n\n", "No spells.\n\n"));
+            spoil_out(ofs, _("呪文なし\n\n", "No spells.\n\n"));
             continue;
         }
 
-        const auto choices = PlayerRealm::get_realm1_choices(pclass) | PlayerRealm::get_realm2_choices(pclass);
-        const auto is_every_magic = pclass == PlayerClassType::SORCERER || pclass == PlayerClassType::RED_MAGE;
+        const auto spoil_realm_table = [&ofs, pclass](RealmType realm, RealmPosition position, const char *suffix) {
+            spoil_out(ofs, fmt::format("[Realm: {}{}]\n", PlayerRealm::get_name(realm), suffix));
+            spoil_out(ofs, "Name                     Lv  Cst Dif  Exp\n");
+            for (SPELL_IDX i = 0; i < 32; i++) {
+                const auto &spell = PlayerRealm::get_spell_info(realm, i, position, pclass);
+                const auto &spell_name = PlayerRealm::get_spell_name(realm, i);
+                // 習得できない魔法は習得レベルを "--" と書く
+                const auto level = spell.is_learnable() ? fmt::format("{:2}", spell.get_learn_level()) : std::string("--");
+                spoil_out(ofs, fmt::format("{:<24} {} {:4} {:3} {:4}\n", spell_name, level, spell.smana, spell.sfail, spell.sexp));
+            }
+            spoil_out(ofs, "\n");
+        };
+
+        const auto realm1_choices = PlayerRealm::get_realm1_choices(pclass);
+        const auto realm2_choices = PlayerRealm::get_realm2_choices(pclass);
+        const auto choices = realm1_choices | realm2_choices;
+        const auto is_every_magic = CreatureClass::is_every_magic(pclass);
         for (const auto realm : EnumRange(RealmType::LIFE, RealmType::MAX)) {
             if (!(is_every_magic && PlayerRealm::is_magic(realm)) && choices.has_not(realm)) {
                 continue;
             }
 
-            spoil_out(fmt::format("[Realm: {}]\n", PlayerRealm::get_name(realm)));
-            spoil_out("Name                     Lv  Cst Dif  Exp\n");
-            for (SPELL_IDX i = 0; i < 32; i++) {
-                const auto &spell = PlayerRealm::get_spell_info(realm, i, pclass);
-                const auto &spell_name = PlayerRealm::get_spell_name(realm, i);
-                spoil_out(fmt::format("{:<24} {:2} {:4} {:3} {:4}\n", fmt::bytes(spell_name), spell.slevel, spell.smana, spell.sfail, spell.sexp));
+            spoil_realm_table(realm, RealmPosition::FIRST, "");
+
+            // 第一領域にも第二領域にも選べる領域で、第二領域として選んだときの値が違えば、その表も出す
+            const auto is_either_position = PlayerRealm::is_magic(realm) && realm1_choices.has(realm) && realm2_choices.has(realm);
+            if (is_either_position && magic_ptr->has_distinct_second(realm)) {
+                spoil_realm_table(realm, RealmPosition::SECOND, _("（第二領域）", " (second realm)"));
             }
-            spoil_out("\n");
         }
     }
 
-    return ferror(spoiler_file) || angband_fclose(spoiler_file) ? SpoilerOutputResultType::FILE_CLOSE_FAILED
-                                                                : SpoilerOutputResultType::SUCCESSFUL;
+    ofs.close();
+    return ofs ? SpoilerOutputResultType::SUCCESSFUL : SpoilerOutputResultType::FILE_CLOSE_FAILED;
 }
 
 /*!

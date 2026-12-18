@@ -174,11 +174,11 @@
                     },
                     "player_race": {
                         "type": "string",
-                        "description": "プレイヤー種族固定指定 (提案C1)。トークンは r_info_player_race を参照。効果は未反映で prace フィールドのみ付与。"
+                        "description": "プレイヤー種族固定指定 (提案C1)。トークンは monrace_player_race を参照。指定があれば敵としての生成・モンスターとしてのゲーム開始の双方でこの種族になり、無ければ kind flags から決まる。"
                     },
                     "player_class": {
                         "type": "string",
-                        "description": "プレイヤー職業固定指定 (提案C1)。トークンは r_info_player_class を参照。効果は未反映で pclass フィールドのみ付与。"
+                        "description": "プレイヤー職業固定指定 (提案C1)。トークンは monrace_player_class を参照。指定があれば敵としての生成・モンスターとしてのゲーム開始の双方でこの職業になり、無ければ kind flags から決まる。"
                     },
                     "civilization": {
                         "type": "string",
@@ -210,22 +210,30 @@
                     },
                     "mutations": {
                         "type": "array",
-                        "description": "生成時に付与する突然変異トークン配列 (提案C5)。トークンは r_info_mutation を参照。既定=なし=オプトイン。",
+                        "description": "生成時に付与する突然変異トークン配列 (提案C5)。トークンは monrace_mutation を参照。既定=なし=オプトイン。",
                         "items": {
                             "type": "string"
                         }
                     },
                     "realm_abilities": {
                         "type": "string",
-                        "description": "詠唱能力を付与する魔法領域 (提案C6)。トークンは r_info_realm を参照。指定するとその realm 由来の MonsterAbilityType が詠唱時に追加される。既定=なし=オプトイン。"
+                        "description": "詠唱能力を付与する魔法領域 (提案C6)。トークンは monrace_realm を参照。指定するとその realm 由来の MonsterAbilityType が詠唱時に追加される。既定=なし=オプトイン。"
+                    },
+                    "player_realm1": {
+                        "type": "string",
+                        "description": "モンスターとしてゲームを始めたときの第1魔法領域。トークンは monrace_realm を参照。職業の第1領域の選択肢にあるときだけ使い、無ければ職業の選択肢から無作為に決まる。敵として生成したときの詠唱能力 (realm_abilities) には影響しない。"
+                    },
+                    "player_realm2": {
+                        "type": "string",
+                        "description": "モンスターとしてゲームを始めたときの第2魔法領域。トークンは monrace_realm を参照。職業の第2領域の選択肢にあり第1領域と異なるときだけ使う。既定=なし。"
                     },
                     "realm_abilities2": {
                         "type": "string",
-                        "description": "詠唱能力を付与する第2魔法領域 (提案C6第2弾)。realm_abilities と併用でき、二重詠唱者となる。トークンは r_info_realm を参照。既定=なし=オプトイン。"
+                        "description": "詠唱能力を付与する第2魔法領域 (提案C6第2弾)。realm_abilities と併用でき、二重詠唱者となる。トークンは monrace_realm を参照。既定=なし=オプトイン。"
                     },
                     "spellbook_realm": {
                         "type": "string",
-                        "description": "魔導書学習の魔法領域 (提案C6-R)。spellbook_indices の書からこの realm の呪文を生成時に学習し、学習した書のティアに応じて詠唱する。トークンは r_info_realm を参照。既定=なし=オプトイン。"
+                        "description": "魔導書学習の魔法領域 (提案C6-R)。spellbook_indices の書からこの realm の呪文を生成時に学習し、学習した書のティアに応じて詠唱する。トークンは monrace_realm を参照。既定=なし=オプトイン。"
                     },
                     "spellbook_indices": {
                         "type": "array",
@@ -259,6 +267,19 @@
                     "applies_player_race_telepathy": {
                         "type": "boolean",
                         "description": "付与された player_race のテレパシー(TR_TELEPATHY)を AI 索敵へ反映するか (提案C3第1弾)。既定false=オプトイン。trueかつ種族がテレパシーを持つ個体のみ、忍者の超隠密状態を無視して常にプレイヤーに気付く。"
+                    },
+                    "fixed_stats": {
+                        "type": "object",
+                        "description": "能力値の固定指定 (表示単位、0.1刻み)。指定した能力値は生成時のロール・stat_modifiers・種族レベル比例補正を使わず、この値になる。",
+                        "additionalProperties": false,
+                        "properties": {
+                            "STR": { "type": "number", "minimum": 3, "maximum": 200 },
+                            "INT": { "type": "number", "minimum": 3, "maximum": 200 },
+                            "WIS": { "type": "number", "minimum": 3, "maximum": 200 },
+                            "DEX": { "type": "number", "minimum": 3, "maximum": 200 },
+                            "CON": { "type": "number", "minimum": 3, "maximum": 200 },
+                            "CHR": { "type": "number", "minimum": 3, "maximum": 200 }
+                        }
                     },
                     "grows_melee_proficiency": {
                         "type": "boolean",
@@ -305,7 +326,7 @@
                                 },
                                 "required_attribute": {
                                     "type": "string",
-                                    "description": "この属性で止めを刺したときだけ落とす。トークンは r_info_attribute (AttributeType の enum 名) を参照。省略時は属性を問わない"
+                                    "description": "この属性で止めを刺したときだけ落とす。トークンは monrace_attribute (AttributeType の enum 名) を参照。省略時は属性を問わない"
                                 }
                             }
                         }
@@ -616,6 +637,12 @@
                                     "type": "boolean",
                                     "description": "ItemMagicApplier による魔法的強化を与えるか。省略時は true = grade に応じた強化を適用。false にすると grade を無視してベースアイテムのまま生成する"
                                 },
+                                "fixed_artifact": {
+                                    "type": "integer",
+                                    "minimum": 1,
+                                    "maximum": 1024,
+                                    "description": "必ずこの固定アーティファクト (ArtifactDefinitions.jsonc の id) として生成する。未生成なら grade / apply_magic に依らずそれを生成し、生成済みなら id のベースアイテムを生成する"
+                                },
                                 "allows_fixed_artifact": {
                                     "type": "boolean",
                                     "description": "魔法的強化で固定アーティファクト化を許すか。省略時は false = AM_NO_FIXED_ART 付きで強化するため固定アーティファクトにはならない。true にすると通常のアイテム生成と同じく固定アーティファクト化を試みる"
@@ -755,6 +782,12 @@
                                     "type": "boolean",
                                     "description": "ItemMagicApplier による魔法的強化を与えるか。省略時は true = grade に応じた強化を適用。false にすると grade を無視してベースアイテムのまま生成する"
                                 },
+                                "fixed_artifact": {
+                                    "type": "integer",
+                                    "minimum": 1,
+                                    "maximum": 1024,
+                                    "description": "必ずこの固定アーティファクト (ArtifactDefinitions.jsonc の id) として生成する。未生成なら grade / apply_magic に依らずそれを生成し、生成済みなら id のベースアイテムを生成する"
+                                },
                                 "allows_fixed_artifact": {
                                     "type": "boolean",
                                     "description": "魔法的強化で固定アーティファクト化を許すか。省略時は false = AM_NO_FIXED_ART 付きで強化するため固定アーティファクトにはならない。true にすると通常のアイテム生成と同じく固定アーティファクト化を試みる"
@@ -861,7 +894,7 @@
                         "properties": {
                             "attribute": {
                                 "type": "string",
-                                "description": "爆発の属性。トークンは r_info_attribute (AttributeType の enum 名) を参照"
+                                "description": "爆発の属性。トークンは monrace_attribute (AttributeType の enum 名) を参照"
                             },
                             "radius": {
                                 "type": "integer",

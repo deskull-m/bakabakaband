@@ -1,10 +1,8 @@
 #include "birth/history-generator.h"
 #include "birth/history.h"
 #include "player-info/race-types.h"
+#include "player/player-history.h"
 #include "system/creature-entity.h"
-#include "util/buffer-shaper.h"
-#include "util/string-processor.h"
-#include <algorithm>
 #include <sstream>
 #include <string>
 
@@ -138,16 +136,5 @@ void get_history(CreatureEntity &creature)
         return;
     }
 
-    constexpr auto lines = 4;
-    for (int i = 0; i < lines; i++) {
-        creature.history[i][0] = '\0';
-    }
-
-    auto social_class = decide_social_class(creature);
-    constexpr auto max_line_len = sizeof(creature.history[0]);
-    const auto history_lines = shape_buffer(social_class.data(), max_line_len);
-    const auto max_lines = std::min<int>(lines, history_lines.size());
-    for (auto i = 0; i < max_lines; ++i) {
-        angband_strcpy(creature.history[i], history_lines[i], max_line_len);
-    }
+    creature.history = shape_player_history(decide_social_class(creature));
 }

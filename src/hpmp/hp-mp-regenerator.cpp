@@ -262,7 +262,6 @@ void regenerate_monsters(CreatureEntity &creature)
 {
     constexpr int monster_regen_tick_scale = 10;
     auto &tracker = HealthBarTracker::get_instance();
-    auto &dur = DeferredUpdateRequests::get_instance();
     for (short i = 1; i < creature.get_floor()->m_max; i++) {
         auto &monster = creature.get_floor()->get_monster(i);
         if (!monster.is_valid()) {
@@ -283,10 +282,7 @@ void regenerate_monsters(CreatureEntity &creature)
         }
 
         if (old_hp != monster.hp) {
-            tracker.set_flag_if_tracking(i);
-            if (monster.is_riding()) {
-                dur.set_flag(MainWindowRedrawingFlag::UHEALTH);
-            }
+            tracker.set_flags_if_shown(i, monster);
         }
     }
 }

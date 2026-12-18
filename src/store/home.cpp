@@ -1,7 +1,6 @@
 #include "store/home.h"
 #include "avatar/avatar.h"
 #include "game-option/birth-options.h"
-#include "game-option/game-play-options.h"
 #include "object/object-stack.h"
 #include "object/object-value.h"
 #include "object/tval-types.h"
@@ -32,30 +31,13 @@
  */
 int home_carry(CreatureEntity &creature, Store &store, ItemEntity *o_ptr)
 {
-    const auto store_num = store.get_sale_type();
-    bool old_stack_force_notes = stack_force_notes;
-    bool old_stack_force_costs = stack_force_costs;
-    if (store_num != StoreSaleType::HOME) {
-        stack_force_notes = false;
-        stack_force_costs = false;
-    }
-
+    const auto allow_stack_force = store.allows_stack_force();
     for (int slot = 0; slot < store.stock_num; slot++) {
         auto &item_store = *store.stock[slot];
-        if (item_store.is_similar(*o_ptr)) {
-            item_store.absorb(*o_ptr);
-            if (store_num != StoreSaleType::HOME) {
-                stack_force_notes = old_stack_force_notes;
-                stack_force_costs = old_stack_force_costs;
-            }
-
+        if (item_store.is_similar(*o_ptr, allow_stack_force)) {
+            item_store.absorb(*o_ptr, allow_stack_force);
             return slot;
         }
-    }
-
-    if (store_num != StoreSaleType::HOME) {
-        stack_force_notes = old_stack_force_notes;
-        stack_force_costs = old_stack_force_costs;
     }
 
     if (store.stock_num >= store_get_stock_limit(store)) {
@@ -77,13 +59,13 @@ int home_carry(CreatureEntity &creature, Store &store, ItemEntity *o_ptr)
     return slot;
 }
 
-static bool exe_combine_store_items(Store &store, ItemEntity *o_ptr, ItemEntity *j_ptr, const int max_num, const int i, bool *combined)
+static bool exe_combine_store_items(Store &store, ItemEntity *o_ptr, ItemEntity *j_ptr, const int max_num, const int i, bool *combined, bool allow_stack_force)
 {
     if (o_ptr->number + j_ptr->number > max_num) {
         return false;
     }
 
-    j_ptr->absorb(*o_ptr);
+    j_ptr->absorb(*o_ptr, allow_stack_force);
     const auto begin = store.stock.begin();
     std::rotate(begin + i, begin + i + 1, begin + store.stock_num);
 
@@ -95,22 +77,23 @@ static bool exe_combine_store_items(Store &store, ItemEntity *o_ptr, ItemEntity 
 
 static void sweep_reorder_store_item(Store &store, ItemEntity &item, const int i, bool *combined)
 {
+    const auto allow_stack_force = store.allows_stack_force();
     for (auto j = 0; j < i; j++) {
         auto &item_store = *store.stock[j];
         if (!item_store.is_valid()) {
             continue;
         }
 
-        const auto max_num = item_store.is_similar_part(item);
+        const auto max_num = item_store.is_similar_part(item, allow_stack_force);
         if (max_num == 0 || item_store.number >= max_num) {
             continue;
         }
 
-        exe_combine_store_items(store, &item, &item_store, max_num, i, combined);
+        exe_combine_store_items(store, &item, &item_store, max_num, i, combined, allow_stack_force);
 
         const auto old_num = item.number;
         const auto remain = item_store.number + item.number - max_num;
-        item_store.absorb(item);
+        item_store.absorb(item, allow_stack_force);
         item.number = remain;
         const auto tval = item.bi_key.tval();
         if (tval == ItemKindType::ROD) {
@@ -151,15 +134,7 @@ static bool exe_reorder_store_item(CreatureEntity &creature, Store &store)
  */
 bool combine_and_reorder_home(CreatureEntity &creature, Store &store)
 {
-    const auto store_num = store.get_sale_type();
-    auto old_stack_force_notes = stack_force_notes;
-    auto old_stack_force_costs = stack_force_costs;
     auto flag = false;
-    if (store_num != StoreSaleType::HOME) {
-        stack_force_notes = false;
-        stack_force_costs = false;
-    }
-
     auto combined = true;
     while (combined) {
         combined = false;
@@ -176,12 +151,6 @@ bool combine_and_reorder_home(CreatureEntity &creature, Store &store)
     }
 
     flag |= exe_reorder_store_item(creature, store);
-
-    if (store_num != StoreSaleType::HOME) {
-        stack_force_notes = old_stack_force_notes;
-        stack_force_costs = old_stack_force_costs;
-    }
-
     return flag;
 }
 

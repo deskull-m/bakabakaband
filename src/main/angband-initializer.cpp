@@ -14,8 +14,9 @@
 
 #include "main/angband-initializer.h"
 #include "autopick/autopick-menu-data-table.h"
+#include "core/score-file.h"
+#include "definitions-reader/feature-reader.h"
 #include "floor/wild.h"
-#include "info-reader/feature-reader.h"
 #include "io/files-util.h"
 #include "io/input-key-acceptor.h"
 #include "io/read-pref-file.h"
@@ -150,39 +151,31 @@ void init_angband(CreatureEntity &creature, bool no_term)
     (void)fd_close(fd);
     if (!no_term) {
         term_clear();
-        auto *fp = angband_fopen(path_news, FileOpenMode::READ);
-        if (fp) {
+        auto ifs = open_ifstream(path_news);
+        if (ifs) {
             int i = 0;
             while (true) {
-                const auto buf = angband_fgets(fp);
+                const auto buf = angband_fgets(ifs);
                 if (!buf) {
                     break;
                 }
                 term_putstr(0, i++, -1, TERM_WHITE, *buf);
             }
-
-            angband_fclose(fp);
         }
 
         term_flush();
     }
 
-    const auto path_score = path_build(ANGBAND_DIR_APEX, "scores.raw");
-    fd = fd_open(path_score, O_RDONLY);
-    if (fd < 0) {
-        safe_setuid_grab();
-        fd = fd_make(path_score, true);
-        safe_setuid_drop();
-        if (fd < 0) {
-            const auto &filename_score = path_score.string();
-            std::string why = _("'", "Cannot create the '");
-            why.append(filename_score);
-            why.append(_("'ファイルを作成できません!", "' file!"));
-            init_angband_aux(why);
-        }
+    if (!prepare_score_file()) {
+        // スコアファイルを準備できなくても、前の版 (scores.raw) が読めれば起動できたのと同じく、
+        // 記録はできないまま起動は続ける。スコアの記録時に prepare_score_file() を呼び直すので、
+        // 移行前に新しいスコアで scores.json を埋めて scores.raw を失うことはない。
+        // 作れない理由はスコアファイルと前の版のスコアファイルのどちらのこともあるので、ディレクトリを示す
+        std::string why = _("'", "Cannot prepare the score file in '");
+        why.append(ANGBAND_DIR_APEX.string());
+        why.append(_("'のスコアファイルを準備できません。スコアは記録されません。", "'. Scores will not be recorded."));
+        plog(why.data());
     }
-
-    (void)fd_close(fd);
 
 #ifdef WINDOWS
     if (!no_term) {

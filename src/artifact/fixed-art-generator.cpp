@@ -22,7 +22,9 @@
 #include "system/artifact-type-definition.h"
 #include "system/artifact/artifact-record.h"
 #include "system/creature-entity.h"
+#include "system/gamevalue.h"
 #include "system/item-entity.h"
+#include <algorithm>
 
 /*!
  * @brief 恐怖の仮面への特殊処理
@@ -174,9 +176,7 @@ static void fixed_artifact_random_abilities(CreatureEntity &creature, const Arti
             dice.num++;
         } while (one_in_(dice.num));
 
-        if (dice.num > 9) {
-            dice.num = 9;
-        }
+        dice.num = std::min(dice.num, MAX_GENERATED_DICE_NUM);
     }
 }
 
@@ -240,6 +240,21 @@ void apply_artifact(CreatureEntity &creature, ItemEntity *o_ptr)
 }
 
 /*!
+ * @brief 固定アーティファクトのアイテムを作る (床には置かず、生成済みにもしない)
+ * @param creature 生成の基準となるクリーチャー
+ * @param a_idx 生成する固定アーティファクトID
+ * @return 作った固定アーティファクト
+ */
+ItemEntity make_named_art_item(CreatureEntity &creature, FixedArtifactId a_idx)
+{
+    const auto &artifact = ArtifactList::get_instance().get_artifact(a_idx);
+    ItemEntity item(artifact.bi_key);
+    item.fa_id = a_idx;
+    apply_artifact(creature, &item);
+    return item;
+}
+
+/*!
  * @brief フロアの指定された位置に固定アーティファクトを生成する。 / Create the artifact of the specified number
  * @details 固定アーティファクト構造体から基本ステータスをコピーした後、所定の座標でdrop_item()で落とす。
  * @param creature クリーチャーへの参照
@@ -253,10 +268,7 @@ void apply_artifact(CreatureEntity &creature, ItemEntity *o_ptr)
  */
 bool create_named_art(CreatureEntity &creature, FixedArtifactId a_idx, POSITION y, POSITION x)
 {
-    auto &artifact = ArtifactList::get_instance().get_artifact(a_idx);
-    ItemEntity item(artifact.bi_key);
-    item.fa_id = a_idx;
-    apply_artifact(creature, &item);
+    auto item = make_named_art_item(creature, a_idx);
     if (drop_near(creature, item, { y, x }) == 0) {
         return false;
     }

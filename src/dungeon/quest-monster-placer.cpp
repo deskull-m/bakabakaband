@@ -32,7 +32,9 @@ bool place_quest_monsters(CreatureEntity &creature)
         }
 
         const auto &monrace = quest.get_bounty();
-        if (monrace.kind_flags.has(MonsterKindType::UNIQUE) && (monrace.cur_num >= monrace.max_num)) {
+        // 生成可能な残り数は mob_num が持つ (セーブされる)。max_num はセーブされずロード時に定義の値へ戻るため、
+        // mob を指定しないユニークではロード後に 0 になり、討伐対象が配置されなくなる。
+        if (monrace.kind_flags.has(MonsterKindType::UNIQUE) && (monrace.cur_num >= monrace.mob_num)) {
             continue;
         }
 
