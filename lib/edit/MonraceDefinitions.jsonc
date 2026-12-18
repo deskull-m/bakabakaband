@@ -19266,6 +19266,7 @@
     },
     {
       "id": 368,
+      "player_race": "WHEEL",
       "name": {
         "ja": "オート・ローラー",
         "en": "Auto-roller",
@@ -21051,6 +21052,7 @@
     },
     {
       "id": 397,
+      "player_race": "STONE",
       "name": {
         "ja": "キリス・ウンゴルの番人",
         "en": "Silent watcher",
@@ -23303,6 +23305,7 @@
     },
     {
       "id": 435,
+      "player_race": "ELEMENTAL",
       "name": {
         "ja": "コルブラン",
         "en": "Colbran",
@@ -60057,6 +60060,7 @@
     },
     {
       "id": 937,
+      "player_race": "ANDROID",
       "name": {
         "ja": "サイバー『レムス』",
         "en": "Lems the Cyborg",
@@ -66221,6 +66225,7 @@
     },
     {
       "id": 1031,
+      "player_race": "ANDROID",
       "name": {
         "ja": "金色の怪人『ワッハマン』",
         "en": "Wahha-Man the Golden",
@@ -74481,6 +74486,7 @@
     },
     {
       "id": 1159,
+      "player_race": "STONE",
       "name": {
         "ja": "プチモアイ",
         "en": "Small Moai",
@@ -74533,6 +74539,7 @@
     },
     {
       "id": 1160,
+      "player_race": "STONE",
       "name": {
         "ja": "モアイ",
         "en": "Moai",
@@ -74580,6 +74587,7 @@
     },
     {
       "id": 1161,
+      "player_race": "STONE",
       "name": {
         "ja": "トーテムモアイ",
         "en": "Totem Moai",
@@ -74626,6 +74634,7 @@
     },
     {
       "id": 1162,
+      "player_race": "STONE",
       "name": {
         "ja": "モアイの総大将『ヴァイフ』",
         "en": "Vaif, the general of Moais",
@@ -74697,6 +74706,7 @@
     },
     {
       "id": 1163,
+      "player_race": "STONE",
       "name": {
         "ja": "クリスタル・キューブ",
         "en": "Crystal cube",
@@ -83845,6 +83855,7 @@
     },
     {
       "id": 1299,
+      "player_race": "WHEEL",
       "name": {
         "ja": "黒塗りの高級車",
         "en": "Black-painted luxury car",
@@ -86531,6 +86542,7 @@
     },
     {
       "id": 1344,
+      "player_race": "IRON",
       "name": {
         "ja": "歩行バリスタ",
         "en": "Walking ballista",
@@ -91990,6 +92002,7 @@
     },
     {
       "id": 1427,
+      "player_race": "ANDROID",
       "name": {
         "ja": "戊辰戦争兵器『サイクロップス先輩』",
         "en": "The Cyclops Senior, the Weapon for Bosin-War",
@@ -92290,6 +92303,7 @@
     },
     {
       "id": 1432,
+      "player_race": "PHYREXIAN",
       "name": {
         "ja": "ファイレクシアン・ドレッドノート",
         "en": "Phyrexian dreadnought",
@@ -92354,6 +92368,7 @@
     },
     {
       "id": 1433,
+      "player_race": "ANDROID",
       "name": {
         "ja": "メムナイト",
         "en": "Memnite",
@@ -93147,6 +93162,7 @@
     },
     {
       "id": 1444,
+      "player_race": "GOLEM",
       "name": {
         "ja": "ボトルのノーム",
         "en": "Bottle gnome",
@@ -99546,6 +99562,7 @@
     },
     {
       "id": 1544,
+      "player_race": "WHEEL",
       "name": {
         "ja": "人面機関車",
         "en": "Human face locomotive",
@@ -101402,6 +101419,7 @@
     },
     {
       "id": 1574,
+      "player_race": "WHEEL",
       "name": {
         "ja": "軌道砲塔「ラハブ」",
         "en": "Rail Cannon Rahab",
@@ -101510,6 +101528,7 @@
     },
     {
       "id": 1576,
+      "player_race": "STONE",
       "name": {
         "ja": "オレンジ色の水晶像",
         "en": "Orange crystal statue",
@@ -106244,6 +106263,7 @@
     },
     {
       "id": 1647,
+      "player_race": "ANDROID",
       "name": {
         "ja": "マイア",
         "en": "Myr",
@@ -116187,6 +116207,7 @@
     },
     {
       "id": 1802,
+      "player_race": "PHYREXIAN",
       "name": {
         "ja": "カルドラの完成体",
         "en": "The Kaldra Compleat",
@@ -125417,6 +125438,7 @@
     },
     {
       "id": 1944,
+      "player_race": "EXPLOSIVE",
       "name": {
         "ja": "青銅の爆弾人形",
         "en": "Bronze Bombshell",
@@ -129492,6 +129514,7 @@
     },
     {
       "id": 2006,
+      "player_race": "ANDROID",
       "name": {
         "ja": "古代兵器『ユラウクス』",
         "en": "Old Machine Euraokos",
@@ -129764,6 +129787,7 @@
     },
     {
       "id": 2011,
+      "player_race": "AIRCRAFT",
       "name": {
         "ja": "惑星封鎖機構大型武装ヘリ",
         "en": "AH12 HC HELICOPTER",
@@ -136877,6 +136901,7 @@
     },
     {
       "id": 2127,
+      "player_race": "AIRCRAFT",
       "name": {
         "ja": "羽ばたき飛行機械",
         "en": "Ornithopter",
@@ -136971,6 +136996,7 @@
     },
     {
       "id": 2129,
+      "player_race": "DARKSTEEL",
       "name": {
         "ja": "ダークスティールのマイア",
         "en": "Darksteel Myr",
@@ -150553,6 +150579,7 @@
     },
     {
       "id": 2343,
+      "player_race": "ALIEN",
       "name": {
         "ja": "まわるポリゴン",
         "en": "Polygon Spin",
