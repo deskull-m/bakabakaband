@@ -1,10 +1,12 @@
 /*!
- * @brief 前の版のスコアファイル (scores.raw) の 1 件を読むテスト
+ * @brief スコアの記録のテスト (前の版のスコアファイル scores.raw の 1 件の読み込みと、記録するバージョンの表記)
  */
 
 #include "core/score-util.h"
+#include "system/angband-version.h"
 #include <algorithm>
 #include <doctest/doctest.h>
+#include <fmt/format.h>
 #include <string>
 #include <string_view>
 
@@ -61,4 +63,11 @@ TEST_CASE("high_score::to_score reads fields that fill the whole array without N
     const std::string name(sizeof(raw.who), 'n');
     set_field(raw.who, name);
     CHECK(raw.to_score().name == name);
+}
+
+TEST_CASE("HighScore::get_game_version includes the extra number")
+{
+    const auto expected = fmt::format("{}.{}.{}.{}", H_VER_MAJOR, H_VER_MINOR, H_VER_PATCH, H_VER_EXTRA);
+    CHECK(HighScore::get_game_version() == expected);
+    CHECK(std::count(expected.begin(), expected.end(), '.') == 3);
 }

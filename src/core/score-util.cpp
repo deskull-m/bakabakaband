@@ -24,7 +24,7 @@
 HighScore HighScore::create(CreatureEntity &creature)
 {
     HighScore score;
-    score.version = fmt::format("{}.{}.{}", H_VER_MAJOR, H_VER_MINOR, H_VER_PATCH);
+    score.version = get_game_version();
     score.points = calc_score(creature);
     score.gold = creature.get_au();
     score.turns = InnerGameData::get_instance().get_real_turns(AngbandWorld::get_instance().game_turn);
@@ -43,6 +43,16 @@ HighScore HighScore::create(CreatureEntity &creature)
     score.max_level = std::min<int>(creature.get_max_plv(), 999);
     score.max_dungeon_level = DungeonRecords::get_instance().get_record(floor.dungeon_id).get_max_level();
     return score;
+}
+
+/*!
+ * @brief スコアの記録に残す今のゲームのバージョン
+ * @return "0.0.4.1" のような 4 つの番号の表記
+ * @details エクストラ番号まで含める。含めないと 0.0.4.0 と 0.0.4.1 の記録が区別できない
+ */
+std::string HighScore::get_game_version()
+{
+    return fmt::format("{}.{}.{}.{}", H_VER_MAJOR, H_VER_MINOR, H_VER_PATCH, H_VER_EXTRA);
 }
 
 /*!
