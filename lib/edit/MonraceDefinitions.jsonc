@@ -150577,6 +150577,7 @@
     },
     {
       "id": 2343,
+      "player_race": "ALIEN",
       "name": {
         "ja": "まわるポリゴン",
         "en": "Polygon Spin",
