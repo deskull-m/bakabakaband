@@ -643,6 +643,7 @@ void exe_eat_food(CreatureEntity &creature, INVENTORY_IDX i_idx)
     }
 
     auto food_type = CreatureRace(&creature).food();
+    const auto is_food_or_corpse = (tval == ItemKindType::FOOD) || item->is_corpse();
 
     // バルログ・悪魔系は人間の死体を燃やして精力に換える。上流の CORPSE (死体を捧げる) は
     // 本作では MONSTER_REMAINS に改名しており、CORPSE は動物種族の「死体を食べる」の意味なので注意
@@ -670,6 +671,8 @@ void exe_eat_food(CreatureEntity &creature, INVENTORY_IDX i_idx)
             msg_print(_("食べ物がアゴを素通りして落ち、消えた！", "The food falls through your jaws and vanishes!"));
             ate = true;
         }
+    } else if (!is_food_or_corpse) {
+        // 食料でも死体でもない品は、ソウル・がらくた等として食べた場合 (ate が立っている) を除き食べない
     } else if (food_type == PlayerRaceFoodType::BLOOD) {
         /* Vampires are filled only by bloods, so reduced nutritional benefit */
         (void)set_food(creature, creature.get_food() + (calc_item_nutrition(*item) / 10));
