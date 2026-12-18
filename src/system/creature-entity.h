@@ -1472,10 +1472,13 @@ public:
     // 状態変化検出 / メッセージ出力に使用される。
     virtual POSITION get_old_lite() const;
     virtual void set_old_lite(POSITION value);
-    virtual BIT_FLAGS get_old_race_flags1() const;
-    virtual void set_old_race_flags1(BIT_FLAGS value);
-    virtual BIT_FLAGS get_old_race_flags2() const;
-    virtual void set_old_race_flags2(BIT_FLAGS value);
+    // 変身前の種族の履歴。全 PlayerRaceType を表せるフラグ集合で持つ
+    // (旧 old_race1/2 の 32bit×2 は種族 64 以降を表せなかった)。
+    virtual const EnumClassFlagGroup<PlayerRaceType> &get_old_races() const;
+    virtual void set_old_races(const EnumClassFlagGroup<PlayerRaceType> &races);
+    virtual bool has_been_race(PlayerRaceType race) const;
+    virtual void add_old_race(PlayerRaceType race);
+    virtual void clear_old_races();
     virtual int16_t get_old_realm() const;
     virtual void set_old_realm(int16_t value);
     virtual int16_t get_old_spells() const;
@@ -3359,11 +3362,10 @@ private:
     BIT_FLAGS8 knowledge{}; /* Knowledge about yourself */
 
 public:
-    // [提案 42] old_race1/2 / old_realm は private 化済。
-    // get_old_race_flags1/2() / set_old_race_flags1/2() / get_old_realm() / set_old_realm() 経由。
+    // [提案 42] old_races / old_realm は private 化済。
+    // get_old_races() / has_been_race() / add_old_race() / get_old_realm() / set_old_realm() 経由。
 private:
-    BIT_FLAGS old_race1{}; /* Record of race changes */
-    BIT_FLAGS old_race2{}; /* Record of race changes */
+    EnumClassFlagGroup<PlayerRaceType> old_races{}; /* Record of race changes */
     int16_t old_realm{}; /* Record of realm changes */
 
 public:

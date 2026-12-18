@@ -31,7 +31,9 @@
 #include "system/dungeon/dungeon-definition.h"
 #include "system/floor/floor-info.h"
 #include "system/inner-game-data.h"
+#include "util/enum-converter.h"
 #include "world/world.h"
+#include <array>
 
 /*!
  * @brief セーブデータから領域情報を読み込む / Read creature realms
@@ -187,11 +189,37 @@ void rd_skills(CreatureEntity &creature)
     }
 }
 
+/*!
+ * @brief 変身前の種族の履歴を読み込む
+ * @details v66 以降はバイト数前置のフラグ集合 (rd_FlagGroup)。
+ * v65 以前は 32bit×2 (old_race1 = 種族 0〜31 / old_race2 = 種族 32〜63) で、
+ * 64 以降の種族は元から記録できていなかった。
+ */
+static EnumClassFlagGroup<PlayerRaceType> rd_old_races()
+{
+    EnumClassFlagGroup<PlayerRaceType> races;
+    if (!loading_savefile_version_is_older_than(66)) {
+        rd_FlagGroup(races, rd_byte);
+        return races;
+    }
+
+    const std::array<uint32_t, 2> old_race_words{ { rd_u32b(), rd_u32b() } };
+    for (auto word = 0; word < std::ssize(old_race_words); word++) {
+        for (auto bit = 0; bit < 32; bit++) {
+            const auto race_id = word * 32 + bit;
+            if ((race_id < MAX_RACES) && ((old_race_words[word] >> bit) & 1U)) {
+                races.set(i2enum<PlayerRaceType>(race_id));
+            }
+        }
+    }
+
+    return races;
+}
+
 static void set_race(CreatureEntity &creature)
 {
     InnerGameData::get_instance().set_start_race(i2enum<PlayerRaceType>(rd_byte()));
-    creature.set_old_race_flags1(rd_u32b());
-    creature.set_old_race_flags2(rd_u32b());
+    creature.set_old_races(rd_old_races());
     creature.set_old_realm(rd_s16b());
 }
 

@@ -435,7 +435,7 @@ API 経由に統一された。一部フィールド (r_idx / ap_r_idx / riding)
   フィールド `health_who` (宣言以外で未使用) を削除。
   **合計 private 化フィールド数: 99 → 103**
 - **提案 42**: 旧差分検出キャッシュ `old_*` 系 12 個 (`old_lite` /
-  `old_race1/2` / `old_realm` / `old_spells` / `old_cumber_armor/glove` /
+  `old_race1/2` (v66 で `old_races` フラグ集合に統合) / `old_realm` / `old_spells` / `old_cumber_armor/glove` /
   `old_heavy_wield[2]` / `old_heavy_shoot` / `old_icky_wield[2]` /
   `old_riding_wield[2]` / `old_riding_ryoute` / `old_monlite`) を private
   化。25 個の virtual API (`get_old_X()` / `set_old_X()`、bool 系は意図
@@ -5656,10 +5656,10 @@ if (lore_ptr->monrace->kind_flags.has(MonsterKindType::ORC)) {
 旧 PlayerType / 旧 MonsterEntity に分かれていたセーブ/ロード処理を、
 `CreatureEntity` 基底フィールド単位で 1 箇所に統合していく方針。
 **本統合のフェーズは v54 まで** (フェーズ1=50 / 2=51 / 3=52 / 4=53 /
-E3=54)。**現在の `SAVEFILE_VERSION` は 63** で、v54 以降は本統合とは別件の
+E3=54)。**現在の `SAVEFILE_VERSION` は 66** で、v54 以降は本統合とは別件の
 拡張が占める (v57 = `ItemEntity::rightful_owner`、v58 = ターゲット/ペット攻撃対象の
 保存 (hengband#6069 相当)、v59 = モンスターのパーティ所属、v60 = 時限効果ダンプの
-件数前置。いずれも本書の該当節を参照)。v54 で `prace` / `pclass` を共通ブロック
+件数前置、v66 = 変身前の種族の履歴のフラグ集合化 (下記)。いずれも本書の該当節を参照)。v54 で `prace` / `pclass` を共通ブロック
 (`wr_creature_common`) へ集約
 (従来プレイヤー writer=byte / モンスター writer=s16b の二重記述を s16b に統一。
 旧バージョンは各固有経路の `older_than(54)` ガードで読む)。
@@ -5700,8 +5700,23 @@ E3=54)。**現在の `SAVEFILE_VERSION` は 63** で、v54 以降は本統合と
   **逆に、件数やサイズをファイル側に持つ読込は安全**なので、新規フィールドは
   なるべくこの形にすること: `rd_FlagGroup()` (先頭 2 バイトにバイト数)・
   `materials` (先頭 u16 に件数)・`wr_dungeons()` / `rd_hengband_dungeons()`
-  (先頭 byte に件数)・モンスターのインベントリ (`0xFFFF` 終端) が実例。
+  (先頭 byte に件数)・モンスターのインベントリ (`0xFFFF` 終端)・
+  変身前の種族の履歴 (v66、下記) が実例。
   この形なら enum やテーブルが増減してもバージョン更新は要らない。
+
+- **変身前の種族の履歴 (v66)**: 旧 `old_race1` / `old_race2` (32bit×2) を
+  `EnumClassFlagGroup<PlayerRaceType> old_races` に置き換えた。旧形式は種族 0〜63 しか
+  表せず、`change_race()` とダンプの `dump_aux_race_history()` が種族 64 以降で
+  `1UL << (id - 32)` (シフト量 32 以上) の未定義動作を起こし、履歴も失っていた
+  (`MAX_RACES` は現在 134)。
+  - API: `get_old_races()` / `set_old_races()` / `has_been_race(race)` /
+    `add_old_race(race)` / `clear_old_races()` (旧 `get/set_old_race_flags1/2()` は削除)。
+  - 書込: `wr_player()` で `wr_FlagGroup()` (先頭 2 バイトにバイト数)。
+  - 読込: `rd_old_races()` (`player-info-loader.cpp`)。v66 以降は `rd_FlagGroup()`、
+    v65 以前は u32 を 2 つ読んで種族 0〜63 へ変換する。
+  - バイト数前置なので、**種族を追加してもセーブデータバージョンの更新は不要**。
+  - 無作為の変身 (`status_shuffle`) は NPC 専用種族 (`playable == false`) にもなりうるが、
+    これは意図した仕様 (除外していない)。
 
 - 共通基底シリアライザ:
   - 書込: `wr_creature_common(const CreatureEntity &)` (`src/save/creature-common-writer.{h,cpp}`)
@@ -6138,12 +6153,13 @@ bakabakaband 側と上流側でよくある構造的差異を以下のルール�
 | `creature.pet_follow_distance` / `creature.pet_t_m_idx` / `creature.riding_t_m_idx` 読取 | `creature.get_pet_follow_distance()` / `get_pet_t_m_idx()` / `get_riding_t_m_idx()` (提案 40) |
 | 同上書込 | `creature.set_pet_follow_distance(X)` / `set_pet_t_m_idx(X)` / `set_riding_t_m_idx(X)` (提案 40) |
 | `creature.health_who` | **提案 40 でフィールド削除** (デッドフィールドだった) |
-| `creature.old_lite` / `old_race1/2` / `old_realm` / `old_spells` 読取 | `creature.get_old_lite()` / `get_old_race_flags1/2()` / `get_old_realm()` / `get_old_spells()` (提案 42) |
-| 同上書込 | `creature.set_old_lite(X)` / `set_old_race_flags1/2(X)` / `set_old_realm(X)` / `set_old_spells(X)` (提案 42) |
+| `creature.old_lite` / `old_realm` / `old_spells` 読取 | `creature.get_old_lite()` / `get_old_realm()` / `get_old_spells()` (提案 42) |
+| 同上書込 | `creature.set_old_lite(X)` / `set_old_realm(X)` / `set_old_spells(X)` (提案 42) |
+| `creature.old_race1/2` の読取・ビット判定 / 書込 | `creature.has_been_race(race)` / `get_old_races()` / `add_old_race(race)` / `clear_old_races()` (v66 で `EnumClassFlagGroup<PlayerRaceType>` 化。上流の `old_race1 \|= 1UL << ...` はこれに置換) |
 | `creature.old_cumber_armor` / `old_cumber_glove` / `old_heavy_shoot` / `old_riding_ryoute` / `old_monlite` 読取 | `creature.was_cumber_armor()` / `was_cumber_glove()` / `was_heavy_shoot()` / `was_riding_ryoute()` / `was_monlite()` (提案 42) |
 | `creature.old_heavy_wield[hand]` / `old_icky_wield[hand]` / `old_riding_wield[hand]` 読取 | `creature.was_heavy_wield(hand)` / `was_icky_wield(hand)` / `was_icky_riding_wield(hand)` (提案 42) |
 | 同上書込 | `creature.set_was_heavy_wield(hand, X)` / `set_was_icky_wield(hand, X)` / `set_was_icky_riding_wield(hand, X)` (提案 42)、scalar bool は `set_was_X(value)` |
-| `creature.old_realm \|= 1U << X` / `old_race1 \|= ...` 単一ビット追加 | `creature.set_old_realm(creature.get_old_realm() \| (1U << X))` (提案 42。意味的な単純化のため raw 操作を保持) |
+| `creature.old_realm \|= 1U << X` 単一ビット追加 | `creature.set_old_realm(creature.get_old_realm() \| (1U << X))` (提案 42。意味的な単純化のため raw 操作を保持) |
 | `creature.old_food_aux` | **提案 42 でフィールド削除** (デッドフィールドだった) |
 | `creature.action` 読取 / `creature.action = X` 書込 | `creature.get_action()` / `creature.set_action(X)` (提案 43)。`.action` を持つ他構造体 (TerrainCharacteristics / autopick / cmd / DungeonDefinition 等) は別物で migration 対象外 |
 | `creature.running` / `creature.resting` 読取 / 書込 | `creature.get_running()` / `set_running(X)` / `get_resting()` / `set_resting(X)` (提案 43)。`++` / `--` は `set_X(get_X() ± 1)` 形式に展開 |

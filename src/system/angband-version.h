@@ -81,6 +81,11 @@ constexpr std::string_view VARIANT_NAME("Bakabaka");
  *     wr_saved_floor の末尾 (死体の後) に件数 (u16) + 各 (y,x,when) で保存。読込は
  *     older_than(65) なら読まず、匂いなしとする。階を離れるときは forget_flow() で匂いを
  *     消してから保存する。
+ * 66: 変身前の種族の履歴 (旧 old_race1 / old_race2 の 32bit×2) をフラグ集合
+ *     (EnumClassFlagGroup<PlayerRaceType>) にし、wr_FlagGroup (バイト数前置) で保存する。
+ *     旧形式は 64 以降の種族を表せず、記録時に 64 以上のシフト (未定義動作) を起こしていた。
+ *     rd_old_races() は older_than(66) なら 2 つの u32 を読んで種族 0〜63 へ変換する。
+ *     以降は種族を追加してもバージョン更新は不要。
  *
  * **採番の衝突に注意**: 作業ブランチごとに独立して番号を進めると、同じ番号で
  * 別フォーマットのセーブデータが 2 種類生まれ、どちらのビルドでも読めなくなる
@@ -88,7 +93,7 @@ constexpr std::string_view VARIANT_NAME("Bakabaka");
  * **バージョンを上げる前に必ず develop の最新を取り込み、この一覧の末尾に
  * 追記すること。**
  */
-constexpr uint32_t SAVEFILE_VERSION = 65;
+constexpr uint32_t SAVEFILE_VERSION = 66;
 
 /*!
  * @brief バージョンが開発版が安定版かを返す(廃止予定)

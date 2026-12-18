@@ -4606,24 +4606,29 @@ void CreatureEntity::set_old_lite(POSITION value)
     this->old_lite = value;
 }
 
-BIT_FLAGS CreatureEntity::get_old_race_flags1() const
+const EnumClassFlagGroup<PlayerRaceType> &CreatureEntity::get_old_races() const
 {
-    return this->old_race1;
+    return this->old_races;
 }
 
-void CreatureEntity::set_old_race_flags1(BIT_FLAGS value)
+void CreatureEntity::set_old_races(const EnumClassFlagGroup<PlayerRaceType> &races)
 {
-    this->old_race1 = value;
+    this->old_races = races;
 }
 
-BIT_FLAGS CreatureEntity::get_old_race_flags2() const
+bool CreatureEntity::has_been_race(PlayerRaceType race) const
 {
-    return this->old_race2;
+    return this->old_races.has(race);
 }
 
-void CreatureEntity::set_old_race_flags2(BIT_FLAGS value)
+void CreatureEntity::add_old_race(PlayerRaceType race)
 {
-    this->old_race2 = value;
+    this->old_races.set(race);
+}
+
+void CreatureEntity::clear_old_races()
+{
+    this->old_races.clear();
 }
 
 int16_t CreatureEntity::get_old_realm() const

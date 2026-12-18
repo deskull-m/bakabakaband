@@ -2093,7 +2093,7 @@ riding 等のメッセージ出力タイミング判定) に使われ、savefile
 | メソッド | 役割 |
 |---|---|
 | `get_old_lite() / set_old_lite()` | 光源半径前回値 |
-| `get_old_race_flags1/2() / set_old_race_flags1/2()` | 種族変身履歴ビットマスク |
+| `get_old_races() / set_old_races() / has_been_race() / add_old_race()` | 種族変身履歴 (v66 で `EnumClassFlagGroup<PlayerRaceType>` 化。旧 `get/set_old_race_flags1/2()`) |
 | `get_old_realm() / set_old_realm()` | 魔法領域変更履歴 |
 | `get_old_spells() / set_old_spells()` | 学習可能呪文数前回値 |
 | `was_cumber_armor() / set_was_cumber_armor()` | 装備過重 (鎧) 前回値 |
