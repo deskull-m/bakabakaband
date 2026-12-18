@@ -96,6 +96,30 @@ static bool exe_eat_junk_type_object(CreatureEntity &creature, ItemEntity *o_ptr
 }
 
 /*!
+ * @brief 死体 1 つを食べたときの栄養 (食料 1 つ分)
+ */
+constexpr auto CORPSE_NUTRITION = 5000;
+
+/*!
+ * @brief アイテムが持つ栄養を返す
+ * @param item 食べるアイテム
+ * @return 栄養。食料は pval、死体は CORPSE_NUTRITION、それ以外は 0
+ * @details 死体などモンスターの遺物の pval はモンスター種族 ID なので、栄養として読んではならない
+ */
+static int calc_item_nutrition(const ItemEntity &item)
+{
+    if (item.bi_key.tval() == ItemKindType::FOOD) {
+        return item.pval;
+    }
+
+    if (item.is_corpse()) {
+        return CORPSE_NUTRITION;
+    }
+
+    return 0;
+}
+
+/*!
  * @brief ソウルを食べたときの効果を発動
  * @param creature クリーチャーへの参照
  * @param o_ptr 食べるオブジェクト
@@ -648,7 +672,7 @@ void exe_eat_food(CreatureEntity &creature, INVENTORY_IDX i_idx)
         }
     } else if (food_type == PlayerRaceFoodType::BLOOD) {
         /* Vampires are filled only by bloods, so reduced nutritional benefit */
-        (void)set_food(creature, creature.get_food() + (item->pval / 10));
+        (void)set_food(creature, creature.get_food() + (calc_item_nutrition(*item) / 10));
         msg_print(_("あなたのような者にとって食糧など僅かな栄養にしかならない。", "Mere victuals hold scant sustenance for a being such as yourself."));
 
         if (creature.get_food() < PY_FOOD_ALERT) {
@@ -659,11 +683,15 @@ void exe_eat_food(CreatureEntity &creature, INVENTORY_IDX i_idx)
 
     } else if (food_type == PlayerRaceFoodType::WATER) {
         msg_print(_("動物の食物はあなたにとってほとんど栄養にならない。", "The food of animals is poor sustenance for you."));
-        set_food(creature, creature.get_food() + ((item->pval) / 20));
+        set_food(creature, creature.get_food() + (calc_item_nutrition(*item) / 20));
+        ate = true;
+    } else if ((food_type == PlayerRaceFoodType::CORPSE) && item->is_corpse()) {
+        /* 死体を食べる種族にとって死体は普通の食事になる */
+        (void)set_food(creature, creature.get_food() + calc_item_nutrition(*item));
         ate = true;
     } else if (food_type != PlayerRaceFoodType::RATION) {
         msg_print(_("生者の食物はあなたにとってほとんど栄養にならない。", "The food of mortals is poor sustenance for you."));
-        set_food(creature, creature.get_food() + ((item->pval) / 20));
+        set_food(creature, creature.get_food() + (calc_item_nutrition(*item) / 20));
         ate = true;
     } else {
         if (bi_key == BaseitemKey(ItemKindType::FOOD, SV_FOOD_WAYBREAD)) {
