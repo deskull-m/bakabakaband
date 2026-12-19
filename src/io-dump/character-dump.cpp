@@ -384,7 +384,7 @@ static void dump_aux_monsters(std::ostream &fff)
  */
 static void dump_aux_race_history(CreatureEntity &creature, std::ostream &fff)
 {
-    if (!creature.get_old_race_flags1() && !creature.get_old_race_flags2()) {
+    if (!creature.has_any_old_race()) {
         return;
     }
 
@@ -394,14 +394,8 @@ static void dump_aux_race_history(CreatureEntity &creature, std::ostream &fff)
         if (enum2i(start_race) == i) {
             continue;
         }
-        if (i < 32) {
-            if (!(creature.get_old_race_flags1() & 1UL << i)) {
-                continue;
-            }
-        } else {
-            if (!(creature.get_old_race_flags2() & 1UL << (i - 32))) {
-                continue;
-            }
+        if (!creature.has_old_race(i2enum<PlayerRaceType>(i))) {
+            continue;
         }
 
         fmt::print(fff, _("\n あなたはかつて{}だった。", "\n You were a {} before."), race_info[i].title);

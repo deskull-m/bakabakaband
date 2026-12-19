@@ -5688,10 +5688,11 @@ if (lore_ptr->monrace->kind_flags.has(MonsterKindType::ORC)) {
 旧 PlayerType / 旧 MonsterEntity に分かれていたセーブ/ロード処理を、
 `CreatureEntity` 基底フィールド単位で 1 箇所に統合していく方針。
 **本統合のフェーズは v54 まで** (フェーズ1=50 / 2=51 / 3=52 / 4=53 /
-E3=54)。**現在の `SAVEFILE_VERSION` は 63** で、v54 以降は本統合とは別件の
+E3=54)。**現在の `SAVEFILE_VERSION` は 66** で、v54 以降は本統合とは別件の
 拡張が占める (v57 = `ItemEntity::rightful_owner`、v58 = ターゲット/ペット攻撃対象の
 保存 (hengband#6069 相当)、v59 = モンスターのパーティ所属、v60 = 時限効果ダンプの
-件数前置。いずれも本書の該当節を参照)。v54 で `prace` / `pclass` を共通ブロック
+件数前置、v66 = 種族変化の履歴の全種族対応。いずれも本書の該当節を参照。
+一覧は `src/system/angband-version.h`)。v54 で `prace` / `pclass` を共通ブロック
 (`wr_creature_common`) へ集約
 (従来プレイヤー writer=byte / モンスター writer=s16b の二重記述を s16b に統一。
 旧バージョンは各固有経路の `older_than(54)` ガードで読む)。
@@ -5728,6 +5729,14 @@ E3=54)。**現在の `SAVEFILE_VERSION` は 63** で、v54 以降は本統合と
   | `rd_creature_common()` の時限効果 | v60 以降はファイル内の u16、v53〜v59 は凍結定数 | 対処済 |
   | `load_quick_start()` の `hp_table[]` | v49 以降は `PY_MAX_LEVEL`、v48 以前は凍結定数 `OLD_PY_MAX_LEVEL = 50` | 既に凍結定数方式。**`PY_MAX_LEVEL` を再度変える場合は同じ要領で凍結定数を足すこと** |
   | `A_MAX` の能力値配列 | ビルド時定数 | `A_MAX` は不変の前提 |
+
+  **種族変化の履歴 (`CreatureEntity::old_races`) は v66 から `EnumClassFlagGroup<PlayerRaceType>` を
+  `wr_FlagGroup()` で保存する** (先頭にバイト数があるので種族を増やしてもバージョン更新は不要)。
+  v65 以前は `old_race1` / `old_race2` の 32 ビット 2 つで、種族 64 以上 (ニーベルング系の NPC 種族・
+  ビーブル・航空機等) に変化していても記録されず、キャラクタダンプの「あなたはかつて〜だった。」に
+  出なかった。読込は `older_than(66)` なら旧 2 ワードを種族 0〜63 に写す。アクセスは
+  `has_old_race()` / `add_old_race()` (種族表の外の値は無視) / `has_any_old_race()` /
+  `get_old_races()` / `set_old_races()`。
 
   **逆に、件数やサイズをファイル側に持つ読込は安全**なので、新規フィールドは
   なるべくこの形にすること: `rd_FlagGroup()` (先頭 2 バイトにバイト数)・
