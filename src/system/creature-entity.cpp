@@ -4606,20 +4606,20 @@ void CreatureEntity::set_old_lite(POSITION value)
     this->old_lite = value;
 }
 
-bool CreatureEntity::has_old_race(PlayerRaceType race) const
+bool CreatureEntity::has_old_race(PlayerRaceType race_type) const
 {
-    const auto idx = enum2i(race);
-    return (idx >= 0) && (idx < MAX_RACES) && this->old_races.has(race);
+    const auto idx = enum2i(race_type);
+    return (idx >= 0) && (idx < MAX_RACES) && this->old_races.has(race_type);
 }
 
-void CreatureEntity::add_old_race(PlayerRaceType race)
+void CreatureEntity::add_old_race(PlayerRaceType race_type)
 {
-    const auto idx = enum2i(race);
+    const auto idx = enum2i(race_type);
     if ((idx < 0) || (idx >= MAX_RACES)) {
         return;
     }
 
-    this->old_races.set(race);
+    this->old_races.set(race_type);
 }
 
 bool CreatureEntity::has_any_old_race() const
@@ -4632,9 +4632,9 @@ const EnumClassFlagGroup<PlayerRaceType> &CreatureEntity::get_old_races() const
     return this->old_races;
 }
 
-void CreatureEntity::set_old_races(const EnumClassFlagGroup<PlayerRaceType> &races)
+void CreatureEntity::set_old_races(const EnumClassFlagGroup<PlayerRaceType> &race_types)
 {
-    this->old_races = races;
+    this->old_races = race_types;
 }
 
 int16_t CreatureEntity::get_old_realm() const

@@ -1473,11 +1473,11 @@ public:
     virtual POSITION get_old_lite() const;
     virtual void set_old_lite(POSITION value);
     // 種族変化の履歴 (かつて変化していた種族)。全種族 (MAX_RACES) を記録できる。
-    virtual bool has_old_race(PlayerRaceType race) const;
-    virtual void add_old_race(PlayerRaceType race);
+    virtual bool has_old_race(PlayerRaceType race_type) const;
+    virtual void add_old_race(PlayerRaceType race_type);
     virtual bool has_any_old_race() const;
     virtual const EnumClassFlagGroup<PlayerRaceType> &get_old_races() const;
-    virtual void set_old_races(const EnumClassFlagGroup<PlayerRaceType> &races);
+    virtual void set_old_races(const EnumClassFlagGroup<PlayerRaceType> &race_types);
     virtual int16_t get_old_realm() const;
     virtual void set_old_realm(int16_t value);
     virtual int16_t get_old_spells() const;
