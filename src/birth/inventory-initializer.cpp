@@ -15,6 +15,7 @@
 #include "perception/object-perception.h"
 #include "player-base/player-class.h"
 #include "player-base/player-race.h"
+#include "player-info/race-info.h"
 #include "player-info/race-types.h"
 #include "player/player-personality-types.h"
 #include "player/player-realm.h"
@@ -109,44 +110,58 @@ static void add_outfit(CreatureEntity &creature, ItemEntity &item)
     wield_all(creature);
 }
 
+/*!
+ * @brief 死体を初期所持品として与える
+ * @param hook 死体の種族を選ぶ条件
+ */
+static void add_initial_corpses(CreatureEntity &creature, MonraceHook hook)
+{
+    get_mon_num_prep_enum(creature, hook);
+    for (int i = rand_range(3, 4); i > 0; i--) {
+        ItemEntity item({ ItemKindType::MONSTER_REMAINS, SV_CORPSE });
+        item.pval = enum2i(get_mon_num(creature, 0, 2, PM_NONE));
+        if (item.pval) {
+            item.number = 1;
+            add_outfit(creature, item);
+        }
+    }
+}
+
+/*!
+ * @brief 種族の食性に合った食料を初期所持品として与える
+ * @details 通常のプレイヤー種族は従来の種族ごとの分岐と同じ結果になる
+ * (食性と種族が 1 対 1 に対応するため)。NPC 専用の種族も食性で決まる。
+ */
 static void decide_initial_items(CreatureEntity &creature)
 {
-    switch (creature.prace) {
-    case PlayerRaceType::VAMPIRE:
+    switch (CreatureRace(&creature).food()) {
+    case PlayerRaceFoodType::BLOOD:
         /* Nothing! */
         /* Vampires can drain blood of creatures */
         return;
-    case PlayerRaceType::BALROG:
+    case PlayerRaceFoodType::MONSTER_REMAINS:
         /* Demon can drain vitality from humanoid corpse */
-        get_mon_num_prep_enum(creature, MonraceHook::HUMAN);
-        for (int i = rand_range(3, 4); i > 0; i--) {
-            ItemEntity item({ ItemKindType::MONSTER_REMAINS, SV_CORPSE });
-            item.pval = enum2i(get_mon_num(creature, 0, 2, PM_NONE));
-            if (item.pval) {
-                item.number = 1;
-                add_outfit(creature, item);
-            }
-        }
-
+        add_initial_corpses(creature, MonraceHook::HUMAN);
         return;
-    case PlayerRaceType::SKELETON:
-    case PlayerRaceType::GOLEM:
-    case PlayerRaceType::ZOMBIE:
-    case PlayerRaceType::SPECTRE: {
+    case PlayerRaceFoodType::CORPSE:
+        /* Corpse eaters eat animal corpses */
+        add_initial_corpses(creature, MonraceHook::ANIMAL);
+        return;
+    case PlayerRaceFoodType::MANA: {
         /* Staff (of Nothing) */
         ItemEntity item({ ItemKindType::STAFF, SV_STAFF_NOTHING });
         item.number = 1;
         add_outfit(creature, item);
         return;
     }
-    case PlayerRaceType::ENT: {
+    case PlayerRaceFoodType::WATER: {
         /* Potions of Water */
         ItemEntity item({ ItemKindType::POTION, SV_POTION_WATER });
         item.number = rand_range(15, 23);
         add_outfit(creature, item);
         return;
     }
-    case PlayerRaceType::ANDROID: {
+    case PlayerRaceFoodType::OIL: {
         /* Flasks of oil */
         ItemEntity item(ItemKindType::FLASK);
         ItemMagicApplier(creature, &item, 1, AM_NO_FIXED_ART).execute();
@@ -154,6 +169,7 @@ static void decide_initial_items(CreatureEntity &creature)
         add_outfit(creature, item);
         return;
     }
+    case PlayerRaceFoodType::RATION:
     default: {
         /* Food rations */
         ItemEntity item({ ItemKindType::FOOD, SV_FOOD_RATION });
