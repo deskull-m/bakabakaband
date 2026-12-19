@@ -738,6 +738,14 @@ void apply_monrace_to_player(CreatureEntity &creature, MonraceId monrace_id)
 }
 
 /*!
+ * @brief モンスターとして始めたときの開始レベル (種族レベルの半分) を返す
+ */
+PLAYER_LEVEL calc_monster_start_level(const MonraceDefinition &monrace)
+{
+    return static_cast<PLAYER_LEVEL>(std::clamp(monrace.level / 2, 1, PY_MAX_LEVEL));
+}
+
+/*!
  * @brief 開始時のプレイヤーレベルと経験値を設定する
  * @details NPC 生成時の慣例に倣い、モンスター種族の natural depth
  *          (monrace.level) を「生成階層」とみなして 2 で割った値を
@@ -747,23 +755,33 @@ void apply_monrace_to_player(CreatureEntity &creature, MonraceId monrace_id)
 void apply_initial_level(CreatureEntity &creature, MonraceId monrace_id)
 {
     const auto &monrace = MonraceList::get_instance().get_monrace(monrace_id);
-    const auto initial_plv = static_cast<PLAYER_LEVEL>(std::clamp(monrace.level / 2, 1, PY_MAX_LEVEL));
-
-    if (initial_plv >= 2) {
-        const auto required_exp = static_cast<EXP>(calc_next_level_exp(initial_plv - 1, creature.expfact, false));
-        creature.set_exp(required_exp);
-        creature.set_max_exp(required_exp);
-        creature.set_max_max_exp(required_exp);
-    } else {
-        creature.set_exp(0);
-        creature.set_max_exp(0);
-        creature.set_max_max_exp(0);
-    }
+    const auto initial_plv = calc_monster_start_level(monrace);
+    const auto required_exp = calc_monster_start_exp(creature);
+    creature.set_exp(required_exp);
+    creature.set_max_exp(required_exp);
+    creature.set_max_max_exp(required_exp);
 
     creature.set_level(initial_plv);
     creature.set_max_plv(initial_plv);
 }
 
+}
+
+EXP calc_monster_start_exp(const CreatureEntity &creature)
+{
+    const auto monrace_id = creature.get_r_idx();
+    if (monrace_id == MonraceId::PLAYER) {
+        return 0;
+    }
+
+    const auto &monrace = MonraceList::get_instance().get_monrace(monrace_id);
+    const auto initial_plv = calc_monster_start_level(monrace);
+    if (initial_plv < 2) {
+        return 0;
+    }
+
+    const auto is_android = creature.get_prace() == PlayerRaceType::ANDROID;
+    return static_cast<EXP>(calc_next_level_exp(initial_plv - 1, creature.expfact, is_android));
 }
 
 bool player_birth_as_monster(CreatureEntity &creature)
