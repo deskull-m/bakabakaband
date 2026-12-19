@@ -81,6 +81,9 @@ constexpr std::string_view VARIANT_NAME("Bakabaka");
  *     wr_saved_floor の末尾 (死体の後) に件数 (u16) + 各 (y,x,when) で保存。読込は
  *     older_than(65) なら読まず、匂いなしとする。階を離れるときは forget_flow() で匂いを
  *     消してから保存する。
+ * 66: 種族変化の履歴 (CreatureEntity::old_races) を全種族 (MAX_RACES) 分記録できるようにした。
+ *     旧 old_race1/2 (32 ビット 2 つ = 種族 0〜63 のみ) の代わりに FlagGroup (先頭にバイト数) で
+ *     保存する。読込は older_than(66) なら旧 2 ワードを読んで種族 0〜63 に写す。
  *
  * **採番の衝突に注意**: 作業ブランチごとに独立して番号を進めると、同じ番号で
  * 別フォーマットのセーブデータが 2 種類生まれ、どちらのビルドでも読めなくなる
@@ -88,7 +91,7 @@ constexpr std::string_view VARIANT_NAME("Bakabaka");
  * **バージョンを上げる前に必ず develop の最新を取り込み、この一覧の末尾に
  * 追記すること。**
  */
-constexpr uint32_t SAVEFILE_VERSION = 65;
+constexpr uint32_t SAVEFILE_VERSION = 66;
 
 /*!
  * @brief バージョンが開発版が安定版かを返す(廃止予定)

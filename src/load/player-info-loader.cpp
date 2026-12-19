@@ -190,8 +190,25 @@ void rd_skills(CreatureEntity &creature)
 static void set_race(CreatureEntity &creature)
 {
     InnerGameData::get_instance().set_start_race(i2enum<PlayerRaceType>(rd_byte()));
-    creature.set_old_race_flags1(rd_u32b());
-    creature.set_old_race_flags2(rd_u32b());
+    if (loading_savefile_version_is_older_than(66)) {
+        // v65 以前は種族 0〜63 だけを 32 ビット 2 つで記録していた
+        EnumClassFlagGroup<PlayerRaceType> old_races;
+        for (auto word = 0; word < 2; ++word) {
+            const auto bits = rd_u32b();
+            for (auto bit = 0; bit < 32; ++bit) {
+                const auto race_idx = word * 32 + bit;
+                if ((bits & (1UL << bit)) && (race_idx < MAX_RACES)) {
+                    old_races.set(i2enum<PlayerRaceType>(race_idx));
+                }
+            }
+        }
+
+        creature.set_old_races(old_races);
+    } else {
+        EnumClassFlagGroup<PlayerRaceType> old_races;
+        rd_FlagGroup(old_races, rd_byte);
+        creature.set_old_races(old_races);
+    }
     creature.set_old_realm(rd_s16b());
 }
 
