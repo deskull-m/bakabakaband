@@ -92,7 +92,6 @@ function BuildPackage ($msbuild, $package_name, $package_unique_files, $build_co
         Copy-Item -Verbose -Path .\Bakabakaband.exe, .\Bakabakaband.pdb, .\readme_angband, .\THIRD-PARTY-NOTICES.txt -Destination $bakabakabandDir
         Copy-Item -Verbose -Path $package_unique_files -Destination $bakabakabandDir
         Copy-Item -Verbose -Recurse -Path .\lib -Destination $bakabakabandDir -Exclude Makefile.am, *.raw, .gitattributes
-        Copy-Item -Verbose -Path .\lib\apex\h_scores.raw -Destination (Join-Path $bakabakabandDir 'lib\apex')
         Remove-Item -Verbose -Exclude delete.me -Recurse -Path (Join-Path $bakabakabandDirEsc 'lib\save\*'), (Join-Path $bakabakabandDirEsc 'lib\user\*')
         Remove-Item -Verbose -Exclude music.cfg, readme.txt, *.mp3 -Path (Join-Path $bakabakabandDirEsc 'lib\xtra\music\*')
 
