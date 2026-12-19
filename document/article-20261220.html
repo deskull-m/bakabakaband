@@ -1,0 +1,170 @@
+<h2>(2026/12/20)<br>
+    0.0.4.1-Alphaリリースのお知らせ</h2>
+
+<p>
+    hdns氏、<a href="https://github.com/meetname">meetname</a>氏による多数のバグ報告を頂きました。ありがとうございます。よって淫夢要素はありません。
+</p>
+<p>
+    <img src="document/img/20261220-Alpha0041.jpg" alt="馬鹿馬鹿蛮怒 0.0.4.1-Alpha">
+</p>
+
+<h3>新要素</h3>
+<ul>
+    <li>死体から漁る装備品を常に擬似鑑定済みにする (<a href="https://github.com/deskull-m/bakabakaband/pull/9595">#9595</a>)</li>
+    <li>死体の上に乗ったとき戦利品の数を伝える (<a href="https://github.com/deskull-m/bakabakaband/pull/9645">#9645</a>)</li>
+    <li>盲目や暗闇では床のメッセージを読めないようにする (<a href="https://github.com/deskull-m/bakabakaband/pull/9597">#9597</a>)</li>
+    <li>変愚蛮怒から: 祝福の表示を善の神の祝福と邪の神の祝福に分ける (<a href="https://github.com/deskull-m/bakabakaband/pull/9539">#9539</a>)、ランダムアーティファクト/固定アーティファクト/エゴへの邪の神の祝福 (<a href="https://github.com/deskull-m/bakabakaband/pull/9738">#9738</a>)、もう一方の神に祝福された武器をプリーストにふさわしくない武器にする (<a href="https://github.com/deskull-m/bakabakaband/pull/9542">#9542</a>)</li>
+</ul>
+
+<h3>モンスターとしてのプレイ (モンスター@) の改善</h3>
+<ul>
+    <li>種族本来の耐性と壁抜け・壁破壊を反映 (<a href="https://github.com/deskull-m/bakabakaband/pull/9705">#9705</a>)、種族本来の速度を使う (<a href="https://github.com/deskull-m/bakabakaband/pull/9707">#9707</a>)、種族本来の AC を基礎 AC に加算 (<a href="https://github.com/deskull-m/bakabakaband/pull/9726">#9726</a>)</li>
+    <li>最大 HP を敵として生成した場合と同等以上にする (<a href="https://github.com/deskull-m/bakabakaband/pull/9723">#9723</a>)、RESIST_ALL (全属性無効) を反映し FIXED_HP で最大 HP を固定 (<a href="https://github.com/deskull-m/bakabakaband/pull/9724">#9724</a>)</li>
+    <li>素手のときは種族の打撃で攻撃し、キャラクター画面にも表示 (<a href="https://github.com/deskull-m/bakabakaband/pull/9729">#9729</a>)、種族フラグ TELEPATHY でテレパシーを反映 (<a href="https://github.com/deskull-m/bakabakaband/pull/9731">#9731</a>)</li>
+    <li>固有能力をレイシャルパワーへ移し、m キーを職業の呪文に戻す (<a href="https://github.com/deskull-m/bakabakaband/pull/9651">#9651</a>)</li>
+    <li>モンスター種族は最低限光源だけは装備できる (<a href="https://github.com/deskull-m/bakabakaband/pull/9648">#9648</a>)、原則として暗がりで目が利く (暗視) (<a href="https://github.com/deskull-m/bakabakaband/pull/9649">#9649</a>)</li>
+    <li>開始時に種族固有の生成時装備を付与 (<a href="https://github.com/deskull-m/bakabakaband/pull/9719">#9719</a>)、初期所持品を拾い直しても略奪扱いにしない (<a href="https://github.com/deskull-m/bakabakaband/pull/9718">#9718</a>)、金銭を所持品へ入れない (<a href="https://github.com/deskull-m/bakabakaband/pull/9751">#9751</a>)</li>
+    <li>開始時も種族データの player_race / player_class 指定を優先 (<a href="https://github.com/deskull-m/bakabakaband/pull/9736">#9736</a>)、アンバーの血族として始めたときの職業・魔法領域 (トランプ) を指定 (<a href="https://github.com/deskull-m/bakabakaband/pull/9740">#9740</a>)</li>
+    <li>モンスター闘技場が岩で埋まる問題と、モンスタープレイのいかさまの所持金を修正 (<a href="https://github.com/deskull-m/bakabakaband/pull/9714">#9714</a>)</li>
+</ul>
+
+<h3>モンスターデータ</h3>
+<ul>
+    <li>能力値の固定指定 fixed_stats を追加し、見習シリーズを全能力 12.0 にする (<a href="https://github.com/deskull-m/bakabakaband/pull/9654">#9654</a>)</li>
+    <li>種族が定まっているモンスターの年齢・身長・体重を無作為に決める (<a href="https://github.com/deskull-m/bakabakaband/pull/9675">#9675</a>)、種族・職業の抜けを補完 (<a href="https://github.com/deskull-m/bakabakaband/pull/9676">#9676</a>)、無作為に振る性格を希少度で重み付け (<a href="https://github.com/deskull-m/bakabakaband/pull/9684">#9684</a>)</li>
+    <li>NPC 専用種族「ビーブル」を新設 (<a href="https://github.com/deskull-m/bakabakaband/pull/9747">#9747</a>)、ゴーレム・構造体 27 体に種族を付け「航空機」を新設 (<a href="https://github.com/deskull-m/bakabakaband/pull/9749">#9749</a>)、混成獣 (H) に種族を付ける (<a href="https://github.com/deskull-m/bakabakaband/pull/9743">#9743</a>)、『秩序のユニコーン』と『混沌のサーペント』の種族を旧支配者にする (<a href="https://github.com/deskull-m/bakabakaband/pull/9748">#9748</a>)</li>
+    <li>はぐれメタル等のスライム類に分類フラグ OOZE を付ける (<a href="https://github.com/deskull-m/bakabakaband/pull/9734">#9734</a>)、『ジュリアン』の固定装備を金属製スケイル・メイルに替える (<a href="https://github.com/deskull-m/bakabakaband/pull/9720">#9720</a>)</li>
+</ul>
+
+<h3>スコア</h3>
+<ul>
+    <li>スコアファイルを UTF-8 の JSON (scores.json) にする (hengband#6154/#6156) (<a href="https://github.com/deskull-m/bakabakaband/pull/9423">#9423</a>)、堅牢性の改善 (<a href="https://github.com/deskull-m/bakabakaband/pull/9496">#9496</a>)、準備できなくても起動を続ける (<a href="https://github.com/deskull-m/bakabakaband/pull/9497">#9497</a>)、range-v3 残存によるビルド失敗を修正 (<a href="https://github.com/deskull-m/bakabakaband/pull/9506">#9506</a>)</li>
+    <li>スコア送信の death_count がプレイヤーの死亡回数にならない不具合を修正 (<a href="https://github.com/deskull-m/bakabakaband/pull/9681">#9681</a>)</li>
+    <li>スコアの記録にバージョンのエクストラ番号まで残す (<a href="https://github.com/deskull-m/bakabakaband/pull/9753">#9753</a>)</li>
+</ul>
+
+<h3>不具合修正 (馬鹿馬鹿蛮怒独自)</h3>
+<ul>
+    <li>死亡・復活後のセーブデータが読めない (0.0.4.0 の Hotfix) (<a href="https://github.com/deskull-m/bakabakaband/pull/9555">#9555</a>)、匂いの保存でセーブデータが壊れロード時にクラッシュする (<a href="https://github.com/deskull-m/bakabakaband/pull/9513">#9513</a>)</li>
+    <li>未鑑定アイテムが最初から判明している (未確定名データの欠落を復元) (<a href="https://github.com/deskull-m/bakabakaband/pull/9565">#9565</a>)、jsonc 再移行で失われたベースアイテムのレアリティを復元 (243 件) (<a href="https://github.com/deskull-m/bakabakaband/pull/9592">#9592</a>)</li>
+    <li>ポータルの行き先が常に「地上」と表示される (<a href="https://github.com/deskull-m/bakabakaband/pull/9593">#9593</a>)、行き先に階層範囲外のダンジョンが選ばれる (<a href="https://github.com/deskull-m/bakabakaband/pull/9702">#9702</a>)</li>
+    <li>キャラ作成で「*」を選ぶと種族・職業が決定されない (<a href="https://github.com/deskull-m/bakabakaband/pull/9599">#9599</a>)、性別の選択肢から「未設定」を除く (<a href="https://github.com/deskull-m/bakabakaband/pull/9602">#9602</a>)、性格の性別制限を両性・無性に正しく効かせる (<a href="https://github.com/deskull-m/bakabakaband/pull/9603">#9603</a>)</li>
+    <li>ランダムクエストの討伐対象がフロアに配置されない (<a href="https://github.com/deskull-m/bakabakaband/pull/9701">#9701</a>)、クエスト達成後に施設で報酬メッセージが表示されない (<a href="https://github.com/deskull-m/bakabakaband/pull/9657">#9657</a>)</li>
+    <li>施設でコマンドの出力がすぐ消える (<a href="https://github.com/deskull-m/bakabakaband/pull/9662">#9662</a>)、アリーナ優勝時の表示で施設のメニューが消える (<a href="https://github.com/deskull-m/bakabakaband/pull/9677">#9677</a>)、ブラックマーケットに入るとフリーズすることがある (<a href="https://github.com/deskull-m/bakabakaband/pull/9698">#9698</a>)</li>
+    <li>糞便の生成時にゲームがフリーズする (<a href="https://github.com/deskull-m/bakabakaband/pull/9674">#9674</a>)</li>
+    <li>階段の上で倒したモンスターの死体が階段を覆い隠す (<a href="https://github.com/deskull-m/bakabakaband/pull/9704">#9704</a>)、モンスター・死体が持つ固定アーティファクトをフロア破棄時に床の品と同じ規則で扱う (<a href="https://github.com/deskull-m/bakabakaband/pull/9721">#9721</a>)</li>
+    <li>敵モンスターのステータス 2 ページ目で能力値の合計が 0 になる (<a href="https://github.com/deskull-m/bakabakaband/pull/9668">#9668</a>)</li>
+    <li>多バイト入力の継続読みでマクロ終端を取りこぼし後続トリガが展開されない (<a href="https://github.com/deskull-m/bakabakaband/pull/9685">#9685</a>)</li>
+    <li>日記の書式が printf 形式のまま残り値が欠落する (<a href="https://github.com/deskull-m/bakabakaband/pull/9586">#9586</a>)</li>
+    <li>老人『ミスミ』のうめき (MOAN) に英語メッセージを付ける (<a href="https://github.com/deskull-m/bakabakaband/pull/9615">#9615</a>)</li>
+</ul>
+
+<h3>変愚蛮怒からの取り込み: 不具合修正</h3>
+<ul>
+    <li>セーブと再開: 走り/トラベル途中の自動セーブ再開で止まる不具合とマクロ最終キー判定 (<a href="https://github.com/deskull-m/bakabakaband/pull/9414">#9414</a>)、新しい階に入るときの自動セーブから再開すると元の階に戻る (<a href="https://github.com/deskull-m/bakabakaband/pull/9415">#9415</a>)、閉じて再開するとモンスター自身の光だけで見えているモンスターが見え直す (<a href="https://github.com/deskull-m/bakabakaband/pull/9413">#9413</a>)、呪術の中断状態や一時状態を保存 (<a href="https://github.com/deskull-m/bakabakaband/pull/9511">#9511</a>)、プレイヤーの匂いを保存 (<a href="https://github.com/deskull-m/bakabakaband/pull/9512">#9512</a>)</li>
+    <li>地震でプレイヤーのいるマスが壁に変わることがある (<a href="https://github.com/deskull-m/bakabakaband/pull/9428">#9428</a>)、荒野マップの上限超過を範囲外エラーに統一 (<a href="https://github.com/deskull-m/bakabakaband/pull/9408">#9408</a>)、広域マップで山に入れないのにターンが消費され襲撃される (<a href="https://github.com/deskull-m/bakabakaband/pull/9658">#9658</a>)、荒野の襲撃の印がプレイ開始前に消える (<a href="https://github.com/deskull-m/bakabakaband/pull/9495">#9495</a>)、襲撃が決まった同じターンに帰還が発動すると次に地上で襲撃される (<a href="https://github.com/deskull-m/bakabakaband/pull/9514">#9514</a>)</li>
+    <li>オーラの反撃: 乱闘で打撃方法が「斬る」のとき反撃を受けない (<a href="https://github.com/deskull-m/bakabakaband/pull/9429">#9429</a>)、触れる打撃の後に続く唾やにらみにも反撃が起きる (<a href="https://github.com/deskull-m/bakabakaband/pull/9430">#9430</a>)、闘気のオーラが消えたときに効果音が鳴らない (<a href="https://github.com/deskull-m/bakabakaband/pull/9663">#9663</a>)</li>
+    <li>射撃・打撃の期待値表示: 矢弾の重量で少し小さく表示される (<a href="https://github.com/deskull-m/bakabakaband/pull/9558">#9558</a>)、未鑑定装備の命中修正が反映される (<a href="https://github.com/deskull-m/bakabakaband/pull/9567">#9567</a>)、打撃のクリティカルの過大評価 (<a href="https://github.com/deskull-m/bakabakaband/pull/9570">#9570</a>)、武器匠の比較で善良スレイの最小ダメージにスレイが掛からない (<a href="https://github.com/deskull-m/bakabakaband/pull/9559">#9559</a>)</li>
+    <li>賞金首: 死体と骨を両方持っていると賞品が 2 つもらえる (<a href="https://github.com/deskull-m/bakabakaband/pull/9566">#9566</a>)、換金したアイテムのすぐ後ろのアイテムが確かめられない (<a href="https://github.com/deskull-m/bakabakaband/pull/9653">#9653</a>)</li>
+    <li>変身したモンスターの種族が直前の召喚などの絞り込みに偏る (<a href="https://github.com/deskull-m/bakabakaband/pull/9412">#9412</a>)、盲目時のモンスター同士の召喚で「間近に現れた音」が出る (<a href="https://github.com/deskull-m/bakabakaband/pull/9431">#9431</a>)</li>
+    <li>view_torch_grids 有効時に啓蒙で床を覚えない (<a href="https://github.com/deskull-m/bakabakaband/pull/9411">#9411</a>)、トラベルの行程が 9999 を超えると道筋が崩れる (<a href="https://github.com/deskull-m/bakabakaband/pull/9419">#9419</a>)</li>
+    <li>勝利後の切腹で括弧内が空の辞世の句を入れると落ちる (<a href="https://github.com/deskull-m/bakabakaband/pull/9410">#9410</a>)、オプションのビットのダンプ (<a href="https://github.com/deskull-m/bakabakaband/pull/9432">#9432</a>)、設定ファイルの魔法の色に不正な文字があると未定義動作になる (<a href="https://github.com/deskull-m/bakabakaband/pull/9433">#9433</a>)</li>
+    <li>地形のシンボルエディタの 3 つの不具合 (<a href="https://github.com/deskull-m/bakabakaband/pull/9417">#9417</a>)、グラフィックタイルの文字でも表が正しく送られるよう修正 (<a href="https://github.com/deskull-m/bakabakaband/pull/9418">#9418</a>)</li>
+    <li>思い出で、すべてに耐性を持つモンスターのテレポート耐性が表示されない (<a href="https://github.com/deskull-m/bakabakaband/pull/9545">#9545</a>)、「押し潰した」のメッセージに句点が無い (<a href="https://github.com/deskull-m/bakabakaband/pull/9546">#9546</a>)、巻物『愉快』の英語説明を複数形に (<a href="https://github.com/deskull-m/bakabakaband/pull/9420">#9420</a>)</li>
+</ul>
+
+<h3>魔法定義の再構成 (変愚蛮怒 #5905 系)</h3>
+<ul>
+    <li>SpellDefinitions の各魔法に基準値を持たせる (<a href="https://github.com/deskull-m/bakabakaband/pull/9624">#9624</a>)、職業魔法の表を第一領域用と第二領域用の 2 表にする (<a href="https://github.com/deskull-m/bakabakaband/pull/9625">#9625</a>)、使われなくなった technic_info を削除 (<a href="https://github.com/deskull-m/bakabakaband/pull/9627">#9627</a>)</li>
+    <li>赤魔道師の固定条件を max_book に置き換える (<a href="https://github.com/deskull-m/bakabakaband/pull/9628">#9628</a>)、習得できない魔法を習得レベルなしで表す (<a href="https://github.com/deskull-m/bakabakaband/pull/9629">#9629</a>)、習得レベルを直接比べられない形にする (<a href="https://github.com/deskull-m/bakabakaband/pull/9630">#9630</a>)</li>
+    <li>職業別の魔法の値を得意さの段階から求める (<a href="https://github.com/deskull-m/bakabakaband/pull/9631">#9631</a>)、aptitude_steps の誤りの診断 (<a href="https://github.com/deskull-m/bakabakaband/pull/9632">#9632</a>)</li>
+    <li>必殺剣の一覧で定義に抜けた枠があると選んだのと違う技が出る不具合を修正 (<a href="https://github.com/deskull-m/bakabakaband/pull/9633">#9633</a>)、一覧の数を selections の大きさから求める (<a href="https://github.com/deskull-m/bakabakaband/pull/9634">#9634</a>)</li>
+</ul>
+
+<h3>X11 版</h3>
+<ul>
+    <li>タイル表示: Original32 タイルシステムの基盤を移植 (<a href="https://github.com/deskull-m/bakabakaband/pull/9499">#9499</a>)、X11 版で Original32 のタイルを表示 (<a href="https://github.com/deskull-m/bakabakaband/pull/9500">#9500</a>)、TrueType フォントとタイルを一緒に使えるように (<a href="https://github.com/deskull-m/bakabakaband/pull/9501">#9501</a>)、Original32 の未対応職業・性別を ASCII 表示に (<a href="https://github.com/deskull-m/bakabakaband/pull/9509">#9509</a>)</li>
+    <li>タイルの不具合: ガンマ補正とタイル補間拡大 (<a href="https://github.com/deskull-m/bakabakaband/pull/9424">#9424</a>)、一部の明るさの色が正しく補正されない (<a href="https://github.com/deskull-m/bakabakaband/pull/9434">#9434</a>)、32 画素より広く拡大するとスタックを壊す (<a href="https://github.com/deskull-m/bakabakaband/pull/9425">#9425</a>)、ビットマップフォントの文字の下にタイルが縞状に残る (<a href="https://github.com/deskull-m/bakabakaband/pull/9426">#9426</a>)、拡大タイル下段の再描画で保留文字が連結される (<a href="https://github.com/deskull-m/bakabakaband/pull/9409">#9409</a>)、24 ビット BMP で赤と青が入れ替わる (<a href="https://github.com/deskull-m/bakabakaband/pull/9574">#9574</a>)、4 バイト境界でない BMP の行ずれと壊れた BMP の範囲外書き込み (<a href="https://github.com/deskull-m/bakabakaband/pull/9655">#9655</a>)</li>
+    <li>フォント・描画: Xft があれば TrueType フォントを自動で有効に (<a href="https://github.com/deskull-m/bakabakaband/pull/9637">#9637</a>)、使わない文字のフォント分だけ行間が広がる (<a href="https://github.com/deskull-m/bakabakaband/pull/9502">#9502</a>)、文字消去と選択範囲の枠を TrueType ビルドでも色の GC で描く (<a href="https://github.com/deskull-m/bakabakaband/pull/9503">#9503</a>)、画面をオフスクリーンに描いてから写し書き換えの途中を見せない (<a href="https://github.com/deskull-m/bakabakaband/pull/9523">#9523</a>)</li>
+    <li>クリップボード: 中ボタンで貼り付けた文字列が逆順に入力される (<a href="https://github.com/deskull-m/bakabakaband/pull/9483">#9483</a>)、他アプリに選択範囲を求められるとセーブせず終了する (<a href="https://github.com/deskull-m/bakabakaband/pull/9507">#9507</a>)、UTF8_STRING しか出さないアプリや変愚蛮怒どうしで貼り付けられない (<a href="https://github.com/deskull-m/bakabakaband/pull/9508">#9508</a>)、選んだ範囲を CLIPBOARD にも渡し CLIPBOARD からも貼り付ける (<a href="https://github.com/deskull-m/bakabakaband/pull/9524">#9524</a>)</li>
+    <li>リソースリーク・8 ビット画面での色変更による終了 (<a href="https://github.com/deskull-m/bakabakaband/pull/9505">#9505</a>)、Xft ビルドで 0 番以外のスクリーンに表示すると 0 番の visual を使う (<a href="https://github.com/deskull-m/bakabakaband/pull/9504">#9504</a>)</li>
+</ul>
+
+<h3>BGM・効果音</h3>
+<ul>
+    <li>BGM・効果音の設定ファイルの読み込み、BGM の曲の選び方、効果音のファイルの選び方を Unix 系と Windows で共有 (<a href="https://github.com/deskull-m/bakabakaband/pull/9547">#9547</a>, <a href="https://github.com/deskull-m/bakabakaband/pull/9548">#9548</a>, <a href="https://github.com/deskull-m/bakabakaband/pull/9549">#9549</a>)</li>
+    <li>X11 版で BGM を切り替えるたびに設定ファイルを読み直さない (<a href="https://github.com/deskull-m/bakabakaband/pull/9485">#9485</a>)、Unix 系の BGM が同じ曲を求められるたびに初めから鳴り直す問題を修正 (<a href="https://github.com/deskull-m/bakabakaband/pull/9563">#9563</a>)</li>
+</ul>
+
+<h3>描画・性能</h3>
+<ul>
+    <li>照準の射線描画の部分再描画による軽量化 (<a href="https://github.com/deskull-m/bakabakaband/pull/9515">#9515</a>)、照準・場所の指定を終えるときに地図全体を描き直さない (<a href="https://github.com/deskull-m/bakabakaband/pull/9518">#9518</a>)</li>
+    <li>地図のマス可視性・照明判定を MapVisibilityContext で軽量化 (<a href="https://github.com/deskull-m/bakabakaband/pull/9520">#9520</a>)、拡大タイルを使わない端末での範囲調査を省く (<a href="https://github.com/deskull-m/bakabakaband/pull/9517">#9517</a>)</li>
+    <li>入力待ちのサブウィンドウの描き直しと画面への反映を 1 か所にまとめる (<a href="https://github.com/deskull-m/bakabakaband/pull/9510">#9510</a>)</li>
+    <li>トラベルの行程を自分のマスが確定するまでしか求めない (<a href="https://github.com/deskull-m/bakabakaband/pull/9438">#9438</a>)</li>
+    <li>制御サーバ: state の地図生成を軽量化 (<a href="https://github.com/deskull-m/bakabakaband/pull/9516">#9516</a>)、state で返す最上位の項目を fields で選べるように (<a href="https://github.com/deskull-m/bakabakaband/pull/9519">#9519</a>)</li>
+</ul>
+
+<h3>文字コードと表示幅 (内部文字コード UTF-8 対応)</h3>
+<ul>
+    <li>内部の文字コードを UTF-8 にする構成を加え、CI でビルド・テスト (hengband#6158) (<a href="https://github.com/deskull-m/bakabakaband/pull/9697">#9697</a>, <a href="https://github.com/deskull-m/bakabakaband/pull/9706">#9706</a>)、codeconv() を推定と変換に分ける (<a href="https://github.com/deskull-m/bakabakaband/pull/9682">#9682</a>)、GCU 版と X11 版で EUC-JP との変換を直接呼ばない (<a href="https://github.com/deskull-m/bakabakaband/pull/9696">#9696</a>)</li>
+    <li>UTF-8 ビルドの不具合修正: 全般とテスト (<a href="https://github.com/deskull-m/bakabakaband/pull/9709">#9709</a>)、自動拾いエディタ (<a href="https://github.com/deskull-m/bakabakaband/pull/9710">#9710</a>)、z-term の可変長文字格納 (<a href="https://github.com/deskull-m/bakabakaband/pull/9713">#9713</a>)</li>
+    <li>多バイト判定の共通化: トークナイザの判定を locale に移す (<a href="https://github.com/deskull-m/bakabakaband/pull/9427">#9427</a>)、is_multibyte_char_at() を multibyte-char.h に (<a href="https://github.com/deskull-m/bakabakaband/pull/9636">#9636</a>)、iskanji() 直接呼出の移行 (autopick <a href="https://github.com/deskull-m/bakabakaband/pull/9699">#9699</a>、io/util/misc <a href="https://github.com/deskull-m/bakabakaband/pull/9700">#9700</a>、z-term <a href="https://github.com/deskull-m/bakabakaband/pull/9703">#9703</a>)</li>
+    <li>画面のマスの文字を TermChar で読む (hengband#6146): 基盤 (<a href="https://github.com/deskull-m/bakabakaband/pull/9640">#9640</a>)、画面抽出系 (<a href="https://github.com/deskull-m/bakabakaband/pull/9641">#9641</a>)、記念撮影の保存と色付き描画 (<a href="https://github.com/deskull-m/bakabakaband/pull/9642">#9642</a>, <a href="https://github.com/deskull-m/bakabakaband/pull/9646">#9646</a>)、クリップボード・選択コピー (<a href="https://github.com/deskull-m/bakabakaband/pull/9643">#9643</a>)、c_roff の折り返し (<a href="https://github.com/deskull-m/bakabakaband/pull/9644">#9644</a>, <a href="https://github.com/deskull-m/bakabakaband/pull/9650">#9650</a>)</li>
+    <li>表示幅で数える (hengband#6145/#6147/#6150/#6151): 書式の幅指定 (<a href="https://github.com/deskull-m/bakabakaband/pull/9638">#9638</a>)、term_addstr() (<a href="https://github.com/deskull-m/bakabakaband/pull/9669">#9669</a>)、欄に収める切り詰め (<a href="https://github.com/deskull-m/bakabakaband/pull/9671">#9671</a>)、ファイルに書き出す行の幅 (<a href="https://github.com/deskull-m/bakabakaband/pull/9673">#9673</a>)、文字列の分割 (<a href="https://github.com/deskull-m/bakabakaband/pull/9678">#9678</a>)、メッセージとファイルの表示位置 (<a href="https://github.com/deskull-m/bakabakaband/pull/9679">#9679</a>)、文字列の入力欄 (<a href="https://github.com/deskull-m/bakabakaband/pull/9680">#9680</a>)、生い立ちの編集 (<a href="https://github.com/deskull-m/bakabakaband/pull/9683">#9683</a>)、スポイラーの折り返し (<a href="https://github.com/deskull-m/bakabakaband/pull/9722">#9722</a>)、自動拾いエディタの横位置 (<a href="https://github.com/deskull-m/bakabakaband/pull/9732">#9732</a>)</li>
+</ul>
+
+<h3>ファイル入出力のストリーム化 (変愚蛮怒 #6255 系)</h3>
+<ul>
+    <li>書き出しを std::ofstream に: TempFile (<a href="https://github.com/deskull-m/bakabakaband/pull/9577">#9577</a>, <a href="https://github.com/deskull-m/bakabakaband/pull/9579">#9579</a>)、日記 (<a href="https://github.com/deskull-m/bakabakaband/pull/9581">#9581</a>)、記念撮影と open_ofstream() (<a href="https://github.com/deskull-m/bakabakaband/pull/9584">#9584</a>)、スポイラー (<a href="https://github.com/deskull-m/bakabakaband/pull/9588">#9588</a>, <a href="https://github.com/deskull-m/bakabakaband/pull/9607">#9607</a>)、設定の自動書き出し (<a href="https://github.com/deskull-m/bakabakaband/pull/9590">#9590</a>)、自動拾いの設定 (<a href="https://github.com/deskull-m/bakabakaband/pull/9601">#9601</a>)、残りのファイル書き出し (<a href="https://github.com/deskull-m/bakabakaband/pull/9605">#9605</a>)</li>
+    <li>読み込みをストリームに: 行の読み込み (<a href="https://github.com/deskull-m/bakabakaband/pull/9609">#9609</a>)、設定ファイル (<a href="https://github.com/deskull-m/bakabakaband/pull/9613">#9613</a>)、ファイルの表示 (<a href="https://github.com/deskull-m/bakabakaband/pull/9617">#9617</a>)、時刻・記念撮影・自動書き出し削除 (<a href="https://github.com/deskull-m/bakabakaband/pull/9619">#9619</a>)、セーブファイルの読み書き (<a href="https://github.com/deskull-m/bakabakaband/pull/9621">#9621</a>)、使われなくなった angband_fopen() などを削除 (<a href="https://github.com/deskull-m/bakabakaband/pull/9623">#9623</a>)</li>
+    <li>付随する不具合修正: 設定ファイルへの追記失敗で書きかけが残る (<a href="https://github.com/deskull-m/bakabakaband/pull/9611">#9611</a>)、改行で終わらない設定ファイルへの追記で最後の行に続けて書く (<a href="https://github.com/deskull-m/bakabakaband/pull/9659">#9659</a>)、表示中のファイルと同じファイルに書き出すと中身が消える (<a href="https://github.com/deskull-m/bakabakaband/pull/9661">#9661</a>)、自動書き出し・自動登録の読み戻しを一時ファイル経由にして欠け・二重登録を防ぐ (<a href="https://github.com/deskull-m/bakabakaband/pull/9665">#9665</a>)</li>
+</ul>
+
+<h3>定義ファイルの読み込み</h3>
+<ul>
+    <li>定義のオブジェクト/配列の型の誤りを INVALID_TYPE で報告する (<a href="https://github.com/deskull-m/bakabakaband/pull/9422">#9422</a>)</li>
+    <li>info-reader を definitions-reader に改名 (<a href="https://github.com/deskull-m/bakabakaband/pull/9498">#9498</a>)、find() で値を読む箇所を get_json_value() に揃える (<a href="https://github.com/deskull-m/bakabakaband/pull/9635">#9635</a>)、リーダのトークン表・パーサのファイル名と接頭辞を整理 (<a href="https://github.com/deskull-m/bakabakaband/pull/9521">#9521</a>)</li>
+</ul>
+
+<h3>変愚蛮怒からの取り込み: リファクタリング</h3>
+<ul>
+    <li>戦闘: 酸・電撃・火炎・冷気のダメージ倍率 (<a href="https://github.com/deskull-m/bakabakaband/pull/9435">#9435</a>)、AC による打撃のダメージ軽減 reduce_damage_by_ac() (<a href="https://github.com/deskull-m/bakabakaband/pull/9528">#9528</a>)、乱闘でのオーラの反撃 (<a href="https://github.com/deskull-m/bakabakaband/pull/9534">#9534</a>)、プレイヤーのオーラによる反撃の共通部分 (<a href="https://github.com/deskull-m/bakabakaband/pull/9535">#9535</a>)、精神攻撃と脳攻撃 (<a href="https://github.com/deskull-m/bakabakaband/pull/9538">#9538</a>)、切り傷と朦朧の印を bool に (<a href="https://github.com/deskull-m/bakabakaband/pull/9557">#9557</a>)、射撃のクリティカル発生率と段階の表 (<a href="https://github.com/deskull-m/bakabakaband/pull/9553">#9553</a>)、射撃と武器匠の比較のスレイ・ブランド倍率を打撃と同じ表から (<a href="https://github.com/deskull-m/bakabakaband/pull/9562">#9562</a>, <a href="https://github.com/deskull-m/bakabakaband/pull/9569">#9569</a>)、武器以外の装備の修正を手ごとに配る処理 (<a href="https://github.com/deskull-m/bakabakaband/pull/9554">#9554</a>)</li>
+    <li>魔法・技能: ものまねの失敗率 (<a href="https://github.com/deskull-m/bakabakaband/pull/9525">#9525</a>)、特殊技能の失敗率とサブウィンドウの不整合修正 (<a href="https://github.com/deskull-m/bakabakaband/pull/9526">#9526</a>)、魔法棒・杖・ロッド・発動の成否判定 magic-device-chance (<a href="https://github.com/deskull-m/bakabakaband/pull/9530">#9530</a>)、MP が足りないまま唱えたときの気絶 (<a href="https://github.com/deskull-m/bakabakaband/pull/9556">#9556</a>)、召喚呪文処理の共通化 (<a href="https://github.com/deskull-m/bakabakaband/pull/9550">#9550</a>)、テレポート耐性の判定 (<a href="https://github.com/deskull-m/bakabakaband/pull/9541">#9541</a>)、アイテムの感知の 3 関数 (<a href="https://github.com/deskull-m/bakabakaband/pull/9540">#9540</a>)、次のレベルに必要な経験値の式 (<a href="https://github.com/deskull-m/bakabakaband/pull/9544">#9544</a>)</li>
+    <li>モンスター・フロア: 地形変更後の経路再計算を set_terrain_id_to_grid() に集約し呼び出し側の明示要求に (<a href="https://github.com/deskull-m/bakabakaband/pull/9416">#9416</a>, <a href="https://github.com/deskull-m/bakabakaband/pull/9522">#9522</a>)、光るモンスターの光源の再計算を move_monster_to() に (<a href="https://github.com/deskull-m/bakabakaband/pull/9531">#9531</a>)、モンスターの HP の回復 (<a href="https://github.com/deskull-m/bakabakaband/pull/9536">#9536</a>)、生成テーブルの重み (<a href="https://github.com/deskull-m/bakabakaband/pull/9551">#9551</a>)、pit と nest の部屋を作る処理 (<a href="https://github.com/deskull-m/bakabakaband/pull/9533">#9533</a>)、地震の範囲と光り直しを *破壊* でも使う (<a href="https://github.com/deskull-m/bakabakaband/pull/9532">#9532</a>)、1 日のゲームターン数を TURNS_PER_DAY に (<a href="https://github.com/deskull-m/bakabakaband/pull/9437">#9437</a>)</li>
+    <li>アイテム: 種別の判定を BaseitemKey の既存関数に (<a href="https://github.com/deskull-m/bakabakaband/pull/9529">#9529</a>)、プリーストが罰を受ける武器の判定 (<a href="https://github.com/deskull-m/bakabakaband/pull/9537">#9537</a>)、重量の表示の書式 (<a href="https://github.com/deskull-m/bakabakaband/pull/9436">#9436</a>)、武器生成時のダメージダイス増加 (<a href="https://github.com/deskull-m/bakabakaband/pull/9744">#9744</a>)、束の一部の重ね合わせ absorb_partially() (<a href="https://github.com/deskull-m/bakabakaband/pull/9745">#9745</a>)、ランダムアーティファクトの免疫とオーラ (<a href="https://github.com/deskull-m/bakabakaband/pull/9741">#9741</a>)、賞金首の換金のループ (<a href="https://github.com/deskull-m/bakabakaband/pull/9560">#9560</a>)、博物館で重ねるオプションを一時的に書き換えない (<a href="https://github.com/deskull-m/bakabakaband/pull/9568">#9568</a>)、アイテム選択メニューの一覧切り替え (<a href="https://github.com/deskull-m/bakabakaband/pull/9571">#9571</a>)</li>
+    <li>表示・文字列: a〜z の後に A〜Z と続くラベルの変換 I2AU/AU2I (<a href="https://github.com/deskull-m/bakabakaband/pull/9527">#9527</a>, <a href="https://github.com/deskull-m/bakabakaband/pull/9552">#9552</a>)、ユニーク一覧の表示行の組み立てを分離 (<a href="https://github.com/deskull-m/bakabakaband/pull/9543">#9543</a>)、思い出の呪文の文言を表から加え本文と要約で共有 (<a href="https://github.com/deskull-m/bakabakaband/pull/9572">#9572</a>)、生い立ちを std::string で持つ (<a href="https://github.com/deskull-m/bakabakaband/pull/9639">#9639</a>)、施設の名前などを std::string で持ち切り詰めを無くす (<a href="https://github.com/deskull-m/bakabakaband/pull/9652">#9652</a>)</li>
+</ul>
+
+<h3>ビルド・CI・テスト</h3>
+<ul>
+    <li>range-v3 を撤去し std::ranges / std::views へ全面移行 (<a href="https://github.com/deskull-m/bakabakaband/pull/9487">#9487</a>)</li>
+    <li>スポイラー出力ビルドのコンパイラと依存を他ビルドに揃える (<a href="https://github.com/deskull-m/bakabakaband/pull/9488">#9488</a>)</li>
+    <li>自動拾いエディタの CUT 直後に PASTE を実行するテストを追加 (<a href="https://github.com/deskull-m/bakabakaband/pull/9737">#9737</a>)</li>
+</ul>
+
+<h3>Godot 版 (開発中)</h3>
+<blockquote>
+    Godot 版は引き続き開発中の実験的なインターフェースです。通常のプレイには従来のインターフェースをお使いください。
+</blockquote>
+<ul>
+    <li>Original32 (32×32) のタイルで地図を描けるようにする (<a href="https://github.com/deskull-m/bakabakaband/pull/9626">#9626</a>)</li>
+</ul>
+
+<h3>ドキュメント</h3>
+<ul>
+    <li>英語 readme のウィンドウ数の例を -n の直後に書く (<a href="https://github.com/deskull-m/bakabakaband/pull/9421">#9421</a>)</li>
+</ul>
+
+<h3>リリース作業</h3>
+<ul>
+    <li>バージョンを 0.0.4.0 (Alpha) に更新 (<a href="https://github.com/deskull-m/bakabakaband/pull/9439">#9439</a>)</li>
+    <li>Release/0.0.4.1 (<a href="https://github.com/deskull-m/bakabakaband/pull/9754">#9754</a>)</li>
+</ul>
+<p>
+    <strong>Full Changelog</strong>: <a href="https://github.com/deskull-m/bakabakaband/compare/0.0.4.0...0.0.4.1">https://github.com/deskull-m/bakabakaband/compare/0.0.4.0...0.0.4.1</a>
+</p>
+
+<p>
+    <a href="https://github.com/deskull-m/bakabakaband/releases/tag/0.0.4.1" style="z-index:100;">GitHub</a>
+</p>
