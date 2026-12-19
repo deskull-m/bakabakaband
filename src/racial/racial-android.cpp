@@ -1,4 +1,5 @@
 #include "racial/racial-android.h"
+#include "birth/monster-birth.h"
 #include "effect/attribute-types.h"
 #include "inventory/inventory-slot-types.h"
 #include "object-enchant/object-ego.h"
@@ -20,6 +21,7 @@
 #include "system/item-entity.h"
 #include "target/target-getter.h"
 #include "view/display-messages.h"
+#include <algorithm>
 #include <cstdint>
 
 bool android_inside_weapon(CreatureEntity &creature)
@@ -181,7 +183,10 @@ void calc_android_exp(CreatureEntity &creature)
         }
     }
 
-    const auto clamped_exp = static_cast<EXP>(std::min<uint64_t>(total_exp, PY_MAX_EXP));
+    auto clamped_exp = static_cast<EXP>(std::min<uint64_t>(total_exp, PY_MAX_EXP));
+
+    // モンスターとして始めたアンドロイドは、装備の価値によって開始レベルより下がらない
+    clamped_exp = std::max(clamped_exp, calc_monster_start_exp(creature));
     creature.set_max_exp(clamped_exp);
     creature.set_exp(clamped_exp);
     check_experience(creature);
