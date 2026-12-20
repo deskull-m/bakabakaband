@@ -82384,6 +82384,7 @@
       "rarity": 10,
       "exp": 0,
       "body_structure": "HUMANOID",
+      "player_class": "RABBLE",
       "civilization": "IRON",
       "stat_modifiers": {
         "CON": -3,
@@ -84315,6 +84316,7 @@
       "rarity": 10,
       "exp": 50,
       "body_structure": "HUMANOID",
+      "player_class": "ARCHER",
       "civilization": "IRON",
       "escorts": [],
       "skill": {
@@ -88848,6 +88850,7 @@
       "rarity": 3,
       "exp": 0,
       "body_structure": "HUMANOID",
+      "player_class": "PEASANT",
       "civilization": "IRON",
       "escorts": [],
       "blows": [
@@ -92546,6 +92549,7 @@
       "rarity": 3,
       "exp": 0,
       "body_structure": "HUMANOID",
+      "player_class": "CITIZEN",
       "civilization": "INDUSTRIAL",
       "escorts": [],
       "blows": [
@@ -92605,6 +92609,7 @@
       "rarity": 3,
       "exp": 0,
       "body_structure": "HUMANOID",
+      "player_class": "CITIZEN",
       "civilization": "INDUSTRIAL",
       "escorts": [],
       "blows": [
@@ -104912,6 +104917,7 @@
       "rarity": 1,
       "exp": 0,
       "body_structure": "HUMANOID",
+      "player_class": "CITIZEN",
       "civilization": "INDUSTRIAL",
       "stat_modifiers": {
         "WIS": -6,
@@ -104965,6 +104971,7 @@
       "rarity": 15,
       "exp": 0,
       "body_structure": "HUMANOID",
+      "player_class": "CITIZEN",
       "civilization": "INDUSTRIAL",
       "stat_modifiers": {
         "DEX": -3,
@@ -110855,6 +110862,7 @@
       "rarity": 1,
       "exp": 0,
       "body_structure": "HUMANOID",
+      "player_class": "RABBLE",
       "civilization": "INDUSTRIAL",
       "stat_modifiers": {
         "DEX": -4,
@@ -114066,6 +114074,7 @@
       "rarity": 20,
       "exp": 0,
       "body_structure": "HUMANOID",
+      "player_class": "CITIZEN",
       "civilization": "INDUSTRIAL",
       "escorts": [],
       "flavor": {
@@ -117273,6 +117282,7 @@
       "rarity": 5,
       "exp": 10,
       "body_structure": "HUMANOID",
+      "player_class": "GUNNER",
       "civilization": "INDUSTRIAL",
       "escorts": [],
       "blows": [
@@ -118992,6 +119002,7 @@
       "rarity": 2,
       "exp": 0,
       "body_structure": "HUMANOID",
+      "player_class": "NOBLE",
       "civilization": "INDUSTRIAL",
       "evolve": {
         "need_exp": 10,
@@ -122852,6 +122863,7 @@
       "rarity": 1,
       "exp": 0,
       "body_structure": "HUMANOID",
+      "player_class": "CITIZEN",
       "civilization": "INDUSTRIAL",
       "stat_modifiers": {
         "CHR": -4,
@@ -124138,6 +124150,7 @@
       "rarity": 1,
       "exp": 0,
       "body_structure": "HUMANOID",
+      "player_class": "CITIZEN",
       "civilization": "INDUSTRIAL",
       "stat_modifiers": {
         "DEX": -7,
@@ -127762,6 +127775,7 @@
       "rarity": 3,
       "exp": 0,
       "body_structure": "HUMANOID",
+      "player_class": "RABBLE",
       "civilization": "GALACTIC",
       "stat_modifiers": {
         "DEX": -5,
@@ -129990,6 +130004,7 @@
       "rarity": 4,
       "exp": 0,
       "body_structure": "HUMANOID",
+      "player_class": "RABBLE",
       "civilization": "INDUSTRIAL",
       "stat_modifiers": {
         "DEX": -2,
@@ -131406,6 +131421,7 @@
       "rarity": 4,
       "exp": 0,
       "body_structure": "HUMANOID",
+      "player_class": "TOURIST",
       "civilization": "INDUSTRIAL",
       "stat_modifiers": {
         "CHR": 2,
@@ -132634,6 +132650,9 @@
       "rarity": 4,
       "exp": 0,
       "body_structure": "HUMANOID",
+      "player_class": "MAGE",
+      "player_realm1": "TRUMP",
+      "player_realm2": "SORCERY",
       "civilization": "INDUSTRIAL",
       "stat_modifiers": {
         "CHR": -2,
@@ -134275,6 +134294,7 @@
       "rarity": 5,
       "exp": 0,
       "body_structure": "HUMANOID",
+      "player_class": "NOBLE",
       "civilization": "INDUSTRIAL",
       "escorts": [],
       "blows": [
@@ -134328,6 +134348,7 @@
       "rarity": 5,
       "exp": 0,
       "body_structure": "HUMANOID",
+      "player_class": "NOBLE",
       "civilization": "INDUSTRIAL",
       "escorts": [],
       "blows": [
@@ -142473,6 +142494,7 @@
       "rarity": 5,
       "exp": 300,
       "body_structure": "HUMANOID",
+      "player_class": "MINDCRAFTER",
       "civilization": "INDUSTRIAL",
       "escorts": [],
       "blows": [

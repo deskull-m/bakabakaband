@@ -1762,6 +1762,8 @@ void CreatureEntity::assign_fixed_player_race_and_class()
     }
     if (monrace.player_class != PlayerClassType::NONE) {
         this->set_pclass(monrace.player_class);
+        // 職業情報も指定した職業のものに揃える (表示と能力値の職業補正が参照する)
+        this->pclass_ref = &class_info.at(monrace.player_class);
     }
 }
 
