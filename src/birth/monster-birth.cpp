@@ -11,10 +11,12 @@
 #include "birth/birth-explanations-table.h"
 #include "birth/birth-select-personality.h"
 #include "birth/birth-stat.h"
+#include "birth/birth-util.h"
 #include "birth/game-play-initializer.h"
 #include "birth/history-editor.h"
 #include "birth/inventory-initializer.h"
 #include "core/asking-player.h"
+#include "io/input-context.h"
 #include "io/input-key-acceptor.h"
 #include "mind/mind-elementalist.h"
 #include "monster-floor/monster-drop-generator.h"
@@ -52,6 +54,7 @@
 #include "util/enum-range.h"
 #include "view/display-messages.h"
 #include "view/display-player-misc-info.h"
+#include "view/display-player.h"
 #include "view/display-util.h"
 #include "wizard/wizard-spells.h"
 #include "world/world.h"
@@ -763,6 +766,41 @@ PLAYER_LEVEL calc_monster_start_level(const MonraceDefinition &monrace)
 }
 
 /*!
+ * @brief モンスターとしてのキャラクター作成の最後に、ゲームを始めるかを確かめる
+ * @param creature クリーチャーへの参照
+ * @return ゲームを始めるなら true、初めからやり直すなら false
+ * @details 通常のキャラクター作成 (player_birth_wizard) の最後の確認と同じ。
+ *          キャラクター情報を表示し、'h' で生い立ちとの表示を切り替えられる。
+ *          'Q' で中断する (birth_quit() は戻らない)。
+ */
+static bool confirm_monster_birth(CreatureEntity &creature)
+{
+    auto mode = 0;
+    while (true) {
+        (void)display_player(creature, mode);
+        const std::string prompt = mode ? _("[ 'Q' 中断, 'S' 初めから, 'h' その他の情報, Enter ゲーム開始 ]", "['Q'uit, 'S'tart over, 'h' Misc., or Enter to continue]")
+                                        : _("[ 'Q' 中断, 'S' 初めから, 'h' 生い立ちを表示, Enter ゲーム開始 ]", "['Q'uit, 'S'tart over, 'h'istory, or Enter to continue]");
+        prt(prompt, 23, _(6, 2));
+        const InputContextScope input_context({ InputKind::BIRTH, prompt, BirthInputDetails{ BirthStep::START } });
+        const auto c = inkey();
+        if (c == 'Q') {
+            birth_quit();
+        }
+
+        if (c == 'S') {
+            return false;
+        }
+
+        if ((c == 'h') || (c == 'H')) {
+            mode = mode ? 0 : 1;
+            continue;
+        }
+
+        return true;
+    }
+}
+
+/*!
  * @brief 開始時のプレイヤーレベルと経験値を設定する
  * @details NPC 生成時の慣例に倣い、モンスター種族の natural depth
  *          (monrace.level) を「生成階層」とみなして 2 で割った値を
@@ -894,6 +932,11 @@ bool player_birth_as_monster(CreatureEntity &creature)
     update_creature(creature);
     creature.hp = creature.maxhp;
     creature.set_current_mp(creature.get_max_mp());
+
+    // 通常のキャラクター作成 (player_birth_wizard) と同じく、最後に中断・やり直しを選ばせる (#9788)
+    if (!confirm_monster_birth(creature)) {
+        return false;
+    }
 
     init_turn(creature);
     init_dungeon_quests(creature);

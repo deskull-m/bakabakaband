@@ -1642,6 +1642,18 @@ per-turn で発火しない（切り傷・毒の inflict 経路が無い）」�
   tick 量 (1) で調整可能。cut DoT は近接由来で inflict 経路が別のため今回は poison のみ。
 - スキーマに `suffers_poison_dot` を登録済。
 
+### モンスタープレイのキャラ作成の最後の確認 (`confirm_monster_birth`) — #9788
+
+モンスターとしてゲームを始める場合 (`player_birth_as_monster()`) も、通常のキャラクター作成
+(`player_birth_wizard()`) と同じく、最後に `[ 'Q' 中断, 'S' 初めから, Enter ゲーム開始 ]` の確認を出す
+(`src/birth/monster-birth.cpp`)。
+
+- 確認の画面にはキャラクター情報 (`display_player()`) を出し、`h` で生い立ちの表示と切り替えられる。
+  能力値・HP 等は確定済み (`update_creature()` の後) の値。
+- `S` は `false` を返し、呼出側 (`player_birth()`) が `player_wipe_without_name()` してモンスター選択からやり直す。
+  所持品と固定アーティファクトの生成済みフラグ (`equip_*` の `fixed_artifact` 等) もここで戻る。
+- `Q` は `birth_quit()` で中断する。それ以外のキーはゲーム開始。
+
 ### モンスタープレイの固有能力はレイシャルパワーで使う
 
 モンスターとしてゲームを始めた場合 (`player_birth_as_monster`)、その種族の固有能力
