@@ -1140,6 +1140,10 @@ void teleport_creature_to(CreatureEntity &target, const Pos2D &pos, teleport_fla
   BT-90 ガーディン 3 体 (2156 / 2339 / 2340、四脚の虫のような外骨格) → `INSECT` + 体構造 `INSECTOID` (粘体型から) /
   BT-92 ブレナー 2 体 (2157 / 2341、大型の航空機の形) → `AIRCRAFT` (体構造は鳥型のまま)。
   どちらの体構造も光源のみなので、敵としての挙動は変わらない。
+- **エントと造られた竜も `player_race` で直した**。分類フラグ `GIANT` / `DRAGON` が先に当たっていた:
+  エント 708・木の鬚『ファンゴルン』713 (`TREEFOLK` を持つが `GIANT` が先) と エントの縁戚『森を憎むもの』1497・『木を殺すもの』1498 → `ENT` /
+  人工の竜 ドローレム 691 → `GOLEM` / 機械の竜 ファイレクシアのドラゴン・エンジン 1859・ドラゴン・エンジン『レイモス』2202 → `IRON`。
+  分類フラグと体構造は変えていない。
 - **不死の種族を `player_race` で直した** (38 体)。`determine_player_race_from_monrace()` は分類フラグを
   人間 → オーク等 → 悪魔 → 吸血鬼 → ゾンビ → 骸骨 → 不死 (スペクター) → … → 幽霊 → リッチ の順に見るため、
   `HUMAN` / `ORC` / `DEMON` / `UNDEAD` 等が先に当たって `LICH` / `GHOST` / `VAMPIRE` / `SKELETON` / `ZOMBIE` が
