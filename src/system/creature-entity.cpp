@@ -1765,6 +1765,24 @@ void CreatureEntity::assign_fixed_player_race_and_class()
     }
 }
 
+bool CreatureEntity::refresh_player_race_from_monrace()
+{
+    if (!this->has_monster_profile()) {
+        return false;
+    }
+
+    const auto old_prace = this->prace;
+    const auto *old_race = this->race;
+    this->initialize_equivalent_player_races();
+    const auto &monrace = this->get_monrace();
+    if (monrace.player_race != PlayerRaceType::NONE) {
+        this->set_prace(monrace.player_race);
+        this->race = &race_info[enum2i(monrace.player_race)];
+    }
+
+    return (this->prace != old_prace) || (this->race != old_race);
+}
+
 void CreatureEntity::assign_fixed_mutations()
 {
     if (!this->has_monster_profile()) {

@@ -1,5 +1,6 @@
 #include "monster/monster-status.h"
 #include "autopick/autopick-pref-processor.h"
+#include "birth/birth-body-spec.h"
 #include "core/speed-table.h"
 #include "floor/geometry.h"
 #include "game-option/birth-options.h"
@@ -508,6 +509,16 @@ void monster_gain_exp(CreatureEntity &creature, MONSTER_IDX m_idx, MonraceId mon
     // 進化後は別種族として基準レベルから振り直すため、level を 0 にリセットして
     // get_level() が進化後種族の monrace.level/2 を返すようにする。
     monster.set_level(0);
+
+    // 進化後の種族に合わせてプレイヤー種族を決め直す (生成時と同じ規則)。
+    // 種族が変わったら体格の基準も変わるので、年齢・身長・体重も振り直す
+    // (種族が定まらなくなった場合は生成時と同じく 0 に戻す)。
+    if (monster.refresh_player_race_from_monrace()) {
+        monster.set_age(0);
+        monster.set_ht(0);
+        monster.set_wt(0);
+        get_ahw(monster);
+    }
 
     const auto &new_monrace = monster.get_monrace(); //!< @details 進化後の種族.
     // 進化後の最大HPも生成時 (place_monster_one) と同じテーブル式で算出する。

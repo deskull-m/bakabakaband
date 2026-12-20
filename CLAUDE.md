@@ -806,7 +806,8 @@ void teleport_creature_to(CreatureEntity &target, const Pos2D &pos, teleport_fla
 
 **種族が定まっているモンスターは、プレイヤーと同じ式で年齢・身長・体重を無作為に決める**
 (`get_ahw()`、`src/birth/birth-body-spec.cpp`)。呼出は敵としての生成
-(`place_monster_one()`) とモンスターとしてのゲーム開始 (`player_birth_as_monster()`) の 2 箇所。
+(`place_monster_one()`) とモンスターとしてのゲーム開始 (`player_birth_as_monster()`) の 2 箇所と、
+進化 (`monster_gain_exp()`) でプレイヤー種族が変わったとき。
 
 - 「種族が定まっている」= `CreatureEntity::race` が非 null。`kind_flags` から対応する
   プレイヤー種族が引けた個体 (`initialize_equivalent_player_races()`。オーク → オーク、
@@ -892,6 +893,11 @@ void teleport_creature_to(CreatureEntity &target, const Pos2D &pos, teleport_fla
 - 指定があれば、敵としての生成・モンスターとしてのゲーム開始の双方でその種族になる。
   指定が無ければ従来どおり kind_flags から決める (敵側は `initialize_equivalent_player_races()`、
   開始時は `determine_player_race_from_monrace()`)。
+- **敵が進化したときも、進化後の種族で決め直す** (`CreatureEntity::refresh_player_race_from_monrace()`、
+  `monster_gain_exp()` から呼ぶ)。規則は生成時と同じ (kind_flags から決め、`player_race` があればそれを優先)。
+  種族が変わったら年齢・身長・体重も `get_ahw()` で振り直す (種族が定まらなくなったら 0)。
+  以前は進化しても生成時の種族のままで、骸骨ドラゴン 941 がドラコリッチ 701 に進化しても骸骨だった。
+  **職業 (`pclass`) は変えない** (領域・職業固有データの初期化を伴うため)。
 - kind_flags から決まる種族が設定と合わない個体 (分類フラグが無くて人間になる 255 体等) は、
   **今後は kind_flags を足すのではなく `player_race` を書いて直す**。kind_flags は敵の
   生成時の体格・スレイ・思い出の表示等にも効くため、種族の割り当てだけを変えたいときは

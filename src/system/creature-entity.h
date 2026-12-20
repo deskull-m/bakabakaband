@@ -2268,6 +2268,15 @@ public:
     void assign_fixed_player_race_and_class();
 
     /*!
+     * @brief 現在のモンスター種族からプレイヤー種族を決め直す
+     * @details 進化等で種族 (r_idx) が変わった後に呼ぶ。kind_flags から決めた種族に、
+     *          JSON `player_race` の指定があればそれを優先する (生成時と同じ規則)。
+     *          職業は変えない。モンスター以外では何もしない。
+     * @return プレイヤー種族が変わったら true
+     */
+    bool refresh_player_race_from_monrace();
+
+    /*!
      * @brief モンスター種族に固定指定された突然変異を付与する (提案C5)
      * @details JSON `mutations` で指定された突然変異を生成時にモンスターへ付与する。
      *          未指定 (空) なら何もしない。付与のみで、per-turn 処理の発火は別段。
