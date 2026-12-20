@@ -2665,6 +2665,7 @@
       "rarity": 1,
       "exp": 7,
       "body_structure": "WING_ARMED_HUMANOID",
+      "player_class": "CLASSLESS",
       "evolve": {
         "need_exp": 30,
         "to": 157,
@@ -7998,6 +7999,7 @@
       "rarity": 1,
       "exp": 19,
       "body_structure": "WING_ARMED_HUMANOID",
+      "player_class": "CLASSLESS",
       "escorts": [],
       "blows": [
         {
@@ -10672,6 +10674,7 @@
       "rarity": 1,
       "exp": 30,
       "body_structure": "HUMANOID",
+      "player_class": "CLASSLESS",
       "escorts": [],
       "blows": [
         {
@@ -10770,6 +10773,7 @@
       "rarity": 1,
       "exp": 50,
       "body_structure": "HUMANOID",
+      "player_class": "CLASSLESS",
       "escorts": [],
       "blows": [
         {
@@ -13269,6 +13273,7 @@
       "rarity": 1,
       "exp": 50,
       "body_structure": "HUMANOID",
+      "player_class": "CLASSLESS",
       "escorts": [],
       "blows": [
         {
@@ -13528,6 +13533,7 @@
       "rarity": 2,
       "exp": 50,
       "body_structure": "HUMANOID",
+      "player_class": "CLASSLESS",
       "escorts": [],
       "blows": [
         {
@@ -14470,6 +14476,7 @@
       "rarity": 1,
       "exp": 50,
       "body_structure": "HUMANOID",
+      "player_class": "CLASSLESS",
       "escorts": [],
       "blows": [
         {
@@ -16570,6 +16577,7 @@
       "rarity": 2,
       "exp": 75,
       "body_structure": "HUMANOID",
+      "player_class": "CLASSLESS",
       "escorts": [],
       "blows": [
         {
@@ -16824,6 +16832,7 @@
       "rarity": 2,
       "exp": 100,
       "body_structure": "HUMANOID",
+      "player_class": "CLASSLESS",
       "escorts": [],
       "blows": [
         {
@@ -17828,6 +17837,7 @@
       "rarity": 1,
       "exp": 100,
       "body_structure": "HUMANOID",
+      "player_class": "CLASSLESS",
       "evolve": {
         "need_exp": 800,
         "to": 433,
@@ -19231,6 +19241,7 @@
       "rarity": 2,
       "exp": 160,
       "body_structure": "HUMANOID",
+      "player_class": "CLASSLESS",
       "escorts": [],
       "blows": [
         {
@@ -23176,6 +23187,7 @@
     {
       "id": 433,
       "player_race": "BEASTMAN",
+      "player_class": "CLASSLESS",
       "name": {
         "ja": "ゴーゴンキメラ",
         "en": "Gorgimera",
@@ -25169,6 +25181,7 @@
       "rarity": 4,
       "exp": 500,
       "body_structure": "HUMANOID",
+      "player_class": "CLASSLESS",
       "escorts": [],
       "blows": [
         {
@@ -25823,6 +25836,7 @@
       "rarity": 2,
       "exp": 275,
       "body_structure": "HUMANOID",
+      "player_class": "CLASSLESS",
       "escorts": [],
       "blows": [
         {
@@ -29407,6 +29421,7 @@
       "rarity": 4,
       "exp": 1200,
       "body_structure": "HUMANOID",
+      "player_class": "CLASSLESS",
       "escorts": [],
       "blows": [
         {
@@ -31132,6 +31147,7 @@
       "rarity": 4,
       "exp": 900,
       "body_structure": "HUMANOID",
+      "player_class": "CLASSLESS",
       "escorts": [],
       "blows": [
         {
@@ -48638,6 +48654,7 @@
       "rarity": 4,
       "exp": 47500,
       "body_structure": "HUMANOID",
+      "player_class": "CLASSLESS",
       "escorts": [],
       "blows": [
         {
@@ -56834,6 +56851,7 @@
       "rarity": 3,
       "exp": 4000,
       "body_structure": "HUMANOID",
+      "player_class": "CLASSLESS",
       "escorts": [],
       "blows": [
         {
@@ -57425,6 +57443,7 @@
       "rarity": 2,
       "exp": 120,
       "body_structure": "HUMANOID",
+      "player_class": "CLASSLESS",
       "escorts": [],
       "blows": [
         {
@@ -57474,6 +57493,7 @@
       "rarity": 2,
       "exp": 120,
       "body_structure": "HUMANOID",
+      "player_class": "CLASSLESS",
       "escorts": [],
       "blows": [
         {
@@ -57730,6 +57750,7 @@
       "rarity": 1,
       "exp": 100,
       "body_structure": "HUMANOID",
+      "player_class": "CLASSLESS",
       "escorts": [],
       "blows": [
         {
@@ -62812,6 +62833,7 @@
     {
       "id": 984,
       "player_race": "BEASTMAN",
+      "player_class": "CLASSLESS",
       "name": {
         "ja": "鵺",
         "en": "Nue",
@@ -73407,6 +73429,7 @@
       "rarity": 1,
       "exp": 40,
       "body_structure": "HUMANOID",
+      "player_class": "CLASSLESS",
       "escorts": [],
       "blows": [
         {
@@ -79996,6 +80019,7 @@
     {
       "id": 1249,
       "player_race": "BEASTMAN",
+      "player_class": "CLASSLESS",
       "name": {
         "ja": "『リュキアのキマイラ』",
         "en": "The Lycian Chimaera",
@@ -80606,6 +80630,8 @@
       "rarity": 3,
       "exp": 15000,
       "body_structure": "HUMANOID",
+      "player_class": "MAGE",
+      "player_realm1": "SORCERY",
       "escorts": [],
       "blows": [
         {
@@ -87017,6 +87043,7 @@
     {
       "id": 1363,
       "player_race": "OCTOPUS",
+      "player_class": "CLASSLESS",
       "name": {
         "ja": "たこぶえ",
         "en": "Takobue",
@@ -87858,6 +87885,7 @@
       "rarity": 3,
       "exp": 8000,
       "body_structure": "HUMANOID",
+      "player_class": "CLASSLESS",
       "escorts": [],
       "blows": [
         {
@@ -87924,6 +87952,7 @@
       "rarity": 15,
       "exp": 1000000,
       "body_structure": "HUMANOID",
+      "player_class": "CLASSLESS",
       "escorts": [],
       "blows": [
         {
@@ -88040,6 +88069,7 @@
       "rarity": 1,
       "exp": 80,
       "body_structure": "HUMANOID",
+      "player_class": "CLASSLESS",
       "escorts": [],
       "blows": [
         {
@@ -88974,6 +89004,7 @@
     {
       "id": 1395,
       "player_race": "ELDRAZI",
+      "player_class": "CLASSLESS",
       "name": {
         "ja": "現実を砕くもの",
         "en": "Reality smasher",
@@ -90882,6 +90913,7 @@
     {
       "id": 1424,
       "player_race": "ELDRAZI",
+      "player_class": "CLASSLESS",
       "name": {
         "ja": "終末を招くもの",
         "en": "Endbringer",
@@ -91209,6 +91241,7 @@
       "rarity": 3,
       "exp": 3000,
       "body_structure": "HUMANOID",
+      "player_class": "CLASSLESS",
       "escorts": [],
       "blows": [
         {
@@ -91433,6 +91466,7 @@
     {
       "id": 1433,
       "player_race": "ANDROID",
+      "player_class": "CLASSLESS",
       "name": {
         "ja": "メムナイト",
         "en": "Memnite",
@@ -92711,6 +92745,7 @@
     {
       "id": 1452,
       "player_race": "AQUATIC_MAMMAL",
+      "player_class": "CLASSLESS",
       "name": {
         "ja": "巨獣『ヅガッダグドマネング』",
         "en": "The Zguddagdmanaing Gigantic-Beast",
@@ -98550,6 +98585,7 @@
       "rarity": 5,
       "exp": 50,
       "body_structure": "HUMANOID",
+      "player_class": "CLASSLESS",
       "escorts": [],
       "blows": [
         {
@@ -100769,6 +100805,7 @@
       "rarity": 2,
       "exp": 490,
       "body_structure": "HUMANOID",
+      "player_class": "CLASSLESS",
       "escorts": [],
       "blows": [
         {
@@ -105007,6 +105044,7 @@
     {
       "id": 1647,
       "player_race": "ANDROID",
+      "player_class": "CLASSLESS",
       "name": {
         "ja": "マイア",
         "en": "Myr",
@@ -105160,6 +105198,7 @@
     {
       "id": 1650,
       "player_race": "PLANT",
+      "player_class": "SOLDIER",
       "name": {
         "ja": "栽培マン",
         "en": "Cultivars",
@@ -105306,6 +105345,7 @@
       "rarity": 4,
       "exp": 15000,
       "body_structure": "HUMANOID",
+      "player_class": "CLASSLESS",
       "escorts": [],
       "blows": [
         {
@@ -105515,6 +105555,7 @@
       "rarity": 2,
       "exp": 2500,
       "body_structure": "HUMANOID",
+      "player_class": "GUNNER",
       "escorts": [],
       "blows": [
         {
@@ -106167,6 +106208,8 @@
       "rarity": 3,
       "exp": 9000,
       "body_structure": "HUMANOID",
+      "player_class": "PRIEST",
+      "player_realm1": "LIFE",
       "escorts": [],
       "blows": [
         {
@@ -106619,6 +106662,7 @@
       "rarity": 3,
       "exp": 11000,
       "body_structure": "HUMANOID",
+      "player_class": "NOBLE",
       "escorts": [],
       "blows": [
         {
@@ -107005,6 +107049,7 @@
       "rarity": 2,
       "exp": 40,
       "body_structure": "HUMANOID",
+      "player_class": "CLASSLESS",
       "escorts": [],
       "blows": [
         {
@@ -110980,6 +111025,7 @@
       "rarity": 2,
       "exp": 400,
       "body_structure": "HUMANOID",
+      "player_class": "CLASSLESS",
       "escorts": [],
       "blows": [
         {
@@ -111030,6 +111076,7 @@
       "rarity": 2,
       "exp": 400,
       "body_structure": "HUMANOID",
+      "player_class": "CLASSLESS",
       "escorts": [],
       "blows": [
         {
@@ -111538,6 +111585,7 @@
       "rarity": 5,
       "exp": 28000,
       "body_structure": "HUMANOID",
+      "player_class": "NOBLE",
       "escorts": [],
       "blows": [
         {
@@ -112967,6 +113015,7 @@
     {
       "id": 1771,
       "player_race": "WEREWOLF",
+      "player_class": "CLASSLESS",
       "name": {
         "ja": "罹患者の獣",
         "en": "Beast patient",
@@ -114572,6 +114621,8 @@
       "rarity": 1,
       "exp": 9,
       "body_structure": "HUMANOID",
+      "player_class": "MAGE",
+      "player_realm1": "CHAOS",
       "escorts": [],
       "blows": [
         {
@@ -116949,6 +117000,7 @@
       "exp": 45000,
       "body_structure": "HUMANOID",
       "player_race": "PHYREXIAN",
+      "player_class": "SMITH",
       "escorts": [],
       "blows": [
         {
@@ -118559,6 +118611,7 @@
       "exp": 12000,
       "body_structure": "HUMANOID",
       "player_race": "IRON",
+      "player_class": "CLASSLESS",
       "escorts": [],
       "blows": [
         {
@@ -118686,6 +118739,7 @@
       "rarity": 2,
       "exp": 40000,
       "body_structure": "HUMANOID",
+      "player_class": "NOBLE",
       "escorts": [],
       "blows": [
         {
@@ -119068,6 +119122,7 @@
       "rarity": 2,
       "exp": 160,
       "body_structure": "HUMANOID",
+      "player_class": "CLASSLESS",
       "escorts": [],
       "blows": [
         {
@@ -119166,6 +119221,7 @@
       "rarity": 2,
       "exp": 560,
       "body_structure": "HUMANOID",
+      "player_class": "CLASSLESS",
       "escorts": [],
       "blows": [
         {
@@ -119476,6 +119532,7 @@
       "rarity": 3,
       "exp": 4000,
       "body_structure": "HUMANOID",
+      "player_class": "CLASSLESS",
       "escorts": [],
       "blows": [
         {
@@ -123042,6 +123099,7 @@
       "rarity": 3,
       "exp": 105000,
       "body_structure": "HUMANOID",
+      "player_class": "CLASSLESS",
       "escorts": [],
       "blows": [
         {
@@ -123722,6 +123780,7 @@
     {
       "id": 1944,
       "player_race": "EXPLOSIVE",
+      "player_class": "CLASSLESS",
       "name": {
         "ja": "青銅の爆弾人形",
         "en": "Bronze Bombshell",
@@ -124409,6 +124468,7 @@
       "rarity": 2,
       "exp": 9900,
       "body_structure": "HUMANOID",
+      "player_class": "CLASSLESS",
       "escorts": [],
       "blows": [
         {
@@ -125617,6 +125677,7 @@
       "rarity": 2,
       "exp": 45000,
       "body_structure": "HUMANOID",
+      "player_class": "NOBLE",
       "escorts": [],
       "blows": [
         {
@@ -125989,6 +126050,7 @@
       "exp": 10000,
       "body_structure": "HUMANOID",
       "player_race": "ANDROID",
+      "player_class": "CLASSLESS",
       "escorts": [
         {
           "escorts_id": 1982,
@@ -126738,6 +126800,7 @@
       "rarity": 2,
       "exp": 48000,
       "body_structure": "HUMANOID",
+      "player_class": "NOBLE",
       "escorts": [],
       "blows": [
         {
@@ -126814,6 +126877,7 @@
       "rarity": 2,
       "exp": 52000,
       "body_structure": "HUMANOID",
+      "player_class": "NOBLE",
       "escorts": [],
       "blows": [
         {
@@ -126891,6 +126955,7 @@
       "rarity": 2,
       "exp": 56000,
       "body_structure": "HUMANOID",
+      "player_class": "NOBLE",
       "escorts": [],
       "blows": [
         {
@@ -128793,6 +128858,7 @@
       "rarity": 4,
       "exp": 1200,
       "body_structure": "HUMANOID",
+      "player_class": "CLASSLESS",
       "escorts": [],
       "blows": [
         {
@@ -128863,6 +128929,7 @@
       "rarity": 3,
       "exp": 11000,
       "body_structure": "HUMANOID",
+      "player_class": "CLASSLESS",
       "escorts": [],
       "blows": [
         {
@@ -129175,6 +129242,7 @@
       "rarity": 2,
       "exp": 33000,
       "body_structure": "HUMANOID",
+      "player_class": "CLASSLESS",
       "escorts": [],
       "blows": [
         {
@@ -129257,6 +129325,7 @@
       "rarity": 2,
       "exp": 33000,
       "body_structure": "HUMANOID",
+      "player_class": "CLASSLESS",
       "escorts": [],
       "blows": [
         {
@@ -129386,6 +129455,7 @@
       "rarity": 4,
       "exp": 16000,
       "body_structure": "HUMANOID",
+      "player_class": "CLASSLESS",
       "escorts": [],
       "blows": [
         {
@@ -129509,6 +129579,7 @@
       "rarity": 2,
       "exp": 100,
       "body_structure": "HUMANOID",
+      "player_class": "CLASSLESS",
       "escorts": [],
       "blows": [
         {
@@ -130063,6 +130134,7 @@
       "rarity": 2,
       "exp": 100,
       "body_structure": "HUMANOID",
+      "player_class": "CLASSLESS",
       "escorts": [],
       "blows": [
         {
@@ -131625,6 +131697,7 @@
       "rarity": 2,
       "exp": 190,
       "body_structure": "HUMANOID",
+      "player_class": "CLASSLESS",
       "escorts": [],
       "blows": [
         {
@@ -131848,6 +131921,7 @@
       "rarity": 2,
       "exp": 30,
       "body_structure": "HUMANOID",
+      "player_class": "CLASSLESS",
       "escorts": [],
       "blows": [
         {
@@ -131901,6 +131975,7 @@
       "rarity": 2,
       "exp": 10,
       "body_structure": "HUMANOID",
+      "player_class": "CLASSLESS",
       "escorts": [],
       "blows": [
         {
@@ -132399,6 +132474,7 @@
       "rarity": 5,
       "exp": 400,
       "body_structure": "HUMANOID",
+      "player_class": "CLASSLESS",
       "escorts": [],
       "blows": [
         {
@@ -132763,6 +132839,7 @@
       "rarity": 1,
       "exp": 2000,
       "body_structure": "HUMANOID",
+      "player_class": "CITIZEN",
       "escorts": [],
       "blows": [
         {
@@ -132887,6 +132964,7 @@
       "rarity": 4,
       "exp": 24000,
       "body_structure": "HUMANOID",
+      "player_class": "CLASSLESS",
       "escorts": [],
       "blows": [
         {
@@ -133596,6 +133674,7 @@
       "rarity": 3,
       "exp": 10000,
       "body_structure": "HUMANOID",
+      "player_class": "MINDCRAFTER",
       "escorts": [],
       "blows": [
         {
@@ -134509,6 +134588,7 @@
       "rarity": 2,
       "exp": 55,
       "body_structure": "HUMANOID",
+      "player_class": "CLASSLESS",
       "escorts": [],
       "blows": [
         {
@@ -134984,6 +135064,7 @@
     {
       "id": 2129,
       "player_race": "DARKSTEEL",
+      "player_class": "CLASSLESS",
       "name": {
         "ja": "ダークスティールのマイア",
         "en": "Darksteel Myr",
@@ -135393,6 +135474,7 @@
       "rarity": 6,
       "exp": 140,
       "body_structure": "HUMANOID",
+      "player_class": "CLASSLESS",
       "escorts": [],
       "blows": [
         {
@@ -135561,6 +135643,7 @@
     {
       "id": 2138,
       "player_race": "ELDRAZI",
+      "player_class": "CLASSLESS",
       "name": {
         "ja": "変位エルドラージ",
         "en": "Eldrazi Displacer",
@@ -136123,6 +136206,7 @@
       "rarity": 4,
       "exp": 220,
       "body_structure": "WINGED_HUMANOID",
+      "player_class": "SOLDIER",
       "escorts": [],
       "blows": [
         {
@@ -137790,6 +137874,7 @@
       "rarity": 2,
       "exp": 800,
       "body_structure": "HUMANOID",
+      "player_class": "CLASSLESS",
       "escorts": [],
       "blows": [
         {
@@ -140115,6 +140200,7 @@
       "exp": 100,
       "body_structure": "HUMANOID",
       "player_race": "HORSE",
+      "player_class": "ARCHER",
       "escorts": [],
       "blows": [
         {
@@ -143899,6 +143985,7 @@
       "rarity": 1,
       "exp": 22000,
       "body_structure": "HUMANOID",
+      "player_class": "NOBLE",
       "escorts": [],
       "blows": [
         {
@@ -146076,6 +146163,7 @@
     {
       "id": 2307,
       "player_race": "PHYREXIAN",
+      "player_class": "SMITH",
       "name": {
         "ja": "異端の法務官『ウラブラスク』",
         "en": "Urabrask, Heretic Praetor",
@@ -146155,6 +146243,7 @@
     {
       "id": 2308,
       "player_race": "PHYREXIAN",
+      "player_class": "BEASTMASTER",
       "name": {
         "ja": "飢餓の声『ヴォリンクレックス』",
         "en": "Vorinclex, Voice of Hunger",
@@ -146234,6 +146323,9 @@
     {
       "id": 2309,
       "player_race": "PHYREXIAN",
+      "player_class": "MAGE",
+      "player_realm1": "ARCANE",
+      "player_realm2": "DEATH",
       "name": {
         "ja": "発展の暴君『ジン＝ギタクシアス』",
         "en": "Jin-Gitaxias, Progress Tyrant",
@@ -147242,6 +147334,7 @@
       "rarity": 2,
       "exp": 170,
       "body_structure": "HUMANOID",
+      "player_class": "CLASSLESS",
       "escorts": [],
       "blows": [
         {
@@ -147298,6 +147391,7 @@
       "rarity": 2,
       "exp": 200,
       "body_structure": "HUMANOID",
+      "player_class": "CLASSLESS",
       "escorts": [],
       "blows": [
         {
@@ -147361,6 +147455,7 @@
       "rarity": 5,
       "exp": 185,
       "body_structure": "HUMANOID",
+      "player_class": "CLASSLESS",
       "escorts": [],
       "blows": [
         {
@@ -147425,6 +147520,7 @@
       "rarity": 2,
       "exp": 280,
       "body_structure": "HUMANOID",
+      "player_class": "CLASSLESS",
       "escorts": [],
       "blows": [
         {
