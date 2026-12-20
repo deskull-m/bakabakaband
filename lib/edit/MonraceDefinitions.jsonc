@@ -146456,10 +146456,6 @@
       "rarity": 1,
       "exp": 1,
       "body_structure": "QUADRUPED",
-      "evolve": {
-        "need_exp": 2,
-        "to": 50,
-      },
       "escorts": [],
       "blows": [
         {
