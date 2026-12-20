@@ -23921,6 +23921,7 @@
       "rarity": 3,
       "exp": 250,
       "body_structure": "HUMANOID",
+      "player_class": "MINDCRAFTER",
       "civilization": "IRON",
       "evolve": {
         "need_exp": 6000,
@@ -55756,6 +55757,7 @@
       "rarity": 3,
       "exp": 90000,
       "body_structure": "HUMANOID",
+      "player_class": "MINDCRAFTER",
       "civilization": "GALACTIC",
       "escorts": [],
       "blows": [
@@ -55853,6 +55855,7 @@
       "rarity": 3,
       "exp": 32000,
       "body_structure": "HUMANOID",
+      "player_class": "MINDCRAFTER",
       "civilization": "GALACTIC",
       "escorts": [],
       "blows": [
@@ -55946,6 +55949,7 @@
       "rarity": 3,
       "exp": 32000,
       "body_structure": "HUMANOID",
+      "player_class": "MINDCRAFTER",
       "civilization": "GALACTIC",
       "escorts": [],
       "blows": [
@@ -59113,6 +59117,7 @@
       "rarity": 30,
       "exp": 18000,
       "body_structure": "HUMANOID",
+      "player_class": "MINDCRAFTER",
       "civilization": "GALACTIC",
       "escorts": [],
       "blows": [
@@ -59199,6 +59204,7 @@
       "rarity": 5,
       "exp": 32000,
       "body_structure": "HUMANOID",
+      "player_class": "NOBLE",
       "civilization": "GALACTIC",
       "escorts": [],
       "blows": [
@@ -59293,6 +59299,7 @@
       "rarity": 2,
       "exp": 36000,
       "body_structure": "HUMANOID",
+      "player_class": "MINDCRAFTER",
       "civilization": "IRON",
       "escorts": [],
       "blows": [
@@ -63903,6 +63910,7 @@
       "rarity": 255,
       "exp": 500,
       "body_structure": "HUMANOID",
+      "player_class": "SAMURAI",
       "civilization": "IRON",
       "escorts": [],
       "blows": [
@@ -63954,6 +63962,8 @@
       "rarity": 255,
       "exp": 500,
       "body_structure": "HUMANOID",
+      "player_class": "MONK",
+      "player_realm1": "LIFE",
       "civilization": "IRON",
       "escorts": [],
       "blows": [
@@ -66140,6 +66150,8 @@
       "rarity": 5,
       "exp": 240,
       "body_structure": "HUMANOID",
+      "player_class": "ROGUE",
+      "player_realm1": "CRAFT",
       "civilization": "IRON",
       "escorts": [],
       "flavor": {
@@ -68260,6 +68272,7 @@
       "rarity": 7,
       "exp": 15000,
       "body_structure": "HUMANOID",
+      "player_class": "MINDCRAFTER",
       "civilization": "IRON",
       "escorts": [],
       "blows": [
@@ -69776,6 +69789,9 @@
       "rarity": 4,
       "exp": 2000,
       "body_structure": "HUMANOID",
+      "player_class": "WARRIOR_MAGE",
+      "player_realm1": "ARCANE",
+      "player_realm2": "CHAOS",
       "civilization": "IRON",
       "escorts": [],
       "blows": [
@@ -72345,6 +72361,9 @@
       "rarity": 2,
       "exp": 35000,
       "body_structure": "HUMANOID",
+      "player_class": "MAGE",
+      "player_realm1": "DEATH",
+      "player_realm2": "DAEMON",
       "civilization": "IRON",
       "escorts": [],
       "blows": [
@@ -72594,6 +72613,7 @@
       "rarity": 3,
       "exp": 90000,
       "body_structure": "HUMANOID",
+      "player_class": "MINDCRAFTER",
       "civilization": "INFORMATION",
       "escorts": [],
       "blows": [
@@ -74168,6 +74188,7 @@
       "rarity": 1,
       "exp": 300,
       "body_structure": "HUMANOID",
+      "player_class": "SAMURAI",
       "civilization": "INDUSTRIAL",
       "escorts": [],
       "blows": [
@@ -74226,6 +74247,7 @@
       "rarity": 2,
       "exp": 200,
       "body_structure": "HUMANOID",
+      "player_class": "SAMURAI",
       "civilization": "INDUSTRIAL",
       "escorts": [],
       "blows": [
@@ -84947,6 +84969,8 @@
       "rarity": 2,
       "exp": 100,
       "body_structure": "HUMANOID",
+      "player_class": "PRIEST",
+      "player_realm1": "CRUSADE",
       "civilization": "INDUSTRIAL",
       "escorts": [],
       "blows": [
@@ -88749,6 +88773,7 @@
       "rarity": 1,
       "exp": 50,
       "body_structure": "HUMANOID",
+      "player_class": "SOLDIER",
       "civilization": "ATOMIC",
       "escorts": [],
       "blows": [
@@ -88894,6 +88919,7 @@
       "rarity": 3,
       "exp": 50,
       "body_structure": "HUMANOID",
+      "player_class": "SOLDIER",
       "civilization": "ATOMIC",
       "escorts": [],
       "blows": [
@@ -101263,6 +101289,7 @@
       "rarity": 5,
       "exp": 12000,
       "body_structure": "HUMANOID",
+      "player_class": "BERSERKER",
       "civilization": "INDUSTRIAL",
       "escorts": [],
       "blows": [
@@ -101461,6 +101488,9 @@
       "rarity": 4,
       "exp": 800,
       "body_structure": "HUMANOID",
+      "player_class": "MAGE",
+      "player_realm1": "TRUMP",
+      "player_realm2": "SORCERY",
       "civilization": "INDUSTRIAL",
       "escorts": [],
       "flavor": {
@@ -102284,6 +102314,8 @@
       "rarity": 4,
       "exp": 7000,
       "body_structure": "HUMANOID",
+      "player_class": "MONK",
+      "player_realm1": "DEATH",
       "civilization": "INDUSTRIAL",
       "escorts": [
         {
@@ -103845,6 +103877,7 @@
       "rarity": 3,
       "exp": 220,
       "body_structure": "HUMANOID",
+      "player_class": "BERSERKER",
       "civilization": "INDUSTRIAL",
       "escorts": [],
       "blows": [
@@ -105183,6 +105216,9 @@
       "rarity": 4,
       "exp": 26000,
       "body_structure": "HUMANOID",
+      "player_class": "MAGE",
+      "player_realm1": "CHAOS",
+      "player_realm2": "NATURE",
       "civilization": "IRON",
       "escorts": [],
       "blows": [
@@ -106457,6 +106493,8 @@
       "rarity": 3,
       "exp": 9000,
       "body_structure": "HUMANOID",
+      "player_class": "MONK",
+      "player_realm1": "DEATH",
       "civilization": "INDUSTRIAL",
       "escorts": [],
       "blows": [
@@ -107011,6 +107049,8 @@
       "rarity": 4,
       "exp": 7500,
       "body_structure": "HUMANOID",
+      "player_class": "MONK",
+      "player_realm1": "DEATH",
       "civilization": "INDUSTRIAL",
       "escorts": [],
       "blows": [
@@ -107816,6 +107856,7 @@
       "rarity": 3,
       "exp": 240,
       "body_structure": "HUMANOID",
+      "player_class": "SOLDIER",
       "civilization": "INDUSTRIAL",
       "escorts": [
         {
@@ -108195,6 +108236,9 @@
       "rarity": 2,
       "exp": 30000,
       "body_structure": "HUMANOID",
+      "player_class": "MAGE",
+      "player_realm1": "DEATH",
+      "player_realm2": "NATURE",
       "escorts": [],
       "blows": [
         {
@@ -110359,6 +110403,7 @@
       "rarity": 3,
       "exp": 240,
       "body_structure": "HUMANOID",
+      "player_class": "SOLDIER",
       "civilization": "INDUSTRIAL",
       "escorts": [
         {
@@ -111408,6 +111453,8 @@
       "rarity": 2,
       "exp": 2000,
       "body_structure": "HUMANOID",
+      "player_class": "PRIEST",
+      "player_realm1": "CRUSADE",
       "civilization": "INDUSTRIAL",
       "escorts": [],
       "blows": [
@@ -112201,6 +112248,9 @@
       "rarity": 2,
       "exp": 3000,
       "body_structure": "HUMANOID",
+      "player_class": "MAGE",
+      "player_realm1": "CHAOS",
+      "player_realm2": "DEATH",
       "civilization": "IRON",
       "escorts": [],
       "blows": [
@@ -112265,6 +112315,7 @@
       "rarity": 2,
       "exp": 3000,
       "body_structure": "HUMANOID",
+      "player_class": "ARCHER",
       "civilization": "ATOMIC",
       "escorts": [],
       "blows": [
@@ -113387,6 +113438,8 @@
       "rarity": 2,
       "exp": 6000,
       "body_structure": "HUMANOID",
+      "player_class": "ROGUE",
+      "player_realm1": "CRAFT",
       "civilization": "ATOMIC",
       "escorts": [
         {
@@ -113461,6 +113514,8 @@
       "rarity": 2,
       "exp": 5000,
       "body_structure": "HUMANOID",
+      "player_class": "MONK",
+      "player_realm1": "NATURE",
       "civilization": "ATOMIC",
       "escorts": [],
       "blows": [
@@ -116438,6 +116493,7 @@
       "rarity": 4,
       "exp": 1000,
       "body_structure": "HUMANOID",
+      "player_class": "SOLDIER",
       "civilization": "INDUSTRIAL",
       "escorts": [],
       "blows": [
@@ -122152,6 +122208,7 @@
       "rarity": 2,
       "exp": 1500,
       "body_structure": "HUMANOID",
+      "player_class": "NOBLE",
       "civilization": "IRON",
       "escorts": [],
       "blows": [
@@ -126036,6 +126093,7 @@
       "rarity": 3,
       "exp": 9000,
       "body_structure": "HUMANOID",
+      "player_class": "GUNNER",
       "civilization": "INDUSTRIAL",
       "escorts": [],
       "blows": [
@@ -128906,6 +128964,8 @@
       "rarity": 3,
       "exp": 5000,
       "body_structure": "HUMANOID",
+      "player_class": "PRIEST",
+      "player_realm1": "DEATH",
       "civilization": "INDUSTRIAL",
       "escorts": [
         {
@@ -137053,6 +137113,7 @@
       "rarity": 2,
       "exp": 24500,
       "body_structure": "HUMANOID",
+      "player_class": "BEASTMASTER",
       "civilization": "IRON",
       "escorts": [],
       "blows": [
@@ -140162,6 +140223,8 @@
       "rarity": 5,
       "exp": 2000,
       "body_structure": "HUMANOID",
+      "player_class": "MAGE",
+      "player_realm1": "DEATH",
       "civilization": "IRON",
       "escorts": [],
       "blows": [
@@ -142580,6 +142643,7 @@
       "rarity": 3,
       "exp": 5500,
       "body_structure": "HUMANOID",
+      "player_class": "SMITH",
       "civilization": "INDUSTRIAL",
       "escorts": [
         {
@@ -147566,6 +147630,8 @@
       "rarity": 4,
       "exp": 350,
       "body_structure": "HUMANOID",
+      "player_class": "ROGUE",
+      "player_realm1": "ARCANE",
       "civilization": "IRON",
       "evolve": {
         "need_exp": 12000,
@@ -147641,6 +147707,8 @@
       "rarity": 8,
       "exp": 5000,
       "body_structure": "HUMANOID",
+      "player_class": "ROGUE",
+      "player_realm1": "ARCANE",
       "civilization": "IRON",
       "escorts": [],
       "blows": [
