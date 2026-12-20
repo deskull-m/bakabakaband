@@ -39190,7 +39190,7 @@
       "body_structure": "DRACONIC",
       "evolve": {
         "need_exp": 30000,
-        "to": 1281,
+        "to": 1357,
       },
       "escorts": [],
       "blows": [
@@ -58408,7 +58408,7 @@
       "body_structure": "QUADRUPED",
       "evolve": {
         "need_exp": 320,
-        "to": 1317,
+        "to": 1410,
       },
       "escorts": [],
       "blows": [
@@ -89800,7 +89800,7 @@
       "body_structure": "QUADRUPED",
       "evolve": {
         "need_exp": 4000,
-        "to": 1319,
+        "to": 1412,
       },
       "escorts": [],
       "blows": [
@@ -89861,7 +89861,7 @@
       "body_structure": "QUADRUPED",
       "evolve": {
         "need_exp": 8000,
-        "to": 1331,
+        "to": 1451,
       },
       "escorts": [],
       "blows": [
@@ -123411,8 +123411,8 @@
       "exp": 20,
       "body_structure": "HUMANOID",
       "evolve": {
-        "need_exp": 2108,
-        "to": 1000,
+        "need_exp": 1000,
+        "to": 2108,
       },
       "escorts": [],
       "blows": [
@@ -141523,7 +141523,7 @@
       "alertness": 15,
       "level": 48,
       "rarity": 1,
-      "exp": 0,
+      "exp": 9000,
       "body_structure": "HUMANOID",
       "civilization": "SOLAR",
       "evolve": {
@@ -146456,10 +146456,6 @@
       "rarity": 1,
       "exp": 1,
       "body_structure": "QUADRUPED",
-      "evolve": {
-        "need_exp": 2,
-        "to": 50,
-      },
       "escorts": [],
       "blows": [
         {
@@ -146726,12 +146722,8 @@
       "alertness": 20,
       "level": 3,
       "rarity": 5,
-      "exp": 0,
+      "exp": 25,
       "body_structure": "AMORPHOUS",
-      "evolve": {
-        "need_exp": 25,
-        "to": 40,
-      },
       "escorts": [],
       "blows": [
         {
@@ -146768,7 +146760,7 @@
       "alertness": 10,
       "level": 35,
       "rarity": 2,
-      "exp": 0,
+      "exp": 8000,
       "body_structure": "HUMANOID",
       "civilization": "INDUSTRIAL",
       "escorts": [],
@@ -146838,7 +146830,7 @@
       "alertness": 30,
       "level": 15,
       "rarity": 3,
-      "exp": 0,
+      "exp": 200,
       "body_structure": "INCORPOREAL",
       "escorts": [],
       "blows": [
@@ -146896,7 +146888,7 @@
       "alertness": 30,
       "level": 48,
       "rarity": 2,
-      "exp": 0,
+      "exp": 12000,
       "body_structure": "QUADRUPED",
       "escorts": [],
       "blows": [
