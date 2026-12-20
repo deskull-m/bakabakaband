@@ -13711,8 +13711,8 @@
         },
       ],
       "flavor": {
-        "ja": "彼は人間とオークの混血でひどく醜い容貌をしている。人間の力強さとオークの邪悪なずる賢さを受け継いでいる。",
-        "en": "He is a hideous deformed cross-breed of man and orc, combining man's strength and cunning with orcish evil.",
+        "ja": "彼はオークと異種族の混血でひどく醜い容貌をしている。片親は人間とは限らず、様々な種族がいる。異種族の親の力強さとオークの邪悪なずる賢さを受け継いでいる。",
+        "en": "He is a hideous deformed cross-breed of an orc and another race. His other parent need not be a man; it may be of any race. He combines the strength of his non-orc parent with orcish evil cunning.",
       },
       "sex": "MALE",
       "flags": [
