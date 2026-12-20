@@ -932,6 +932,27 @@ void teleport_creature_to(CreatureEntity &target, const Pos2D &pos, teleport_fla
 - スキーマ `schema/MonraceDefinitions.schema.json` に `player_race`/`player_class`
   を登録済（CI の JSON 検証を通す）。
 
+#### 職業なし (`CLASSLESS`)
+
+**社会性を持たないモンスターは、モンスターとして始めると「職業なし」になる**
+(`PlayerClassType::CLASSLESS` = 41、`determine_player_class_from_monrace()`)。
+
+- 対象は、`player_class` の指定も職業の kind_flags も無く、**体構造が人型系
+  (`HUMANOID` / `WINGED_HUMANOID` / `WING_ARMED_HUMANOID`) でない**か、**分類フラグ
+  `ANIMAL` を持つ**個体。獣・鳥・蟲・蛇・竜・不定形・精霊等と、人型の猿・イエティの類が該当する
+  (実データで 1,060 体: 人型でない体 1,031 + 人型の動物 29)。
+  以前はいずれも既定の戦士で始まっていた。
+- 職業の手掛かりが無い**人型の個体は従来どおり既定の戦士**。人型のゴーレム・ゾンビ・
+  スケルトン等も戦士のまま (人格を残す者が混ざるため、個別に `player_class: "CLASSLESS"` で直す)。
+- 職業「なし」は NPC 専用 (`playable: false`) で、キャラクター作成では選べない。
+  能力値の補正は 0、技能は市民 (`CITIZEN`) 程度、魔法・職業固有の技能は無い。
+  **職業由来の初期装備も無い** (`player_init` の `ItemKindType::NONE` を飛ばす。
+  セクシーギャルのムチ・マーフォークの三叉槍の差し替えもしない)。
+- トークン `CLASSLESS` は `player_class` に書ける。人型でも職業を持たせたくない個体や、
+  逆に獣でも職業を持たせたい個体は `player_class` で個別に指定する。
+- **敵として生成した個体には影響しない** (敵の `pclass` は従来どおり職業の kind_flags か
+  `player_class` から決まり、無ければ `NONE`)。
+
 #### モンスターとして始めたときの魔法領域 (`player_realm1` / `player_realm2`)
 
 モンスターとしてゲームを始めたときの魔法領域も種族定義で指定できる

@@ -434,7 +434,9 @@ const std::vector<std::string_view> class_explanations = {
     _("魔法少女は希望を胸に変身して戦う乙女です。優れた魔力と魅力を持ちますが、肉体は華奢です。",
         "Magical girls are maidens who transform and fight with hope in their hearts. They have great magic and charm but frail bodies."),
     _("ババアは長い年月を生き抜いた老女です。衰えぬ生命力と豊富な人生経験、そして強かさを備えています。",
-        "Grandmas are old women who have survived long years. They have undiminished vitality, rich life experience, and toughness.")
+        "Grandmas are old women who have survived long years. They have undiminished vitality, rich life experience, and toughness."),
+    _("職業を持たない者です。獣や竜のように職業という社会の仕組みと無縁で、職業による能力の補正も技能もありません。",
+        "Those without a class. Like beasts and dragons, they know nothing of the social order of classes, and get no class modifiers or class skills.")
 };
 
 /*! 性格の解説メッセージテーブル */

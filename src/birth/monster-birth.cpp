@@ -58,6 +58,16 @@
 
 namespace {
 /*!
+ * @brief 人型の体 (人型・有翼人・翼腕人) か
+ * @param body 体構造
+ * @return 人型なら true
+ */
+bool is_humanoid_body(BodyStructureType body)
+{
+    return (body == BodyStructureType::HUMANOID) || (body == BodyStructureType::WINGED_HUMANOID) || (body == BodyStructureType::WING_ARMED_HUMANOID);
+}
+
+/*!
  * @brief モンスター開始用に最低限のプレイヤー属性を初期化する
  * @details race/class/sex/personality 等を既定値で埋め、後続の get_extra() /
  *          update_creature() で player のステータスを算出できる状態にする。
@@ -91,9 +101,10 @@ void setup_default_player_attributes(CreatureEntity &creature)
  * @details 種族定義の player_class 指定があればそれを返す。無ければ
  *          CreatureEntity::initialize_equivalent_player_classes() と同じ
  *          対応表・優先順位を用いる。複数該当する場合は最初に一致したものを
- *          採用し、該当フラグがなければ tl::nullopt を返す。
+ *          採用する。該当フラグが無く、人型でない体か動物 (ANIMAL) なら
+ *          職業なし (CLASSLESS)、それ以外は tl::nullopt を返す (既定の戦士のまま)。
  * @param monrace モンスター種族定義
- * @return 対応する職業。なければ tl::nullopt
+ * @return 対応する職業。人型で手掛かりがなければ tl::nullopt
  */
 tl::optional<PlayerClassType> determine_player_class_from_monrace(const MonraceDefinition &monrace)
 {
@@ -178,6 +189,12 @@ tl::optional<PlayerClassType> determine_player_class_from_monrace(const MonraceD
     }
     if (kind_flags.has(MonsterKindType::GRANDMA)) {
         return PlayerClassType::GRANDMA;
+    }
+
+    // 職業の手掛かりが無い個体のうち、人型でない体 (獣・竜・蟲・不定形等) と動物は
+    // 職業という社会の仕組みと無縁なので「職業なし」にする。人型の個体は従来どおり既定の戦士
+    if (!is_humanoid_body(monrace.body_structure) || kind_flags.has(MonsterKindType::ANIMAL)) {
+        return PlayerClassType::CLASSLESS;
     }
 
     return tl::nullopt;

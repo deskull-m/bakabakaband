@@ -963,6 +963,7 @@ const std::unordered_map<std::string_view, PlayerClassType> monrace_player_class
     { "TANK", PlayerClassType::TANK },
     { "MAGICAL_GIRL", PlayerClassType::MAGICAL_GIRL },
     { "GRANDMA", PlayerClassType::GRANDMA },
+    { "CLASSLESS", PlayerClassType::CLASSLESS },
 };
 
 /*!
