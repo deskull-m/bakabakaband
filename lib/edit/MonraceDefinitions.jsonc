@@ -12889,6 +12889,7 @@
       "rarity": 1,
       "exp": 60,
       "body_structure": "HUMANOID",
+      "player_class": "SOLDIER",
       "escorts": [],
       "blows": [
         {
@@ -13710,8 +13711,8 @@
         },
       ],
       "flavor": {
-        "ja": "彼は人間とオークの混血でひどく醜い容貌をしている。人間の力強さとオークの邪悪なずる賢さを受け継いでいる。",
-        "en": "He is a hideous deformed cross-breed of man and orc, combining man's strength and cunning with orcish evil.",
+        "ja": "彼はオークと異種族の混血でひどく醜い容貌をしている。片親は人間とは限らず、様々な種族がいる。異種族の親の力強さとオークの邪悪なずる賢さを受け継いでいる。",
+        "en": "He is a hideous deformed cross-breed of an orc and another race. His other parent need not be a man; it may be of any race. He combines the strength of his non-orc parent with orcish evil cunning.",
       },
       "sex": "MALE",
       "flags": [
@@ -20109,6 +20110,7 @@
     {
       "id": 382,
       "player_race": "NIBELUNG",
+      "player_class": "SMITH",
       "name": {
         "ja": "ニーベルング族の『ミーメ』",
         "en": "Mime, the Nibelung",
@@ -29880,6 +29882,7 @@
       "rarity": 1,
       "exp": 450,
       "body_structure": "HUMANOID",
+      "player_class": "SOLDIER",
       "civilization": "IRON",
       "evolve": {
         "need_exp": 4000,
@@ -36038,6 +36041,7 @@
       "rarity": 3,
       "exp": 800,
       "body_structure": "HUMANOID",
+      "player_class": "SOLDIER",
       "civilization": "IRON",
       "escorts": [],
       "blows": [
@@ -39719,6 +39723,9 @@
       "rarity": 3,
       "exp": 13500,
       "body_structure": "HUMANOID",
+      "player_class": "MAGE",
+      "player_realm1": "SORCERY",
+      "player_realm2": "NATURE",
       "escorts": [],
       "blows": [
         {
@@ -51908,6 +51915,9 @@
       "rarity": 2,
       "exp": 100000,
       "body_structure": "HUMANOID",
+      "player_class": "MAGE",
+      "player_realm1": "CHAOS",
+      "player_realm2": "SORCERY",
       "escorts": [],
       "blows": [
         {
@@ -56879,6 +56889,7 @@
       "rarity": 2,
       "exp": 1500,
       "body_structure": "HUMANOID",
+      "player_class": "GUNNER",
       "civilization": "INDUSTRIAL",
       "escorts": [],
       "blows": [
@@ -67032,6 +67043,7 @@
       "rarity": 3,
       "exp": 84000,
       "body_structure": "HUMANOID",
+      "player_class": "NOBLE",
       "escorts": [],
       "blows": [
         {
@@ -67593,6 +67605,7 @@
       "rarity": 255,
       "exp": 0,
       "body_structure": "HUMANOID",
+      "player_class": "NOBLE",
       "civilization": "STONE",
       "escorts": [],
       "blows": [
@@ -71696,6 +71709,7 @@
       "rarity": 1,
       "exp": 800,
       "body_structure": "HUMANOID",
+      "player_class": "SOLDIER",
       "civilization": "IRON",
       "escorts": [],
       "blows": [
@@ -71752,6 +71766,7 @@
       "rarity": 1,
       "exp": 800,
       "body_structure": "HUMANOID",
+      "player_class": "SOLDIER",
       "civilization": "IRON",
       "escorts": [],
       "blows": [
@@ -71808,6 +71823,7 @@
       "rarity": 1,
       "exp": 800,
       "body_structure": "HUMANOID",
+      "player_class": "SOLDIER",
       "civilization": "IRON",
       "escorts": [],
       "blows": [
@@ -71872,6 +71888,7 @@
       "rarity": 1,
       "exp": 900,
       "body_structure": "HUMANOID",
+      "player_class": "SOLDIER",
       "civilization": "IRON",
       "escorts": [],
       "blows": [
@@ -71930,6 +71947,7 @@
       "rarity": 77,
       "exp": 7777,
       "body_structure": "HUMANOID",
+      "player_class": "SOLDIER",
       "civilization": "IRON",
       "escorts": [],
       "blows": [
@@ -71992,6 +72010,7 @@
       "rarity": 1,
       "exp": 1000,
       "body_structure": "HUMANOID",
+      "player_class": "SOLDIER",
       "escorts": [],
       "blows": [
         {
@@ -72050,6 +72069,7 @@
       "rarity": 2,
       "exp": 1100,
       "body_structure": "HUMANOID",
+      "player_class": "SOLDIER",
       "civilization": "IRON",
       "escorts": [
         {
@@ -72114,6 +72134,7 @@
       "rarity": 2,
       "exp": 1100,
       "body_structure": "HUMANOID",
+      "player_class": "SOLDIER",
       "civilization": "IRON",
       "escorts": [
         {
@@ -72179,6 +72200,7 @@
       "rarity": 2,
       "exp": 1400,
       "body_structure": "HUMANOID",
+      "player_class": "SOLDIER",
       "civilization": "IRON",
       "escorts": [
         {
@@ -72243,6 +72265,8 @@
       "rarity": 2,
       "exp": 24000,
       "body_structure": "HUMANOID",
+      "player_class": "PRIEST",
+      "player_realm1": "CRUSADE",
       "escorts": [],
       "blows": [
         {
@@ -78235,6 +78259,7 @@
       "rarity": 2,
       "exp": 32,
       "body_structure": "HUMANOID",
+      "player_class": "SOLDIER",
       "civilization": "STONE",
       "escorts": [],
       "blows": [
@@ -78280,6 +78305,8 @@
       "rarity": 2,
       "exp": 350,
       "body_structure": "HUMANOID",
+      "player_class": "ROGUE",
+      "player_realm1": "DEATH",
       "civilization": "STONE",
       "evolve": {
         "need_exp": 2100,
@@ -78334,6 +78361,7 @@
       "rarity": 3,
       "exp": 1400,
       "body_structure": "HUMANOID",
+      "player_class": "SOLDIER",
       "civilization": "STONE",
       "evolve": {
         "need_exp": 10000,
@@ -78595,6 +78623,8 @@
       "rarity": 3,
       "exp": 700,
       "body_structure": "HUMANOID",
+      "player_class": "ROGUE",
+      "player_realm1": "DEATH",
       "civilization": "STONE",
       "escorts": [],
       "blows": [
@@ -78650,6 +78680,7 @@
       "rarity": 3,
       "exp": 1700,
       "body_structure": "HUMANOID",
+      "player_class": "SOLDIER",
       "civilization": "STONE",
       "escorts": [],
       "blows": [
@@ -78777,6 +78808,9 @@
       "rarity": 4,
       "exp": 18000,
       "body_structure": "HUMANOID",
+      "player_class": "WARRIOR_MAGE",
+      "player_realm1": "ARCANE",
+      "player_realm2": "DEATH",
       "civilization": "STONE",
       "escorts": [],
       "blows": [
@@ -78841,6 +78875,7 @@
       "rarity": 4,
       "exp": 27000,
       "body_structure": "HUMANOID",
+      "player_class": "SOLDIER",
       "civilization": "STONE",
       "escorts": [],
       "blows": [
@@ -91720,6 +91755,7 @@
       "rarity": 2,
       "exp": 11000,
       "body_structure": "HUMANOID",
+      "player_class": "SOLDIER",
       "civilization": "ATOMIC",
       "escorts": [
         {
@@ -97120,6 +97156,8 @@
       "rarity": 3,
       "exp": 40,
       "body_structure": "HUMANOID",
+      "player_class": "RANGER",
+      "player_realm1": "NATURE",
       "civilization": "IRON",
       "escorts": [],
       "blows": [
@@ -97953,6 +97991,8 @@
       "rarity": 3,
       "exp": 650,
       "body_structure": "HUMANOID",
+      "player_class": "RANGER",
+      "player_realm1": "NATURE",
       "civilization": "IRON",
       "escorts": [
         {
@@ -103982,6 +104022,7 @@
       "rarity": 2,
       "exp": 4000,
       "body_structure": "HUMANOID",
+      "player_class": "BERSERKER",
       "civilization": "ATOMIC",
       "escorts": [],
       "blows": [
@@ -105604,6 +105645,8 @@
       "rarity": 2,
       "exp": 4000,
       "body_structure": "HUMANOID",
+      "player_class": "PRIEST",
+      "player_realm1": "DEATH",
       "civilization": "IRON",
       "escorts": [],
       "blows": [
@@ -106603,6 +106646,7 @@
       "rarity": 4,
       "exp": 1000,
       "body_structure": "HUMANOID",
+      "player_class": "SOLDIER",
       "civilization": "BRONZE",
       "escorts": [
         {
@@ -106672,6 +106716,7 @@
       "rarity": 4,
       "exp": 1000,
       "body_structure": "HUMANOID",
+      "player_class": "SOLDIER",
       "civilization": "BRONZE",
       "escorts": [],
       "blows": [
@@ -126852,6 +126897,8 @@
       "rarity": 2,
       "exp": 40000,
       "body_structure": "HUMANOID",
+      "player_class": "RANGER",
+      "player_realm1": "NATURE",
       "civilization": "IRON",
       "escorts": [],
       "blows": [
@@ -130899,6 +130946,7 @@
       "rarity": 4,
       "exp": 4900,
       "body_structure": "HUMANOID",
+      "player_class": "MINDCRAFTER",
       "evolve": {
         "need_exp": 30000,
         "to": 2218,
@@ -140317,6 +140365,7 @@
       "rarity": 4,
       "exp": 15000,
       "body_structure": "HUMANOID",
+      "player_class": "MINDCRAFTER",
       "escorts": [],
       "blows": [
         {
@@ -141591,6 +141640,8 @@
       "rarity": 1,
       "exp": 60,
       "body_structure": "HUMANOID",
+      "player_class": "MONK",
+      "player_realm1": "DEATH",
       "civilization": "ATOMIC",
       "escorts": [],
       "blows": [
@@ -143831,6 +143882,9 @@
       "rarity": 7,
       "exp": 10000,
       "body_structure": "HUMANOID",
+      "player_class": "MAGE",
+      "player_realm1": "SORCERY",
+      "player_realm2": "TRUMP",
       "civilization": "IRON",
       "escorts": [],
       "flavor": {
