@@ -39190,7 +39190,7 @@
       "body_structure": "DRACONIC",
       "evolve": {
         "need_exp": 30000,
-        "to": 1281,
+        "to": 1357,
       },
       "escorts": [],
       "blows": [
@@ -58408,7 +58408,7 @@
       "body_structure": "QUADRUPED",
       "evolve": {
         "need_exp": 320,
-        "to": 1317,
+        "to": 1410,
       },
       "escorts": [],
       "blows": [
@@ -89800,7 +89800,7 @@
       "body_structure": "QUADRUPED",
       "evolve": {
         "need_exp": 4000,
-        "to": 1319,
+        "to": 1412,
       },
       "escorts": [],
       "blows": [
@@ -89861,7 +89861,7 @@
       "body_structure": "QUADRUPED",
       "evolve": {
         "need_exp": 8000,
-        "to": 1331,
+        "to": 1451,
       },
       "escorts": [],
       "blows": [
@@ -123411,8 +123411,8 @@
       "exp": 20,
       "body_structure": "HUMANOID",
       "evolve": {
-        "need_exp": 2108,
-        "to": 1000,
+        "need_exp": 1000,
+        "to": 2108,
       },
       "escorts": [],
       "blows": [
@@ -146728,10 +146728,6 @@
       "rarity": 5,
       "exp": 0,
       "body_structure": "AMORPHOUS",
-      "evolve": {
-        "need_exp": 25,
-        "to": 40,
-      },
       "escorts": [],
       "blows": [
         {
