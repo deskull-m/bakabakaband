@@ -115,6 +115,10 @@ Push-Location -LiteralPath $repoRoot
 try {
     $msbuild = Find-MSBuild
 
+    # Original32 (32x32 タイル, CC0) をリリース配布物向けに取得して lib/xtra/graf へ配置する。
+    # リポジトリには含めず、ここで固定 commit から取得して SHA-256 で照合する。
+    & (Join-Path $PSScriptRoot 'fetch-original32-tiles.ps1')
+
     # 日本語版
     BuildPackage -msbuild $msbuild -package_name Bakabakaband-$Version-jp -package_unique_files .\readme.md, .\autopick.txt -build_conf Release
     # 英語版
