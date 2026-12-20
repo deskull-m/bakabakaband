@@ -310,7 +310,9 @@ static void add_incidents_to_json(nlohmann::json &j, CreatureEntity &creature)
 
     auto tree = nlohmann::json::object();
     for (const auto &[key, count] : creature.incident_tree) {
-        tree[to_utf8_safe(key)] = count;
+        // MSVC の C4866 (operator[] の評価順) を避けるため、キーの変換は先に済ませる
+        const auto utf8_key = to_utf8_safe(key);
+        tree[utf8_key] = count;
     }
 
     std::ostringstream oss;
