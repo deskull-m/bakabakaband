@@ -812,6 +812,10 @@ bool player_birth_as_monster(CreatureEntity &creature)
     // (HP/MP 計算に影響するため get_extra() より前に確定させる)
     apply_monrace_class(creature, *monrace_id);
 
+    // 職業固有のデータ (修行僧の構え・忍者の超隠密・侍の型等) を職業と領域に合わせて作る。
+    // 通常のキャラクター作成 (player_birth_wizard) と同じく、職業と領域が決まった後に呼ぶ
+    CreatureClass(creature).init_specific_data();
+
     // 性格: モンスター種族に固定指定があれば常にそれを使い、
     // なければ通常キャラ作成と同様にプレイヤーが選択する
     // (能力値・ボーナスに影響するため get_stats() より前に確定させる)

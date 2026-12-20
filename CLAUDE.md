@@ -1006,6 +1006,8 @@ void teleport_creature_to(CreatureEntity &target, const Pos2D &pos, teleport_fla
   1447 → `GRANDMA` / イークの観光客 2349 → `TOURIST` / 超能力蛙 2292 → `MINDCRAFTER`。
   **職業フラグ (kind_flags) は変えていない**ので、武装度充填・役割装備・思い出の表示は従来どおり。
   敵として生成した個体は `pclass` が付くだけで挙動は変わらない (効果未反映)。
+  あわせて `player_birth_as_monster()` が職業固有のデータ (`CreatureClass::init_specific_data()`) を作るようにした。
+  以前は作っておらず、修行僧で始めると構えを選んでも反映されなかった (忍者・侍等も同様)。
   **領域魔法を選べる職業の 36 体には `player_realm1` / `player_realm2` も指定した** (イメージで選んだ):
   ログルス使い 498 = カオス + 悪魔 / 『マンドール』598 = カオス + トランプ / イプシシマス 571・『マレキス』628 = 暗黒 + 悪魔 /
   『アンナタールの口』818・『サウロンのロ』1362 = 暗黒 + 仙術 / 『ヴォルデモート』1423 = 暗黒 + 秘術 / 『アビゲイル』1991 = 暗黒 /
