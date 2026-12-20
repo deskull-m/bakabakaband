@@ -305,4 +305,11 @@ std::vector<std::vector<std::tuple<ItemKindType, byte>>> player_init = {
         std::make_tuple(ItemKindType::FOOD, static_cast<byte>(SV_FOOD_RATION)),
     },
 
+    {
+        /* Classless: 職業に由来する初期装備は無い (ItemKindType::NONE は持たせない) */
+        std::make_tuple(ItemKindType::NONE, static_cast<byte>(0)),
+        std::make_tuple(ItemKindType::NONE, static_cast<byte>(0)),
+        std::make_tuple(ItemKindType::NONE, static_cast<byte>(0)),
+    },
+
 };

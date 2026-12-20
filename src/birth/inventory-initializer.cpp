@@ -282,7 +282,7 @@ void player_outfit(CreatureEntity &creature)
 
     // @todo 本来read-onlyであるべきプリセットテーブルを書き換えている. 良くないパターン.
     // 「状況によって特別に持たせたいアイテム」は別途定義すべき.
-    if (!pc.equals(PlayerClassType::SORCERER)) {
+    if (!pc.equals(PlayerClassType::SORCERER) && !pc.equals(PlayerClassType::CLASSLESS)) {
         auto short_pclass = enum2i(creature.pclass);
         if (creature.ppersonality == PERSONALITY_SEXY) {
             player_init[short_pclass][2] = std::make_tuple(ItemKindType::HAFTED, SV_WHIP);
@@ -297,6 +297,10 @@ void player_outfit(CreatureEntity &creature)
         // 参照で受けて実領域の書に上書きするとテーブルが恒久的に汚染され、
         // 次回以降の呼出でプレースホルダの意味が失われる。
         auto [tval, sval] = player_init[enum2i(creature.pclass)][i];
+        if (tval == ItemKindType::NONE) {
+            continue;
+        }
+
         if (pr.equals(PlayerRaceType::ANDROID) && ((tval == ItemKindType::SOFT_ARMOR) || (tval == ItemKindType::HARD_ARMOR))) {
             continue;
         }
