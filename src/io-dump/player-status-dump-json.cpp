@@ -224,6 +224,14 @@ static void add_history_to_json(nlohmann::json &j, CreatureEntity &creature)
 }
 
 /*!
+ * @brief 装備・持ち物の表示名の上限 (表示幅)
+ * @details スコア送信のスキーマ (schema/ScoreSubmission.schema.json の carriedItem.name) と合わせる。
+ * 銘は手入力なら MAX_INSCRIPTION 以内だが、自動拾いの銘は 1 行 (MAX_LINELEN = 1024) まで入り得るので、
+ * 名前が際限なく伸びてスキーマ検証に落ちないよう、ここで同じ上限を掛ける (通常の品には届かない)
+ */
+constexpr size_t CARRIED_ITEM_NAME_MAX_WIDTH = 1024;
+
+/*!
  * @brief 前後の空白を除いた部位名を返す (mention_use() は桁合わせの空白を含む)
  */
 static std::string trimmed_slot_label(std::string_view label)
@@ -253,7 +261,7 @@ static void add_equipment_to_json(nlohmann::json &j, CreatureEntity &creature)
                 continue;
             }
 
-            auto item_name = describe_flavor(creature, *creature.inventory[i_idx], 0);
+            auto item_name = describe_flavor(creature, *creature.inventory[i_idx], 0, CARRIED_ITEM_NAME_MAX_WIDTH);
             auto is_two_handed = ((i_idx == INVEN_MAIN_HAND) && can_attack_with_sub_hand(creature));
             is_two_handed |= ((i_idx == INVEN_SUB_HAND) && can_attack_with_main_hand(creature));
             if (is_two_handed && creature.has_two_handed_weapons()) {
@@ -287,7 +295,7 @@ static void add_inventory_to_json(nlohmann::json &j, CreatureEntity &creature)
 
         nlohmann::json entry;
         entry["slot"] = std::string(1, index_to_label(i_idx));
-        entry["name"] = to_utf8_safe(describe_flavor(creature, *creature.inventory[i_idx], 0));
+        entry["name"] = to_utf8_safe(describe_flavor(creature, *creature.inventory[i_idx], 0, CARRIED_ITEM_NAME_MAX_WIDTH));
         inventory.push_back(std::move(entry));
     }
 

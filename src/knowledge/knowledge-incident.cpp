@@ -99,8 +99,12 @@ void write_incident_report(CreatureEntity &creature, std::ostream &fff)
         fff << fmt::sprintf(_("あなたはこれまで%d回罠にかかった。\n", "You have been trapped %d times.\n"), creature.incident_tree["TRAPPED"]);
     }
     if (creature.incident_tree.count("ATTACK_ACT_COUNT")) {
+        // 攻撃動作だけで実行に至らなかった場合 ATTACK_EXE_COUNT は無い。operator[] で読むと 0 の項目が
+        // 記録に挿入されてセーブデータに残るので、無ければ 0 として読むだけにする
+        const auto exe_it = creature.incident_tree.find("ATTACK_EXE_COUNT");
+        const auto exe_count = (exe_it != creature.incident_tree.end()) ? exe_it->second : 0;
         fff << fmt::sprintf(_("あなたはこれまで%d回攻撃動作を行い、%d回攻撃を実行した。\n", "You have prepared %d attack action and execute %d attacks. \n"),
-            creature.incident_tree["ATTACK_ACT_COUNT"], creature.incident_tree["ATTACK_EXE_COUNT"]);
+            creature.incident_tree["ATTACK_ACT_COUNT"], exe_count);
 
         // 脱糞させた回数を表示
         if (creature.incident_tree.count("ATTACK_EXE_COUNT/DEFECATION")) {

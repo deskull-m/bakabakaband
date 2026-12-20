@@ -188,7 +188,7 @@
     },
     "carriedItem": {
       "type": "object",
-      "description": "装備品・持ち物の 1 つ。slot はゲーム内の選択文字、label は装備部位名 (装備品のみ)、name は鑑定状態込みの表示名",
+      "description": "装備品・持ち物の 1 つ。slot はゲーム内の選択文字、label は装備部位名 (装備品のみ)、name は鑑定状態込みの表示名 (ゲーム側も同じ上限 1024 で切る)",
       "required": [
         "slot",
         "name"
@@ -204,7 +204,7 @@
         },
         "name": {
           "type": "string",
-          "maxLength": 512
+          "maxLength": 1024
         }
       },
       "additionalProperties": true
@@ -430,7 +430,7 @@
           "properties": {
             "tree": {
               "type": "object",
-              "maxProperties": 4096,
+              "maxProperties": 16384,
               "propertyNames": {
                 "maxLength": 128
               },
@@ -440,7 +440,7 @@
             },
             "report": {
               "type": "array",
-              "maxItems": 2048,
+              "maxItems": 8192,
               "items": {
                 "type": "string",
                 "maxLength": 512
