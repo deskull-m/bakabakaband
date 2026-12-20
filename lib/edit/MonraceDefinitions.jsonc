@@ -4384,6 +4384,7 @@
       "rarity": 1,
       "exp": 15,
       "body_structure": "HUMANOID",
+      "player_class": "SOLDIER",
       "civilization": "STONE",
       "evolve": {
         "need_exp": 30,
@@ -5985,6 +5986,7 @@
       "rarity": 1,
       "exp": 15,
       "body_structure": "HUMANOID",
+      "player_class": "SOLDIER",
       "civilization": "IRON",
       "escorts": [],
       "blows": [
@@ -6164,6 +6166,7 @@
     {
       "id": 122,
       "player_race": "DARK_ELF",
+      "player_class": "SOLDIER",
       "name": {
         "ja": "ダークエルフ",
         "en": "Dark elf",
@@ -8221,6 +8224,7 @@
       "rarity": 1,
       "exp": 30,
       "body_structure": "HUMANOID",
+      "player_realm1": "DEATH",
       "civilization": "IRON",
       "escorts": [],
       "blows": [
@@ -9101,6 +9105,7 @@
     {
       "id": 178,
       "player_race": "DARK_ELF",
+      "player_realm1": "DEATH",
       "name": {
         "ja": "ダークエルフ・メイジ",
         "en": "Dark elven mage",
@@ -9567,6 +9572,8 @@
       "rarity": 3,
       "exp": 160,
       "body_structure": "HUMANOID",
+      "player_class": "ROGUE",
+      "player_realm1": "DEATH",
       "civilization": "IRON",
       "escorts": [],
       "blows": [
@@ -11061,6 +11068,7 @@
       "rarity": 3,
       "exp": 230,
       "body_structure": "HUMANOID",
+      "player_class": "SOLDIER",
       "civilization": "IRON",
       "escorts": [],
       "blows": [
@@ -11641,6 +11649,7 @@
     {
       "id": 226,
       "player_race": "DARK_ELF",
+      "player_realm1": "DEATH",
       "name": {
         "ja": "ダークエルフ・プリースト",
         "en": "Dark elven priest",
@@ -13450,6 +13459,7 @@
       "rarity": 3,
       "exp": 200,
       "body_structure": "HUMANOID",
+      "player_class": "SOLDIER",
       "civilization": "IRON",
       "escorts": [],
       "blows": [
@@ -13667,6 +13677,7 @@
     {
       "id": 264,
       "player_race": "HALF_ORC",
+      "player_class": "SOLDIER",
       "name": {
         "ja": "ハーフオーク",
         "en": "Half-orc",
@@ -14782,6 +14793,7 @@
       "rarity": 3,
       "exp": 40,
       "body_structure": "HUMANOID",
+      "player_class": "SOLDIER",
       "civilization": "IRON",
       "escorts": [],
       "blows": [
@@ -16265,6 +16277,7 @@
       "rarity": 1,
       "exp": 68,
       "body_structure": "HUMANOID",
+      "player_class": "SOLDIER",
       "civilization": "IRON",
       "escorts": [],
       "blows": [
@@ -16324,6 +16337,7 @@
       "rarity": 2,
       "exp": 400,
       "body_structure": "HUMANOID",
+      "player_class": "SOLDIER",
       "civilization": "IRON",
       "escorts": [],
       "blows": [
@@ -16391,6 +16405,7 @@
       "rarity": 3,
       "exp": 400,
       "body_structure": "HUMANOID",
+      "player_class": "SOLDIER",
       "civilization": "IRON",
       "escorts": [],
       "blows": [
@@ -18150,6 +18165,7 @@
     {
       "id": 348,
       "player_race": "DARK_ELF",
+      "player_realm1": "DEATH",
       "name": {
         "ja": "ダークエルフ・ロード",
         "en": "Dark elven lord",
@@ -18288,6 +18304,7 @@
       "rarity": 4,
       "exp": 550,
       "body_structure": "HUMANOID",
+      "player_class": "SOLDIER",
       "civilization": "IRON",
       "escorts": [],
       "blows": [
@@ -18624,6 +18641,7 @@
       "rarity": 3,
       "exp": 550,
       "body_structure": "HUMANOID",
+      "player_class": "SOLDIER",
       "civilization": "IRON",
       "escorts": [],
       "blows": [
@@ -19675,6 +19693,7 @@
     {
       "id": 375,
       "player_race": "DARK_ELF",
+      "player_realm1": "CHAOS",
       "name": {
         "ja": "ダークエルフ・ワーロック",
         "en": "Dark elven warlock",
@@ -21212,6 +21231,8 @@
     {
       "id": 400,
       "player_race": "DARK_ELF",
+      "player_realm1": "DEATH",
+      "player_realm2": "NATURE",
       "name": {
         "ja": "ダークエルフ・ドルイド僧",
         "en": "Dark elven druid",
@@ -37782,6 +37803,8 @@
     {
       "id": 657,
       "player_race": "DARK_ELF",
+      "player_realm1": "SORCERY",
+      "player_realm2": "DEATH",
       "name": {
         "ja": "ダークエルフ・ソーサラー",
         "en": "Dark elven sorcerer",
@@ -56221,6 +56244,8 @@
       "rarity": 2,
       "exp": 6000,
       "body_structure": "HUMANOID",
+      "player_class": "MAGE",
+      "player_realm1": "DEATH",
       "escorts": [],
       "blows": [
         {
@@ -62314,6 +62339,7 @@
     {
       "id": 977,
       "player_race": "DARK_ELF",
+      "player_class": "SMITH",
       "name": {
         "ja": "ゴンドリンを裏切りし『マイグリン』",
         "en": "Maeglin, Betrayer of Gondolin",
@@ -67425,6 +67451,7 @@
       "rarity": 2,
       "exp": 75,
       "body_structure": "HUMANOID",
+      "player_class": "SOLDIER",
       "civilization": "STONE",
       "escorts": [],
       "blows": [
@@ -68407,6 +68434,7 @@
       "rarity": 3,
       "exp": 160,
       "body_structure": "HUMANOID",
+      "player_class": "SOLDIER",
       "civilization": "IRON",
       "escorts": [],
       "blows": [
@@ -69896,6 +69924,7 @@
       "rarity": 2,
       "exp": 80,
       "body_structure": "HUMANOID",
+      "player_class": "SOLDIER",
       "civilization": "IRON",
       "escorts": [],
       "blows": [
@@ -71467,6 +71496,7 @@
       "rarity": 2,
       "exp": 600,
       "body_structure": "HUMANOID",
+      "player_class": "SOLDIER",
       "civilization": "IRON",
       "escorts": [],
       "blows": [
@@ -91775,6 +91805,7 @@
       "rarity": 1,
       "exp": 7000,
       "body_structure": "HUMANOID",
+      "player_class": "SOLDIER",
       "civilization": "IRON",
       "escorts": [
         {
@@ -92942,6 +92973,8 @@
       "rarity": 1,
       "exp": 11000,
       "body_structure": "HUMANOID",
+      "player_realm1": "DEATH",
+      "player_realm2": "SORCERY",
       "civilization": "IRON",
       "escorts": [
         {
@@ -94170,6 +94203,7 @@
       "rarity": 1,
       "exp": 17000,
       "body_structure": "HUMANOID",
+      "player_realm1": "DEATH",
       "civilization": "IRON",
       "escorts": [],
       "blows": [
@@ -112515,6 +112549,7 @@
       "rarity": 1,
       "exp": 17000,
       "body_structure": "HUMANOID",
+      "player_realm1": "DEATH",
       "civilization": "IRON",
       "escorts": [
         {
@@ -120184,6 +120219,7 @@
       "rarity": 4,
       "exp": 260,
       "body_structure": "HUMANOID",
+      "player_class": "SOLDIER",
       "civilization": "IRON",
       "escorts": [],
       "blows": [
@@ -122832,6 +122868,7 @@
       "rarity": 6,
       "exp": 120,
       "body_structure": "HUMANOID",
+      "player_class": "BERSERKER",
       "civilization": "IRON",
       "escorts": [],
       "blows": [
@@ -130151,6 +130188,7 @@
       "rarity": 3,
       "exp": 1500,
       "body_structure": "HUMANOID",
+      "player_class": "NOBLE",
       "civilization": "IRON",
       "escorts": [],
       "blows": [
@@ -130330,6 +130368,7 @@
       "rarity": 3,
       "exp": 13000,
       "body_structure": "HUMANOID",
+      "player_class": "NINJA",
       "civilization": "IRON",
       "escorts": [],
       "blows": [
@@ -140615,6 +140654,7 @@
       "rarity": 2,
       "exp": 15,
       "body_structure": "HUMANOID",
+      "player_class": "NINJA",
       "civilization": "IRON",
       "escorts": [
         {
