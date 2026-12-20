@@ -951,7 +951,7 @@ void teleport_creature_to(CreatureEntity &target, const Pos2D &pos, teleport_fla
 - トークン `CLASSLESS` は `player_class` に書ける。人型でも職業を持たせたくない個体や、
   逆に獣でも職業を持たせたい個体は `player_class` で個別に指定する。
 - **敵として生成した個体には影響しない** (敵の `pclass` は従来どおり職業の kind_flags か
-  `player_class` から決まり、無ければ `NONE`)。
+  `player_class` から決まり、無ければ従来どおり `WARRIOR`。`initialize_equivalent_player_classes()`)。
 
 #### モンスターとして始めたときの魔法領域 (`player_realm1` / `player_realm2`)
 
