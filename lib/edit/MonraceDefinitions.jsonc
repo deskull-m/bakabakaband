@@ -7017,6 +7017,7 @@
       "exp": 150,
       "body_structure": "HUMANOID",
       "player_class": "RANGER",
+      "player_realm1": "NATURE",
       "civilization": "IRON",
       "escorts": [],
       "blows": [
@@ -27239,6 +27240,8 @@
       "exp": 550,
       "body_structure": "HUMANOID",
       "player_class": "MAGE",
+      "player_realm1": "CHAOS",
+      "player_realm2": "DAEMON",
       "civilization": "IRON",
       "evolve": {
         "need_exp": 150000,
@@ -31925,6 +31928,8 @@
       "exp": 666,
       "body_structure": "HUMANOID",
       "player_class": "MAGE",
+      "player_realm1": "DEATH",
+      "player_realm2": "DAEMON",
       "civilization": "IRON",
       "evolve": {
         "need_exp": 6000,
@@ -33719,6 +33724,8 @@
       "exp": 1600,
       "body_structure": "HUMANOID",
       "player_class": "MAGE",
+      "player_realm1": "CHAOS",
+      "player_realm2": "TRUMP",
       "civilization": "IRON",
       "escorts": [],
       "blows": [
@@ -35810,6 +35817,8 @@
       "exp": 7500,
       "body_structure": "HUMANOID",
       "player_class": "MAGE",
+      "player_realm1": "DEATH",
+      "player_realm2": "DAEMON",
       "civilization": "IRON",
       "escorts": [],
       "blows": [
@@ -45609,6 +45618,8 @@
       "exp": 20000,
       "body_structure": "HUMANOID",
       "player_class": "PRIEST",
+      "player_realm1": "LIFE",
+      "player_realm2": "CRAFT",
       "civilization": "IRON",
       "escorts": [],
       "blows": [
@@ -46322,6 +46333,7 @@
       "exp": 22000,
       "body_structure": "HUMANOID",
       "player_class": "CHAOS_WARRIOR",
+      "player_realm1": "CHAOS",
       "civilization": "IRON",
       "escorts": [],
       "blows": [
@@ -50408,6 +50420,8 @@
       "exp": 38000,
       "body_structure": "HUMANOID",
       "player_class": "MAGE",
+      "player_realm1": "DEATH",
+      "player_realm2": "SORCERY",
       "civilization": "IRON",
       "escorts": [],
       "blows": [
@@ -57071,6 +57085,8 @@
       "exp": 555,
       "body_structure": "HUMANOID",
       "player_class": "WARRIOR_MAGE",
+      "player_realm1": "ARCANE",
+      "player_realm2": "NATURE",
       "civilization": "IRON",
       "escorts": [],
       "blows": [
@@ -57927,6 +57943,7 @@
       "exp": 700,
       "body_structure": "HUMANOID",
       "player_class": "MONK",
+      "player_realm1": "NATURE",
       "civilization": "IRON",
       "evolve": {
         "need_exp": 5000,
@@ -58001,6 +58018,7 @@
       "exp": 900,
       "body_structure": "HUMANOID",
       "player_class": "MONK",
+      "player_realm1": "NATURE",
       "civilization": "IRON",
       "evolve": {
         "need_exp": 10000,
@@ -58075,6 +58093,7 @@
       "exp": 6000,
       "body_structure": "HUMANOID",
       "player_class": "MONK",
+      "player_realm1": "NATURE",
       "civilization": "IRON",
       "evolve": {
         "need_exp": 40000,
@@ -59584,6 +59603,7 @@
       "exp": 30000,
       "body_structure": "HUMANOID",
       "player_class": "MONK",
+      "player_realm1": "LIFE",
       "civilization": "ATOMIC",
       "escorts": [],
       "blows": [
@@ -64010,6 +64030,8 @@
       "exp": 1800,
       "body_structure": "HUMANOID",
       "player_class": "WARRIOR_MAGE",
+      "player_realm1": "ARCANE",
+      "player_realm2": "CHAOS",
       "civilization": "IRON",
       "escorts": [],
       "blows": [
@@ -74929,6 +74951,7 @@
       "exp": 15000,
       "body_structure": "HUMANOID",
       "player_class": "MONK",
+      "player_realm1": "NATURE",
       "civilization": "IRON",
       "evolve": {
         "need_exp": 60000,
@@ -75006,6 +75029,7 @@
       "exp": 20000,
       "body_structure": "HUMANOID",
       "player_class": "MONK",
+      "player_realm1": "NATURE",
       "civilization": "IRON",
       "escorts": [],
       "blows": [
@@ -78402,6 +78426,8 @@
       "exp": 10000,
       "body_structure": "HUMANOID",
       "player_class": "WARRIOR_MAGE",
+      "player_realm1": "ARCANE",
+      "player_realm2": "DEATH",
       "civilization": "STONE",
       "evolve": {
         "need_exp": 140000,
@@ -78650,6 +78676,7 @@
       "exp": 10000,
       "body_structure": "HUMANOID",
       "player_class": "ROGUE",
+      "player_realm1": "DEATH",
       "civilization": "STONE",
       "escorts": [],
       "blows": [
@@ -86821,6 +86848,8 @@
       "exp": 19000,
       "body_structure": "HUMANOID",
       "player_class": "MAGE",
+      "player_realm1": "DEATH",
+      "player_realm2": "SORCERY",
       "civilization": "IRON",
       "escorts": [],
       "blows": [
@@ -90675,6 +90704,8 @@
       "exp": 30000,
       "body_structure": "HUMANOID",
       "player_class": "MAGE",
+      "player_realm1": "DEATH",
+      "player_realm2": "ARCANE",
       "civilization": "IRON",
       "escorts": [
         {
@@ -91575,6 +91606,7 @@
       "body_structure": "HUMANOID",
       "player_race": "GIANT",
       "player_class": "MONK",
+      "player_realm1": "DEATH",
       "civilization": "ATOMIC",
       "escorts": [],
       "blows": [
@@ -91813,6 +91845,7 @@
       "exp": 60,
       "body_structure": "HUMANOID",
       "player_class": "MONK",
+      "player_realm1": "DEATH",
       "civilization": "ATOMIC",
       "escorts": [],
       "blows": [
@@ -91891,6 +91924,7 @@
       "exp": 2500,
       "body_structure": "HUMANOID",
       "player_class": "MONK",
+      "player_realm1": "DEATH",
       "civilization": "ATOMIC",
       "escorts": [
         {
@@ -99876,6 +99910,7 @@
       "exp": 30,
       "body_structure": "INCORPOREAL",
       "player_class": "MONK",
+      "player_realm1": "DEATH",
       "escorts": [],
       "blows": [
         {
@@ -104411,6 +104446,7 @@
       "exp": 4500,
       "body_structure": "HUMANOID",
       "player_class": "MONK",
+      "player_realm1": "CRAFT",
       "civilization": "INDUSTRIAL",
       "escorts": [],
       "blows": [
@@ -104686,6 +104722,7 @@
       "exp": 10000,
       "body_structure": "HUMANOID",
       "player_class": "MONK",
+      "player_realm1": "CRAFT",
       "civilization": "INDUSTRIAL",
       "escorts": [],
       "blows": [
@@ -105939,6 +105976,7 @@
       "exp": 400,
       "body_structure": "HUMANOID",
       "player_class": "MONK",
+      "player_realm1": "CRAFT",
       "civilization": "INDUSTRIAL",
       "escorts": [],
       "blows": [
@@ -107201,6 +107239,7 @@
       "exp": 2000,
       "body_structure": "HUMANOID",
       "player_class": "ROGUE",
+      "player_realm1": "ARCANE",
       "civilization": "INDUSTRIAL",
       "escorts": [],
       "blows": [
@@ -109318,6 +109357,7 @@
       "exp": 4800,
       "body_structure": "HUMANOID",
       "player_class": "MONK",
+      "player_realm1": "NATURE",
       "civilization": "ATOMIC",
       "escorts": [
         {
@@ -109389,6 +109429,7 @@
       "exp": 4800,
       "body_structure": "HUMANOID",
       "player_class": "MONK",
+      "player_realm1": "NATURE",
       "civilization": "ATOMIC",
       "escorts": [
         {
@@ -112602,6 +112643,8 @@
       "exp": 500,
       "body_structure": "HUMANOID",
       "player_class": "PRIEST",
+      "player_realm1": "CRUSADE",
+      "player_realm2": "LIFE",
       "civilization": "IRON",
       "escorts": [],
       "blows": [
@@ -113393,6 +113436,7 @@
       "exp": 10000,
       "body_structure": "HUMANOID",
       "player_class": "MONK",
+      "player_realm1": "NATURE",
       "civilization": "ATOMIC",
       "escorts": [],
       "blows": [
@@ -126409,6 +126453,7 @@
       "exp": 400,
       "body_structure": "HUMANOID",
       "player_class": "MAGE",
+      "player_realm1": "DEATH",
       "civilization": "IRON",
       "escorts": [],
       "blows": [
@@ -130417,6 +130462,7 @@
       "exp": 950,
       "body_structure": "HUMANOID",
       "player_class": "ROGUE",
+      "player_realm1": "SORCERY",
       "civilization": "BRONZE",
       "escorts": [],
       "blows": [
@@ -138317,6 +138363,8 @@
       "exp": 6000,
       "body_structure": "HUMANOID",
       "player_class": "MAGE",
+      "player_realm1": "DAEMON",
+      "player_realm2": "DEATH",
       "civilization": "IRON",
       "escorts": [],
       "blows": [
@@ -144134,6 +144182,7 @@
       "exp": 30000,
       "body_structure": "HUMANOID",
       "player_class": "MONK",
+      "player_realm1": "DEATH",
       "civilization": "ATOMIC",
       "escorts": [],
       "blows": [
