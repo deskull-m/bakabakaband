@@ -1143,6 +1143,10 @@ void teleport_creature_to(CreatureEntity &target, const Pos2D &pos, teleport_fla
 - **不死の竜 4 体も `player_race` で直した**。分類フラグ `DRAGON` が先に当たりドラコニアンになっていた:
   骸骨ドラゴン 941 → `SKELETON` / ドラコリッチ 701・グレート・ドラコリッチ 1241 → `LICH` / 幽体ワイアーム 1200 → `SPECTRE`。
   冥界の支配者『ダーネヴィール』1208 (肉体を保つのが難しくなった竜) はドラコニアンのまま。分類フラグと体構造は変えていない。
+- **エントと造られた竜も `player_race` で直した**。分類フラグ `GIANT` / `DRAGON` が先に当たっていた:
+  エント 708・木の鬚『ファンゴルン』713 (`TREEFOLK` を持つが `GIANT` が先) と エントの縁戚『森を憎むもの』1497・『木を殺すもの』1498 → `ENT` /
+  人工の竜 ドローレム 691 → `GOLEM` / 機械の竜 ファイレクシアのドラゴン・エンジン 1859・ドラゴン・エンジン『レイモス』2202 → `IRON`。
+  分類フラグと体構造は変えていない。
 - **不死の種族を `player_race` で直した** (38 体)。`determine_player_race_from_monrace()` は分類フラグを
   人間 → オーク等 → 悪魔 → 吸血鬼 → ゾンビ → 骸骨 → 不死 (スペクター) → … → 幽霊 → リッチ の順に見るため、
   `HUMAN` / `ORC` / `DEMON` / `UNDEAD` 等が先に当たって `LICH` / `GHOST` / `VAMPIRE` / `SKELETON` / `ZOMBIE` が
