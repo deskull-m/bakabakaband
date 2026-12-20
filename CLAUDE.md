@@ -806,7 +806,8 @@ void teleport_creature_to(CreatureEntity &target, const Pos2D &pos, teleport_fla
 
 **種族が定まっているモンスターは、プレイヤーと同じ式で年齢・身長・体重を無作為に決める**
 (`get_ahw()`、`src/birth/birth-body-spec.cpp`)。呼出は敵としての生成
-(`place_monster_one()`) とモンスターとしてのゲーム開始 (`player_birth_as_monster()`) の 2 箇所。
+(`place_monster_one()`) とモンスターとしてのゲーム開始 (`player_birth_as_monster()`) の 2 箇所と、
+進化 (`monster_gain_exp()`) でプレイヤー種族が変わったとき。
 
 - 「種族が定まっている」= `CreatureEntity::race` が非 null。`kind_flags` から対応する
   プレイヤー種族が引けた個体 (`initialize_equivalent_player_races()`。オーク → オーク、
