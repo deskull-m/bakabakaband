@@ -141523,7 +141523,7 @@
       "alertness": 15,
       "level": 48,
       "rarity": 1,
-      "exp": 0,
+      "exp": 9000,
       "body_structure": "HUMANOID",
       "civilization": "SOLAR",
       "evolve": {
@@ -146768,7 +146768,7 @@
       "alertness": 10,
       "level": 35,
       "rarity": 2,
-      "exp": 0,
+      "exp": 8000,
       "body_structure": "HUMANOID",
       "civilization": "INDUSTRIAL",
       "escorts": [],
@@ -146838,7 +146838,7 @@
       "alertness": 30,
       "level": 15,
       "rarity": 3,
-      "exp": 0,
+      "exp": 200,
       "body_structure": "INCORPOREAL",
       "escorts": [],
       "blows": [
@@ -146896,7 +146896,7 @@
       "alertness": 30,
       "level": 48,
       "rarity": 2,
-      "exp": 0,
+      "exp": 12000,
       "body_structure": "QUADRUPED",
       "escorts": [],
       "blows": [
