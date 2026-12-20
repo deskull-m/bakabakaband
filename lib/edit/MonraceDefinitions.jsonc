@@ -23270,6 +23270,7 @@
       "rarity": 2,
       "exp": 900,
       "body_structure": "HUMANOID",
+      "player_class": "CLASSLESS",
       "escorts": [],
       "blows": [
         {
@@ -38929,6 +38930,7 @@
       "rarity": 3,
       "exp": 2500,
       "body_structure": "HUMANOID",
+      "player_class": "BERSERKER",
       "escorts": [],
       "blows": [
         {
@@ -40295,6 +40297,7 @@
       "exp": 12000,
       "body_structure": "HUMANOID",
       "player_race": "GOLEM",
+      "player_class": "CLASSLESS",
       "escorts": [],
       "blows": [
         {
@@ -53651,6 +53654,7 @@
       "rarity": 1,
       "exp": 135000,
       "body_structure": "HUMANOID",
+      "player_class": "BERSERKER",
       "escorts": [],
       "blows": [
         {
@@ -59686,6 +59690,7 @@
       "rarity": 3,
       "exp": 26000,
       "body_structure": "HUMANOID",
+      "player_class": "BERSERKER",
       "escorts": [],
       "blows": [
         {
@@ -103880,6 +103885,7 @@
       "rarity": 2,
       "exp": 4000,
       "body_structure": "HUMANOID",
+      "player_class": "SOLDIER",
       "escorts": [],
       "blows": [
         {
@@ -106299,6 +106305,8 @@
       "rarity": 3,
       "exp": 36000,
       "body_structure": "HUMANOID",
+      "player_class": "MONK",
+      "player_realm1": "DEATH",
       "escorts": [],
       "blows": [
         {
@@ -127547,6 +127555,7 @@
       "rarity": 4,
       "exp": 10000,
       "body_structure": "HUMANOID",
+      "player_class": "CLASSLESS",
       "escorts": [],
       "blows": [
         {
@@ -136830,6 +136839,7 @@
       "exp": 32000,
       "body_structure": "HUMANOID",
       "player_race": "ZOMBIE",
+      "player_class": "BERSERKER",
       "escorts": [],
       "blows": [
         {
@@ -145670,6 +145680,7 @@
       "rarity": 4,
       "exp": 2000,
       "body_structure": "HUMANOID",
+      "player_class": "SOLDIER",
       "escorts": [],
       "blows": [
         {
