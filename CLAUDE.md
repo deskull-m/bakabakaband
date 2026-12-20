@@ -816,6 +816,9 @@ void teleport_creature_to(CreatureEntity &target, const Pos2D &pos, teleport_fla
 - **`assign_fixed_player_race_and_class()` は `race` ポインタも指定種族へ揃える**。
   以前は `prace` だけを書き換えて `race` は `kind_flags` 由来の種族のまま食い違っていた
   (`CreatureRace` は `prace` を読むので能力・耐性の判定は元から指定種族どおり)。
+  **職業も同じく `pclass_ref` を指定職業へ揃える**。以前は `pclass` だけを書き換えて
+  `pclass_ref` が職業フラグ由来 (フラグが無ければ null) のままで、敵を `c` で調べると
+  職業が「なし」と出ていた (セーブ/ロード後は `pclass` から引き直すので正しかった)。
 - 体格の基準は性別で選ぶ: 男性・女性はそれぞれの値、**両性は男女どちらかを無作為に、
   無性・未設定は男女の中間値**。以前は男女以外を扱わず、無性の個体
   (およびプレイヤーの両性・無性) は身長・体重が 0 のままだった。
