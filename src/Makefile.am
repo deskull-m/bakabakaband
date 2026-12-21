@@ -1293,6 +1293,9 @@ libhengband_a_SOURCES = \
 	wizard/tval-descriptions-table.cpp wizard/tval-descriptions-table.h \
 	wizard/wizard-game-modifier.cpp wizard/wizard-game-modifier.h \
 	wizard/wizard-item-modifier.cpp wizard/wizard-item-modifier.h \
+	wizard/wizard-monster-modifier.cpp wizard/wizard-monster-modifier.h \
+	wizard/wizard-monster-timed-effect.cpp wizard/wizard-monster-timed-effect.h \
+	wizard/wizard-monster-unique.cpp wizard/wizard-monster-unique.h \
 	wizard/wizard-mutation.cpp wizard/wizard-mutation.h \
 	wizard/wizard-player-modifier.cpp wizard/wizard-player-modifier.h \
 	wizard/wizard-messages.cpp wizard/wizard-messages.h \
@@ -1505,6 +1508,8 @@ hengband_test_SOURCES = \
 	test/window/test-shrunk-overview-map.cpp \
 	\
 	test/wizard/test-spoiler-util.cpp \
+	test/wizard/test-wizard-monster-timed-effect.cpp \
+	test/wizard/test-wizard-monster-unique.cpp \
 	\
 	test/world/test-world-revive-turn.cpp
 
