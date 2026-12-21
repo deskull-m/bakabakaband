@@ -23,6 +23,7 @@
 #include "system/monrace/monrace-definition.h"
 #include "util/enum-converter.h"
 #include "world/world.h"
+#include <map>
 #include <nlohmann/json.hpp>
 #include <ostream>
 #include <sstream>
@@ -310,11 +311,11 @@ static void add_incidents_to_json(nlohmann::json &j, CreatureEntity &creature)
         return;
     }
 
-    auto tree = nlohmann::json::object();
+    // MSVC の C4866 (operator[] の評価順) を避けるため、JSON の operator[] に変換したキーを渡さず、
+    // std::map に詰めてから丸ごと JSON オブジェクトに変換する
+    std::map<std::string, int32_t> tree;
     for (const auto &[key, count] : creature.incident_tree) {
-        // MSVC の C4866 (operator[] の評価順) を避けるため、キーの変換は先に済ませる
-        const auto utf8_key = to_utf8_safe(key);
-        tree[utf8_key] = count;
+        tree.emplace(to_utf8_safe(key), count);
     }
 
     std::ostringstream oss;
