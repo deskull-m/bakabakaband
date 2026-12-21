@@ -120,6 +120,7 @@
     <ClCompile Include="..\..\src\test\load\test-savefile-version.cpp" />
     <ClCompile Include="..\..\src\test\locale\test-character-encoding.cpp" />
     <ClCompile Include="..\..\src\test\lore\test-lore-calculator.cpp" />
+    <ClCompile Include="..\..\src\test\lore\test-lore-output-factory.cpp" />
     <ClCompile Include="..\..\src\test\lore\test-monster-lore-snapshot.cpp" />
     <ClCompile Include="..\..\src\test\main\test-cfg-reader.cpp" />
     <ClCompile Include="..\..\src\test\main\test-music-config.cpp" />
