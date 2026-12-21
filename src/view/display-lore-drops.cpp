@@ -9,15 +9,15 @@ void display_monster_drop_quantity(lore_type *lore_ptr)
 {
     lore_ptr->drop_quantity = std::max(lore_ptr->drop_gold, lore_ptr->drop_item);
     if (lore_ptr->drop_quantity == 1) {
-        hooked_roff(_("一つの", " a"));
+        lore_ptr->output.write(_("一つの", " a"));
 #ifdef JP
 #else
         lore_ptr->sin = true;
 #endif
     } else if (lore_ptr->drop_quantity == 2) {
-        hooked_roff(_("一つか二つの", " one or two"));
+        lore_ptr->output.write(_("一つか二つの", " one or two"));
     } else {
-        hooked_roff(fmt::format(_(" {} 個までの", " up to {}"), lore_ptr->drop_quantity));
+        lore_ptr->output.write(fmt::format(_(" {} 個までの", " up to {}"), lore_ptr->drop_quantity));
     }
 }
 
@@ -47,21 +47,21 @@ void display_monster_drop_items(lore_type *lore_ptr)
 #ifdef JP
 #else
     if (lore_ptr->sin) {
-        hooked_roff("n");
+        lore_ptr->output.write("n");
     }
 
     lore_ptr->sin = false;
 #endif
 
     if (lore_ptr->drop_quality != nullptr) {
-        hooked_roff(lore_ptr->drop_quality);
+        lore_ptr->output.write(lore_ptr->drop_quality);
     }
 
-    hooked_roff(_("アイテム", " object"));
+    lore_ptr->output.write(_("アイテム", " object"));
 #ifdef JP
 #else
     if (lore_ptr->drop_quantity != 1) {
-        hooked_roff("s");
+        lore_ptr->output.write("s");
     }
 #endif
     lore_ptr->drop_quality = _("や", " or");
@@ -82,21 +82,21 @@ void display_monster_drop_golds(lore_type *lore_ptr)
     }
 
     if (lore_ptr->sin) {
-        hooked_roff("n");
+        lore_ptr->output.write("n");
     }
 
     lore_ptr->sin = false;
 #endif
 
     if (lore_ptr->drop_quality != nullptr) {
-        hooked_roff(lore_ptr->drop_quality);
+        lore_ptr->output.write(lore_ptr->drop_quality);
     }
 
-    hooked_roff(_("財宝", " treasure"));
+    lore_ptr->output.write(_("財宝", " treasure"));
 #ifdef JP
 #else
     if (lore_ptr->drop_quantity != 1) {
-        hooked_roff("s");
+        lore_ptr->output.write("s");
     }
 #endif
 }
@@ -128,7 +128,7 @@ void display_monster_drops_summary(lore_type *lore_ptr)
         drop_what = _("財宝", "treasure");
     }
 
-    hooked_roff(fmt::format(_("[ドロップ] {}({}最大{})\n", "[drop] {}({}max {})\n"), drop_what, drop_quality, drop_num));
+    lore_ptr->output.write(fmt::format(_("[ドロップ] {}({}最大{})\n", "[drop] {}({}max {})\n"), drop_what, drop_quality, drop_num));
 }
 
 void display_monster_drops(lore_type *lore_ptr)
@@ -136,7 +136,7 @@ void display_monster_drops(lore_type *lore_ptr)
     // 一般ドロップ (drop_flags 由来のアイテム/財宝) を持たないモンスターでも、
     // 固定ドロップ (drop_kinds) は表示する必要があるため早期 return しない。
     if ((lore_ptr->drop_gold > 0) || (lore_ptr->drop_item > 0)) {
-        hooked_roff(fmt::format(_("{}は", "{} may carry"), str_upcase_first(Who::who(lore_ptr->msex))));
+        lore_ptr->output.write(fmt::format(_("{}は", "{} may carry"), str_upcase_first(Who::who(lore_ptr->msex))));
 #ifdef JP
 #else
         lore_ptr->sin = false;
@@ -146,7 +146,7 @@ void display_monster_drops(lore_type *lore_ptr)
         display_monster_drop_quality(lore_ptr);
         display_monster_drop_items(lore_ptr);
         display_monster_drop_golds(lore_ptr);
-        hooked_roff(_("を持っていることがある。", ".  "));
+        lore_ptr->output.write(_("を持っていることがある。", ".  "));
     }
 
     display_equip_kind_items(lore_ptr);

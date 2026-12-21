@@ -4,4 +4,5 @@
 #include "system/angband.h"
 
 class CreatureEntity;
-void process_monster_lore(CreatureEntity &creature, MonraceId r_idx, monster_lore_mode mode);
+class LoreOutputBase;
+void process_monster_lore(CreatureEntity &creature, MonraceId r_idx, monster_lore_mode mode, LoreOutputBase &output);

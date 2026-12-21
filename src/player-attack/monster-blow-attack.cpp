@@ -15,6 +15,7 @@
 #include "hpmp/hp-mp-processor.h"
 #include "inventory/inventory-slot-types.h"
 #include "lore/combat-types-setter.h"
+#include "lore/lore-output-factory.h"
 #include "lore/lore-util.h"
 #include "main/sound-definitions-table.h"
 #include "main/sound-of-music.h"
@@ -190,7 +191,9 @@ std::vector<MonsterBlowSummary> describe_monster_blows_as_player(CreatureEntity 
 {
     std::vector<MonsterBlowSummary> summaries;
     const auto &monrace = creature.get_monrace();
-    lore_type lore(creature.get_r_idx(), MONSTER_LORE_NONE);
+    std::string lore_text;
+    const auto lore_output = LoreOutputFactory::create_text(lore_text);
+    lore_type lore(creature.get_r_idx(), MONSTER_LORE_NONE, *lore_output);
     const auto blow_count = std::min(static_cast<int>(monrace.blows.size()), MAX_NUM_BLOWS);
     for (auto i = 0; i < blow_count; i++) {
         const auto &blow = monrace.blows[i];
@@ -263,7 +266,9 @@ void exe_monster_blows_as_player(CreatureEntity &creature, POSITION y, POSITION 
             msg_print("あなたは{}", fmt::format(*mam.act, std::string_view(m_name)));
         }
 #else
-        lore_type lore(creature.get_r_idx(), MONSTER_LORE_NONE);
+        std::string lore_text;
+        const auto lore_output = LoreOutputFactory::create_text(lore_text);
+        lore_type lore(creature.get_r_idx(), MONSTER_LORE_NONE, *lore_output);
         set_monster_blow_method(&lore, i);
         msg_print("You {} {}.", lore.p ? lore.p : "hit", m_name);
 #endif
