@@ -1,6 +1,11 @@
 #include "io-dump/player-status-dump-json.h"
+#include "flavor/flavor-describer.h"
+#include "inventory/inventory-describer.h"
+#include "inventory/inventory-slot-types.h"
+#include "knowledge/knowledge-incident.h"
 #include "locale/character-encoding.h"
 #include "locale/localized-string.h"
+#include "object/object-info.h"
 #include "player-base/player-class.h"
 #include "player-base/player-race.h"
 #include "player-info/class-info.h"
@@ -8,17 +13,21 @@
 #include "player/player-personality.h"
 #include "player/player-realm.h"
 #include "player/player-sex.h"
+#include "player/player-status-flags.h"
 #include "player/race-info-table.h"
 #include "system/creature-entity.h"
 #include "system/dungeon/dungeon-record.h"
 #include "system/enums/monrace/monrace-id.h"
 #include "system/floor/floor-info.h"
+#include "system/item-entity.h"
 #include "system/monrace/monrace-definition.h"
 #include "util/enum-converter.h"
 #include "world/world.h"
+#include <map>
 #include <nlohmann/json.hpp>
 #include <ostream>
 #include <sstream>
+#include <string_view>
 
 /*!
  * @brief 文字列をUTF-8に変換してJSONに安全に追加する
@@ -216,11 +225,123 @@ static void add_history_to_json(nlohmann::json &j, CreatureEntity &creature)
 }
 
 /*!
+ * @brief 前後の空白を除いた部位名を返す (mention_use() は桁合わせの空白を含む)
+ */
+static std::string trimmed_slot_label(std::string_view label)
+{
+    const auto begin = label.find_first_not_of(' ');
+    if (begin == std::string_view::npos) {
+        return "";
+    }
+
+    const auto end = label.find_last_not_of(' ');
+    return to_utf8_safe(label.substr(begin, end - begin + 1));
+}
+
+/*!
+ * @brief 装備品を JSON に追加
+ * @param j JSON オブジェクト
+ * @param creature クリーチャーへの参照
+ * @details キャラクタダンプの [キャラクタの装備] と同じ並び。体構造的に無い部位は出力せず、
+ * 両手持ちの空いた側は名前を "(武器を両手持ち)" にする (ダンプと同じ)。
+ * 表示名はダンプと一致させるため切り詰めない。銘は自動拾いなら 1 行 (MAX_LINELEN = 1024 バイト) まで
+ * 入り得るが、品名などを足しても schema/ScoreSubmission.schema.json の carriedItem.name の上限 (2048) には届かない。
+ */
+static void add_equipment_to_json(nlohmann::json &j, CreatureEntity &creature)
+{
+    auto equipment = nlohmann::json::array();
+    if (creature.get_equip_cnt() > 0) {
+        for (const auto i_idx : INVEN_WIELDING_SLOTS) {
+            if (!creature.should_display_equipment_slot(i_idx)) {
+                continue;
+            }
+
+            auto item_name = describe_flavor(creature, *creature.inventory[i_idx], 0);
+            auto is_two_handed = ((i_idx == INVEN_MAIN_HAND) && can_attack_with_sub_hand(creature));
+            is_two_handed |= ((i_idx == INVEN_SUB_HAND) && can_attack_with_main_hand(creature));
+            if (is_two_handed && creature.has_two_handed_weapons()) {
+                item_name = _("(武器を両手持ち)", "(wielding with two-hands)");
+            }
+
+            nlohmann::json entry;
+            entry["slot"] = std::string(1, index_to_label(i_idx));
+            entry["label"] = trimmed_slot_label(mention_use(creature, i_idx));
+            entry["name"] = to_utf8_safe(item_name);
+            equipment.push_back(std::move(entry));
+        }
+    }
+
+    j["equipment"] = std::move(equipment);
+}
+
+/*!
+ * @brief 持ち物を JSON に追加
+ * @param j JSON オブジェクト
+ * @param creature クリーチャーへの参照
+ * @details キャラクタダンプの [キャラクタの持ち物] と同じ並び
+ */
+static void add_inventory_to_json(nlohmann::json &j, CreatureEntity &creature)
+{
+    auto inventory = nlohmann::json::array();
+    for (const auto i_idx : INVEN_PACK_SLOTS) {
+        if (!creature.inventory[i_idx]->is_valid()) {
+            break;
+        }
+
+        nlohmann::json entry;
+        entry["slot"] = std::string(1, index_to_label(i_idx));
+        entry["name"] = to_utf8_safe(describe_flavor(creature, *creature.inventory[i_idx], 0));
+        inventory.push_back(std::move(entry));
+    }
+
+    j["inventory"] = std::move(inventory);
+}
+
+/*!
+ * @brief これまでの出来事 (インシデント) を JSON に追加
+ * @param j JSON オブジェクト
+ * @param creature クリーチャーへの参照
+ * @details tree は incident_tree の生の計数 (キー → 回数)。report はキャラクタダンプの
+ * [これまでの出来事] と同じ整形済みの行で、モンスター名やダンジョン名などゲーム側の
+ * データが無いと作れない文言を閲覧側がそのまま表示できるようにする。記録が無ければ省略する。
+ */
+static void add_incidents_to_json(nlohmann::json &j, CreatureEntity &creature)
+{
+    if (creature.incident_tree.empty()) {
+        return;
+    }
+
+    // MSVC の C4866 (operator[] の評価順) を避けるため、JSON の operator[] に変換したキーを渡さず、
+    // std::map に詰めてから丸ごと JSON オブジェクトに変換する
+    std::map<std::string, int32_t> tree;
+    for (const auto &[key, count] : creature.incident_tree) {
+        tree.emplace(to_utf8_safe(key), count);
+    }
+
+    std::ostringstream oss;
+    write_incident_report(creature, oss);
+    auto report = nlohmann::json::array();
+    std::string line;
+    std::istringstream iss(oss.str());
+    while (std::getline(iss, line)) {
+        report.push_back(to_utf8_safe(line));
+    }
+
+    while (!report.empty() && report.back().get<std::string>().empty()) {
+        report.erase(report.size() - 1);
+    }
+
+    j["incidents"]["tree"] = std::move(tree);
+    j["incidents"]["report"] = std::move(report);
+}
+
+/*!
  * @brief クリーチャー（プレイヤー・モンスター）のステータス情報を JSON オブジェクトとして構築する
  * @param creature クリーチャーへの参照
  * @return JSON オブジェクト
  * @details モンスターは性別・種族等一部のフィールドのみ出力し、プレイヤー専用のセクション
- * (sex/personality/realm/mimic_form) はスキップする。
+ * (sex/personality/realm/mimic_form/equipment/inventory/incidents) はスキップする。
+ * version 2 で equipment / inventory / incidents を追加した。
  */
 nlohmann::json make_creature_status_json(CreatureEntity &creature)
 {
@@ -229,7 +350,7 @@ nlohmann::json make_creature_status_json(CreatureEntity &creature)
     // バージョン情報
     j["version"] = {
         { "format", "bakabakaband-creature-status" },
-        { "version", 1 }
+        { "version", 2 }
     };
 
     // 基本情報
@@ -252,6 +373,13 @@ nlohmann::json make_creature_status_json(CreatureEntity &creature)
 
     // 履歴
     add_history_to_json(j, creature);
+
+    // 装備・持ち物・これまでの出来事はプレイヤーだけが持つ (キャラクタダンプと同じ扱い)
+    if (creature.is_player()) {
+        add_equipment_to_json(j, creature);
+        add_inventory_to_json(j, creature);
+        add_incidents_to_json(j, creature);
+    }
 
     return j;
 }
