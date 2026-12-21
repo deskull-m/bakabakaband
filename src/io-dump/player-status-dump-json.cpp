@@ -224,14 +224,6 @@ static void add_history_to_json(nlohmann::json &j, CreatureEntity &creature)
 }
 
 /*!
- * @brief 装備・持ち物の表示名の上限 (表示幅)
- * @details スコア送信のスキーマ (schema/ScoreSubmission.schema.json の carriedItem.name) と合わせる。
- * 銘は手入力なら MAX_INSCRIPTION 以内だが、自動拾いの銘は 1 行 (MAX_LINELEN = 1024) まで入り得るので、
- * 名前が際限なく伸びてスキーマ検証に落ちないよう、ここで同じ上限を掛ける (通常の品には届かない)
- */
-constexpr size_t CARRIED_ITEM_NAME_MAX_WIDTH = 1024;
-
-/*!
  * @brief 前後の空白を除いた部位名を返す (mention_use() は桁合わせの空白を含む)
  */
 static std::string trimmed_slot_label(std::string_view label)
@@ -251,6 +243,8 @@ static std::string trimmed_slot_label(std::string_view label)
  * @param creature クリーチャーへの参照
  * @details キャラクタダンプの [キャラクタの装備] と同じ並び。体構造的に無い部位は出力せず、
  * 両手持ちの空いた側は名前を "(武器を両手持ち)" にする (ダンプと同じ)。
+ * 表示名はダンプと一致させるため切り詰めない。銘は自動拾いなら 1 行 (MAX_LINELEN = 1024 バイト) まで
+ * 入り得るが、品名などを足しても schema/ScoreSubmission.schema.json の carriedItem.name の上限 (2048) には届かない。
  */
 static void add_equipment_to_json(nlohmann::json &j, CreatureEntity &creature)
 {
@@ -261,7 +255,7 @@ static void add_equipment_to_json(nlohmann::json &j, CreatureEntity &creature)
                 continue;
             }
 
-            auto item_name = describe_flavor(creature, *creature.inventory[i_idx], 0, CARRIED_ITEM_NAME_MAX_WIDTH);
+            auto item_name = describe_flavor(creature, *creature.inventory[i_idx], 0);
             auto is_two_handed = ((i_idx == INVEN_MAIN_HAND) && can_attack_with_sub_hand(creature));
             is_two_handed |= ((i_idx == INVEN_SUB_HAND) && can_attack_with_main_hand(creature));
             if (is_two_handed && creature.has_two_handed_weapons()) {
@@ -295,7 +289,7 @@ static void add_inventory_to_json(nlohmann::json &j, CreatureEntity &creature)
 
         nlohmann::json entry;
         entry["slot"] = std::string(1, index_to_label(i_idx));
-        entry["name"] = to_utf8_safe(describe_flavor(creature, *creature.inventory[i_idx], 0, CARRIED_ITEM_NAME_MAX_WIDTH));
+        entry["name"] = to_utf8_safe(describe_flavor(creature, *creature.inventory[i_idx], 0));
         inventory.push_back(std::move(entry));
     }
 

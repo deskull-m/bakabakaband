@@ -188,7 +188,7 @@
     },
     "carriedItem": {
       "type": "object",
-      "description": "装備品・持ち物の 1 つ。slot はゲーム内の選択文字、label は装備部位名 (装備品のみ)、name は鑑定状態込みの表示名 (ゲーム側も同じ上限 1024 で切る)",
+      "description": "装備品・持ち物の 1 つ。slot はゲーム内の選択文字、label は装備部位名 (装備品のみ)、name は鑑定状態込みの表示名 (ゲーム側は切り詰めない。銘は自動拾いの 1 行 1024 バイトが上限で、品名などを足しても 2048 文字に届かない)",
       "required": [
         "slot",
         "name"
@@ -204,7 +204,7 @@
         },
         "name": {
           "type": "string",
-          "maxLength": 1024
+          "maxLength": 2048
         }
       },
       "additionalProperties": true
