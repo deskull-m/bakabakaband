@@ -4590,6 +4590,7 @@
       "exp": 12,
       "body_structure": "HUMANOID",
       "player_race": "SKELETON",
+      "player_class": "CLASSLESS",
       "escorts": [],
       "blows": [
         {
@@ -6908,6 +6909,7 @@
       "exp": 26,
       "body_structure": "HUMANOID",
       "player_race": "SKELETON",
+      "player_class": "CLASSLESS",
       "escorts": [],
       "blows": [
         {
@@ -11791,6 +11793,7 @@
       "exp": 38,
       "body_structure": "HUMANOID",
       "player_race": "SKELETON",
+      "player_class": "CLASSLESS",
       "escorts": [],
       "blows": [
         {
@@ -13647,6 +13650,7 @@
       "rarity": 5,
       "exp": 50,
       "body_structure": "HUMANOID",
+      "player_class": "CLASSLESS",
       "escorts": [],
       "blows": [
         {
@@ -13760,6 +13764,8 @@
       "rarity": 2,
       "exp": 90,
       "body_structure": "HUMANOID",
+      "player_class": "MAGE",
+      "player_realm1": "DEATH",
       "evolve": {
         "need_exp": 1000,
         "to": 436,
@@ -25258,6 +25264,7 @@
       "exp": 225,
       "body_structure": "HUMANOID",
       "player_race": "SKELETON",
+      "player_class": "CLASSLESS",
       "evolve": {
         "need_exp": 1500,
         "to": 500,
@@ -27435,6 +27442,7 @@
       "exp": 325,
       "body_structure": "HUMANOID",
       "player_race": "SKELETON",
+      "player_class": "CLASSLESS",
       "escorts": [],
       "blows": [
         {
@@ -61524,6 +61532,7 @@
       "exp": 0,
       "body_structure": "HUMANOID",
       "player_race": "GHOST",
+      "player_class": "CLASSLESS",
       "escorts": [],
       "flavor": {
         "ja": "その正体は誰も知らない。",
@@ -72796,6 +72805,7 @@
       "rarity": 3,
       "exp": 500,
       "body_structure": "HUMANOID",
+      "player_class": "CLASSLESS",
       "escorts": [],
       "blows": [
         {
@@ -102181,6 +102191,7 @@
       "exp": 5,
       "body_structure": "HUMANOID",
       "player_race": "PAPER",
+      "player_class": "CLASSLESS",
       "escorts": [],
       "blows": [
         {
@@ -132365,6 +132376,7 @@
       "rarity": 5,
       "exp": 150,
       "body_structure": "HUMANOID",
+      "player_class": "CLASSLESS",
       "escorts": [],
       "blows": [
         {
@@ -136500,6 +136512,7 @@
       "rarity": 3,
       "exp": 6000,
       "body_structure": "HUMANOID",
+      "player_class": "CLASSLESS",
       "escorts": [],
       "blows": [
         {
@@ -141410,6 +141423,7 @@
       "exp": 38,
       "body_structure": "HUMANOID",
       "player_race": "SKELETON",
+      "player_class": "CLASSLESS",
       "escorts": [],
       "blows": [
         {
