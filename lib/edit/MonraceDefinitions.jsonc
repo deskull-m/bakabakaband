@@ -5685,6 +5685,7 @@
       "rarity": 2,
       "exp": 20,
       "body_structure": "HUMANOID",
+      "player_class": "CLASSLESS",
       "escorts": [],
       "blows": [
         {
@@ -6244,6 +6245,7 @@
       "exp": 14,
       "body_structure": "HUMANOID",
       "player_race": "ZOMBIE",
+      "player_class": "CLASSLESS",
       "escorts": [],
       "blows": [
         {
@@ -6356,6 +6358,7 @@
       "rarity": 1,
       "exp": 15,
       "body_structure": "HUMANOID",
+      "player_class": "CLASSLESS",
       "evolve": {
         "need_exp": 50,
         "to": 229,
@@ -9300,6 +9303,7 @@
       "rarity": 1,
       "exp": 25,
       "body_structure": "HUMANOID",
+      "player_class": "CLASSLESS",
       "escorts": [],
       "blows": [
         {
@@ -10714,6 +10718,7 @@
       "exp": 30,
       "body_structure": "HUMANOID",
       "player_race": "ZOMBIE",
+      "player_class": "CLASSLESS",
       "escorts": [],
       "blows": [
         {
@@ -11834,6 +11839,7 @@
       "rarity": 1,
       "exp": 34,
       "body_structure": "HUMANOID",
+      "player_class": "CLASSLESS",
       "escorts": [],
       "blows": [
         {
@@ -13916,6 +13922,7 @@
       "exp": 75,
       "body_structure": "HUMANOID",
       "player_race": "ZOMBIE",
+      "player_class": "CLASSLESS",
       "escorts": [],
       "blows": [
         {
@@ -17036,6 +17043,7 @@
       "rarity": 1,
       "exp": 75,
       "body_structure": "HUMANOID",
+      "player_class": "CLASSLESS",
       "escorts": [],
       "blows": [
         {
@@ -18999,6 +19007,7 @@
       "exp": 56,
       "body_structure": "HUMANOID",
       "player_race": "ZOMBIE",
+      "player_class": "CLASSLESS",
       "escorts": [],
       "blows": [
         {
@@ -20638,6 +20647,7 @@
       "rarity": 1,
       "exp": 70,
       "body_structure": "HUMANOID",
+      "player_class": "CLASSLESS",
       "evolve": {
         "need_exp": 4000,
         "to": 522,
@@ -28162,6 +28172,8 @@
       "rarity": 4,
       "exp": 400,
       "body_structure": "WINGED_HUMANOID",
+      "player_class": "PALADIN",
+      "player_realm1": "CRUSADE",
       "evolve": {
         "need_exp": 5000,
         "to": 605,
@@ -28623,6 +28635,8 @@
       "exp": 800,
       "body_structure": "HUMANOID",
       "player_race": "LICH",
+      "player_class": "MAGE",
+      "player_realm1": "DEATH",
       "evolve": {
         "need_exp": 4000,
         "to": 577,
@@ -28739,6 +28753,8 @@
       "rarity": 3,
       "exp": 750,
       "body_structure": "HUMANOID",
+      "player_class": "MAGE",
+      "player_realm1": "DEATH",
       "evolve": {
         "need_exp": 5000,
         "to": 623,
@@ -28823,6 +28839,7 @@
       "rarity": 3,
       "exp": 750,
       "body_structure": "HUMANOID",
+      "player_class": "CLASSLESS",
       "escorts": [],
       "blows": [
         {
@@ -28906,6 +28923,7 @@
       "rarity": 3,
       "exp": 800,
       "body_structure": "HUMANOID",
+      "player_class": "NOBLE",
       "escorts": [],
       "blows": [
         {
@@ -29779,6 +29797,7 @@
       "exp": 700,
       "body_structure": "HUMANOID",
       "player_race": "HORROR",
+      "player_class": "CLASSLESS",
       "escorts": [],
       "blows": [
         {
@@ -32277,6 +32296,7 @@
       "exp": 420,
       "body_structure": "HUMANOID",
       "player_race": "ZOMBIE",
+      "player_class": "CLASSLESS",
       "escorts": [],
       "blows": [
         {
@@ -32398,6 +32418,7 @@
       "rarity": 3,
       "exp": 2000,
       "body_structure": "HUMANOID",
+      "player_class": "CLASSLESS",
       "evolve": {
         "need_exp": 10000,
         "to": 658,
@@ -34805,6 +34826,7 @@
       "exp": 1200,
       "body_structure": "HUMANOID",
       "player_race": "ELEMENTAL",
+      "player_class": "CLASSLESS",
       "escorts": [],
       "blows": [
         {
@@ -37448,6 +37470,8 @@
       "rarity": 5,
       "exp": 8000,
       "body_structure": "WINGED_HUMANOID",
+      "player_class": "PALADIN",
+      "player_realm1": "DEATH",
       "escorts": [],
       "blows": [
         {
@@ -37930,6 +37954,8 @@
       "exp": 10000,
       "body_structure": "HUMANOID",
       "player_race": "LICH",
+      "player_class": "MAGE",
+      "player_realm1": "DEATH",
       "evolve": {
         "need_exp": 30000,
         "to": 742,
@@ -38528,6 +38554,8 @@
       "rarity": 3,
       "exp": 4000,
       "body_structure": "HUMANOID",
+      "player_class": "MAGE",
+      "player_realm1": "DEATH",
       "evolve": {
         "need_exp": 20000,
         "to": 1180,
@@ -40541,6 +40569,7 @@
       "rarity": 3,
       "exp": 12000,
       "body_structure": "HUMANOID",
+      "player_class": "CLASSLESS",
       "evolve": {
         "need_exp": 100000,
         "to": 798,
@@ -44062,6 +44091,8 @@
       "exp": 14500,
       "body_structure": "HUMANOID",
       "player_race": "LICH",
+      "player_class": "MAGE",
+      "player_realm1": "DEATH",
       "evolve": {
         "need_exp": 80000,
         "to": 776,
@@ -45855,6 +45886,8 @@
       "rarity": 3,
       "exp": 30000,
       "body_structure": "WINGED_HUMANOID",
+      "player_class": "PALADIN",
+      "player_realm1": "CRUSADE",
       "escorts": [],
       "blows": [
         {
@@ -45953,6 +45986,8 @@
       "rarity": 3,
       "exp": 80000,
       "body_structure": "WINGED_HUMANOID",
+      "player_class": "PRIEST",
+      "player_realm1": "DEATH",
       "escorts": [],
       "blows": [
         {
@@ -46276,6 +46311,8 @@
       "rarity": 3,
       "exp": 96000,
       "body_structure": "WINGED_HUMANOID",
+      "player_class": "PRIEST",
+      "player_realm1": "CRUSADE",
       "escorts": [],
       "blows": [
         {
@@ -46962,6 +46999,8 @@
       "rarity": 2,
       "exp": 20000,
       "body_structure": "HUMANOID",
+      "player_class": "MAGE",
+      "player_realm1": "DEATH",
       "escorts": [],
       "blows": [
         {
@@ -48836,6 +48875,7 @@
       "rarity": 3,
       "exp": 23000,
       "body_structure": "HUMANOID",
+      "player_class": "CLASSLESS",
       "escorts": [],
       "blows": [
         {
@@ -49255,6 +49295,9 @@
       "exp": 30000,
       "body_structure": "HUMANOID",
       "player_race": "LICH",
+      "player_class": "MAGE",
+      "player_realm1": "DEATH",
+      "player_realm2": "ARCANE",
       "escorts": [],
       "blows": [
         {
@@ -52705,6 +52748,8 @@
       "rarity": 3,
       "exp": 90000,
       "body_structure": "HUMANOID",
+      "player_class": "MAGE",
+      "player_realm1": "DEATH",
       "escorts": [],
       "blows": [
         {
@@ -56591,6 +56636,7 @@
       "exp": 7000,
       "body_structure": "HUMANOID",
       "player_race": "ZOMBIE",
+      "player_class": "CLASSLESS",
       "escorts": [],
       "blows": [
         {
@@ -64532,6 +64578,7 @@
       "rarity": 100,
       "exp": 1,
       "body_structure": "WINGED_HUMANOID",
+      "player_class": "CLASSLESS",
       "escorts": [],
       "blows": [
         {
@@ -64595,6 +64642,7 @@
       "rarity": 30,
       "exp": 1,
       "body_structure": "WINGED_HUMANOID",
+      "player_class": "CLASSLESS",
       "evolve": {
         "need_exp": 10000,
         "to": 1010,
@@ -67547,6 +67595,8 @@
       "rarity": 3,
       "exp": 7500,
       "body_structure": "HUMANOID",
+      "player_class": "MAGE",
+      "player_realm1": "DEATH",
       "escorts": [],
       "blows": [
         {
@@ -70626,6 +70676,7 @@
       "rarity": 5,
       "exp": 30000,
       "body_structure": "WINGED_HUMANOID",
+      "player_class": "MINDCRAFTER",
       "escorts": [],
       "blows": [
         {
@@ -70741,6 +70792,8 @@
       "rarity": 2,
       "exp": 1800,
       "body_structure": "WINGED_HUMANOID",
+      "player_class": "PALADIN",
+      "player_realm1": "CRUSADE",
       "escorts": [],
       "blows": [
         {
@@ -70810,6 +70863,7 @@
       "rarity": 2,
       "exp": 1800,
       "body_structure": "HUMANOID",
+      "player_class": "CLASSLESS",
       "escorts": [],
       "blows": [
         {
@@ -75269,6 +75323,8 @@
       "rarity": 3,
       "exp": 14000,
       "body_structure": "HUMANOID",
+      "player_class": "MAGE",
+      "player_realm1": "DEATH",
       "evolve": {
         "need_exp": 35000,
         "to": 1181,
@@ -75356,6 +75412,8 @@
       "rarity": 3,
       "exp": 19000,
       "body_structure": "HUMANOID",
+      "player_class": "MAGE",
+      "player_realm1": "DEATH",
       "escorts": [],
       "blows": [
         {
@@ -77721,6 +77779,7 @@
       "exp": 29000,
       "body_structure": "HUMANOID",
       "player_race": "VAMPIRE",
+      "player_class": "NOBLE",
       "escorts": [],
       "blows": [
         {
@@ -92948,6 +93007,7 @@
       "rarity": 3,
       "exp": 0,
       "body_structure": "HUMANOID",
+      "player_class": "CITIZEN",
       "escorts": [],
       "blows": [
         {
@@ -101625,6 +101685,7 @@
       "rarity": 6,
       "exp": 9000,
       "body_structure": "HUMANOID",
+      "player_class": "CLASSLESS",
       "escorts": [],
       "blows": [
         {
@@ -101922,6 +101983,8 @@
       "exp": 7500,
       "body_structure": "HUMANOID",
       "player_race": "VAMPIRE",
+      "player_class": "PRIEST",
+      "player_realm1": "DEATH",
       "escorts": [],
       "blows": [
         {
@@ -102829,6 +102892,7 @@
       "rarity": 3,
       "exp": 41000,
       "body_structure": "HUMANOID",
+      "player_class": "CLASSLESS",
       "escorts": [],
       "blows": [
         {
@@ -108382,6 +108446,7 @@
       "rarity": 3,
       "exp": 75000,
       "body_structure": "HUMANOID",
+      "player_class": "CLASSLESS",
       "escorts": [
         {
           "escorts_id": 1596,
@@ -117678,6 +117743,7 @@
       "rarity": 20,
       "exp": 10000,
       "body_structure": "WINGED_HUMANOID",
+      "player_class": "CITIZEN",
       "escorts": [],
       "blows": [
         {
@@ -120600,6 +120666,7 @@
       "rarity": 3,
       "exp": 76000,
       "body_structure": "WINGED_HUMANOID",
+      "player_class": "NOBLE",
       "escorts": [],
       "blows": [
         {
@@ -123710,6 +123777,7 @@
       "rarity": 2,
       "exp": 20,
       "body_structure": "HUMANOID",
+      "player_class": "CLASSLESS",
       "evolve": {
         "need_exp": 1000,
         "to": 2108,
@@ -124727,6 +124795,8 @@
       "rarity": 3,
       "exp": 30000,
       "body_structure": "WINGED_HUMANOID",
+      "player_class": "PALADIN",
+      "player_realm1": "CRUSADE",
       "escorts": [],
       "blows": [
         {
@@ -133486,6 +133556,7 @@
       "rarity": 1,
       "exp": 44,
       "body_structure": "HUMANOID",
+      "player_class": "CLASSLESS",
       "escorts": [
         {
           "escorts_id": 2102,
@@ -133818,6 +133889,7 @@
       "rarity": 3,
       "exp": 20,
       "body_structure": "HUMANOID",
+      "player_class": "CLASSLESS",
       "escorts": [],
       "blows": [
         {
@@ -134060,6 +134132,8 @@
       "rarity": 3,
       "exp": 11000,
       "body_structure": "WINGED_HUMANOID",
+      "player_class": "PALADIN",
+      "player_realm1": "CRUSADE",
       "escorts": [],
       "blows": [
         {
@@ -134246,6 +134320,7 @@
       "rarity": 3,
       "exp": 900,
       "body_structure": "HUMANOID",
+      "player_class": "CLASSLESS",
       "escorts": [],
       "blows": [
         {
@@ -134322,6 +134397,7 @@
       "rarity": 1,
       "exp": 34,
       "body_structure": "HUMANOID",
+      "player_class": "CLASSLESS",
       "escorts": [],
       "blows": [
         {
@@ -140674,6 +140750,7 @@
       "exp": 34000,
       "body_structure": "HUMANOID",
       "player_race": "VAMPIRE",
+      "player_class": "NOBLE",
       "escorts": [],
       "blows": [
         {
