@@ -58880,6 +58880,7 @@
       "rarity": 4,
       "exp": 3000,
       "body_structure": "DRACONIC",
+      "player_class": "NOBLE",
       "escorts": [],
       "blows": [
         {
@@ -61784,6 +61785,8 @@
       "rarity": 7,
       "exp": 22500,
       "body_structure": "DRACONIC",
+      "player_class": "MAGE",
+      "player_realm1": "NATURE",
       "escorts": [],
       "blows": [
         {
@@ -62019,6 +62022,7 @@
       "rarity": 7,
       "exp": 22500,
       "body_structure": "DRACONIC",
+      "player_class": "NOBLE",
       "escorts": [],
       "blows": [
         {
@@ -77091,6 +77095,7 @@
       "rarity": 3,
       "exp": 850,
       "body_structure": "QUADRUPED",
+      "player_class": "SOLDIER",
       "escorts": [],
       "blows": [
         {
@@ -77364,6 +77369,8 @@
       "rarity": 3,
       "exp": 25000,
       "body_structure": "DRACONIC",
+      "player_class": "MONK",
+      "player_realm1": "NATURE",
       "escorts": [],
       "blows": [
         {
@@ -90500,6 +90507,7 @@
       "rarity": 2,
       "exp": 7000,
       "body_structure": "DRACONIC",
+      "player_class": "NOBLE",
       "escorts": [
         {
           "escorts_id": 589,
@@ -126733,6 +126741,7 @@
       "rarity": 3,
       "exp": 3750,
       "body_structure": "DRACONIC",
+      "player_class": "MINDCRAFTER",
       "evolve": {
         "need_exp": 150000,
         "to": 1998,
@@ -127344,6 +127353,7 @@
       "rarity": 3,
       "exp": 2000,
       "body_structure": "DRACONIC",
+      "player_class": "MINDCRAFTER",
       "escorts": [],
       "blows": [
         {
@@ -149590,6 +149600,9 @@
       "rarity": 4,
       "exp": 120000,
       "body_structure": "DRACONIC",
+      "player_class": "MAGE",
+      "player_realm1": "DEATH",
+      "player_realm2": "SORCERY",
       "extended_equipment_slots": ["TAIL_RING", "WING_LEFT", "WING_RIGHT"],
       "stat_modifiers": {
         "STR": 6,
