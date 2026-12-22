@@ -30974,6 +30974,7 @@
       "rarity": 1,
       "exp": 800,
       "body_structure": "INCORPOREAL",
+      "player_class": "WARRIOR",
       "escorts": [],
       "blows": [
         {
@@ -40765,6 +40766,7 @@
       "rarity": 7,
       "exp": 22000,
       "body_structure": "INCORPOREAL",
+      "player_class": "WARRIOR",
       "escorts": [],
       "blows": [
         {
@@ -43803,6 +43805,7 @@
       "rarity": 3,
       "exp": 22000,
       "body_structure": "INCORPOREAL",
+      "player_class": "WARRIOR",
       "escorts": [],
       "blows": [
         {
@@ -48336,6 +48339,8 @@
       "exp": 35000,
       "body_structure": "INCORPOREAL",
       "player_race": "GHOST",
+      "player_class": "MAGE",
+      "player_realm1": "DEATH",
       "escorts": [],
       "blows": [
         {
@@ -51150,6 +51155,7 @@
       "rarity": 3,
       "exp": 84000,
       "body_structure": "INCORPOREAL",
+      "player_realm1": "DEATH",
       "escorts": [],
       "blows": [
         {
@@ -59957,6 +59963,8 @@
       "rarity": 3,
       "exp": 20000,
       "body_structure": "INCORPOREAL",
+      "player_class": "MAGE",
+      "player_realm1": "DEATH",
       "escorts": [],
       "blows": [
         {
@@ -64528,6 +64536,7 @@
       "rarity": 3,
       "exp": 13000,
       "body_structure": "INCORPOREAL",
+      "player_class": "BEASTMASTER",
       "escorts": [],
       "blows": [
         {
@@ -111526,6 +111535,7 @@
       "exp": 3000,
       "body_structure": "INCORPOREAL",
       "player_race": "GHOST",
+      "player_class": "BARD",
       "escorts": [],
       "blows": [
         {
