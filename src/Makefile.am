@@ -564,6 +564,7 @@ libhengband_a_SOURCES = \
 	main-unix/unix-user-ids.cpp main-unix/unix-user-ids.h \
 	main-unix/x11-gamma-builder.cpp main-unix/x11-gamma-builder.h \
 	main-unix/x11-helper.cpp main-unix/x11-helper.h \
+	main-unix/x11-settings.cpp main-unix/x11-settings.h \
 	main-unix/x11-type-string.cpp main-unix/x11-type-string.h \
 	main-unix/unix-music.cpp main-unix/unix-music.h \
 	main-unix/unix-cfg-reader.cpp \
@@ -1409,6 +1410,7 @@ hengband_test_SOURCES = \
 	\
 	test/lore/test-lore-calculator.cpp \
 	test/lore/test-monster-lore-snapshot.cpp \
+	test/main-unix/test-x11-settings.cpp \
 	\
 	test/main/test-cfg-reader.cpp \
 	test/main/test-music-config.cpp \

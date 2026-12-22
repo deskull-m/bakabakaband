@@ -121,6 +121,7 @@
     <ClCompile Include="..\..\src\test\locale\test-character-encoding.cpp" />
     <ClCompile Include="..\..\src\test\lore\test-lore-calculator.cpp" />
     <ClCompile Include="..\..\src\test\lore\test-monster-lore-snapshot.cpp" />
+    <ClCompile Include="..\..\src\test\main-unix\test-x11-settings.cpp" />
     <ClCompile Include="..\..\src\test\main\test-cfg-reader.cpp" />
     <ClCompile Include="..\..\src\test\main\test-music-config.cpp" />
     <ClCompile Include="..\..\src\test\main\test-sound-config.cpp" />

@@ -61,6 +61,9 @@
     <Filter Include="main">
       <UniqueIdentifier>{74de122d-b988-57b6-b73f-44f6c457da10}</UniqueIdentifier>
     </Filter>
+    <Filter Include="main-unix">
+      <UniqueIdentifier>{cd9ecb23-b373-5940-97e3-fbec78538803}</UniqueIdentifier>
+    </Filter>
     <Filter Include="market">
       <UniqueIdentifier>{3a7c9e51-2b64-4d18-9f0a-5c1e8b4d7a32}</UniqueIdentifier>
     </Filter>
@@ -273,6 +276,9 @@
     </ClCompile>
     <ClCompile Include="..\..\src\test\lore\test-monster-lore-snapshot.cpp">
       <Filter>lore</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\test\main-unix\test-x11-settings.cpp">
+      <Filter>main-unix</Filter>
     </ClCompile>
     <ClCompile Include="..\..\src\test\main\test-cfg-reader.cpp">
       <Filter>main</Filter>
