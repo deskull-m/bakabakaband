@@ -5686,6 +5686,7 @@
       "rarity": 2,
       "exp": 20,
       "body_structure": "HUMANOID",
+      "player_race": "HAND",
       "player_class": "CLASSLESS",
       "escorts": [],
       "blows": [
@@ -10396,6 +10397,7 @@
       "rarity": 2,
       "exp": 33,
       "body_structure": "AMORPHOUS",
+      "player_race": "FLESH",
       "escorts": [],
       "blows": [
         {
@@ -20653,6 +20655,7 @@
       "rarity": 1,
       "exp": 70,
       "body_structure": "HUMANOID",
+      "player_race": "ZOMBIE",
       "player_class": "CLASSLESS",
       "evolve": {
         "need_exp": 4000,
@@ -20929,6 +20932,7 @@
       "rarity": 2,
       "exp": 60,
       "body_structure": "INCORPOREAL",
+      "player_race": "GHOST",
       "evolve": {
         "need_exp": 600,
         "to": 477,
@@ -22291,6 +22295,7 @@
       "rarity": 1,
       "exp": 95,
       "body_structure": "HUMANOID",
+      "player_race": "ZOMBIE",
       "evolve": {
         "need_exp": 1000,
         "to": 483,
@@ -25976,6 +25981,7 @@
       "rarity": 1,
       "exp": 350,
       "body_structure": "INCORPOREAL",
+      "player_race": "GHOST",
       "evolve": {
         "need_exp": 800,
         "to": 508,
@@ -26344,6 +26350,7 @@
       "rarity": 2,
       "exp": 340,
       "body_structure": "HUMANOID",
+      "player_race": "ZOMBIE",
       "escorts": [],
       "blows": [
         {
@@ -26529,6 +26536,7 @@
       "rarity": 3,
       "exp": 150,
       "body_structure": "INCORPOREAL",
+      "player_race": "PLANT",
       "escorts": [],
       "blows": [
         {
@@ -28931,6 +28939,7 @@
       "rarity": 3,
       "exp": 800,
       "body_structure": "HUMANOID",
+      "player_race": "ZOMBIE",
       "player_class": "NOBLE",
       "escorts": [],
       "blows": [
@@ -29624,6 +29633,7 @@
       "rarity": 3,
       "exp": 550,
       "body_structure": "INCORPOREAL",
+      "player_race": "GHOST",
       "escorts": [],
       "blows": [
         {
@@ -29690,6 +29700,7 @@
       "rarity": 2,
       "exp": 600,
       "body_structure": "INCORPOREAL",
+      "player_race": "GHOST",
       "evolve": {
         "need_exp": 6000,
         "to": 690,
@@ -34678,6 +34689,7 @@
       "rarity": 2,
       "exp": 2500,
       "body_structure": "HUMANOID",
+      "player_race": "LICH",
       "evolve": {
         "need_exp": 5000,
         "to": 1176,
@@ -34765,6 +34777,7 @@
       "rarity": 2,
       "exp": 1700,
       "body_structure": "INCORPOREAL",
+      "player_race": "GHOST",
       "escorts": [],
       "blows": [
         {
@@ -37625,6 +37638,7 @@
       "rarity": 3,
       "exp": 12000,
       "body_structure": "HUMANOID",
+      "player_race": "SKELETON",
       "escorts": [],
       "blows": [
         {
@@ -37790,6 +37804,7 @@
       "rarity": 3,
       "exp": 13000,
       "body_structure": "HUMANOID",
+      "player_race": "ZOMBIE",
       "escorts": [],
       "blows": [
         {
@@ -38562,6 +38577,7 @@
       "rarity": 3,
       "exp": 4000,
       "body_structure": "HUMANOID",
+      "player_race": "LICH",
       "player_class": "MAGE",
       "player_realm1": "DEATH",
       "evolve": {
@@ -45305,6 +45321,7 @@
       "rarity": 4,
       "exp": 23000,
       "body_structure": "FORMLESS",
+      "player_race": "GREAT_OLD_ONE",
       "armament_level": 0,
       "escorts": [],
       "blows": [
@@ -47007,6 +47024,7 @@
       "rarity": 2,
       "exp": 20000,
       "body_structure": "HUMANOID",
+      "player_race": "LICH",
       "player_class": "MAGE",
       "player_realm1": "DEATH",
       "escorts": [],
@@ -52756,6 +52774,7 @@
       "rarity": 3,
       "exp": 90000,
       "body_structure": "HUMANOID",
+      "player_race": "ZOMBIE",
       "player_class": "MAGE",
       "player_realm1": "DEATH",
       "escorts": [],
@@ -58662,6 +58681,7 @@
       "rarity": 1,
       "exp": 5,
       "body_structure": "INCORPOREAL",
+      "player_race": "FUNGUS",
       "evolve": {
         "need_exp": 100,
         "to": 951,
@@ -64092,6 +64112,7 @@
       "rarity": 3,
       "exp": 150,
       "body_structure": "INCORPOREAL",
+      "player_race": "GHOST",
       "escorts": [],
       "blows": [
         {
@@ -64716,6 +64737,7 @@
       "rarity": 2,
       "exp": 20,
       "body_structure": "INCORPOREAL",
+      "player_race": "GHOST",
       "escorts": [],
       "blows": [
         {
@@ -69104,6 +69126,7 @@
       "rarity": 3,
       "exp": 45678,
       "body_structure": "INCORPOREAL",
+      "player_race": "AVATAR",
       "escorts": [],
       "blows": [
         {
@@ -75035,6 +75058,7 @@
       "rarity": 2,
       "exp": 5000,
       "body_structure": "HUMANOID",
+      "player_race": "LICH",
       "escorts": [],
       "blows": [
         {
@@ -75333,6 +75357,7 @@
       "rarity": 3,
       "exp": 14000,
       "body_structure": "HUMANOID",
+      "player_race": "LICH",
       "player_class": "MAGE",
       "player_realm1": "DEATH",
       "evolve": {
@@ -75422,6 +75447,7 @@
       "rarity": 3,
       "exp": 19000,
       "body_structure": "HUMANOID",
+      "player_race": "LICH",
       "player_class": "MAGE",
       "player_realm1": "DEATH",
       "escorts": [],
@@ -75502,6 +75528,7 @@
       "rarity": 3,
       "exp": 10000,
       "body_structure": "HUMANOID",
+      "player_race": "LICH",
       "escorts": [],
       "blows": [
         {
@@ -77865,6 +77892,7 @@
       "rarity": 1,
       "exp": 25,
       "body_structure": "HUMANOID",
+      "player_race": "ZOMBIE",
       "evolve": {
         "need_exp": 150,
         "to": 1215,
@@ -77915,6 +77943,7 @@
       "rarity": 1,
       "exp": 70,
       "body_structure": "HUMANOID",
+      "player_race": "ZOMBIE",
       "evolve": {
         "need_exp": 450,
         "to": 1216,
@@ -77977,6 +78006,7 @@
       "rarity": 1,
       "exp": 200,
       "body_structure": "HUMANOID",
+      "player_race": "ZOMBIE",
       "evolve": {
         "need_exp": 1200,
         "to": 1217,
@@ -78042,6 +78072,7 @@
       "rarity": 2,
       "exp": 400,
       "body_structure": "HUMANOID",
+      "player_race": "ZOMBIE",
       "evolve": {
         "need_exp": 2500,
         "to": 1218,
@@ -78109,6 +78140,7 @@
       "rarity": 3,
       "exp": 3200,
       "body_structure": "HUMANOID",
+      "player_race": "ZOMBIE",
       "escorts": [],
       "blows": [
         {
@@ -78175,6 +78207,7 @@
       "rarity": 4,
       "exp": 13000,
       "body_structure": "HUMANOID",
+      "player_race": "ZOMBIE",
       "escorts": [],
       "blows": [
         {
@@ -78295,6 +78328,7 @@
       "rarity": 2,
       "exp": 14000,
       "body_structure": "HUMANOID",
+      "player_race": "ZOMBIE",
       "escorts": [],
       "blows": [
         {
@@ -81127,6 +81161,7 @@
       "rarity": 3,
       "exp": 500,
       "body_structure": "INCORPOREAL",
+      "player_race": "GHOST",
       "escorts": [],
       "blows": [
         {
@@ -81188,6 +81223,7 @@
       "rarity": 4,
       "exp": 13000,
       "body_structure": "INCORPOREAL",
+      "player_race": "GHOST",
       "escorts": [],
       "blows": [
         {
@@ -87489,6 +87525,7 @@
       "rarity": 3,
       "exp": 15000,
       "body_structure": "HUMANOID",
+      "player_race": "IRON",
       "escorts": [],
       "blows": [
         {
@@ -91310,6 +91347,7 @@
       "rarity": 3,
       "exp": 3000,
       "body_structure": "HUMANOID",
+      "player_race": "BEASTMAN",
       "player_class": "CLASSLESS",
       "escorts": [],
       "blows": [
@@ -94150,6 +94188,7 @@
       "rarity": 2,
       "exp": 40000,
       "body_structure": "HUMANOID",
+      "player_race": "AVATAR",
       "escorts": [],
       "blows": [
         {
@@ -98388,6 +98427,7 @@
       "rarity": 1,
       "exp": 5,
       "body_structure": "INCORPOREAL",
+      "player_race": "FUNGUS",
       "escorts": [],
       "blows": [
         {
@@ -105911,6 +105951,7 @@
       "rarity": 1,
       "exp": 70,
       "body_structure": "HUMANOID",
+      "player_race": "ZOMBIE",
       "escorts": [],
       "blows": [
         {
@@ -106283,6 +106324,7 @@
       "rarity": 3,
       "exp": 9000,
       "body_structure": "HUMANOID",
+      "player_race": "BEASTMAN",
       "player_class": "PRIEST",
       "player_realm1": "LIFE",
       "escorts": [],
@@ -111475,6 +111517,7 @@
       "rarity": 7,
       "exp": 3000,
       "body_structure": "INCORPOREAL",
+      "player_race": "GHOST",
       "escorts": [],
       "blows": [
         {
@@ -120523,6 +120566,7 @@
       "rarity": 1,
       "exp": 100,
       "body_structure": "INCORPOREAL",
+      "player_race": "GHOST",
       "escorts": [],
       "blows": [
         {
@@ -122296,6 +122340,7 @@
       "rarity": 2,
       "exp": 9,
       "body_structure": "INCORPOREAL",
+      "player_race": "GHOST",
       "evolve": {
         "need_exp": 10,
         "to": 133,
@@ -123788,6 +123833,7 @@
       "rarity": 2,
       "exp": 20,
       "body_structure": "HUMANOID",
+      "player_race": "HAND",
       "player_class": "CLASSLESS",
       "evolve": {
         "need_exp": 1000,
@@ -128712,6 +128758,7 @@
       "rarity": 6,
       "exp": 8000,
       "body_structure": "INCORPOREAL",
+      "player_race": "WHEEL",
       "escorts": [],
       "blows": [
         {
@@ -130215,6 +130262,7 @@
       "rarity": 2,
       "exp": 100,
       "body_structure": "HUMANOID",
+      "player_race": "BEASTMAN",
       "player_class": "CLASSLESS",
       "escorts": [],
       "blows": [
@@ -131361,6 +131409,7 @@
       "rarity": 1,
       "exp": 350,
       "body_structure": "INCORPOREAL",
+      "player_race": "GHOST",
       "escorts": [],
       "blows": [
         {
@@ -131644,6 +131693,7 @@
       "rarity": 1,
       "exp": 200,
       "body_structure": "INCORPOREAL",
+      "player_race": "GHOST",
       "escorts": [],
       "blows": [
         {
@@ -133901,6 +133951,7 @@
       "rarity": 3,
       "exp": 20,
       "body_structure": "HUMANOID",
+      "player_race": "HAND",
       "player_class": "CLASSLESS",
       "escorts": [],
       "blows": [
@@ -134332,6 +134383,7 @@
       "rarity": 3,
       "exp": 900,
       "body_structure": "HUMANOID",
+      "player_race": "ZOMBIE",
       "player_class": "CLASSLESS",
       "escorts": [],
       "blows": [
@@ -136662,6 +136714,7 @@
       "rarity": 15,
       "exp": 5000,
       "body_structure": "INCORPOREAL",
+      "player_race": "IRON",
       "escorts": [],
       "flavor": {
         "ja": "ラフィーIIの艤装の一部で、兎を模したプロペラのない未来的なドローンだ。光の矢が放たれるようになっており、それが通ったものには風穴が空く。",
@@ -142168,6 +142221,7 @@
       "rarity": 2,
       "exp": 100,
       "body_structure": "INCORPOREAL",
+      "player_race": "GHOST",
       "escorts": [],
       "blows": [
         {
@@ -144211,6 +144265,7 @@
       "rarity": 3,
       "exp": 9500,
       "body_structure": "INCORPOREAL",
+      "player_race": "GHOST",
       "escorts": [],
       "blows": [
         {
@@ -146721,6 +146776,7 @@
       "rarity": 20,
       "exp": 4450,
       "body_structure": "HUMANOID",
+      "player_race": "GHOST",
       "escorts": [],
       "blows": [
         {
