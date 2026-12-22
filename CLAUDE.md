@@ -3010,9 +3010,11 @@ JSON `lib/edit/MonraceDefinitions.jsonc` の `civilization` キーで指定す�
 #### 水準による生成時装備の制限 (`is_civilization_usable`)
 
 **武装度充填 (`equip_monster_by_armament_budget`) が、その個体の文明水準で
-扱えない品を買わないようにしてある。** 判定は共通述語
+扱えない品を買わないようにしてある。** 扱える範囲の規則は共通述語
 `is_civilization_usable(item_level, user_level)`
-(`src/system/baseitem/civilization-level-types.{h,cpp}`) に集約:
+(`src/system/baseitem/civilization-level-types.{h,cpp}`) が定める
+(**武装度充填はこの述語を直接呼ばず**、同じ範囲を `get_civilization_preference_order()` と
+`pick_armament()` の未分類の扱いで実現している。後述「同じ時代の品を優先する」):
 
 | 条件 | 結果 |
 |---|---|
@@ -3033,7 +3035,8 @@ JSON `lib/edit/MonraceDefinitions.jsonc` の `civilization` キーで指定す�
   ARCHER / RANGER / MAGE) は対象外**。製作者の明示指定なので、個体の水準と食い違う
   得物 (街のガキのライト・クロスボウ等) もそのまま持たせる。`JOKE` / `NASTY` の
   規制を入れる場合と同じ扱い。
-- 無効化したい場合は `is_civilization_usable()` を常に true にすればよい。
+- 無効化したい場合は `get_civilization_preference_order()` が常に空を返すようにすればよい
+  (`pick_armament()` が文明水準を持たない個体と同じく全候補から選ぶ)。
 
 **同じ時代の品を優先する (#9876)**。「以下なら可」だけでは時代の新しい個体ほど縛りが無くなる
 (工業化時代のサラリマンが鉄器時代の剣と鎧を買える) ため、`pick_armament()` は
@@ -3121,8 +3124,8 @@ JSON `lib/edit/MonraceDefinitions.jsonc` の `civilization` キーで指定す�
   `BRONZE` の個体は現状 16 種すべて Lv60 以下 (最高はファルメル・ウォーモンガー
   Lv60 / 天下の大盗賊『盗跖』Lv56) で、実測・試算とも 毛皮のクローク に落ちるため
   **実データでは発生しない**。高レベルの石器水準モンスターを追加する際は、
-  これら 3 点にも水準を与えるか `is_civilization_usable()` の品側 `NONE` の条項を
-  外すことを検討する。
+  これら 3 点にも水準を与えるか、`pick_armament()` で未分類の品を候補へ加える
+  条項 (`candidate.civilization == CivilizationLevel::NONE`) を外すことを検討する。
 - **検証上の注意**: 床の品が混入するので**毎回新しい階へワープすること**。
   同じ階で繰り返すと前の試行のドロップが累積し、1 体の撃破で 10 個以上の装備品が
   出ているように見える。また 全感知を撃っても床の品が完全には拾えないため、
