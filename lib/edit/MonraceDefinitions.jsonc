@@ -122674,6 +122674,7 @@
       "rarity": 3,
       "exp": 16000,
       "body_structure": "HUMANOID",
+      "armament_level": 0,
       "escorts": [],
       "blows": [
         {
