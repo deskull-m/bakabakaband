@@ -1941,6 +1941,7 @@
       "rarity": 1,
       "exp": 3,
       "body_structure": "AMORPHOUS",
+      "player_race": "INSECT",
       "escorts": [],
       "blows": [
         {
@@ -9039,6 +9040,7 @@
       "rarity": 2,
       "exp": 27,
       "body_structure": "INSECTOID",
+      "player_race": "SPIDER",
       "evolve": {
         "need_exp": 500,
         "to": 411,
@@ -12127,6 +12129,7 @@
       "rarity": 2,
       "exp": 55,
       "body_structure": "INSECTOID",
+      "player_race": "DARK_ELF",
       "escorts": [],
       "blows": [
         {
@@ -30782,6 +30785,7 @@
       "rarity": 2,
       "exp": 450,
       "body_structure": "INCORPOREAL",
+      "player_race": "HORROR",
       "escorts": [],
       "blows": [
         {
@@ -67592,6 +67596,7 @@
       "rarity": 2,
       "exp": 75,
       "body_structure": "HUMANOID",
+      "player_race": "HALF_ORC",
       "player_class": "SOLDIER",
       "civilization": "STONE",
       "escorts": [],
@@ -87470,7 +87475,7 @@
       "level": 53,
       "rarity": 2,
       "exp": 20000,
-      "body_structure": "AMORPHOUS",
+      "body_structure": "HUMANOID",
       "escorts": [],
       "blows": [
         {
@@ -107799,7 +107804,7 @@
       "level": 20,
       "rarity": 3,
       "exp": 60,
-      "body_structure": "QUADRUPED",
+      "body_structure": "HUMANOID",
       "escorts": [],
       "blows": [
         {
@@ -122668,7 +122673,8 @@
       "level": 52,
       "rarity": 3,
       "exp": 16000,
-      "body_structure": "BIPEDAL",
+      "body_structure": "HUMANOID",
+      "armament_level": 0,
       "escorts": [],
       "blows": [
         {
@@ -127451,6 +127457,7 @@
       "rarity": 3,
       "exp": 20000,
       "body_structure": "INCORPOREAL",
+      "player_race": "HORROR",
       "escorts": [],
       "blows": [
         {
@@ -136602,6 +136609,7 @@
       "rarity": 3,
       "exp": 6000,
       "body_structure": "HUMANOID",
+      "player_race": "VIRUS",
       "player_class": "CLASSLESS",
       "escorts": [],
       "blows": [
