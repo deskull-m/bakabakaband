@@ -224,43 +224,70 @@ InitialWeaponStyle decide_initial_weapon_style(const MonraceDefinition &monrace)
 }
 
 /*!
- * @brief レベル帯テーブルから種族レベルに応じた 1 品を選ぶ
+ * @brief レベル帯テーブルから種族レベルと文明水準に応じた 1 品を選ぶ
  * @param tiers レベル帯テーブル (先頭から順に `level >= min_level` で判定)
  * @param level モンスター種族のレベル
+ * @param civilization モンスターの文明水準
  * @param fallback どの段にも一致しなかった場合に返すベースアイテムキー
  * @return 選ばれたベースアイテムキー
  * @details 近接武器・弓・軽装・和風武器の 4 テーブルで共通の走査処理。
  *          どのテーブルも最下段の `min_level` が 0 なので通常 fallback は使わない。
+ *
+ *          **文明水準を持つ個体は、できるだけ同じ時代の品を選ぶ** (#9876)。
+ *          同じ時代 → 1 段古い時代 → … の順に、レベルの合う段から下の段へ向かって
+ *          その時代の品を含む最初の段を探し、その段のうちその時代の品と未分類の品から選ぶ。
+ *          表のどこにも選べる時代の品が無ければ、従来どおりレベルの合う段から選ぶ。
+ *          文明水準を持たない個体も従来どおり。
  */
-BaseitemKey decide_initial_item(const std::vector<InitialWeaponTier> &tiers, int level, const BaseitemKey &fallback)
+BaseitemKey decide_initial_item(const std::vector<InitialWeaponTier> &tiers, int level, CivilizationLevel civilization, const BaseitemKey &fallback)
 {
-    for (const auto &tier : tiers) {
-        if (level < tier.min_level) {
-            continue;
-        }
-
-        return rand_choice(tier.candidates);
+    const auto matched = std::find_if(tiers.begin(), tiers.end(), [level](const InitialWeaponTier &tier) { return level >= tier.min_level; });
+    if (matched == tiers.end()) {
+        return fallback;
     }
 
-    return fallback;
+    const auto &baseitems = BaseitemList::get_instance();
+    const auto civilization_of = [&baseitems](const BaseitemKey &bi_key) { return baseitems.lookup_baseitem(bi_key).civilization; };
+    for (const auto era : get_civilization_preference_order(civilization)) {
+        for (auto it = matched; it != tiers.end(); ++it) {
+            const auto &candidates = it->candidates;
+            const auto has_same_era = std::any_of(candidates.begin(), candidates.end(), [&](const BaseitemKey &bi_key) { return civilization_of(bi_key) == era; });
+            if (!has_same_era) {
+                continue;
+            }
+
+            std::vector<BaseitemKey> usable;
+            for (const auto &bi_key : candidates) {
+                const auto item_era = civilization_of(bi_key);
+                if ((item_era == era) || (item_era == CivilizationLevel::NONE)) {
+                    usable.push_back(bi_key);
+                }
+            }
+
+            return rand_choice(usable);
+        }
+    }
+
+    return rand_choice(matched->candidates);
 }
 
 /*!
  * @brief 種族レベルに応じた初期武器を 1 つ選ぶ
  * @param level モンスター種族のレベル
+ * @param civilization モンスターの文明水準
  * @param style 使う武器の系統 (`decide_initial_weapon_style()` が決める)
  * @return 選ばれた武器のベースアイテムキー
  */
-BaseitemKey decide_initial_weapon(int level, InitialWeaponStyle style)
+BaseitemKey decide_initial_weapon(int level, CivilizationLevel civilization, InitialWeaponStyle style)
 {
     switch (style) {
     case InitialWeaponStyle::SAMURAI:
-        return decide_initial_item(get_initial_samurai_weapon_tiers(), level, { ItemKindType::SWORD, SV_TANTO });
+        return decide_initial_item(get_initial_samurai_weapon_tiers(), level, civilization, { ItemKindType::SWORD, SV_TANTO });
     case InitialWeaponStyle::NINJA:
-        return decide_initial_item(get_initial_ninja_weapon_tiers(), level, { ItemKindType::SWORD, SV_DAGGER });
+        return decide_initial_item(get_initial_ninja_weapon_tiers(), level, civilization, { ItemKindType::SWORD, SV_DAGGER });
     case InitialWeaponStyle::WESTERN:
     default:
-        return decide_initial_item(get_initial_weapon_tiers(), level, { ItemKindType::SWORD, SV_DAGGER });
+        return decide_initial_item(get_initial_weapon_tiers(), level, civilization, { ItemKindType::SWORD, SV_DAGGER });
     }
 }
 
@@ -287,11 +314,12 @@ const std::vector<InitialWeaponTier> &get_initial_bow_tiers()
 /*!
  * @brief 種族レベルに応じた初期弓を 1 つ選ぶ
  * @param level モンスター種族のレベル
+ * @param civilization モンスターの文明水準
  * @return 選ばれた弓のベースアイテムキー
  */
-BaseitemKey decide_initial_bow(int level)
+BaseitemKey decide_initial_bow(int level, CivilizationLevel civilization)
 {
-    return decide_initial_item(get_initial_bow_tiers(), level, { ItemKindType::BOW, SV_SLING });
+    return decide_initial_item(get_initial_bow_tiers(), level, civilization, { ItemKindType::BOW, SV_SLING });
 }
 
 /*!
@@ -317,11 +345,12 @@ const std::vector<InitialWeaponTier> &get_initial_robe_tiers()
 /*!
  * @brief 種族レベルに応じた初期軽装を 1 つ選ぶ
  * @param level モンスター種族のレベル
+ * @param civilization モンスターの文明水準
  * @return 選ばれた胴体防具のベースアイテムキー
  */
-BaseitemKey decide_initial_robe(int level)
+BaseitemKey decide_initial_robe(int level, CivilizationLevel civilization)
 {
-    return decide_initial_item(get_initial_robe_tiers(), level, { ItemKindType::SOFT_ARMOR, SV_ROBE });
+    return decide_initial_item(get_initial_robe_tiers(), level, civilization, { ItemKindType::SOFT_ARMOR, SV_ROBE });
 }
 
 /*!
@@ -841,7 +870,7 @@ void equip_armed_monster_initial_weapon(CreatureEntity &monster)
         return;
     }
 
-    ItemEntity weapon(decide_initial_weapon(monrace.level, style));
+    ItemEntity weapon(decide_initial_weapon(monrace.level, monrace.civilization, style));
     weapon.number = 1;
 
     // エゴ・アーティファクト化や強化値は付けない。素の打撃ダイスのみを加える
@@ -866,7 +895,7 @@ void equip_ranged_monster_initial_bow(CreatureEntity &monster)
         return;
     }
 
-    ItemEntity bow(decide_initial_bow(monrace.level));
+    ItemEntity bow(decide_initial_bow(monrace.level, monrace.civilization));
     bow.number = 1;
 
     // 近接武器と同様、エゴ・アーティファクト化や強化値は付けない。
@@ -890,7 +919,7 @@ void equip_spellcaster_monster_initial_robe(CreatureEntity &monster)
         return;
     }
 
-    ItemEntity robe(decide_initial_robe(monrace.level));
+    ItemEntity robe(decide_initial_robe(monrace.level, monrace.civilization));
     robe.number = 1;
 
     // 近接武器・弓と同様、エゴ・アーティファクト化や強化値は付けない。
