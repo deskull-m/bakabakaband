@@ -292,20 +292,28 @@ void autopick_rummage_corpses_here(CreatureEntity &creature)
         sense_corpse_belongings(corpse);
         auto recorded = false;
         for (const auto slot : collect_item_slots(corpse)) {
-            const auto &item_ptr = corpse.body.inventory[slot];
-            const auto idx = find_autopick_list(creature, item_ptr.get());
+            auto &item = *corpse.body.inventory[slot];
+            const auto idx = find_autopick_list(creature, &item);
             if ((idx < 0) || autopick_list[idx].action.has_not(AutopickMethod::AUTOPICK)) {
                 continue;
             }
 
+            // 床の自動拾いと同じく、規則の銘を刻んでから取り出す
+            if (auto_inscribe_item(item, idx)) {
+                DeferredUpdateRequests::get_instance().request_inscription_change_updates();
+            }
+
             disturb(creature, false, false);
+
+            // ザックに入らない品があっても、後の品は既存の束へまとめられることがあるので続ける
+            if (!take_item_from_corpse(creature, corpse, slot)) {
+                continue;
+            }
+
+            // 漁った記録は実際に品を取り出せたときだけ、死体ごとに 1 回残す
             if (!recorded) {
                 record_rummaging_corpse(creature, corpse.body.get_r_idx());
                 recorded = true;
-            }
-
-            if (!take_item_from_corpse(creature, corpse, slot)) {
-                break;
             }
         }
     }
