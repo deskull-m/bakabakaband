@@ -41412,6 +41412,7 @@
       "rarity": 3,
       "exp": 15000,
       "body_structure": "QUADRUPED",
+      "player_race": "SKELETON",
       "escorts": [],
       "blows": [
         {
@@ -54739,6 +54740,7 @@
       "rarity": 3,
       "exp": 5000000,
       "body_structure": "INCORPOREAL",
+      "player_race": "IRON",
       "escorts": [],
       "blows": [
         {
@@ -57987,6 +57989,7 @@
       "rarity": 4,
       "exp": 75,
       "body_structure": "QUADRUPED",
+      "player_race": "ZOMBIE",
       "escorts": [],
       "flavor": {
         "ja": "死から蘇ったチョウチンアンコウだ。",
@@ -73370,6 +73373,7 @@
       "rarity": 2,
       "exp": 2000,
       "body_structure": "AVIAN",
+      "player_race": "GHOST",
       "escorts": [
         {
           "escorts_id": 1147,
@@ -73427,6 +73431,7 @@
       "rarity": 2,
       "exp": 2000,
       "body_structure": "AVIAN",
+      "player_race": "GHOST",
       "escorts": [],
       "blows": [
         {
@@ -79311,6 +79316,7 @@
       "rarity": 3,
       "exp": 350,
       "body_structure": "QUADRUPED",
+      "player_race": "GHOST",
       "escorts": [],
       "blows": [
         {
@@ -79367,6 +79373,7 @@
       "rarity": 2,
       "exp": 1200,
       "body_structure": "QUADRUPED",
+      "player_race": "GHOST",
       "escorts": [
         {
           "escorts_id": 1237,
@@ -80456,6 +80463,7 @@
       "rarity": 3,
       "exp": 1500,
       "body_structure": "INSECTOID",
+      "player_race": "ALIEN",
       "escorts": [],
       "blows": [
         {
@@ -100839,6 +100847,7 @@
       "rarity": 1,
       "exp": 0,
       "body_structure": "INCORPOREAL",
+      "player_race": "BIRD",
       "escorts": [],
       "flavor": {
         "ja": "現実に存在しないこのオウムはすでに死んでいる。(Monty Python,1969)",
@@ -104110,6 +104119,7 @@
       "rarity": 2,
       "exp": 40,
       "body_structure": "HUMANOID",
+      "player_race": "SPRITE",
       "civilization": "INDUSTRIAL",
       "escorts": [],
       "blows": [
@@ -106796,6 +106806,7 @@
       "rarity": 3,
       "exp": 11000,
       "body_structure": "HUMANOID",
+      "player_race": "HORROR",
       "player_class": "NOBLE",
       "escorts": [],
       "blows": [
@@ -114218,6 +114229,7 @@
       "rarity": 2,
       "exp": 75,
       "body_structure": "INCORPOREAL",
+      "player_race": "GHOST",
       "escorts": [],
       "flavor": {
         "ja": "UNEIの勘違いの果てに消え去ったイベント会場の亡霊だ。",
@@ -118822,6 +118834,7 @@
       "rarity": 1,
       "exp": 100,
       "body_structure": "QUADRUPED",
+      "player_race": "GHOST",
       "escorts": [],
       "blows": [
         {
@@ -119780,6 +119793,7 @@
       "rarity": 1,
       "exp": 75,
       "body_structure": "INCORPOREAL",
+      "player_race": "PLANT",
       "escorts": [],
       "flavor": {
         "ja": "ここでは罪が許されることはない。",
@@ -124748,6 +124762,7 @@
       "rarity": 5,
       "exp": 19000,
       "body_structure": "HUMANOID",
+      "player_race": "GHOST",
       "civilization": "IRON",
       "escorts": [],
       "blows": [
@@ -125156,6 +125171,7 @@
       "rarity": 3,
       "exp": 1500,
       "body_structure": "HUMANOID",
+      "player_race": "IRON",
       "civilization": "IRON",
       "escorts": [],
       "blows": [
@@ -131316,6 +131332,7 @@
       "rarity": 10,
       "exp": 45,
       "body_structure": "HUMANOID",
+      "player_race": "FLESH",
       "escorts": [],
       "blows": [
         {
@@ -132017,6 +132034,7 @@
       "rarity": 1,
       "exp": 100,
       "body_structure": "QUADRUPED",
+      "player_race": "GHOST",
       "escorts": [],
       "blows": [
         {
@@ -142348,6 +142366,7 @@
       "rarity": 4,
       "exp": 35000,
       "body_structure": "QUADRUPED",
+      "player_race": "GHOST",
       "escorts": [],
       "blows": [
         {
@@ -145416,6 +145435,7 @@
       "rarity": 3,
       "exp": 120,
       "body_structure": "QUADRUPED",
+      "player_race": "FISH",
       "escorts": [],
       "blows": [
         {
@@ -147044,6 +147064,7 @@
       "rarity": 2,
       "exp": 10,
       "body_structure": "QUADRUPED",
+      "player_race": "DOG",
       "escorts": [],
       "blows": [
         {
