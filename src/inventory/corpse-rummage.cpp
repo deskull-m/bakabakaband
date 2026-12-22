@@ -1,4 +1,6 @@
 #include "inventory/corpse-rummage.h"
+#include "autopick/autopick-finder.h"
+#include "autopick/autopick-util.h"
 #include "core/asking-player.h"
 #include "core/disturbance.h"
 #include "dungeon/quest.h"
@@ -271,4 +273,40 @@ bool rummage_corpses_here(CreatureEntity &creature, bool pickup)
 
     rummage_one_corpse(creature, *it);
     return true;
+}
+
+/*!
+ * @brief 足元に遺された死体の中身を自動拾いの設定に従って取り出す
+ * @details 床のアイテムの自動拾い (autopick_pickup_items()) と同じく、移動のたびに carry() から呼ばれる。
+ *          自動拾い (AUTOPICK) の対象になる品だけを確認なしで取り出す。確認付きの自動拾い
+ *          (QUERY_AUTOPICK)・自動破壊・金銭は対象外で、従来どおり死体を漁って扱う。
+ *          自動拾いの規則で装備品の感触 ({高級品} 等) を見られるよう、照合の前に死体の持ち物を
+ *          簡易鑑定する (死体を開けたときと同じ処理)。
+ *          品を 1 つでも取り出した死体は、手で漁ったときと同じく漁った記録 (悪行) を残す。
+ */
+void autopick_rummage_corpses_here(CreatureEntity &creature)
+{
+    auto &floor = *creature.get_floor();
+    for (const auto corpse_idx : collect_corpses_at(floor, creature.get_position())) {
+        auto &corpse = floor.get_corpse(corpse_idx);
+        sense_corpse_belongings(corpse);
+        auto recorded = false;
+        for (const auto slot : collect_item_slots(corpse)) {
+            const auto &item_ptr = corpse.body.inventory[slot];
+            const auto idx = find_autopick_list(creature, item_ptr.get());
+            if ((idx < 0) || autopick_list[idx].action.has_not(AutopickMethod::AUTOPICK)) {
+                continue;
+            }
+
+            disturb(creature, false, false);
+            if (!recorded) {
+                record_rummaging_corpse(creature, corpse.body.get_r_idx());
+                recorded = true;
+            }
+
+            if (!take_item_from_corpse(creature, corpse, slot)) {
+                break;
+            }
+        }
+    }
 }
