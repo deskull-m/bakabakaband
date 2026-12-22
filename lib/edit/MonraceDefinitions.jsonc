@@ -17114,6 +17114,7 @@
       "rarity": 1,
       "exp": 80,
       "body_structure": "QUADRUPED",
+      "player_realm1": "DEATH",
       "escorts": [],
       "blows": [
         {
@@ -34998,6 +34999,7 @@
       "exp": 3250,
       "body_structure": "INCORPOREAL",
       "player_race": "MERFOLK",
+      "player_class": "NOBLE",
       "escorts": [],
       "blows": [
         {
@@ -40095,6 +40097,8 @@
       "rarity": 4,
       "exp": 8000,
       "body_structure": "GASEOUS",
+      "player_class": "MAGE",
+      "player_realm1": "NATURE",
       "escorts": [],
       "blows": [
         {
@@ -85965,6 +85969,7 @@
       "rarity": 2,
       "exp": 230,
       "body_structure": "QUADRUPED",
+      "player_realm1": "DEATH",
       "escorts": [],
       "blows": [
         {
@@ -105806,6 +105811,8 @@
       "exp": 27500,
       "body_structure": "INCORPOREAL",
       "player_race": "PLANT",
+      "player_class": "MAGE",
+      "player_realm1": "DEATH",
       "escorts": [],
       "blows": [
         {
