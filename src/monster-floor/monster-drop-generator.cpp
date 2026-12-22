@@ -527,10 +527,42 @@ const std::map<int, std::vector<ArmamentCandidate>> &get_armament_candidates()
 }
 
 /*!
+ * @brief 候補のうち条件に合うものから、予算内で最も上等な装備を 1 つ選ぶ
+ * @param candidates スロットの購入候補
+ * @param budget このスロットに使える上限価値
+ * @param is_allowed 候補に含めるかの判定
+ * @return 選ばれた候補。条件に合い予算内の候補が無ければ tl::nullopt
+ * @details 予算内で最も高価な品の価値を基準とし、その半額以上の候補から等確率で選ぶ。
+ */
+template <typename Predicate>
+tl::optional<ArmamentCandidate> pick_affordable_armament(const std::vector<ArmamentCandidate> &candidates, int budget, Predicate is_allowed)
+{
+    auto best_cost = 0;
+    for (const auto &candidate : candidates) {
+        if (is_allowed(candidate) && (candidate.cost <= budget) && (candidate.cost > best_cost)) {
+            best_cost = candidate.cost;
+        }
+    }
+
+    if (best_cost <= 0) {
+        return tl::nullopt;
+    }
+
+    std::vector<ArmamentCandidate> affordable;
+    for (const auto &candidate : candidates) {
+        if (is_allowed(candidate) && (candidate.cost <= budget) && (candidate.cost * 2 >= best_cost)) {
+            affordable.push_back(candidate);
+        }
+    }
+
+    return rand_choice(affordable);
+}
+
+/*!
  * @brief 予算内で最も上等な装備を 1 つ選ぶ
  * @param entry 対象の装備スロットと、そこへ装備できるアイテム種別
  * @param budget このスロットに使える上限価値
- * @param civilization 装備する側の文明水準 (この水準を超える品は候補から除く)
+ * @param civilization 装備する側の文明水準
  * @return 選ばれた候補。予算内の候補が無ければ tl::nullopt
  * @details 予算内で最も高価な品の価値を基準とし、その半額以上の候補から等確率で
  *          選ぶ。価値を選定基準にすることで「武装度が高いほど上質な装備」が
@@ -541,6 +573,13 @@ const std::map<int, std::vector<ArmamentCandidate>> &get_armament_candidates()
  *          あるため、性能で選ぶと予算が効かず低レベル個体まで防具AC計 41〜86 に
  *          達してしまう。性能値は「装備しても無意味な AC0 の品」を候補から
  *          除くためだけに使う。
+ *
+ *          **文明水準を持つ個体は、できるだけ同じ時代の品を選ぶ** (#9876)。
+ *          同じ時代 → 1 段古い時代 → … の順に、予算内で選べる品のある最初の時代を
+ *          使う (get_civilization_preference_order())。新しい時代の品は選ばない。
+ *          未分類 (NONE) の品はどの時代の存在でも扱える品なので、選んだ時代の品と
+ *          一緒に候補へ入れる。どの時代にも予算内の品が無ければ未分類の品だけから選ぶ。
+ *          文明水準を持たない個体は従来どおり全候補から選ぶ。
  */
 tl::optional<ArmamentCandidate> pick_armament(const ArmamentSlotEntry &entry, int budget, CivilizationLevel civilization)
 {
@@ -555,33 +594,35 @@ tl::optional<ArmamentCandidate> pick_armament(const ArmamentSlotEntry &entry, in
     // 文明水準の絞り込みも**ここ (best_cost の算出より前) で行う**。後段で弾くと
     // 「予算内で最高価な品の半額以上」の帯が空になり、そのスロットが裸になってしまう。
     // 前段で除けば帯が 1 つ下の品へ自動的に落ちる。
-    const auto is_allowed = [&entry, civilization](const ArmamentCandidate &candidate) {
-        if (std::find(entry.tvals.begin(), entry.tvals.end(), candidate.bi_key.tval()) == entry.tvals.end()) {
+    const auto is_slot_type = [&entry](const ArmamentCandidate &candidate) {
+        return std::find(entry.tvals.begin(), entry.tvals.end(), candidate.bi_key.tval()) != entry.tvals.end();
+    };
+
+    const auto &candidates = it->second;
+    for (const auto level : get_civilization_preference_order(civilization)) {
+        const auto has_same_era = std::any_of(candidates.begin(), candidates.end(), [&](const ArmamentCandidate &candidate) {
+            return is_slot_type(candidate) && (candidate.civilization == level) && (candidate.cost <= budget);
+        });
+        if (!has_same_era) {
+            continue;
+        }
+
+        return pick_affordable_armament(candidates, budget, [&](const ArmamentCandidate &candidate) {
+            return is_slot_type(candidate) && ((candidate.civilization == level) || (candidate.civilization == CivilizationLevel::NONE));
+        });
+    }
+
+    return pick_affordable_armament(candidates, budget, [&](const ArmamentCandidate &candidate) {
+        if (!is_slot_type(candidate)) {
             return false;
         }
 
-        return is_civilization_usable(candidate.civilization, civilization);
-    };
-
-    auto best_cost = 0;
-    for (const auto &candidate : it->second) {
-        if (is_allowed(candidate) && (candidate.cost <= budget) && (candidate.cost > best_cost)) {
-            best_cost = candidate.cost;
+        if (civilization == CivilizationLevel::NONE) {
+            return true;
         }
-    }
 
-    if (best_cost <= 0) {
-        return tl::nullopt;
-    }
-
-    std::vector<ArmamentCandidate> affordable;
-    for (const auto &candidate : it->second) {
-        if (is_allowed(candidate) && (candidate.cost <= budget) && (candidate.cost * 2 >= best_cost)) {
-            affordable.push_back(candidate);
-        }
-    }
-
-    return rand_choice(affordable);
+        return candidate.civilization == CivilizationLevel::NONE;
+    });
 }
 
 /*!
