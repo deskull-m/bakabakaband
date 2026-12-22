@@ -772,7 +772,8 @@ int16_t give_item_to_monster(CreatureEntity &monster, ItemEntity &item)
  *          盾や重鎧を身に着けてしまう (武装度充填で手や重鎧を外した意味が消える)。
  *          所有権の刻印・死亡時の落下 (`drop_all_inventory()`) は装備時と変わらない。
  *          **その個体の文明水準より新しい時代の品も装備させず所持品に入れる** (#9876)。
- *          品の生成自体は変えないので、ドロップの中身と乱数列は従来どおり。
+ *          品の生成自体は変えないので、ドロップの中身と生成時の乱数列は従来どおり
+ *          (死体を遺さない種族が死んだときに落とす順番は変わりうる)。
  *          種族定義の `equip_*` と役割装備は製作者の明示指定なので本経路を通さない。
  */
 int16_t give_drop_item_to_monster(CreatureEntity &monster, ItemEntity &item)
