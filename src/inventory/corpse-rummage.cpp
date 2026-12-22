@@ -1,4 +1,5 @@
 #include "inventory/corpse-rummage.h"
+#include "autopick/autopick-destroyer.h"
 #include "autopick/autopick-finder.h"
 #include "autopick/autopick-util.h"
 #include "core/asking-player.h"
@@ -13,6 +14,7 @@
 #include "market/loot-notoriety.h"
 #include "monster-floor/monster-corpse-leaver.h"
 #include "object-enchant/item-feeling.h"
+#include "object/object-mark-types.h"
 #include "perception/simple-perception.h"
 #include "system/creature-entity.h"
 #include "system/deferred-update-requests.h"
@@ -276,6 +278,26 @@ bool rummage_corpses_here(CreatureEntity &creature, bool pickup)
 }
 
 /*!
+ * @brief 自動破壊の対象になった死体の持ち物をその場で破壊する
+ * @param creature 漁るクリーチャーへの参照
+ * @param item 死体の持ち物への参照
+ * @param autopick_idx 当てはまった自動拾いの規則の番号 (無ければ負)
+ * @details 判定は床の品と同じ auto_destroy_item() で行う。床・ザックの品は印を付けて後で
+ * まとめて壊す (autopick_delayed_alter()) が、そこは死体の中を見ないので、ここで壊す。
+ */
+static void destroy_corpse_item_by_autopick(CreatureEntity &creature, ItemEntity &item, int autopick_idx)
+{
+    auto_destroy_item(creature, &item, autopick_idx);
+    if (item.marked.has_not(OmType::AUTODESTROY)) {
+        return;
+    }
+
+    const auto item_name = describe_flavor(creature, item, 0);
+    item.wipe();
+    msg_print(_("{}を自動破壊します。", "Auto-destroying {}."), item_name);
+}
+
+/*!
  * @brief 足元に遺された死体の中身を自動拾いの設定に従って取り出す
  * @details 床のアイテムの自動拾い (autopick_pickup_items()) と同じく、移動のたびに carry() から呼ばれる。
  *          自動拾い (AUTOPICK) の対象になる品だけを確認なしで取り出す。確認付きの自動拾い
@@ -295,6 +317,11 @@ void autopick_rummage_corpses_here(CreatureEntity &creature)
             auto &item = *corpse.body.inventory[slot];
             const auto idx = find_autopick_list(creature, &item);
             if ((idx < 0) || autopick_list[idx].action.has_not(AutopickMethod::AUTOPICK)) {
+                // 床の自動拾いと同じく、拾わない品は自動破壊の対象かを調べる
+                if ((idx < 0) || autopick_list[idx].action.has_not(AutopickMethod::QUERY_AUTOPICK)) {
+                    destroy_corpse_item_by_autopick(creature, item, idx);
+                }
+
                 continue;
             }
 
