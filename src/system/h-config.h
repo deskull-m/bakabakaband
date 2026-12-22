@@ -64,18 +64,22 @@ constexpr auto MAINTAINER = "echizen@users.sourceforge.jp";
   #ifdef JP
     #define DEFAULT_X11_FONT_BMP "12x24,-*-*-medium-r-normal--24-*-*-*-*-*-jisx0208.1983-0"
     #define DEFAULT_X11_FONT_BMP_SUB "8x16,-*-*-medium-r-normal--16-*-*-*-*-*-jisx0208.1983-0"
+    #define DEFAULT_X11_FONT_BMP_MENU DEFAULT_X11_FONT_BMP_SUB
   #else
     #define DEFAULT_X11_FONT_BMP "-*-*-medium-r-normal--24-*-*-*-*-*-iso8859-1"
     #define DEFAULT_X11_FONT_BMP_SUB "-*-*-medium-r-normal--16-*-*-*-*-*-iso8859-1"
+    #define DEFAULT_X11_FONT_BMP_MENU "-*-*-medium-r-normal--16-*-*-*-c-*-iso8859-1"
   #endif
   
   #ifdef USE_XFT
     #ifdef JP
       #define DEFAULT_X11_FONT_TRUETYPE "monospace:size=24:lang=ja:spacing=90"
       #define DEFAULT_X11_FONT_TRUETYPE_SUB "monospace:size=12:lang=ja:spacing=90"
+      #define DEFAULT_X11_FONT_TRUETYPE_MENU "monospace:size=12:lang=ja:spacing=90"
     #else
       #define DEFAULT_X11_FONT_TRUETYPE "monospace:size=24:lang=en:spacing=90"
       #define DEFAULT_X11_FONT_TRUETYPE_SUB "monospace:size=12:lang=en:spacing=90"
+      #define DEFAULT_X11_FONT_TRUETYPE_MENU "monospace:size=12:lang=en:spacing=90"
     #endif
   #endif
   
