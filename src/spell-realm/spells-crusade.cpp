@@ -18,7 +18,9 @@
 #include "spell-kind/spells-floor.h"
 #include "spell-kind/spells-sight.h"
 #include "spell/range-calc.h"
+#include "status/timed-effect-setter.h"
 #include "system/creature-entity.h"
+#include "system/creature-timed-effect-types.h"
 #include "system/deferred-update-requests.h"
 #include "system/enums/terrain/terrain-characteristics.h"
 #include "system/floor/floor-info.h"
@@ -37,42 +39,12 @@
  */
 bool set_tim_sh_holy(CreatureEntity &creature, TIME_EFFECT v, bool do_dec)
 {
-    bool notice = false;
-    v = (v > 10000) ? 10000 : (v < 0) ? 0
-                                      : v;
-
-    if (creature.is_dead()) {
-        return false;
-    }
-
-    if (v) {
-        if (creature.get_timed_effect(CreatureTimedEffect::TIM_SH_HOLY) && !do_dec) {
-            if (creature.get_timed_effect(CreatureTimedEffect::TIM_SH_HOLY) > v) {
-                return false;
-            }
-        } else if (!creature.get_timed_effect(CreatureTimedEffect::TIM_SH_HOLY)) {
-            msg_print(_("体が聖なるオーラで覆われた。", "You are enveloped by a holy aura!"));
-            notice = true;
-        }
-    } else {
-        if (creature.get_timed_effect(CreatureTimedEffect::TIM_SH_HOLY)) {
-            msg_print(_("聖なるオーラが消えた。", "The holy aura disappeared."));
-            sound(SoundKind::BUFF_EXPIRE);
-            notice = true;
-        }
-    }
-
-    auto &dur = DeferredUpdateRequests::get_instance();
-    creature.set_timed_effect(CreatureTimedEffect::TIM_SH_HOLY, v);
-    dur.set_flag(MainWindowRedrawingFlag::TIMED_EFFECT);
-
-    if (!notice) {
-        return false;
-    }
-
-    dur.set_flag(StatusRecalculatingFlag::BONUS);
-    finish_timed_effect_change(creature);
-    return true;
+    static constexpr TimedEffectSetting setting{
+        .effect = CreatureTimedEffect::TIM_SH_HOLY,
+        .start_message = _("体が聖なるオーラで覆われた。", "You are enveloped by a holy aura!"),
+        .end_message = _("聖なるオーラが消えた。", "The holy aura disappeared."),
+    };
+    return set_timed_effect_duration(creature, setting, v, do_dec);
 }
 
 /*!
@@ -85,42 +57,12 @@ bool set_tim_sh_holy(CreatureEntity &creature, TIME_EFFECT v, bool do_dec)
  */
 bool set_tim_eyeeye(CreatureEntity &creature, TIME_EFFECT v, bool do_dec)
 {
-    bool notice = false;
-    v = (v > 10000) ? 10000 : (v < 0) ? 0
-                                      : v;
-
-    if (creature.is_dead()) {
-        return false;
-    }
-
-    if (v) {
-        if (creature.get_timed_effect(CreatureTimedEffect::TIM_EYEEYE) && !do_dec) {
-            if (creature.get_timed_effect(CreatureTimedEffect::TIM_EYEEYE) > v) {
-                return false;
-            }
-        } else if (!creature.get_timed_effect(CreatureTimedEffect::TIM_EYEEYE)) {
-            msg_print(_("法の守り手になった気がした！", "You feel like a keeper of commandments!"));
-            notice = true;
-        }
-    } else {
-        if (creature.get_timed_effect(CreatureTimedEffect::TIM_EYEEYE)) {
-            msg_print(_("懲罰を執行することができなくなった。", "You lost your aura of retribution."));
-            sound(SoundKind::BUFF_EXPIRE);
-            notice = true;
-        }
-    }
-
-    auto &dur = DeferredUpdateRequests::get_instance();
-    creature.set_timed_effect(CreatureTimedEffect::TIM_EYEEYE, v);
-    dur.set_flag(MainWindowRedrawingFlag::TIMED_EFFECT);
-
-    if (!notice) {
-        return false;
-    }
-
-    dur.set_flag(StatusRecalculatingFlag::BONUS);
-    finish_timed_effect_change(creature);
-    return true;
+    static constexpr TimedEffectSetting setting{
+        .effect = CreatureTimedEffect::TIM_EYEEYE,
+        .start_message = _("法の守り手になった気がした！", "You feel like a keeper of commandments!"),
+        .end_message = _("懲罰を執行することができなくなった。", "You lost your aura of retribution."),
+    };
+    return set_timed_effect_duration(creature, setting, v, do_dec);
 }
 
 void check_emission(CreatureEntity &creature)

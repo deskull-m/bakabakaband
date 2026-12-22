@@ -24,6 +24,7 @@
 #include "status/buff-setter.h"
 #include "status/element-resistance.h"
 #include "status/status-change-notice.h"
+#include "status/timed-effect-setter.h"
 #include "system/creature-entity.h"
 #include "system/creature-timed-effect-types.h"
 #include "system/deferred-update-requests.h"
@@ -172,6 +173,45 @@ void reset_arena_buffs(CreatureEntity &creature)
     dur.set_flag(MainWindowRedrawingFlag::TIMED_EFFECT);
 }
 
+namespace {
+//! 加速が始まったときに徳を変える
+void start_acceleration(CreatureEntity &creature)
+{
+    chg_virtue(creature, Virtue::PATIENCE, -1);
+    chg_virtue(creature, Virtue::DILIGENCE, 1);
+}
+
+//! 幽体化が始まったときに徳を変え、モンスターの表示を更新する
+void start_wraith_form(CreatureEntity &creature)
+{
+    chg_virtue(creature, Virtue::UNLIFE, 3);
+    chg_virtue(creature, Virtue::HONOUR, -2);
+    chg_virtue(creature, Virtue::SACRIFICE, -2);
+    chg_virtue(creature, Virtue::VALOUR, -5);
+    DeferredUpdateRequests::get_instance().request_monster_update_and_map_redrawing();
+}
+
+//! 幽体化が終わったときにモンスターの表示を更新する
+void end_wraith_form(CreatureEntity &)
+{
+    DeferredUpdateRequests::get_instance().request_monster_update_and_map_redrawing();
+}
+
+//! オクレ兄さんが始まったときに徳を変える
+void start_tsuyoshi(CreatureEntity &creature)
+{
+    chg_virtue(creature, Virtue::VITALITY, 2);
+}
+
+//! オクレ兄さんが終わったときに能力値を下げ、徳を変える
+void end_tsuyoshi(CreatureEntity &creature)
+{
+    (void)dec_stat(creature, A_CON, 20, true);
+    (void)dec_stat(creature, A_STR, 20, true);
+    chg_virtue(creature, Virtue::VITALITY, -3);
+}
+}
+
 /*!
  * @brief 加速の継続時間をセットする / Set "fast", notice observable changes
  * @param v 継続時間
@@ -180,47 +220,18 @@ void reset_arena_buffs(CreatureEntity &creature)
  */
 bool set_acceleration(CreatureEntity &creature, TIME_EFFECT v, bool do_dec)
 {
-    bool notice = false;
-    v = (v > 10000) ? 10000 : (v < 0) ? 0
-                                      : v;
-
-    if (creature.is_dead()) {
-        return false;
-    }
-
-    const auto acceleration = creature.get_timed_effect(CreatureTimedEffect::ACCELERATION);
-    const auto is_fast = creature.is_fast();
-    if (v) {
-        if ((acceleration > 0) && !do_dec) {
-            if (acceleration > v) {
-                return false;
-            }
-        } else if (!is_fast && !creature.get_timed_effect(CreatureTimedEffect::LIGHTSPEED)) {
-            creature.notify_self(_("素早く動けるようになった！", "You feel yourself moving much faster!"), _("{}の動きが速くなった。", "{} starts moving faster."));
-            notice = true;
-            chg_virtue(creature, Virtue::PATIENCE, -1);
-            chg_virtue(creature, Virtue::DILIGENCE, 1);
-        }
-    } else {
-        if ((acceleration > 0) && !creature.get_timed_effect(CreatureTimedEffect::LIGHTSPEED)) {
-            auto is_singing = music_singing(creature, MUSIC_SPEED);
-            is_singing |= music_singing(creature, MUSIC_SHERO);
-            if (!is_singing) {
-                creature.notify_self(_("動きの素早さがなくなったようだ。", "You feel yourself slow down."), _("{}の動きの速さがなくなった。", "{} is no longer hasted."));
-                sound(SoundKind::BUFF_EXPIRE);
-                notice = true;
-            }
-        }
-    }
-
-    creature.set_timed_effect(CreatureTimedEffect::ACCELERATION, v);
-    if (!notice) {
-        return false;
-    }
-
-    DeferredUpdateRequests::get_instance().set_flag(StatusRecalculatingFlag::BONUS);
-    finish_timed_effect_change(creature);
-    return true;
+    static constexpr TimedEffectSetting setting{
+        .effect = CreatureTimedEffect::ACCELERATION,
+        .start_message = _("素早く動けるようになった！", "You feel yourself moving much faster!"),
+        .start_message_others = _("{}の動きが速くなった。", "{} starts moving faster."),
+        .end_message = _("動きの素早さがなくなったようだ。", "You feel yourself slow down."),
+        .end_message_others = _("{}の動きの速さがなくなった。", "{} is no longer hasted."),
+        .can_notice_start = [](CreatureEntity &creature) { return !creature.is_fast() && !creature.get_timed_effect(CreatureTimedEffect::LIGHTSPEED); },
+        .can_notice_end = [](CreatureEntity &creature) { return !creature.get_timed_effect(CreatureTimedEffect::LIGHTSPEED) && !music_singing(creature, MUSIC_SPEED) && !music_singing(creature, MUSIC_SHERO); },
+        .on_start = start_acceleration,
+        .redraw = TimedEffectRedraw::NONE,
+    };
+    return set_timed_effect_duration(creature, setting, v, do_dec);
 }
 
 bool mod_acceleration(CreatureEntity &creature, const TIME_EFFECT v, const bool do_dec)
@@ -236,33 +247,14 @@ bool mod_acceleration(CreatureEntity &creature, const TIME_EFFECT v, const bool 
  */
 bool set_shield(CreatureEntity &creature, TIME_EFFECT v, bool do_dec)
 {
-    bool notice = false;
-    v = (v > 10000) ? 10000 : (v < 0) ? 0
-                                      : v;
-
-    if (creature.is_dead()) {
-        return false;
-    }
-
-    if (v) {
-        if (creature.get_timed_effect(CreatureTimedEffect::SHIELD) && !do_dec) {
-            if (creature.get_timed_effect(CreatureTimedEffect::SHIELD) > v) {
-                return false;
-            }
-        } else if (!creature.get_timed_effect(CreatureTimedEffect::SHIELD)) {
-            creature.notify_self(_("肌が石になった。", "Your skin turns to stone."), _("{}の肌が石になった。", "{}'s skin turns to stone."));
-            notice = true;
-        }
-    } else {
-        if (creature.get_timed_effect(CreatureTimedEffect::SHIELD)) {
-            creature.notify_self(_("肌が元に戻った。", "Your skin returns to normal."), _("{}の肌が元に戻った。", "{}'s skin returns to normal."));
-            sound(SoundKind::BUFF_EXPIRE);
-            notice = true;
-        }
-    }
-
-    creature.set_timed_effect(CreatureTimedEffect::SHIELD, v);
-    return notice_bonus_status_change(creature, notice);
+    static constexpr TimedEffectSetting setting{
+        .effect = CreatureTimedEffect::SHIELD,
+        .start_message = _("肌が石になった。", "Your skin turns to stone."),
+        .start_message_others = _("{}の肌が石になった。", "{}'s skin turns to stone."),
+        .end_message = _("肌が元に戻った。", "Your skin returns to normal."),
+        .end_message_others = _("{}の肌が元に戻った。", "{}'s skin returns to normal."),
+    };
+    return set_timed_effect_duration(creature, setting, v, do_dec);
 }
 
 /*!
@@ -273,33 +265,14 @@ bool set_shield(CreatureEntity &creature, TIME_EFFECT v, bool do_dec)
  */
 bool set_magicdef(CreatureEntity &creature, TIME_EFFECT v, bool do_dec)
 {
-    bool notice = false;
-    v = (v > 10000) ? 10000 : (v < 0) ? 0
-                                      : v;
-
-    if (creature.is_dead()) {
-        return false;
-    }
-
-    if (v) {
-        if (creature.get_timed_effect(CreatureTimedEffect::MAGICDEF) && !do_dec) {
-            if (creature.get_timed_effect(CreatureTimedEffect::MAGICDEF) > v) {
-                return false;
-            }
-        } else if (!creature.get_timed_effect(CreatureTimedEffect::MAGICDEF)) {
-            creature.notify_self(_("魔法の防御力が増したような気がする。", "You feel more resistant to magic."), _("{}は魔法への抵抗力を増したようだ。", "{} looks more resistant to magic."));
-            notice = true;
-        }
-    } else {
-        if (creature.get_timed_effect(CreatureTimedEffect::MAGICDEF)) {
-            creature.notify_self(_("魔法の防御力が元に戻った。", "You feel less resistant to magic."), _("{}の魔法への抵抗力が元に戻った。", "{} looks less resistant to magic."));
-            sound(SoundKind::BUFF_EXPIRE);
-            notice = true;
-        }
-    }
-
-    creature.set_timed_effect(CreatureTimedEffect::MAGICDEF, v);
-    return notice_bonus_status_change(creature, notice);
+    static constexpr TimedEffectSetting setting{
+        .effect = CreatureTimedEffect::MAGICDEF,
+        .start_message = _("魔法の防御力が増したような気がする。", "You feel more resistant to magic."),
+        .start_message_others = _("{}は魔法への抵抗力を増したようだ。", "{} looks more resistant to magic."),
+        .end_message = _("魔法の防御力が元に戻った。", "You feel less resistant to magic."),
+        .end_message_others = _("{}の魔法への抵抗力が元に戻った。", "{} looks less resistant to magic."),
+    };
+    return set_timed_effect_duration(creature, setting, v, do_dec);
 }
 
 /*!
@@ -310,33 +283,16 @@ bool set_magicdef(CreatureEntity &creature, TIME_EFFECT v, bool do_dec)
  */
 bool set_blessed(CreatureEntity &creature, TIME_EFFECT v, bool do_dec)
 {
-    bool notice = false;
-    v = (v > 10000) ? 10000 : (v < 0) ? 0
-                                      : v;
-
-    if (creature.is_dead()) {
-        return false;
-    }
-
-    if (v) {
-        if (creature.get_timed_effect(CreatureTimedEffect::BLESSED) && !do_dec) {
-            if (creature.get_timed_effect(CreatureTimedEffect::BLESSED) > v) {
-                return false;
-            }
-        } else if (!creature.is_blessed()) {
-            creature.notify_self(_("高潔な気分になった！", "You feel righteous!"), _("{}は高潔な気分になったようだ。", "{} looks righteous!"));
-            notice = true;
-        }
-    } else {
-        if (creature.get_timed_effect(CreatureTimedEffect::BLESSED) && !music_singing(creature, MUSIC_BLESS)) {
-            creature.notify_self(_("高潔な気分が消え失せた。", "The prayer has expired."), _("{}の高潔な気分は消え失せた。", "{} is no longer blessed."));
-            sound(SoundKind::BUFF_EXPIRE);
-            notice = true;
-        }
-    }
-
-    creature.set_timed_effect(CreatureTimedEffect::BLESSED, v);
-    return notice_bonus_status_change(creature, notice);
+    static constexpr TimedEffectSetting setting{
+        .effect = CreatureTimedEffect::BLESSED,
+        .start_message = _("高潔な気分になった！", "You feel righteous!"),
+        .start_message_others = _("{}は高潔な気分になったようだ。", "{} looks righteous!"),
+        .end_message = _("高潔な気分が消え失せた。", "The prayer has expired."),
+        .end_message_others = _("{}の高潔な気分は消え失せた。", "{} is no longer blessed."),
+        .can_notice_start = [](CreatureEntity &creature) { return !creature.is_blessed(); },
+        .can_notice_end = [](CreatureEntity &creature) { return !music_singing(creature, MUSIC_BLESS); },
+    };
+    return set_timed_effect_duration(creature, setting, v, do_dec);
 }
 
 /*!
@@ -347,41 +303,17 @@ bool set_blessed(CreatureEntity &creature, TIME_EFFECT v, bool do_dec)
  */
 bool set_hero(CreatureEntity &creature, TIME_EFFECT v, bool do_dec)
 {
-    bool notice = false;
-    v = (v > 10000) ? 10000 : (v < 0) ? 0
-                                      : v;
-
-    if (creature.is_dead()) {
-        return false;
-    }
-
-    if (v) {
-        if (creature.get_timed_effect(CreatureTimedEffect::HERO) && !do_dec) {
-            if (creature.get_timed_effect(CreatureTimedEffect::HERO) > v) {
-                return false;
-            }
-        } else if (!creature.is_hero()) {
-            creature.notify_self(_("ヒーローになった気がする！", "You feel like a hero!"), _("{}は勇猛になったようだ。", "{} looks like a hero!"));
-            notice = true;
-        }
-    } else {
-        if (creature.get_timed_effect(CreatureTimedEffect::HERO) && !music_singing(creature, MUSIC_HERO) && !music_singing(creature, MUSIC_SHERO)) {
-            creature.notify_self(_("ヒーローの気分が消え失せた。", "The heroism wears off."), _("{}のヒーローの気分は消え失せた。", "{} is no longer heroic."));
-            sound(SoundKind::BUFF_EXPIRE);
-            notice = true;
-        }
-    }
-
-    creature.set_timed_effect(CreatureTimedEffect::HERO, v);
-    auto &dur = DeferredUpdateRequests::get_instance();
-    dur.set_flag(MainWindowRedrawingFlag::TIMED_EFFECT);
-    if (!notice) {
-        return false;
-    }
-
-    DeferredUpdateRequests::get_instance().request_bonus_and_max_hp_recalculation();
-    finish_timed_effect_change(creature);
-    return true;
+    static constexpr TimedEffectSetting setting{
+        .effect = CreatureTimedEffect::HERO,
+        .start_message = _("ヒーローになった気がする！", "You feel like a hero!"),
+        .start_message_others = _("{}は勇猛になったようだ。", "{} looks like a hero!"),
+        .end_message = _("ヒーローの気分が消え失せた。", "The heroism wears off."),
+        .end_message_others = _("{}のヒーローの気分は消え失せた。", "{} is no longer heroic."),
+        .can_notice_start = [](CreatureEntity &creature) { return !creature.is_hero(); },
+        .can_notice_end = [](CreatureEntity &creature) { return !music_singing(creature, MUSIC_HERO) && !music_singing(creature, MUSIC_SHERO); },
+        .recalculation = { StatusRecalculatingFlag::BONUS, StatusRecalculatingFlag::HP },
+    };
+    return set_timed_effect_duration(creature, setting, v, do_dec);
 }
 
 /*!
@@ -451,46 +383,20 @@ bool set_mimic(CreatureEntity &creature, TIME_EFFECT v, MimicKindType mimic_race
  */
 bool set_berserk(CreatureEntity &creature, TIME_EFFECT v, bool do_dec)
 {
-    bool notice = false;
-    v = (v > 10000) ? 10000 : (v < 0) ? 0
-                                      : v;
-
-    if (creature.is_dead()) {
-        return false;
-    }
-
     if (CreatureClass(creature).equals(PlayerClassType::BERSERKER)) {
-        v = 1;
         return false;
     }
 
-    if (v) {
-        if (creature.get_timed_effect(CreatureTimedEffect::BERSERK) && !do_dec) {
-            if (creature.get_timed_effect(CreatureTimedEffect::BERSERK) > v) {
-                return false;
-            }
-        } else if (!creature.get_timed_effect(CreatureTimedEffect::BERSERK)) {
-            creature.notify_self(_("殺戮マシーンになった気がする！", "You feel like a killing machine!"), _("{}は殺戮マシーンのようになった！", "{} looks like a killing machine!"));
-            notice = true;
-        }
-    } else {
-        if (creature.get_timed_effect(CreatureTimedEffect::BERSERK)) {
-            sound(SoundKind::BUFF_EXPIRE);
-            creature.notify_self(_("野蛮な気持ちが消え失せた。", "You feel less berserk."), _("{}の野蛮な気持ちは消え失せた。", "{} is no longer berserk."));
-            notice = true;
-        }
-    }
-
-    creature.set_timed_effect(CreatureTimedEffect::BERSERK, v);
-    auto &dur = DeferredUpdateRequests::get_instance();
-    dur.set_flag(MainWindowRedrawingFlag::TIMED_EFFECT);
-    if (!notice) {
-        return false;
-    }
-
-    DeferredUpdateRequests::get_instance().request_bonus_and_max_hp_recalculation();
-    finish_timed_effect_change(creature);
-    return true;
+    static constexpr TimedEffectSetting setting{
+        .effect = CreatureTimedEffect::BERSERK,
+        .start_message = _("殺戮マシーンになった気がする！", "You feel like a killing machine!"),
+        .start_message_others = _("{}は殺戮マシーンのようになった！", "{} looks like a killing machine!"),
+        .end_message = _("野蛮な気持ちが消え失せた。", "You feel less berserk."),
+        .end_message_others = _("{}の野蛮な気持ちは消え失せた。", "{} is no longer berserk."),
+        .end_sound = TimedEffectEndSound::BEFORE_MESSAGE,
+        .recalculation = { StatusRecalculatingFlag::BONUS, StatusRecalculatingFlag::HP },
+    };
+    return set_timed_effect_duration(creature, setting, v, do_dec);
 }
 
 /*!
@@ -501,47 +407,16 @@ bool set_berserk(CreatureEntity &creature, TIME_EFFECT v, bool do_dec)
  */
 bool set_wraith_form(CreatureEntity &creature, TIME_EFFECT v, bool do_dec)
 {
-    bool notice = false;
-    v = (v > 10000) ? 10000 : (v < 0) ? 0
-                                      : v;
-
-    if (creature.is_dead()) {
-        return false;
-    }
-
-    auto &dur = DeferredUpdateRequests::get_instance();
-    if (v) {
-        if (creature.get_timed_effect(CreatureTimedEffect::WRAITH_FORM) && !do_dec) {
-            if (creature.get_timed_effect(CreatureTimedEffect::WRAITH_FORM) > v) {
-                return false;
-            }
-        } else if (!creature.get_timed_effect(CreatureTimedEffect::WRAITH_FORM)) {
-            creature.notify_self(_("物質界を離れて幽鬼のような存在になった！", "You leave the physical world and turn into a wraith-being!"), _("{}は幽鬼のような存在になった！", "{} turns into a wraith-being!"));
-            notice = true;
-            chg_virtue(creature, Virtue::UNLIFE, 3);
-            chg_virtue(creature, Virtue::HONOUR, -2);
-            chg_virtue(creature, Virtue::SACRIFICE, -2);
-            chg_virtue(creature, Virtue::VALOUR, -5);
-            dur.request_monster_update_and_map_redrawing();
-        }
-    } else {
-        if (creature.get_timed_effect(CreatureTimedEffect::WRAITH_FORM)) {
-            creature.notify_self(_("不透明になった感じがする。", "You feel opaque."), _("{}は不透明になった。", "{} becomes opaque."));
-            sound(SoundKind::BUFF_EXPIRE);
-            notice = true;
-            dur.request_monster_update_and_map_redrawing();
-        }
-    }
-
-    creature.set_timed_effect(CreatureTimedEffect::WRAITH_FORM, v);
-    dur.set_flag(MainWindowRedrawingFlag::TIMED_EFFECT);
-    if (!notice) {
-        return false;
-    }
-
-    dur.set_flag(StatusRecalculatingFlag::BONUS);
-    finish_timed_effect_change(creature);
-    return true;
+    static constexpr TimedEffectSetting setting{
+        .effect = CreatureTimedEffect::WRAITH_FORM,
+        .start_message = _("物質界を離れて幽鬼のような存在になった！", "You leave the physical world and turn into a wraith-being!"),
+        .start_message_others = _("{}は幽鬼のような存在になった！", "{} turns into a wraith-being!"),
+        .end_message = _("不透明になった感じがする。", "You feel opaque."),
+        .end_message_others = _("{}は不透明になった。", "{} becomes opaque."),
+        .on_start = start_wraith_form,
+        .on_end = end_wraith_form,
+    };
+    return set_timed_effect_duration(creature, setting, v, do_dec);
 }
 
 /*!
@@ -552,45 +427,15 @@ bool set_wraith_form(CreatureEntity &creature, TIME_EFFECT v, bool do_dec)
  */
 bool set_tsuyoshi(CreatureEntity &creature, TIME_EFFECT v, bool do_dec)
 {
-    bool notice = false;
-    v = (v > 10000) ? 10000 : (v < 0) ? 0
-                                      : v;
-
-    if (creature.is_dead()) {
-        return false;
-    }
-
-    if (v) {
-        if (creature.get_timed_effect(CreatureTimedEffect::TSUYOSHI) && !do_dec) {
-            if (creature.get_timed_effect(CreatureTimedEffect::TSUYOSHI) > v) {
-                return false;
-            }
-        } else if (!creature.get_timed_effect(CreatureTimedEffect::TSUYOSHI)) {
-            creature.notify_self(_("「オクレ兄さん！」", "Brother OKURE!"));
-            notice = true;
-            chg_virtue(creature, Virtue::VITALITY, 2);
-        }
-    } else {
-        if (creature.get_timed_effect(CreatureTimedEffect::TSUYOSHI)) {
-            sound(SoundKind::BUFF_EXPIRE);
-            creature.notify_self(_("肉体が急速にしぼんでいった。", "Your body has quickly shriveled."), _("{}の肉体が急速にしぼんでいった。", "{}'s body has quickly shriveled."));
-
-            (void)dec_stat(creature, A_CON, 20, true);
-            (void)dec_stat(creature, A_STR, 20, true);
-
-            notice = true;
-            chg_virtue(creature, Virtue::VITALITY, -3);
-        }
-    }
-
-    creature.set_timed_effect(CreatureTimedEffect::TSUYOSHI, v);
-    auto &dur = DeferredUpdateRequests::get_instance();
-    dur.set_flag(MainWindowRedrawingFlag::TIMED_EFFECT);
-    if (!notice) {
-        return false;
-    }
-
-    dur.request_bonus_and_max_hp_recalculation();
-    finish_timed_effect_change(creature);
-    return true;
+    static constexpr TimedEffectSetting setting{
+        .effect = CreatureTimedEffect::TSUYOSHI,
+        .start_message = _("「オクレ兄さん！」", "Brother OKURE!"),
+        .end_message = _("肉体が急速にしぼんでいった。", "Your body has quickly shriveled."),
+        .end_message_others = _("{}の肉体が急速にしぼんでいった。", "{}'s body has quickly shriveled."),
+        .on_start = start_tsuyoshi,
+        .on_end = end_tsuyoshi,
+        .end_sound = TimedEffectEndSound::BEFORE_MESSAGE,
+        .recalculation = { StatusRecalculatingFlag::BONUS, StatusRecalculatingFlag::HP },
+    };
+    return set_timed_effect_duration(creature, setting, v, do_dec);
 }

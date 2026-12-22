@@ -12,9 +12,31 @@
 #include "player/special-defense-types.h"
 #include "realm/realm-song-numbers.h"
 #include "spell-realm/spells-song.h"
+#include "status/timed-effect-setter.h"
 #include "system/creature-entity.h"
-#include "system/deferred-update-requests.h"
-#include "view/display-messages.h"
+#include "system/creature-timed-effect-types.h"
+
+namespace {
+//! 元素の一時耐性が切れたことを伝えるか (歌や無想の型で耐性が残らないなら true)
+bool can_notice_oppose_end(CreatureEntity &creature)
+{
+    return !music_singing(creature, MUSIC_RESIST) && !CreatureClass(creature).samurai_stance_is(SamuraiStanceType::MUSOU);
+}
+
+//! 元素の一時耐性の性質を作る。描き直しは始まり・終わりを伝えたときだけ求め、再計算は求めない。
+constexpr TimedEffectSetting make_oppose_setting(CreatureTimedEffect effect, std::string_view start_message, std::string_view end_message, bool (*can_notice_start)(CreatureEntity &))
+{
+    return {
+        .effect = effect,
+        .start_message = start_message,
+        .end_message = end_message,
+        .can_notice_start = can_notice_start,
+        .can_notice_end = can_notice_oppose_end,
+        .redraw = TimedEffectRedraw::ON_NOTICE,
+        .recalculation = {},
+    };
+}
+}
 
 /*!
  * @brief 一時的酸耐性の継続時間をセットする / Set "oppose_acid", notice observable changes
@@ -24,39 +46,11 @@
  */
 bool set_oppose_acid(CreatureEntity &creature, TIME_EFFECT v, bool do_dec)
 {
-    bool notice = false;
-    v = (v > 10000) ? 10000 : (v < 0) ? 0
-                                      : v;
-    if (creature.is_dead()) {
-        return false;
-    }
-
-    if (v) {
-        if (creature.get_timed_effect(CreatureTimedEffect::OPPOSE_ACID) && !do_dec) {
-            if (creature.get_timed_effect(CreatureTimedEffect::OPPOSE_ACID) > v) {
-                return false;
-            }
-        } else if (!is_oppose_acid(creature)) {
-            msg_print(_("酸への耐性がついた気がする！", "You feel resistant to acid!"));
-            notice = true;
-        }
-    } else {
-        if (creature.get_timed_effect(CreatureTimedEffect::OPPOSE_ACID) && !music_singing(creature, MUSIC_RESIST) &&
-            !CreatureClass(creature).samurai_stance_is(SamuraiStanceType::MUSOU)) {
-            msg_print(_("酸への耐性が薄れた気がする。", "You feel less resistant to acid."));
-            sound(SoundKind::BUFF_EXPIRE);
-            notice = true;
-        }
-    }
-
-    creature.set_timed_effect(CreatureTimedEffect::OPPOSE_ACID, v);
-    if (!notice) {
-        return false;
-    }
-
-    DeferredUpdateRequests::get_instance().set_flag(MainWindowRedrawingFlag::TIMED_EFFECT);
-    finish_timed_effect_change(creature);
-    return true;
+    static constexpr auto setting = make_oppose_setting(CreatureTimedEffect::OPPOSE_ACID,
+        _("酸への耐性がついた気がする！", "You feel resistant to acid!"),
+        _("酸への耐性が薄れた気がする。", "You feel less resistant to acid."),
+        [](CreatureEntity &creature) { return !is_oppose_acid(creature); });
+    return set_timed_effect_duration(creature, setting, v, do_dec);
 }
 
 /*!
@@ -67,40 +61,11 @@ bool set_oppose_acid(CreatureEntity &creature, TIME_EFFECT v, bool do_dec)
  */
 bool set_oppose_elec(CreatureEntity &creature, TIME_EFFECT v, bool do_dec)
 {
-    bool notice = false;
-    v = (v > 10000) ? 10000 : (v < 0) ? 0
-                                      : v;
-
-    if (creature.is_dead()) {
-        return false;
-    }
-
-    if (v) {
-        if (creature.get_timed_effect(CreatureTimedEffect::OPPOSE_ELEC) && !do_dec) {
-            if (creature.get_timed_effect(CreatureTimedEffect::OPPOSE_ELEC) > v) {
-                return false;
-            }
-        } else if (!is_oppose_elec(creature)) {
-            msg_print(_("電撃への耐性がついた気がする！", "You feel resistant to electricity!"));
-            notice = true;
-        }
-    } else {
-        if (creature.get_timed_effect(CreatureTimedEffect::OPPOSE_ELEC) && !music_singing(creature, MUSIC_RESIST) &&
-            !CreatureClass(creature).samurai_stance_is(SamuraiStanceType::MUSOU)) {
-            msg_print(_("電撃への耐性が薄れた気がする。", "You feel less resistant to electricity."));
-            sound(SoundKind::BUFF_EXPIRE);
-            notice = true;
-        }
-    }
-
-    creature.set_timed_effect(CreatureTimedEffect::OPPOSE_ELEC, v);
-    if (!notice) {
-        return false;
-    }
-
-    DeferredUpdateRequests::get_instance().set_flag(MainWindowRedrawingFlag::TIMED_EFFECT);
-    finish_timed_effect_change(creature);
-    return true;
+    static constexpr auto setting = make_oppose_setting(CreatureTimedEffect::OPPOSE_ELEC,
+        _("電撃への耐性がついた気がする！", "You feel resistant to electricity!"),
+        _("電撃への耐性が薄れた気がする。", "You feel less resistant to electricity."),
+        [](CreatureEntity &creature) { return !is_oppose_elec(creature); });
+    return set_timed_effect_duration(creature, setting, v, do_dec);
 }
 
 /*!
@@ -111,42 +76,15 @@ bool set_oppose_elec(CreatureEntity &creature, TIME_EFFECT v, bool do_dec)
  */
 bool set_oppose_fire(CreatureEntity &creature, TIME_EFFECT v, bool do_dec)
 {
-    bool notice = false;
-    v = (v > 10000) ? 10000 : (v < 0) ? 0
-                                      : v;
-    if (creature.is_dead()) {
-        return false;
-    }
-
     if ((CreatureRace(&creature).equals(PlayerRaceType::BALROG) && (creature.get_level() > 44)) || (creature.get_mimic_form() == MimicKindType::DEMON)) {
         v = 1;
     }
-    if (v) {
-        if (creature.get_timed_effect(CreatureTimedEffect::OPPOSE_FIRE) && !do_dec) {
-            if (creature.get_timed_effect(CreatureTimedEffect::OPPOSE_FIRE) > v) {
-                return false;
-            }
-        } else if (!is_oppose_fire(creature)) {
-            msg_print(_("火への耐性がついた気がする！", "You feel resistant to fire!"));
-            notice = true;
-        }
-    } else {
-        if (creature.get_timed_effect(CreatureTimedEffect::OPPOSE_FIRE) && !music_singing(creature, MUSIC_RESIST) &&
-            !CreatureClass(creature).samurai_stance_is(SamuraiStanceType::MUSOU)) {
-            msg_print(_("火への耐性が薄れた気がする。", "You feel less resistant to fire."));
-            sound(SoundKind::BUFF_EXPIRE);
-            notice = true;
-        }
-    }
 
-    creature.set_timed_effect(CreatureTimedEffect::OPPOSE_FIRE, v);
-    if (!notice) {
-        return false;
-    }
-
-    DeferredUpdateRequests::get_instance().set_flag(MainWindowRedrawingFlag::TIMED_EFFECT);
-    finish_timed_effect_change(creature);
-    return true;
+    static constexpr auto setting = make_oppose_setting(CreatureTimedEffect::OPPOSE_FIRE,
+        _("火への耐性がついた気がする！", "You feel resistant to fire!"),
+        _("火への耐性が薄れた気がする。", "You feel less resistant to fire."),
+        [](CreatureEntity &creature) { return !is_oppose_fire(creature); });
+    return set_timed_effect_duration(creature, setting, v, do_dec);
 }
 
 /*!
@@ -157,39 +95,11 @@ bool set_oppose_fire(CreatureEntity &creature, TIME_EFFECT v, bool do_dec)
  */
 bool set_oppose_cold(CreatureEntity &creature, TIME_EFFECT v, bool do_dec)
 {
-    bool notice = false;
-    v = (v > 10000) ? 10000 : (v < 0) ? 0
-                                      : v;
-    if (creature.is_dead()) {
-        return false;
-    }
-
-    if (v) {
-        if (creature.get_timed_effect(CreatureTimedEffect::OPPOSE_COLD) && !do_dec) {
-            if (creature.get_timed_effect(CreatureTimedEffect::OPPOSE_COLD) > v) {
-                return false;
-            }
-        } else if (!is_oppose_cold(creature)) {
-            msg_print(_("冷気への耐性がついた気がする！", "You feel resistant to cold!"));
-            notice = true;
-        }
-    } else {
-        if (creature.get_timed_effect(CreatureTimedEffect::OPPOSE_COLD) && !music_singing(creature, MUSIC_RESIST) &&
-            !CreatureClass(creature).samurai_stance_is(SamuraiStanceType::MUSOU)) {
-            msg_print(_("冷気への耐性が薄れた気がする。", "You feel less resistant to cold."));
-            sound(SoundKind::BUFF_EXPIRE);
-            notice = true;
-        }
-    }
-
-    creature.set_timed_effect(CreatureTimedEffect::OPPOSE_COLD, v);
-    if (!notice) {
-        return false;
-    }
-
-    DeferredUpdateRequests::get_instance().set_flag(MainWindowRedrawingFlag::TIMED_EFFECT);
-    finish_timed_effect_change(creature);
-    return true;
+    static constexpr auto setting = make_oppose_setting(CreatureTimedEffect::OPPOSE_COLD,
+        _("冷気への耐性がついた気がする！", "You feel resistant to cold!"),
+        _("冷気への耐性が薄れた気がする。", "You feel less resistant to cold."),
+        [](CreatureEntity &creature) { return !is_oppose_cold(creature); });
+    return set_timed_effect_duration(creature, setting, v, do_dec);
 }
 
 /*!
@@ -200,43 +110,15 @@ bool set_oppose_cold(CreatureEntity &creature, TIME_EFFECT v, bool do_dec)
  */
 bool set_oppose_pois(CreatureEntity &creature, TIME_EFFECT v, bool do_dec)
 {
-    bool notice = false;
-    v = (v > 10000) ? 10000 : (v < 0) ? 0
-                                      : v;
-    CreatureClass pc(creature);
-    if (pc.has_poison_resistance()) {
+    if (CreatureClass(creature).has_poison_resistance()) {
         v = 1;
     }
-    if (creature.is_dead()) {
-        return false;
-    }
 
-    if (v) {
-        if (creature.get_timed_effect(CreatureTimedEffect::OPPOSE_POIS) && !do_dec) {
-            if (creature.get_timed_effect(CreatureTimedEffect::OPPOSE_POIS) > v) {
-                return false;
-            }
-        } else if (!is_oppose_pois(creature)) {
-            msg_print(_("毒への耐性がついた気がする！", "You feel resistant to poison!"));
-            notice = true;
-        }
-    } else {
-        if (creature.get_timed_effect(CreatureTimedEffect::OPPOSE_POIS) && !music_singing(creature, MUSIC_RESIST) &&
-            !pc.samurai_stance_is(SamuraiStanceType::MUSOU)) {
-            msg_print(_("毒への耐性が薄れた気がする。", "You feel less resistant to poison."));
-            sound(SoundKind::BUFF_EXPIRE);
-            notice = true;
-        }
-    }
-
-    creature.set_timed_effect(CreatureTimedEffect::OPPOSE_POIS, v);
-    if (!notice) {
-        return false;
-    }
-
-    DeferredUpdateRequests::get_instance().set_flag(MainWindowRedrawingFlag::TIMED_EFFECT);
-    finish_timed_effect_change(creature);
-    return true;
+    static constexpr auto setting = make_oppose_setting(CreatureTimedEffect::OPPOSE_POIS,
+        _("毒への耐性がついた気がする！", "You feel resistant to poison!"),
+        _("毒への耐性が薄れた気がする。", "You feel less resistant to poison."),
+        [](CreatureEntity &creature) { return !is_oppose_pois(creature); });
+    return set_timed_effect_duration(creature, setting, v, do_dec);
 }
 
 bool is_oppose_acid(CreatureEntity &creature)

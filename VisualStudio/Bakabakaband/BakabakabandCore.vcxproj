@@ -533,6 +533,7 @@
     <ClCompile Include="..\..\src\status\base-status.cpp" />
     <ClCompile Include="..\..\src\status\body-improvement.cpp" />
     <ClCompile Include="..\..\src\status\buff-setter.cpp" />
+    <ClCompile Include="..\..\src\status\timed-effect-setter.cpp" />
     <ClCompile Include="..\..\src\player\player-realm.cpp" />
     <ClCompile Include="..\..\src\spell-kind\spells-curse-removal.cpp" />
     <ClCompile Include="..\..\src\spell-kind\spells-perception.cpp" />
@@ -1509,6 +1510,7 @@
     <ClInclude Include="..\..\src\status\base-status.h" />
     <ClInclude Include="..\..\src\status\body-improvement.h" />
     <ClInclude Include="..\..\src\status\buff-setter.h" />
+    <ClInclude Include="..\..\src\status\timed-effect-setter.h" />
     <ClInclude Include="..\..\src\player\player-realm.h" />
     <ClInclude Include="..\..\src\player\special-defense-types.h" />
     <ClInclude Include="..\..\src\spell-kind\spells-curse-removal.h" />

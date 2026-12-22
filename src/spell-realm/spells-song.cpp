@@ -17,7 +17,9 @@
 #include "spell/spells-execution.h"
 #include "status/action-setter.h"
 #include "status/status-change-notice.h"
+#include "status/timed-effect-setter.h"
 #include "system/creature-entity.h"
+#include "system/creature-timed-effect-types.h"
 #include "system/deferred-update-requests.h"
 #include "system/floor/floor-info.h"
 #include "util/bit-flags-calculator.h"
@@ -83,33 +85,14 @@ void check_music(CreatureEntity &creature)
  */
 bool set_tim_stealth(CreatureEntity &creature, TIME_EFFECT v, bool do_dec)
 {
-    bool notice = false;
-    v = (v > 10000) ? 10000 : (v < 0) ? 0
-                                      : v;
-
-    if (creature.is_dead()) {
-        return false;
-    }
-
-    if (v) {
-        if (creature.get_timed_effect(CreatureTimedEffect::TIM_STEALTH) && !do_dec) {
-            if (creature.get_timed_effect(CreatureTimedEffect::TIM_STEALTH) > v) {
-                return false;
-            }
-        } else if (!creature.is_time_limit_stealth()) {
-            msg_print(_("足音が小さくなった！", "You begin to walk silently!"));
-            notice = true;
-        }
-    } else {
-        if (creature.get_timed_effect(CreatureTimedEffect::TIM_STEALTH) && !music_singing(creature, MUSIC_STEALTH)) {
-            msg_print(_("足音が大きくなった。", "You no longer walk silently."));
-            sound(SoundKind::BUFF_EXPIRE);
-            notice = true;
-        }
-    }
-
-    creature.set_timed_effect(CreatureTimedEffect::TIM_STEALTH, v);
-    return notice_bonus_status_change(creature, notice);
+    static constexpr TimedEffectSetting setting{
+        .effect = CreatureTimedEffect::TIM_STEALTH,
+        .start_message = _("足音が小さくなった！", "You begin to walk silently!"),
+        .end_message = _("足音が大きくなった。", "You no longer walk silently."),
+        .can_notice_start = [](CreatureEntity &creature) { return !creature.is_time_limit_stealth(); },
+        .can_notice_end = [](CreatureEntity &creature) { return !music_singing(creature, MUSIC_STEALTH); },
+    };
+    return set_timed_effect_duration(creature, setting, v, do_dec);
 }
 
 /*!

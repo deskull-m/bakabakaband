@@ -26,7 +26,9 @@
 #include "spell-kind/spells-lite.h"
 #include "spell/summon-types.h"
 #include "status/temporary-resistance.h"
+#include "status/timed-effect-setter.h"
 #include "system/creature-entity.h"
+#include "system/creature-timed-effect-types.h"
 #include "system/deferred-update-requests.h"
 #include "system/floor/floor-info.h"
 #include "system/grid-type-definition.h"
@@ -92,6 +94,15 @@ bool clear_mind(CreatureEntity &creature)
     return true;
 }
 
+namespace {
+//! 光速移動が始まったときに徳を変える
+void start_lightspeed(CreatureEntity &creature)
+{
+    chg_virtue(creature, Virtue::PATIENCE, -1);
+    chg_virtue(creature, Virtue::DILIGENCE, 1);
+}
+}
+
 /*!
  * @brief 光速移動の継続時間をセットする / Set "lightspeed", notice observable changes
  * @param v 継続時間
@@ -99,49 +110,19 @@ bool clear_mind(CreatureEntity &creature)
  */
 void set_lightspeed(CreatureEntity &creature, TIME_EFFECT v, bool do_dec)
 {
-    bool notice = false;
-    v = (v > 10000) ? 10000 : (v < 0) ? 0
-                                      : v;
-
-    if (creature.is_dead()) {
-        return;
-    }
-
     if (AngbandWorld::get_instance().is_wild_mode()) {
         v = 0;
     }
 
-    if (v) {
-        if (creature.get_timed_effect(CreatureTimedEffect::LIGHTSPEED) && !do_dec) {
-            if (creature.get_timed_effect(CreatureTimedEffect::LIGHTSPEED) > v) {
-                return;
-            }
-        } else if (!creature.get_timed_effect(CreatureTimedEffect::LIGHTSPEED)) {
-            msg_print(_("非常に素早く動けるようになった！", "You feel yourself moving extremely fast!"));
-            notice = true;
-            chg_virtue(creature, Virtue::PATIENCE, -1);
-            chg_virtue(creature, Virtue::DILIGENCE, 1);
-        }
-    } else {
-        if (creature.get_timed_effect(CreatureTimedEffect::LIGHTSPEED)) {
-            msg_print(_("動きの素早さがなくなったようだ。", "You feel yourself slow down."));
-            sound(SoundKind::BUFF_EXPIRE);
-            notice = true;
-        }
-    }
-
-    creature.set_timed_effect(CreatureTimedEffect::LIGHTSPEED, v);
-
-    if (!notice) {
-        return;
-    }
-
-    if (disturb_state) {
-        disturb(creature, false, false);
-    }
-
-    DeferredUpdateRequests::get_instance().set_flag(StatusRecalculatingFlag::BONUS);
-    handle_stuff(creature);
+    static constexpr TimedEffectSetting setting{
+        .effect = CreatureTimedEffect::LIGHTSPEED,
+        .start_message = _("非常に素早く動けるようになった！", "You feel yourself moving extremely fast!"),
+        .end_message = _("動きの素早さがなくなったようだ。", "You feel yourself slow down."),
+        .on_start = start_lightspeed,
+        .redraw = TimedEffectRedraw::NONE,
+        .finish = finish_timed_effect_change_keeping_travel,
+    };
+    set_timed_effect_duration(creature, setting, v, do_dec);
 }
 
 /*!
@@ -152,39 +133,13 @@ void set_lightspeed(CreatureEntity &creature, TIME_EFFECT v, bool do_dec)
  */
 bool set_tim_sh_force(CreatureEntity &creature, TIME_EFFECT v, bool do_dec)
 {
-    bool notice = false;
-    v = (v > 10000) ? 10000 : (v < 0) ? 0
-                                      : v;
-
-    if (creature.is_dead()) {
-        return false;
-    }
-
-    if (v) {
-        if (creature.get_timed_effect(CreatureTimedEffect::TIM_SH_TOUKI) && !do_dec) {
-            if (creature.get_timed_effect(CreatureTimedEffect::TIM_SH_TOUKI) > v) {
-                return false;
-            }
-        } else if (!creature.get_timed_effect(CreatureTimedEffect::TIM_SH_TOUKI)) {
-            msg_print(_("体が闘気のオーラで覆われた。", "You are enveloped by an aura of the Force!"));
-            notice = true;
-        }
-    } else {
-        if (creature.get_timed_effect(CreatureTimedEffect::TIM_SH_TOUKI)) {
-            msg_print(_("闘気が消えた。", "The aura of the Force disappeared."));
-            sound(SoundKind::BUFF_EXPIRE);
-            notice = true;
-        }
-    }
-
-    creature.set_timed_effect(CreatureTimedEffect::TIM_SH_TOUKI, v);
-    DeferredUpdateRequests::get_instance().set_flag(MainWindowRedrawingFlag::TIMED_EFFECT);
-    if (!notice) {
-        return false;
-    }
-
-    finish_timed_effect_change(creature);
-    return true;
+    static constexpr TimedEffectSetting setting{
+        .effect = CreatureTimedEffect::TIM_SH_TOUKI,
+        .start_message = _("体が闘気のオーラで覆われた。", "You are enveloped by an aura of the Force!"),
+        .end_message = _("闘気が消えた。", "The aura of the Force disappeared."),
+        .recalculation = {},
+    };
+    return set_timed_effect_duration(creature, setting, v, do_dec);
 }
 
 /*!
