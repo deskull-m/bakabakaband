@@ -92,3 +92,18 @@ void finish_timed_effect_change(CreatureEntity &creature)
 
     handle_stuff(creature);
 }
+
+/*!
+ * @brief 時限効果が掛かった・切れたときの後始末を、トラベルを止めずに行う
+ * @param creature クリーチャーへの参照
+ * @details 設定 (disturb_state) が有効なときだけ行動を止め (トラベルは止めない)、予約されている更新をすぐに反映する。
+ * 光速移動・ESP・透明視・赤外線視力の setter が使う。能力の再計算などの要求は、呼び出し元で先に行う。
+ */
+void finish_timed_effect_change_keeping_travel(CreatureEntity &creature)
+{
+    if (disturb_state) {
+        disturb(creature, false, false);
+    }
+
+    handle_stuff(creature);
+}

@@ -6,30 +6,9 @@
 #include "main/sound-of-music.h"
 #include "realm/realm-song-numbers.h"
 #include "spell-realm/spells-song.h"
+#include "status/timed-effect-setter.h"
 #include "system/creature-entity.h"
-#include "system/deferred-update-requests.h"
-#include "view/display-messages.h"
-
-static bool update_sight(CreatureEntity &creature, const bool notice)
-{
-    auto &dur = DeferredUpdateRequests::get_instance();
-    dur.set_flag(MainWindowRedrawingFlag::TIMED_EFFECT);
-    if (!notice) {
-        return false;
-    }
-
-    if (disturb_state) {
-        disturb(creature, false, false);
-    }
-
-    static constexpr auto flags = {
-        StatusRecalculatingFlag::BONUS,
-        StatusRecalculatingFlag::MONSTER_STATUSES,
-    };
-    dur.set_flags(flags);
-    handle_stuff(creature);
-    return true;
-}
+#include "system/creature-timed-effect-types.h"
 
 /*!
  * @brief 時限ESPの継続時間をセットする / Set "tim_esp", notice observable changes
@@ -39,33 +18,16 @@ static bool update_sight(CreatureEntity &creature, const bool notice)
  */
 bool set_tim_esp(CreatureEntity &creature, TIME_EFFECT v, bool do_dec)
 {
-    bool notice = false;
-    v = (v > 10000) ? 10000 : (v < 0) ? 0
-                                      : v;
-
-    if (creature.is_dead()) {
-        return false;
-    }
-
-    if (v) {
-        if (creature.get_timed_effect(CreatureTimedEffect::TIM_ESP) && !do_dec) {
-            if (creature.get_timed_effect(CreatureTimedEffect::TIM_ESP) > v) {
-                return false;
-            }
-        } else if (!creature.is_time_limit_esp()) {
-            msg_print(_("意識が広がった気がする！", "You feel your consciousness expand!"));
-            notice = true;
-        }
-    } else {
-        if (creature.get_timed_effect(CreatureTimedEffect::TIM_ESP) && !music_singing(creature, MUSIC_MIND)) {
-            msg_print(_("意識は元に戻った。", "Your consciousness contracts again."));
-            sound(SoundKind::BUFF_EXPIRE);
-            notice = true;
-        }
-    }
-
-    creature.set_timed_effect(CreatureTimedEffect::TIM_ESP, v);
-    return update_sight(creature, notice);
+    static constexpr TimedEffectSetting setting{
+        .effect = CreatureTimedEffect::TIM_ESP,
+        .start_message = _("意識が広がった気がする！", "You feel your consciousness expand!"),
+        .end_message = _("意識は元に戻った。", "Your consciousness contracts again."),
+        .can_notice_start = [](CreatureEntity &creature) { return !creature.is_time_limit_esp(); },
+        .can_notice_end = [](CreatureEntity &creature) { return !music_singing(creature, MUSIC_MIND); },
+        .recalculation = { StatusRecalculatingFlag::BONUS, StatusRecalculatingFlag::MONSTER_STATUSES },
+        .finish = finish_timed_effect_change_keeping_travel,
+    };
+    return set_timed_effect_duration(creature, setting, v, do_dec);
 }
 
 /*!
@@ -76,33 +38,14 @@ bool set_tim_esp(CreatureEntity &creature, TIME_EFFECT v, bool do_dec)
  */
 bool set_tim_invis(CreatureEntity &creature, TIME_EFFECT v, bool do_dec)
 {
-    bool notice = false;
-    v = (v > 10000) ? 10000 : (v < 0) ? 0
-                                      : v;
-
-    if (creature.is_dead()) {
-        return false;
-    }
-
-    if (v) {
-        if (creature.get_timed_effect(CreatureTimedEffect::TIM_INVIS) && !do_dec) {
-            if (creature.get_timed_effect(CreatureTimedEffect::TIM_INVIS) > v) {
-                return false;
-            }
-        } else if (!creature.get_timed_effect(CreatureTimedEffect::TIM_INVIS)) {
-            msg_print(_("目が非常に敏感になった気がする！", "Your eyes feel very sensitive!"));
-            notice = true;
-        }
-    } else {
-        if (creature.get_timed_effect(CreatureTimedEffect::TIM_INVIS)) {
-            msg_print(_("目の敏感さがなくなったようだ。", "Your eyes feel less sensitive."));
-            sound(SoundKind::BUFF_EXPIRE);
-            notice = true;
-        }
-    }
-
-    creature.set_timed_effect(CreatureTimedEffect::TIM_INVIS, v);
-    return update_sight(creature, notice);
+    static constexpr TimedEffectSetting setting{
+        .effect = CreatureTimedEffect::TIM_INVIS,
+        .start_message = _("目が非常に敏感になった気がする！", "Your eyes feel very sensitive!"),
+        .end_message = _("目の敏感さがなくなったようだ。", "Your eyes feel less sensitive."),
+        .recalculation = { StatusRecalculatingFlag::BONUS, StatusRecalculatingFlag::MONSTER_STATUSES },
+        .finish = finish_timed_effect_change_keeping_travel,
+    };
+    return set_timed_effect_duration(creature, setting, v, do_dec);
 }
 
 /*!
@@ -113,31 +56,12 @@ bool set_tim_invis(CreatureEntity &creature, TIME_EFFECT v, bool do_dec)
  */
 bool set_tim_infra(CreatureEntity &creature, TIME_EFFECT v, bool do_dec)
 {
-    bool notice = false;
-    v = (v > 10000) ? 10000 : (v < 0) ? 0
-                                      : v;
-
-    if (creature.is_dead()) {
-        return false;
-    }
-
-    if (v) {
-        if (creature.get_timed_effect(CreatureTimedEffect::TIM_INFRA) && !do_dec) {
-            if (creature.get_timed_effect(CreatureTimedEffect::TIM_INFRA) > v) {
-                return false;
-            }
-        } else if (!creature.get_timed_effect(CreatureTimedEffect::TIM_INFRA)) {
-            msg_print(_("目がランランと輝き始めた！", "Your eyes begin to tingle!"));
-            notice = true;
-        }
-    } else {
-        if (creature.get_timed_effect(CreatureTimedEffect::TIM_INFRA)) {
-            msg_print(_("目の輝きがなくなった。", "Your eyes stop tingling."));
-            sound(SoundKind::BUFF_EXPIRE);
-            notice = true;
-        }
-    }
-
-    creature.set_timed_effect(CreatureTimedEffect::TIM_INFRA, v);
-    return update_sight(creature, notice);
+    static constexpr TimedEffectSetting setting{
+        .effect = CreatureTimedEffect::TIM_INFRA,
+        .start_message = _("目がランランと輝き始めた！", "Your eyes begin to tingle!"),
+        .end_message = _("目の輝きがなくなった。", "Your eyes stop tingling."),
+        .recalculation = { StatusRecalculatingFlag::BONUS, StatusRecalculatingFlag::MONSTER_STATUSES },
+        .finish = finish_timed_effect_change_keeping_travel,
+    };
+    return set_timed_effect_duration(creature, setting, v, do_dec);
 }

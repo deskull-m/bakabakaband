@@ -1435,6 +1435,9 @@
     <ClCompile Include="..\..\src\status\buff-setter.cpp">
       <Filter>status</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\src\status\timed-effect-setter.cpp">
+      <Filter>status</Filter>
+    </ClCompile>
     <ClCompile Include="..\..\src\status\bad-status-setter.cpp">
       <Filter>status</Filter>
     </ClCompile>
@@ -4675,6 +4678,9 @@
       <Filter>status</Filter>
     </ClInclude>
     <ClInclude Include="..\..\src\status\buff-setter.h">
+      <Filter>status</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\status\timed-effect-setter.h">
       <Filter>status</Filter>
     </ClInclude>
     <ClInclude Include="..\..\src\status\bad-status-setter.h">

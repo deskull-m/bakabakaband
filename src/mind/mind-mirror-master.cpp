@@ -39,8 +39,10 @@
 #include "status/buff-setter.h"
 #include "status/sight-setter.h"
 #include "status/status-change-notice.h"
+#include "status/timed-effect-setter.h"
 #include "system/angband-system.h"
 #include "system/creature-entity.h"
+#include "system/creature-timed-effect-types.h"
 #include "system/deferred-update-requests.h"
 #include "system/floor/floor-info.h"
 #include "system/grid-type-definition.h"
@@ -254,33 +256,12 @@ bool confusing_light(CreatureEntity &creature)
  */
 bool set_multishadow(CreatureEntity &creature, TIME_EFFECT v, bool do_dec)
 {
-    bool notice = false;
-    v = (v > 10000) ? 10000 : (v < 0) ? 0
-                                      : v;
-
-    if (creature.is_dead()) {
-        return false;
-    }
-
-    if (v) {
-        if (creature.get_timed_effect(CreatureTimedEffect::MULTISHADOW) && !do_dec) {
-            if (creature.get_timed_effect(CreatureTimedEffect::MULTISHADOW) > v) {
-                return false;
-            }
-        } else if (!creature.get_timed_effect(CreatureTimedEffect::MULTISHADOW)) {
-            msg_print(_("あなたの周りに幻影が生まれた。", "Your Shadow enveloped you."));
-            notice = true;
-        }
-    } else {
-        if (creature.get_timed_effect(CreatureTimedEffect::MULTISHADOW)) {
-            msg_print(_("幻影が消えた。", "Your Shadow disappears."));
-            sound(SoundKind::BUFF_EXPIRE);
-            notice = true;
-        }
-    }
-
-    creature.set_timed_effect(CreatureTimedEffect::MULTISHADOW, v);
-    return notice_bonus_status_change(creature, notice);
+    static constexpr TimedEffectSetting setting{
+        .effect = CreatureTimedEffect::MULTISHADOW,
+        .start_message = _("あなたの周りに幻影が生まれた。", "Your Shadow enveloped you."),
+        .end_message = _("幻影が消えた。", "Your Shadow disappears."),
+    };
+    return set_timed_effect_duration(creature, setting, v, do_dec);
 }
 
 /*!
@@ -291,33 +272,12 @@ bool set_multishadow(CreatureEntity &creature, TIME_EFFECT v, bool do_dec)
  */
 bool set_dustrobe(CreatureEntity &creature, TIME_EFFECT v, bool do_dec)
 {
-    bool notice = false;
-    v = (v > 10000) ? 10000 : (v < 0) ? 0
-                                      : v;
-
-    if (creature.is_dead()) {
-        return false;
-    }
-
-    if (v) {
-        if (creature.get_timed_effect(CreatureTimedEffect::DUSTROBE) && !do_dec) {
-            if (creature.get_timed_effect(CreatureTimedEffect::DUSTROBE) > v) {
-                return false;
-            }
-        } else if (!creature.get_timed_effect(CreatureTimedEffect::DUSTROBE)) {
-            msg_print(_("体が鏡のオーラで覆われた。", "You are enveloped by mirror shards."));
-            notice = true;
-        }
-    } else {
-        if (creature.get_timed_effect(CreatureTimedEffect::DUSTROBE)) {
-            msg_print(_("鏡のオーラが消えた。", "The mirror shards disappear."));
-            sound(SoundKind::BUFF_EXPIRE);
-            notice = true;
-        }
-    }
-
-    creature.set_timed_effect(CreatureTimedEffect::DUSTROBE, v);
-    return notice_bonus_status_change(creature, notice);
+    static constexpr TimedEffectSetting setting{
+        .effect = CreatureTimedEffect::DUSTROBE,
+        .start_message = _("体が鏡のオーラで覆われた。", "You are enveloped by mirror shards."),
+        .end_message = _("鏡のオーラが消えた。", "The mirror shards disappear."),
+    };
+    return set_timed_effect_duration(creature, setting, v, do_dec);
 }
 
 /*!

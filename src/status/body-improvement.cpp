@@ -11,6 +11,7 @@
 #include "realm/realm-song-numbers.h"
 #include "spell-realm/spells-song.h"
 #include "status/status-change-notice.h"
+#include "status/timed-effect-setter.h"
 #include "system/creature-entity.h"
 #include "system/creature-timed-effect-types.h"
 #include "system/deferred-update-requests.h"
@@ -137,33 +138,12 @@ bool set_invuln(CreatureEntity &creature, short v, bool do_dec)
  */
 bool set_tim_regen(CreatureEntity &creature, short v, bool do_dec)
 {
-    bool notice = false;
-    v = (v > 10000) ? 10000 : (v < 0) ? 0
-                                      : v;
-
-    if (creature.is_dead()) {
-        return false;
-    }
-
-    if (v) {
-        if (creature.get_timed_effect(CreatureTimedEffect::TIM_REGEN) && !do_dec) {
-            if (creature.get_timed_effect(CreatureTimedEffect::TIM_REGEN) > v) {
-                return false;
-            }
-        } else if (!creature.get_timed_effect(CreatureTimedEffect::TIM_REGEN)) {
-            msg_print(_("回復力が上がった！", "You feel yourself regenerating quickly!"));
-            notice = true;
-        }
-    } else {
-        if (creature.get_timed_effect(CreatureTimedEffect::TIM_REGEN)) {
-            msg_print(_("素早く回復する感じがなくなった。", "You feel you are no longer regenerating quickly."));
-            sound(SoundKind::BUFF_EXPIRE);
-            notice = true;
-        }
-    }
-
-    creature.set_timed_effect(CreatureTimedEffect::TIM_REGEN, v);
-    return notice_bonus_status_change(creature, notice);
+    static constexpr TimedEffectSetting setting{
+        .effect = CreatureTimedEffect::TIM_REGEN,
+        .start_message = _("回復力が上がった！", "You feel yourself regenerating quickly!"),
+        .end_message = _("素早く回復する感じがなくなった。", "You feel you are no longer regenerating quickly."),
+    };
+    return set_timed_effect_duration(creature, setting, v, do_dec);
 }
 
 /*!
@@ -174,33 +154,12 @@ bool set_tim_regen(CreatureEntity &creature, short v, bool do_dec)
  */
 bool set_tim_reflect(CreatureEntity &creature, short v, bool do_dec)
 {
-    bool notice = false;
-    v = (v > 10000) ? 10000 : (v < 0) ? 0
-                                      : v;
-
-    if (creature.is_dead()) {
-        return false;
-    }
-
-    if (v) {
-        if (creature.get_timed_effect(CreatureTimedEffect::TIM_REFLECT) && !do_dec) {
-            if (creature.get_timed_effect(CreatureTimedEffect::TIM_REFLECT) > v) {
-                return false;
-            }
-        } else if (!creature.get_timed_effect(CreatureTimedEffect::TIM_REFLECT)) {
-            msg_print(_("体の表面が滑かになった気がする。", "Your body becames smooth."));
-            notice = true;
-        }
-    } else {
-        if (creature.get_timed_effect(CreatureTimedEffect::TIM_REFLECT)) {
-            msg_print(_("体の表面が滑かでなくなった。", "Your body is no longer smooth."));
-            sound(SoundKind::BUFF_EXPIRE);
-            notice = true;
-        }
-    }
-
-    creature.set_timed_effect(CreatureTimedEffect::TIM_REFLECT, v);
-    return notice_bonus_status_change(creature, notice);
+    static constexpr TimedEffectSetting setting{
+        .effect = CreatureTimedEffect::TIM_REFLECT,
+        .start_message = _("体の表面が滑かになった気がする。", "Your body becames smooth."),
+        .end_message = _("体の表面が滑かでなくなった。", "Your body is no longer smooth."),
+    };
+    return set_timed_effect_duration(creature, setting, v, do_dec);
 }
 
 /*!
@@ -211,33 +170,12 @@ bool set_tim_reflect(CreatureEntity &creature, short v, bool do_dec)
  */
 bool set_pass_wall(CreatureEntity &creature, short v, bool do_dec)
 {
-    bool notice = false;
-    v = (v > 10000) ? 10000 : (v < 0) ? 0
-                                      : v;
-
-    if (creature.is_dead()) {
-        return false;
-    }
-
-    if (v) {
-        if (creature.get_timed_effect(CreatureTimedEffect::TIM_PASS_WALL) && !do_dec) {
-            if (creature.get_timed_effect(CreatureTimedEffect::TIM_PASS_WALL) > v) {
-                return false;
-            }
-        } else if (!creature.get_timed_effect(CreatureTimedEffect::TIM_PASS_WALL)) {
-            msg_print(_("体が半物質の状態になった。", "You became ethereal."));
-            notice = true;
-        }
-    } else {
-        if (creature.get_timed_effect(CreatureTimedEffect::TIM_PASS_WALL)) {
-            msg_print(_("体が物質化した。", "You are no longer ethereal."));
-            sound(SoundKind::BUFF_EXPIRE);
-            notice = true;
-        }
-    }
-
-    creature.set_timed_effect(CreatureTimedEffect::TIM_PASS_WALL, v);
-    return notice_bonus_status_change(creature, notice);
+    static constexpr TimedEffectSetting setting{
+        .effect = CreatureTimedEffect::TIM_PASS_WALL,
+        .start_message = _("体が半物質の状態になった。", "You became ethereal."),
+        .end_message = _("体が物質化した。", "You are no longer ethereal."),
+    };
+    return set_timed_effect_duration(creature, setting, v, do_dec);
 }
 
 /*!
@@ -248,42 +186,13 @@ bool set_pass_wall(CreatureEntity &creature, short v, bool do_dec)
  */
 bool set_tim_emission(CreatureEntity &creature, short v, bool do_dec)
 {
-    auto notice = false;
-    v = (v > 10000) ? 10000 : (v < 0) ? 0
-                                      : v;
-
-    if (creature.is_dead()) {
-        return false;
-    }
-
-    if (v) {
-        if (creature.get_timed_effect(CreatureTimedEffect::TIM_EMISSION) && !do_dec) {
-            if (creature.get_timed_effect(CreatureTimedEffect::TIM_EMISSION) > v) {
-                return false;
-            }
-        } else if (!creature.get_timed_effect(CreatureTimedEffect::TIM_EMISSION)) {
-            msg_print(_("体が発光した。", "Your body emit light."));
-            notice = true;
-        }
-    } else {
-        if (creature.get_timed_effect(CreatureTimedEffect::TIM_EMISSION)) {
-            msg_print(_("体の光が消え去った。", "Your body stopped emitting light."));
-            sound(SoundKind::BUFF_EXPIRE);
-            notice = true;
-        }
-    }
-
-    creature.set_timed_effect(CreatureTimedEffect::TIM_EMISSION, v);
-    auto &dur = DeferredUpdateRequests::get_instance();
-    dur.set_flag(MainWindowRedrawingFlag::TIMED_EFFECT);
-    if (!notice) {
-        return false;
-    }
-
-    dur.set_flag(StatusRecalculatingFlag::BONUS);
-    dur.set_flag(StatusRecalculatingFlag::TORCH);
-    finish_timed_effect_change(creature);
-    return true;
+    static constexpr TimedEffectSetting setting{
+        .effect = CreatureTimedEffect::TIM_EMISSION,
+        .start_message = _("体が発光した。", "Your body emit light."),
+        .end_message = _("体の光が消え去った。", "Your body stopped emitting light."),
+        .recalculation = { StatusRecalculatingFlag::BONUS, StatusRecalculatingFlag::TORCH },
+    };
+    return set_timed_effect_duration(creature, setting, v, do_dec);
 }
 /*!
  * @brief 一時的悪魔祓いの継続時間をセットする / Set "tim_exorcism", notice observable changes
@@ -293,31 +202,10 @@ bool set_tim_emission(CreatureEntity &creature, short v, bool do_dec)
  */
 bool set_tim_exorcism(CreatureEntity &creature, short v, bool do_dec)
 {
-    auto notice = false;
-    v = (v > 10000) ? 10000 : (v < 0) ? 0
-                                      : v;
-
-    if (creature.is_dead()) {
-        return false;
-    }
-
-    if (v) {
-        if (creature.get_timed_effect(CreatureTimedEffect::TIM_EXORCISM) && !do_dec) {
-            if (creature.get_timed_effect(CreatureTimedEffect::TIM_EXORCISM) > v) {
-                return false;
-            }
-        } else if (!creature.get_timed_effect(CreatureTimedEffect::TIM_EXORCISM)) {
-            msg_print(_("浄化の力を得た気がする。", "You feel you become an exorcist."));
-            notice = true;
-        }
-    } else {
-        if (creature.get_timed_effect(CreatureTimedEffect::TIM_EXORCISM)) {
-            msg_print(_("浄化の力を失った。", "You are no longer exorcist."));
-            sound(SoundKind::BUFF_EXPIRE);
-            notice = true;
-        }
-    }
-
-    creature.set_timed_effect(CreatureTimedEffect::TIM_EXORCISM, v);
-    return notice_bonus_status_change(creature, notice);
+    static constexpr TimedEffectSetting setting{
+        .effect = CreatureTimedEffect::TIM_EXORCISM,
+        .start_message = _("浄化の力を得た気がする。", "You feel you become an exorcist."),
+        .end_message = _("浄化の力を失った。", "You are no longer exorcist."),
+    };
+    return set_timed_effect_duration(creature, setting, v, do_dec);
 }
