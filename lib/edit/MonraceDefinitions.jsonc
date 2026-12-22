@@ -2743,7 +2743,7 @@
       ],
       "equip_kind": [
         {
-          "id": 43,
+          "id": 833,
           "probability": "3_IN_4",
           "grade": 0,
           "dice": "1d1",
@@ -7233,7 +7233,7 @@
       ],
       "equip_kind": [
         {
-          "id": 43,
+          "id": 833,
           "probability": "3_IN_4",
           "grade": 0,
           "dice": "1d1",
@@ -9278,7 +9278,7 @@
       ],
       "equip_kind": [
         {
-          "id": 43,
+          "id": 833,
           "probability": "3_IN_4",
           "grade": 0,
           "dice": "1d1",
@@ -11583,7 +11583,7 @@
       ],
       "equip_kind": [
         {
-          "id": 43,
+          "id": 833,
           "probability": "3_IN_4",
           "grade": 0,
           "dice": "1d1",
@@ -12319,7 +12319,7 @@
       ],
       "equip_kind": [
         {
-          "id": 43,
+          "id": 833,
           "probability": "3_IN_4",
           "grade": 0,
           "dice": "1d1",
@@ -23060,7 +23060,7 @@
       ],
       "equip_kind": [
         {
-          "id": 101,
+          "id": 103,
           "probability": "1_IN_1",
           "grade": 0,
           "dice": "1d1",
@@ -57674,7 +57674,7 @@
       ],
       "equip_kind": [
         {
-          "id": 108,
+          "id": 535,
           "probability": "1_IN_1",
           "grade": 0,
           "dice": "1d1",
@@ -67777,7 +67777,7 @@
       ],
       "equip_kind": [
         {
-          "id": 43,
+          "id": 833,
           "probability": "3_IN_4",
           "grade": 0,
           "dice": "1d1",
@@ -131046,7 +131046,7 @@
       ],
       "equip_kind": [
         {
-          "id": 43,
+          "id": 833,
           "probability": "3_IN_4",
           "grade": 0,
           "dice": "1d1",
@@ -148896,7 +148896,7 @@
           "dice": "1d1",
         },
         {
-          "id": 43,
+          "id": 833,
           "probability": "3_IN_4",
           "grade": 0,
           "dice": "1d1",
@@ -148941,7 +148941,7 @@
       "flags": ["DROP_60", "DROP_90", "DROP_1D2", "ONLY_GOLD", "OPEN_DOOR", "IM_ACID", "YEEK"],
       "equip_kind": [
         {
-          "id": 43,
+          "id": 833,
           "probability": "3_IN_4",
           "grade": 0,
           "dice": "1d1",

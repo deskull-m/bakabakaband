@@ -29468,5 +29468,41 @@
         "en": "A scale stripped from a monster's body.  Worked by a craftsman it would serve as armour.",
       },
     },
+    {
+      "id": 833,
+      "name": {
+        "ja": "石のナイフ",
+        "en": "& Stone Knife~",
+      },
+      "symbol": {
+        "character": "|",
+        "color": "Dark Gray",
+      },
+      "itemkind": {
+        "type_value": 23,
+        "subtype_value": 34,
+      },
+      "parameter_value": 0,
+      "level": 0,
+      "weight": 8,
+      "cost": 5,
+      "base_ac": 0,
+      "base_dice": "1d4",
+      "hit_bonus": 0,
+      "damage_bonus": 0,
+      "ac_bonus": 0,
+      "allocations": [
+        {
+          "depth": 0,
+          "rarity": 1,
+        },
+      ],
+      "civilization": "STONE",
+      "flags": ["SHOW_MODS"],
+      "flavor": {
+        "ja": "黒曜石を打ち欠いて鋭い刃を付けた小刀だ。",
+        "en": "A small knife with a sharp edge knapped from obsidian.",
+      },
+    },
   ],
 }
