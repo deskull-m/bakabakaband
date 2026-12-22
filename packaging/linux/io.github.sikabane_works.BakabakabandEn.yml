@@ -1,0 +1,18 @@
+# 馬鹿馬鹿蛮怒 (英語版) の Flatpak マニフェスト。ビルド方法は packaging/linux/README.md を参照
+app-id: io.github.sikabane_works.BakabakabandEn
+runtime: org.freedesktop.Platform
+runtime-version: '26.08'
+sdk: org.freedesktop.Sdk
+command: bakabakaband
+finish-args:
+  - --socket=x11
+  - --share=ipc
+  # ワールドスコアの送信やエラーの報告に使う
+  - --share=network
+  # ユーザーディレクトリ (~/.angband) をサンドボックスの中に保つ
+  - --persist=.angband
+build-options:
+  env:
+    BAKABAKABAND_CONFIGURE_OPTS: --disable-japanese
+modules:
+  - bakabakaband-module.yml
