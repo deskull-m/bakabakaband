@@ -7,6 +7,8 @@
 #include "system/h-type.h"
 #include "term/z-term.h"
 #include <string>
+#include <string_view>
+#include <vector>
 #include <windows.h>
 
 /*!
@@ -123,3 +125,10 @@ struct term_data {
         graphics.dispose_offscreen();
     };
 };
+
+void term_inversed_area(HWND hWnd, int x, int y, int w, int h);
+errr term_curs_win(int x, int y);
+errr term_bigcurs_win(int x, int y);
+errr term_wipe_win(int x, int y, int n);
+errr term_text_win(int x, int y, int n, TERM_COLOR a, concptr s);
+errr term_pict_win(TERM_LEN x, TERM_LEN y, const std::vector<uint8_t> &foreground_attributes, std::string_view cp, const std::vector<uint8_t> &background_attributes, std::string_view tcp);
