@@ -96,9 +96,9 @@ void term_init_godot(term_type *t);
 void term_nuke_godot(term_type *t);
 
 /// pict_hook: タイル描画
-errr term_pict_godot(TERM_LEN x, TERM_LEN y, int n,
-    const TERM_COLOR *ap, concptr cp,
-    const TERM_COLOR *tap, concptr tcp);
+errr term_pict_godot(TERM_LEN x, TERM_LEN y,
+    const std::vector<uint8_t> &foreground_attributes, std::string_view foreground_characters,
+    const std::vector<uint8_t> &background_attributes, std::string_view background_characters);
 
 /// ターミナルデータから GodotTerminal ポインタを取得するヘルパー
 inline hengband_godot::GodotTerminal *get_terminal(term_type *t)

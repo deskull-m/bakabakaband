@@ -15,8 +15,8 @@
  *  - attr (= row) = a & 0x7F … タイルセット上の行
  *  - char (= col) = c & 0x7F … タイルセット上の列
  *
- * pict_hook の引数:
- *  pict_hook(x, y, n, ap[], cp[], tap[], tcp[])
+ * draw_tiles の引数:
+ *  draw_tiles(x, y, n, ap[], cp[], tap[], tcp[])
  *  - (ap[i], cp[i])  … 前景タイル (row, col)
  *  - (tap[i], tcp[i]) … 背景タイル (terrain)
  */
