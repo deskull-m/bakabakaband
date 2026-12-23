@@ -2666,6 +2666,7 @@
       "rarity": 1,
       "exp": 7,
       "body_structure": "WING_ARMED_HUMANOID",
+      "player_race": "HARPY",
       "player_class": "CLASSLESS",
       "evolve": {
         "need_exp": 30,
@@ -11384,6 +11385,7 @@
       "rarity": 1,
       "exp": 40,
       "body_structure": "QUADRUPED",
+      "player_race": "IXITXACHITL",
       "evolve": {
         "need_exp": 600,
         "to": 406,
@@ -16558,6 +16560,7 @@
       "rarity": 1,
       "exp": 68,
       "body_structure": "QUADRUPED",
+      "player_race": "SHARK",
       "evolve": {
         "need_exp": 400,
         "to": 386,
@@ -18017,6 +18020,7 @@
       "rarity": 2,
       "exp": 160,
       "body_structure": "QUADRUPED",
+      "player_race": "WEREWOLF",
       "escorts": [],
       "blows": [
         {
@@ -21633,6 +21637,7 @@
       "rarity": 1,
       "exp": 120,
       "body_structure": "QUADRUPED",
+      "player_race": "IXITXACHITL",
       "escorts": [],
       "blows": [
         {
