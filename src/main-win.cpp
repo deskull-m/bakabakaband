@@ -240,19 +240,6 @@ static byte ignore_key_list[] = {
 };
 
 /*!
- * @brief Validate a file
- */
-static void validate_file(const std::filesystem::path &s)
-{
-    if (std::filesystem::is_regular_file(s)) {
-        return;
-    }
-
-    const auto &file = s.string();
-    quit(fmt::format(_("必要なファイル[{}]が見あたりません。", "Cannot find required file:\n{}"), file));
-}
-
-/*!
  * @brief Validate a directory
  */
 static void validate_dir(const std::filesystem::path &s, bool vital)
@@ -267,102 +254,6 @@ static void validate_dir(const std::filesystem::path &s, bool vital)
     } else if (mkdir(dir.data())) {
         quit(fmt::format("Unable to create directory:\n{}", dir));
     }
-}
-
-/*!
- * @brief Initialize music
- */
-static void init_music()
-{
-    // Flag set once "music" has been initialized
-    static bool can_use_music = false;
-
-    if (!can_use_music) {
-        main_win_music::load_music_prefs();
-        can_use_music = true;
-    }
-}
-
-/*!
- * @brief Initialize sound
- */
-static void init_sound()
-{
-    // Flag set once "sound" has been initialized
-    static bool can_use_sound = false;
-
-    if (!can_use_sound) {
-        load_sound_prefs();
-        can_use_sound = true;
-    }
-}
-
-/*!
- * @brief Change sound mode
- * @param new_mode bool
- */
-static void change_sound_mode(bool new_mode)
-{
-    use_sound = new_mode;
-    if (use_sound) {
-        init_sound();
-    }
-}
-
-/*!
- * @brief Initialize background
- */
-static void init_background()
-{
-    // Flag set once "background" has been initialized
-    static bool can_use_background = false;
-
-    if (!can_use_background) {
-        load_bg_prefs();
-        can_use_background = true;
-    }
-}
-
-/*!
- * @brief Change background mode
- * @param new_mode bg_mode
- * @param show_error trueに設定した場合のみ、エラーダイアログを表示する
- * @param force_redraw trueの場合、モード変更に関わらずウインドウを再描画する
- * @retval true success
- * @retval false failed
- */
-static bool change_bg_mode(bg_mode new_mode, bool show_error = false, bool force_redraw = false)
-{
-    bg_mode old_bg_mode = current_bg_mode;
-    current_bg_mode = new_mode;
-    if (current_bg_mode != bg_mode::BG_NONE) {
-        init_background();
-        if (!load_bg(wallpaper_path)) {
-            current_bg_mode = bg_mode::BG_NONE;
-            if (show_error) {
-                const auto &wallaper_filename = wallpaper_path.string();
-                plog(fmt::format(_("壁紙用ファイル '{}' を読み込めません。", "Can't load the image file '{}'."), wallaper_filename));
-            }
-        }
-    } else {
-        delete_bg();
-    }
-
-    const bool mode_changed = (current_bg_mode != old_bg_mode);
-    if (mode_changed || force_redraw) {
-        // 全ウインドウ再描画
-        term_type *old = game_term;
-        for (int i = 0; i < MAX_TERM_DATA; i++) {
-            term_data *td = &data[i];
-            if (td->visible) {
-                term_activate(&td->t);
-                term_redraw();
-            }
-        }
-        term_activate(old);
-    }
-
-    return current_bg_mode == new_mode;
 }
 
 /*!

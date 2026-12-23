@@ -18,4 +18,5 @@ void finalize_bg();
 
 void delete_bg(void);
 bool load_bg(const std::filesystem::path &path);
+bool change_bg_mode(bg_mode new_mode, bool show_error = false, bool force_redraw = false);
 void draw_bg(HDC hdc, RECT *r);
