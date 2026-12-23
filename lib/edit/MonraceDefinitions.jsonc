@@ -20098,6 +20098,7 @@
       "rarity": 1,
       "exp": 140,
       "body_structure": "INCORPOREAL",
+      "player_race": "GHOST",
       "evolve": {
         "need_exp": 1000,
         "to": 416,
@@ -21788,6 +21789,7 @@
       "rarity": 4,
       "exp": 500,
       "body_structure": "HUMANOID",
+      "player_race": "ZOMBIE",
       "escorts": [],
       "blows": [
         {
@@ -24343,6 +24345,7 @@
       "rarity": 2,
       "exp": 555,
       "body_structure": "HUMANOID",
+      "player_race": "WHEEL",
       "escorts": [],
       "blows": [
         {
@@ -43576,6 +43579,7 @@
       "rarity": 3,
       "exp": 30000,
       "body_structure": "HUMANOID",
+      "player_race": "GREAT_OLD_ONE",
       "escorts": [],
       "blows": [
         {
@@ -110849,6 +110853,7 @@
       "rarity": 3,
       "exp": 34,
       "body_structure": "HUMANOID",
+      "player_race": "ZOMBIE",
       "escorts": [],
       "blows": [
         {
@@ -120346,6 +120351,7 @@
       "rarity": 2,
       "exp": 10000,
       "body_structure": "HUMANOID",
+      "player_race": "WHEEL",
       "escorts": [],
       "blows": [
         {
@@ -136898,6 +136904,7 @@
       "rarity": 3,
       "exp": 28000,
       "body_structure": "INCORPOREAL",
+      "player_race": "SKELETON",
       "escorts": [],
       "blows": [
         {
@@ -148569,6 +148576,7 @@
       "rarity": 1,
       "exp": 8000,
       "body_structure": "DRACONIC",
+      "player_race": "AIRCRAFT",
       "escorts": [],
       "blows": [
         {
