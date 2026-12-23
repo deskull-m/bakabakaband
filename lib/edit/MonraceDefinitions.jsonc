@@ -10011,6 +10011,7 @@
       "rarity": 1,
       "exp": 40,
       "body_structure": "HUMANOID",
+      "player_race": "IMP",
       "escorts": [],
       "blows": [
         {
@@ -14763,6 +14764,7 @@
       "rarity": 2,
       "exp": 50,
       "body_structure": "QUADRUPED",
+      "player_race": "INSECT",
       "evolve": {
         "need_exp": 500,
         "to": 399,
@@ -67308,6 +67310,7 @@
       "rarity": 6,
       "exp": 400,
       "body_structure": "HUMANOID",
+      "player_race": "HORROR",
       "escorts": [],
       "blows": [
         {
@@ -113933,6 +113936,7 @@
       "rarity": 3,
       "exp": 2500,
       "body_structure": "HUMANOID",
+      "player_race": "HUMAN",
       "civilization": "IRON",
       "escorts": [],
       "blows": [
@@ -114357,6 +114361,7 @@
       "rarity": 20,
       "exp": 0,
       "body_structure": "HUMANOID",
+      "player_race": "HUMAN",
       "player_class": "CITIZEN",
       "civilization": "INDUSTRIAL",
       "escorts": [],
