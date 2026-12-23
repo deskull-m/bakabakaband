@@ -2257,6 +2257,9 @@
     <ClCompile Include="..\..\src\main-win\main-win-mci.cpp">
       <Filter>main-win</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\src\main-win\main-win-menu.cpp">
+      <Filter>main-win</Filter>
+    </ClCompile>
     <ClCompile Include="..\..\src\stdafx.cpp" />
     <ClCompile Include="..\..\src\main\scene-table.cpp">
       <Filter>main</Filter>
@@ -5569,6 +5572,9 @@
       <Filter>main-win</Filter>
     </ClInclude>
     <ClInclude Include="..\..\src\main-win\main-win-mci.h">
+      <Filter>main-win</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\main-win\main-win-menu.h">
       <Filter>main-win</Filter>
     </ClInclude>
     <ClInclude Include="..\..\src\stdafx.h" />

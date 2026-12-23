@@ -377,6 +377,7 @@
     <ClCompile Include="..\..\src\load\info-loader.cpp" />
     <ClCompile Include="..\..\src\main-win\main-win-cfg-reader.cpp" />
     <ClCompile Include="..\..\src\main-win\main-win-mci.cpp" />
+    <ClCompile Include="..\..\src\main-win\main-win-menu.cpp" />
     <ClCompile Include="..\..\src\main-win\main-win-initialization.cpp" />
     <ClCompile Include="..\..\src\main-win\main-win-music.cpp" />
     <ClCompile Include="..\..\src\main-win\main-win-preference.cpp" />
@@ -1340,6 +1341,7 @@
     <ClInclude Include="..\..\src\locale\character-encoding.h" />
     <ClInclude Include="..\..\src\locale\language-switcher.h" />
     <ClInclude Include="..\..\src\main-win\main-win-mci.h" />
+    <ClInclude Include="..\..\src\main-win\main-win-menu.h" />
     <ClInclude Include="..\..\src\main-win\main-win-menuitem.h" />
     <ClInclude Include="..\..\src\main-win\main-win-mmsystem.h" />
     <ClInclude Include="..\..\src\main-win\main-win-initialization.h" />

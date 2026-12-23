@@ -1327,6 +1327,7 @@ EXTRA_libhengband_a_SOURCES = \
 	main-win/main-win-exception.cpp main-win/main-win-exception.h \
 	main-win/main-win-initialization.cpp main-win/main-win-initialization.h \
 	main-win/main-win-mci.cpp main-win/main-win-mci.h \
+	main-win/main-win-menu.cpp main-win/main-win-menu.h \
 	main-win/main-win-menuitem.h \
 	main-win/main-win-mmsystem.h \
 	main-win/main-win-music.cpp main-win/main-win-music.h \
