@@ -39610,6 +39610,7 @@
       "rarity": 6,
       "exp": 85,
       "body_structure": "HUMANOID",
+      "player_race": "SPECTRE",
       "escorts": [],
       "blows": [
         {
