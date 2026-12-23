@@ -1305,8 +1305,9 @@ private:
  *
  * If "graphics" is not available, we simply "wipe" the given grids.
  */
-static errr term_pict_win(TERM_LEN x, TERM_LEN y, int n, const TERM_COLOR *ap, concptr cp, const TERM_COLOR *tap, concptr tcp)
+static errr term_pict_win(TERM_LEN x, TERM_LEN y, const std::vector<uint8_t> &foreground_attributes, std::string_view cp, const std::vector<uint8_t> &background_attributes, std::string_view tcp)
 {
+    const auto n = static_cast<int>(foreground_attributes.size());
     term_data *td = (term_data *)(game_term->data);
     int i;
     HDC hdcMask = NULL;
@@ -1350,7 +1351,7 @@ static errr term_pict_win(TERM_LEN x, TERM_LEN y, int n, const TERM_COLOR *ap, c
         const auto previous_bg_mode = SetBkMode(hdc, TRANSPARENT);
         for (i = 0; i < n; ++i, x2 += w2) {
             // 一括描画には、左側のタイルで描画済みの右半分が含まれることがある。
-            if (original_tiles::is_bigtile_continuation({ ap[i], cp[i] })) {
+            if (original_tiles::is_bigtile_continuation({ foreground_attributes[i], cp[i] })) {
                 continue;
             }
             const auto block = term_tile_block_at(term_pict_buffer(), x + i, y);
@@ -1372,10 +1373,10 @@ static errr term_pict_win(TERM_LEN x, TERM_LEN y, int n, const TERM_COLOR *ap, c
                     StretchBlt(hdc, x2, y2, tw2, h2, hdcSrc, source_x, source_y, w1, h1, SRCCOPY);
                 }
             };
-            draw_tile(tap[i], tcp[i]);
-            const auto glyph_color = original_tiles::decode_glyph_color({ ap[i], cp[i] });
-            if (original_tiles::monster_catalog_available && original_tiles::decode_monster_catalog_tile({ ap[i], cp[i] })) {
-                draw_tile(ap[i], cp[i]);
+            draw_tile(background_attributes[i], tcp[i]);
+            const auto glyph_color = original_tiles::decode_glyph_color({ foreground_attributes[i], cp[i] });
+            if (original_tiles::monster_catalog_available && original_tiles::decode_monster_catalog_tile({ foreground_attributes[i], cp[i] })) {
+                draw_tile(foreground_attributes[i], cp[i]);
             } else if (glyph_color) {
                 char character = cp[i] & 0x7f;
                 SetTextColor(hdc, RGB(0, 0, 0));
@@ -1386,8 +1387,8 @@ static errr term_pict_win(TERM_LEN x, TERM_LEN y, int n, const TERM_COLOR *ap, c
                 }
                 SetTextColor(hdc, win_clr[*glyph_color]);
                 DrawTextA(hdc, &character, 1, &cell, DT_CENTER | DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX);
-            } else if (ap[i] != tap[i] || cp[i] != tcp[i]) {
-                draw_tile(ap[i], cp[i]);
+            } else if (foreground_attributes[i] != background_attributes[i] || cp[i] != tcp[i]) {
+                draw_tile(foreground_attributes[i], cp[i]);
             }
         }
         SetBkMode(hdc, previous_bg_mode);
@@ -1399,7 +1400,7 @@ static errr term_pict_win(TERM_LEN x, TERM_LEN y, int n, const TERM_COLOR *ap, c
     }
 
     for (i = 0; i < n; i++, x2 += w2) {
-        TERM_COLOR a = ap[i];
+        TERM_COLOR a = foreground_attributes[i];
         char c = cp[i];
         int row = (a & 0x7F);
         int col = (c & 0x7F);
@@ -1408,7 +1409,7 @@ static errr term_pict_win(TERM_LEN x, TERM_LEN y, int n, const TERM_COLOR *ap, c
 
         if (has_mask) {
             TERM_LEN x3 = (tcp[i] & 0x7F) * w1;
-            TERM_LEN y3 = (tap[i] & 0x7F) * h1;
+            TERM_LEN y3 = (background_attributes[i] & 0x7F) * h1;
             tw2 = tw2 * w1 / tw1;
             h2 = h2 * h1 / th1;
             if ((tw1 == tw2) && (th1 == h2)) {

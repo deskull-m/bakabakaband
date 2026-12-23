@@ -2728,8 +2728,9 @@ static errr game_term_text_x11(TERM_LEN x, TERM_LEN y, int n, TERM_COLOR a, conc
 /*
  * Draw some graphical characters.
  */
-static errr game_term_pict_x11(TERM_LEN x, TERM_LEN y, int n, const TERM_COLOR *ap, const char *cp, const TERM_COLOR *tap, const char *tcp)
+static errr game_term_pict_x11(TERM_LEN x, TERM_LEN y, const std::vector<uint8_t> &foreground_attributes, std::string_view cp, const std::vector<uint8_t> &background_attributes, std::string_view tcp)
 {
+    const auto n = static_cast<int>(foreground_attributes.size());
     int i, x1, y1;
 
     TERM_COLOR a;
@@ -2753,8 +2754,8 @@ static errr game_term_pict_x11(TERM_LEN x, TERM_LEN y, int n, const TERM_COLOR *
     // 最後のタイルは 2 倍幅で描くことがある
     Infowin_mark_dirty(x, y, (n - 1) * td->fnt->wid + td->fnt->twid, td->fnt->hgt);
     for (i = 0; i < n; ++i, x += td->fnt->wid) {
-        a = *ap++;
-        c = *cp++;
+        a = foreground_attributes[i];
+        c = cp[i];
         x1 = (c & 0x7F) * td->fnt->twid;
         y1 = (a & 0x7F) * td->fnt->hgt;
         if (td->tiles->width < x1 + td->fnt->wid || td->tiles->height < y1 + td->fnt->hgt) {
@@ -2762,8 +2763,8 @@ static errr game_term_pict_x11(TERM_LEN x, TERM_LEN y, int n, const TERM_COLOR *
             continue;
         }
 
-        ta = *tap++;
-        tc = *tcp++;
+        ta = background_attributes[i];
+        tc = tcp[i];
 
         x2 = (tc & 0x7F) * td->fnt->twid;
         y2 = (ta & 0x7F) * td->fnt->hgt;
@@ -2978,8 +2979,9 @@ void draw_original32_glyph(const term_data &td, int x, int y, int width, int hei
  * @brief Original32 のタイルを描く
  * @details Windows 版の term_pict_win() の Original32 の描画と同じ順で、地形の上にアクターやアイテムを重ねる。
  */
-static errr game_term_pict_original32_x11(TERM_LEN x, TERM_LEN y, int n, const TERM_COLOR *ap, const char *cp, const TERM_COLOR *tap, const char *tcp)
+static errr game_term_pict_original32_x11(TERM_LEN x, TERM_LEN y, const std::vector<uint8_t> &foreground_attributes, std::string_view cp, const std::vector<uint8_t> &background_attributes, std::string_view tcp)
 {
+    const auto n = static_cast<int>(foreground_attributes.size());
     auto *td = static_cast<term_data *>(game_term->data);
     auto *canvas = td->original32_canvas;
     const auto black = original32_converter->to_pixel(0);
@@ -2987,7 +2989,7 @@ static errr game_term_pict_original32_x11(TERM_LEN x, TERM_LEN y, int n, const T
     const auto py = y * td->fnt->hgt + td->win->oy;
     for (auto i = 0; i < n; ++i, px += td->fnt->wid) {
         // 一括描画には、左側のタイルで描画済みの右半分が含まれることがある。
-        if (original_tiles::is_bigtile_continuation({ ap[i], cp[i] })) {
+        if (original_tiles::is_bigtile_continuation({ foreground_attributes[i], cp[i] })) {
             continue;
         }
         const auto block = term_tile_block_at(term_pict_buffer(), x + i, y);
@@ -2998,11 +3000,11 @@ static errr game_term_pict_original32_x11(TERM_LEN x, TERM_LEN y, int n, const T
                 XPutPixel(canvas, xx, yy, black);
             }
         }
-        paint_original32_tile(canvas, width, height, { tap[i], tcp[i] });
-        const DisplaySymbol foreground{ ap[i], cp[i] };
+        paint_original32_tile(canvas, width, height, { background_attributes[i], tcp[i] });
+        const DisplaySymbol foreground{ foreground_attributes[i], cp[i] };
         const auto is_catalog_monster = original_tiles::monster_catalog_available && original_tiles::decode_monster_catalog_tile(foreground).has_value();
         const auto glyph_color = is_catalog_monster ? tl::optional<int>{} : original_tiles::decode_glyph_color(foreground);
-        if (is_catalog_monster || (!glyph_color && ((ap[i] != tap[i]) || (cp[i] != tcp[i])))) {
+        if (is_catalog_monster || (!glyph_color && ((foreground_attributes[i] != background_attributes[i]) || (cp[i] != tcp[i])))) {
             paint_original32_tile(canvas, width, height, foreground);
         }
         XPutImage(Metadpy->dpy, td->win->drawable, clr[0]->gc, canvas, 0, 0, px, py, width, height);

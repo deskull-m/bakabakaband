@@ -343,10 +343,11 @@ errr term_xtra_godot(int n, int v)
 // ---------------------------------------------------------------------------
 // pict_hook: タイル描画
 // ---------------------------------------------------------------------------
-errr term_pict_godot(TERM_LEN x, TERM_LEN y, int n,
-    const TERM_COLOR *ap, concptr cp,
-    const TERM_COLOR *tap, concptr tcp)
+errr term_pict_godot(TERM_LEN x, TERM_LEN y,
+    const std::vector<uint8_t> &foreground_attributes, std::string_view cp,
+    const std::vector<uint8_t> &background_attributes, std::string_view tcp)
 {
+    const auto n = static_cast<int>(foreground_attributes.size());
     auto *tiles = get_tile_layer(game_term);
     if (!tiles || !tiles->is_tileset_loaded()) {
         // タイルセット未ロード時はテキスト消去で代替
@@ -375,8 +376,8 @@ errr term_pict_godot(TERM_LEN x, TERM_LEN y, int n,
     }
 
     tiles->draw_tiles(x, y, n,
-        reinterpret_cast<const uint8_t *>(ap), cp,
-        reinterpret_cast<const uint8_t *>(tap), tcp);
+        foreground_attributes.data(), cp.data(),
+        background_attributes.data(), tcp.data());
     return 0;
 }
 

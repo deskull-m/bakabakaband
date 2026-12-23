@@ -20,6 +20,10 @@
 #ifdef WINDOWS
 #include "util/png-displayer.h"
 #endif
+#include <cstdint>
+#include <string_view>
+#include <utility>
+#include <vector>
 
 // 属性 (a[y][x]) に重ねる印 (AF_BIGTILE2 / AF_TILE1 / AF_KANJI1 / AF_KANJI2 / AF_KANJIC) は
 // 画面バッファを直接読み書きする側と共有するため z-term.h で定義している。
@@ -361,16 +365,15 @@ static errr term_text_hack(TERM_LEN x, TERM_LEN y, int n, TERM_COLOR a, concptr 
 /*
  * Fake hook for "term_pict()" (see above)
  */
-static errr term_pict_hack(TERM_LEN x, TERM_LEN y, int n, const TERM_COLOR *ap, concptr cp, const TERM_COLOR *tap, concptr tcp)
+static errr term_pict_hack(TERM_LEN x, TERM_LEN y, const std::vector<uint8_t> &foreground_attributes, std::string_view foreground_characters, const std::vector<uint8_t> &background_attributes, std::string_view background_characters)
 {
     /* Unused */
     (void)x;
     (void)y;
-    (void)n;
-    (void)ap;
-    (void)cp;
-    (void)tap;
-    (void)tcp;
+    (void)foreground_attributes;
+    (void)foreground_characters;
+    (void)background_attributes;
+    (void)background_characters;
 
     return -1;
 }
@@ -775,6 +778,31 @@ static std::string collect_row_bytes(const std::vector<TermChar> &row, int fx, i
     return bytes;
 }
 
+/*!
+ * @brief pict_hook に渡す、描くマスだけの属性を集める
+ * @param foreground_row 前景の1行。桁数は画面の幅として先に決まっている
+ * @param background_row 背景の1行
+ * @param x 範囲の先頭の桁
+ * @param count 範囲のマス数
+ * @return 前景と背景の属性。次にこの関数を呼ぶまで有効
+ * @details 行の一部分だけを、容量を残したバッファへ順に足す。前景と背景は別のバッファなので同時に渡せる。
+ */
+static std::pair<const std::vector<uint8_t> &, const std::vector<uint8_t> &> make_cell_attributes(const std::vector<TERM_COLOR> &foreground_row, const std::vector<TERM_COLOR> &background_row, TERM_LEN x, int count)
+{
+    static std::vector<uint8_t> foreground;
+    static std::vector<uint8_t> background;
+    const auto fill = [&](std::vector<uint8_t> &attributes, const std::vector<TERM_COLOR> &row) {
+        attributes.clear();
+        attributes.reserve(static_cast<size_t>(count));
+        for (auto column = x; column < x + count; ++column) {
+            attributes.push_back(row[column]);
+        }
+    };
+    fill(foreground, foreground_row);
+    fill(background, background_row);
+    return { foreground, background };
+}
+
 // text_hook に [fx, fx+fn) のマスをまとめて描かせる。長さは連結したバイト数で渡す (フック側は n バイトの文字列として扱う)。
 static void flush_text_run(TERM_LEN fx, TERM_LEN y, int fn, byte fa, const std::vector<TermChar> &scr_cc)
 {
@@ -786,7 +814,8 @@ static void flush_text_run(TERM_LEN fx, TERM_LEN y, int fn, byte fa, const std::
 static void flush_pict_run(TERM_LEN fx, TERM_LEN y, int fn, const std::vector<TERM_COLOR> &scr_aa, const std::vector<TermChar> &scr_cc, const std::vector<TERM_COLOR> &scr_taa, const std::vector<char> &scr_tcc)
 {
     const auto run = collect_row_bytes(scr_cc, fx, fn);
-    (void)((*game_term->pict_hook)(fx, y, fn, &scr_aa[fx], run.data(), &scr_taa[fx], &scr_tcc[fx]));
+    const auto &[foreground_attributes, background_attributes] = make_cell_attributes(scr_aa, scr_taa, fx, fn);
+    (void)((*game_term->pict_hook)(fx, y, foreground_attributes, std::string_view(run), background_attributes, std::string_view(scr_tcc.data() + fx, static_cast<size_t>(fn))));
 }
 
 /*
@@ -1062,7 +1091,8 @@ static void term_fresh_row_both(TERM_LEN y, int x1, int x2)
 
             /* Draw the special attr/char pair (タイルは1バイトなので先頭バイトを渡す) */
             const char nc_byte = nc.front();
-            (void)((*game_term->pict_hook)(x, y, 1, &na, &nc_byte, &nta, &ntc));
+            const auto &[foreground_attributes, background_attributes] = make_cell_attributes(scr_aa, scr_taa, x, 1);
+            (void)((*game_term->pict_hook)(x, y, foreground_attributes, std::string_view(&nc_byte, 1), background_attributes, std::string_view(&ntc, 1)));
 
             /* Skip */
             continue;
