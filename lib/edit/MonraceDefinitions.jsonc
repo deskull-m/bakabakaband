@@ -31604,6 +31604,7 @@
       "rarity": 2,
       "exp": 315,
       "body_structure": "HUMANOID",
+      "player_race": "DARK_ELF",
       "civilization": "IRON",
       "escorts": [],
       "blows": [
@@ -57261,6 +57262,7 @@
       "rarity": 2,
       "exp": 555,
       "body_structure": "HUMANOID",
+      "player_race": "ELF",
       "player_class": "WARRIOR_MAGE",
       "player_realm1": "ARCANE",
       "player_realm2": "NATURE",
@@ -64401,6 +64403,7 @@
       "rarity": 3,
       "exp": 500,
       "body_structure": "HUMANOID",
+      "player_race": "ELF",
       "civilization": "IRON",
       "escorts": [],
       "blows": [
@@ -78468,6 +78471,7 @@
       "rarity": 2,
       "exp": 32,
       "body_structure": "HUMANOID",
+      "player_race": "ELF",
       "player_class": "SOLDIER",
       "civilization": "STONE",
       "escorts": [],
@@ -78514,6 +78518,7 @@
       "rarity": 2,
       "exp": 350,
       "body_structure": "HUMANOID",
+      "player_race": "ELF",
       "player_class": "ROGUE",
       "player_realm1": "DEATH",
       "civilization": "STONE",
@@ -78570,6 +78575,7 @@
       "rarity": 3,
       "exp": 1400,
       "body_structure": "HUMANOID",
+      "player_race": "ELF",
       "player_class": "SOLDIER",
       "civilization": "STONE",
       "evolve": {
@@ -78631,6 +78637,7 @@
       "rarity": 3,
       "exp": 4200,
       "body_structure": "HUMANOID",
+      "player_race": "ELF",
       "civilization": "STONE",
       "evolve": {
         "need_exp": 35000,
@@ -78697,6 +78704,7 @@
       "rarity": 3,
       "exp": 10000,
       "body_structure": "HUMANOID",
+      "player_race": "ELF",
       "player_class": "WARRIOR_MAGE",
       "player_realm1": "ARCANE",
       "player_realm2": "DEATH",
@@ -78765,6 +78773,7 @@
       "rarity": 3,
       "exp": 18000,
       "body_structure": "HUMANOID",
+      "player_race": "ELF",
       "civilization": "STONE",
       "evolve": {
         "need_exp": 200000,
@@ -78832,6 +78841,7 @@
       "rarity": 3,
       "exp": 700,
       "body_structure": "HUMANOID",
+      "player_race": "ELF",
       "player_class": "ROGUE",
       "player_realm1": "DEATH",
       "civilization": "STONE",
@@ -78889,6 +78899,7 @@
       "rarity": 3,
       "exp": 1700,
       "body_structure": "HUMANOID",
+      "player_race": "ELF",
       "player_class": "SOLDIER",
       "civilization": "STONE",
       "escorts": [],
@@ -78950,6 +78961,7 @@
       "rarity": 3,
       "exp": 10000,
       "body_structure": "HUMANOID",
+      "player_race": "ELF",
       "player_class": "ROGUE",
       "player_realm1": "DEATH",
       "civilization": "STONE",
@@ -79017,6 +79029,7 @@
       "rarity": 4,
       "exp": 18000,
       "body_structure": "HUMANOID",
+      "player_race": "ELF",
       "player_class": "WARRIOR_MAGE",
       "player_realm1": "ARCANE",
       "player_realm2": "DEATH",
@@ -79084,6 +79097,7 @@
       "rarity": 4,
       "exp": 27000,
       "body_structure": "HUMANOID",
+      "player_race": "ELF",
       "player_class": "SOLDIER",
       "civilization": "STONE",
       "escorts": [],
@@ -82529,6 +82543,7 @@
       "rarity": 5,
       "exp": 5,
       "body_structure": "HUMANOID",
+      "player_race": "ELF",
       "civilization": "IRON",
       "escorts": [],
       "blows": [
@@ -95836,6 +95851,7 @@
       "rarity": 3,
       "exp": 500,
       "body_structure": "HUMANOID",
+      "player_race": "ELF",
       "civilization": "IRON",
       "escorts": [],
       "blows": [
@@ -97401,6 +97417,7 @@
       "rarity": 3,
       "exp": 40,
       "body_structure": "HUMANOID",
+      "player_race": "ELF",
       "player_class": "RANGER",
       "player_realm1": "NATURE",
       "civilization": "IRON",
@@ -97502,6 +97519,7 @@
       "rarity": 2,
       "exp": 300,
       "body_structure": "HUMANOID",
+      "player_race": "ELF",
       "civilization": "IRON",
       "escorts": [],
       "blows": [
@@ -98236,6 +98254,7 @@
       "rarity": 3,
       "exp": 650,
       "body_structure": "HUMANOID",
+      "player_race": "ELF",
       "player_class": "RANGER",
       "player_realm1": "NATURE",
       "civilization": "IRON",
@@ -100066,6 +100085,7 @@
       "rarity": 3,
       "exp": 550,
       "body_structure": "HUMANOID",
+      "player_race": "HALF_ELF",
       "civilization": "IRON",
       "escorts": [],
       "blows": [
@@ -106142,6 +106162,7 @@
       "rarity": 2,
       "exp": 5200,
       "body_structure": "HUMANOID",
+      "player_race": "ELF",
       "civilization": "INDUSTRIAL",
       "escorts": [],
       "blows": [
@@ -109006,6 +109027,7 @@
       "rarity": 5,
       "exp": 30000,
       "body_structure": "HUMANOID",
+      "player_race": "ELF",
       "civilization": "INDUSTRIAL",
       "escorts": [],
       "blows": [
@@ -115541,6 +115563,7 @@
       "rarity": 2,
       "exp": 42000,
       "body_structure": "HUMANOID",
+      "player_race": "HIGH_ELF",
       "civilization": "IRON",
       "escorts": [],
       "blows": [
@@ -116530,6 +116553,7 @@
       "rarity": 2,
       "exp": 42000,
       "body_structure": "HUMANOID",
+      "player_race": "HIGH_ELF",
       "civilization": "IRON",
       "escorts": [],
       "blows": [
@@ -117109,6 +117133,7 @@
       "rarity": 2,
       "exp": 42000,
       "body_structure": "HUMANOID",
+      "player_race": "HIGH_ELF",
       "civilization": "IRON",
       "escorts": [],
       "blows": [
@@ -122354,6 +122379,7 @@
       "rarity": 4,
       "exp": 27000,
       "body_structure": "HUMANOID",
+      "player_race": "ELF",
       "civilization": "IRON",
       "escorts": [],
       "blows": [
@@ -122659,6 +122685,7 @@
       "rarity": 1,
       "exp": 50,
       "body_structure": "HUMANOID",
+      "player_race": "ELF",
       "civilization": "IRON",
       "escorts": [],
       "blows": [
@@ -123183,6 +123210,7 @@
       "rarity": 1,
       "exp": 50,
       "body_structure": "HUMANOID",
+      "player_race": "ELF",
       "civilization": "IRON",
       "escorts": [],
       "blows": [
@@ -123530,6 +123558,7 @@
       "rarity": 3,
       "exp": 1800,
       "body_structure": "HUMANOID",
+      "player_race": "HIGH_ELF",
       "civilization": "IRON",
       "escorts": [],
       "blows": [
@@ -123790,6 +123819,7 @@
       "rarity": 3,
       "exp": 12000,
       "body_structure": "HUMANOID",
+      "player_race": "ELF",
       "civilization": "IRON",
       "escorts": [],
       "blows": [
@@ -124122,6 +124152,7 @@
       "rarity": 3,
       "exp": 19000,
       "body_structure": "HUMANOID",
+      "player_race": "ELF",
       "civilization": "IRON",
       "escorts": [],
       "blows": [
@@ -125577,6 +125608,7 @@
       "rarity": 3,
       "exp": 7000,
       "body_structure": "HUMANOID",
+      "player_race": "ELF",
       "civilization": "IRON",
       "escorts": [],
       "blows": [
@@ -127251,6 +127283,7 @@
       "rarity": 2,
       "exp": 40000,
       "body_structure": "HUMANOID",
+      "player_race": "HIGH_ELF",
       "player_class": "RANGER",
       "player_realm1": "NATURE",
       "civilization": "IRON",
@@ -127345,6 +127378,7 @@
       "rarity": 2,
       "exp": 49000,
       "body_structure": "HUMANOID",
+      "player_race": "HIGH_ELF",
       "civilization": "IRON",
       "escorts": [],
       "blows": [
@@ -143070,6 +143104,7 @@
       "rarity": 3,
       "exp": 500,
       "body_structure": "HUMANOID",
+      "player_race": "ELF",
       "civilization": "IRON",
       "escorts": [],
       "blows": [
@@ -148713,6 +148748,7 @@
       "rarity": 3,
       "exp": 1800,
       "body_structure": "HUMANOID",
+      "player_race": "HIGH_ELF",
       "civilization": "IRON",
       "escorts": [],
       "blows": [
