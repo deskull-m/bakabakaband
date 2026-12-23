@@ -110,6 +110,7 @@
 #include "main-win/main-win-music.h"
 #include "main-win/main-win-sound.h"
 #include "main-win/main-win-state.h"
+#include "main-win/main-win-term-window.h"
 #include "main-win/main-win-term.h"
 #include "main-win/main-win-utils.h"
 #include "main/angband-initializer.h"
@@ -269,43 +270,6 @@ static void validate_dir(const std::filesystem::path &s, bool vital)
 }
 
 /*!
- * @brief (Windows版固有実装)Get the "size" for a window
- */
-static void term_getsize(term_data *td)
-{
-    if (td->cols < 1) {
-        td->cols = 1;
-    }
-    if (td->rows < 1) {
-        td->rows = 1;
-    }
-
-    TERM_LEN wid = td->cols * td->tile_wid + td->size_ow1 + td->size_ow2;
-    TERM_LEN hgt = td->rows * td->tile_hgt + td->size_oh1 + td->size_oh2;
-
-    RECT rw, rc;
-    if (td->w) {
-        GetWindowRect(td->w, &rw);
-        GetClientRect(td->w, &rc);
-
-        td->size_wid = (rw.right - rw.left) - (rc.right - rc.left) + wid;
-        td->size_hgt = (rw.bottom - rw.top) - (rc.bottom - rc.top) + hgt;
-
-        td->pos_x = rw.left;
-        td->pos_y = rw.top;
-    } else {
-        /* Tempolary calculation */
-        rc.left = 0;
-        rc.right = wid;
-        rc.top = 0;
-        rc.bottom = hgt;
-        AdjustWindowRectEx(&rc, td->dwStyle, TRUE, td->dwExStyle);
-        td->size_wid = rc.right - rc.left;
-        td->size_hgt = rc.bottom - rc.top;
-    }
-}
-
-/*!
  * @brief Initialize music
  */
 static void init_music()
@@ -402,102 +366,6 @@ static bool change_bg_mode(bg_mode new_mode, bool show_error = false, bool force
 }
 
 /*!
- * @brief Resize a window
- */
-static void term_window_resize(term_data *td)
-{
-    if (!td->w) {
-        return;
-    }
-
-    SetWindowPos(td->w, 0, 0, 0, td->size_wid, td->size_hgt, SWP_NOMOVE | SWP_NOZORDER);
-    if (!td->size_hack) {
-        td->dispose_offscreen();
-        term_activate(&td->t);
-        term_redraw();
-    }
-}
-
-/*!
- * @brief Force the use of a new font for a term_data.
- * This function may be called before the "window" is ready.
- * This function returns zero only if everything succeeds.
- * @note that the "font name" must be capitalized!!!
- */
-static errr term_force_font(term_data *td)
-{
-    if (td->font_id) {
-        DeleteObject(td->font_id);
-    }
-
-    td->font_id = CreateFontIndirectW(&(td->lf));
-    int wid = td->lf.lfWidth;
-    int hgt = td->lf.lfHeight;
-    if (!td->font_id) {
-        return 1;
-    }
-
-    if (!wid || !hgt) {
-        HDC hdcDesktop;
-        HFONT hfOld;
-        TEXTMETRIC tm;
-
-        hdcDesktop = GetDC(HWND_DESKTOP);
-        hfOld = static_cast<HFONT>(SelectObject(hdcDesktop, td->font_id));
-        GetTextMetrics(hdcDesktop, &tm);
-        SelectObject(hdcDesktop, hfOld);
-        ReleaseDC(HWND_DESKTOP, hdcDesktop);
-
-        wid = tm.tmAveCharWidth;
-        hgt = tm.tmHeight;
-    }
-
-    td->font_wid = wid;
-    td->font_hgt = hgt;
-
-    return 0;
-}
-
-/*!
- * @brief Allow the user to change the font for this window.
- */
-static void term_change_font(term_data *td)
-{
-    CHOOSEFONTW cf{};
-    cf.lStructSize = sizeof(cf);
-    cf.Flags = CF_SCREENFONTS | CF_FIXEDPITCHONLY | CF_NOVERTFONTS | CF_INITTOLOGFONTSTRUCT;
-    cf.lpLogFont = &(td->lf);
-
-    if (!ChooseFontW(&cf)) {
-        return;
-    }
-
-    term_force_font(td);
-    td->tile_wid = td->font_wid;
-    td->tile_hgt = td->font_hgt;
-    term_getsize(td);
-    term_window_resize(td);
-}
-
-/*!
- * @brief Allow the user to lock this window.
- */
-static void term_window_pos(term_data *td, HWND hWnd)
-{
-    SetWindowPos(td->w, hWnd, 0, 0, 0, 0, SWP_NOACTIVATE | SWP_NOMOVE | SWP_NOSIZE);
-}
-
-/*!
- * @brief Hack -- redraw a term_data
- */
-static void term_data_redraw(term_data *td)
-{
-    term_activate(&td->t);
-    term_redraw();
-    term_activate(term_screen);
-}
-
-/*!
  * @brief Windows版ユーザ設定項目実装部(実装必須) /Interact with the User
  */
 static errr term_user_win(int n)
@@ -533,27 +401,6 @@ static void change_graphics_mode(graphics_mode mode)
     if (ret == graphics_mode::GRAPHICS_ORIGINAL_TERRAIN && original_tiles::double_map_size) {
         arg_bigtile = use_bigtile = true;
     }
-}
-
-/*!
- * @brief ターミナルのサイズ更新
- * @details 行数、列数の変更に対応する。
- * @param td term_dataのポインタ
- * @param resize_window trueの場合に再計算されたウインドウサイズにリサイズする
- */
-static void rebuild_term(term_data *td, bool resize_window = true)
-{
-    term_type *old = game_term;
-    td->size_hack = true;
-    term_activate(&td->t);
-    term_getsize(td);
-    if (resize_window) {
-        term_window_resize(td);
-    }
-    td->dispose_offscreen();
-    term_resize(td->cols, td->rows);
-    td->size_hack = false;
-    term_activate(old);
 }
 
 /*!

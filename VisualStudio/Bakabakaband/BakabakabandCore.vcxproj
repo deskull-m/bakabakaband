@@ -263,6 +263,7 @@
     <ClCompile Include="..\..\src\main-win\commandline-win.cpp" />
     <ClCompile Include="..\..\src\main-win\graphics-win.cpp" />
     <ClCompile Include="..\..\src\main-win\main-win-term.cpp" />
+    <ClCompile Include="..\..\src\main-win\main-win-term-window.cpp" />
     <ClCompile Include="..\..\src\main-win\wav-reader.cpp" />
     <ClCompile Include="..\..\src\main-win\stack-trace-win.cpp" />
     <ClCompile Include="..\..\src\monster\monster-damage.cpp" />
@@ -1194,6 +1195,7 @@
     <ClInclude Include="..\..\src\main-win\commandline-win.h" />
     <ClInclude Include="..\..\src\main-win\graphics-win.h" />
     <ClInclude Include="..\..\src\main-win\main-win-term.h" />
+    <ClInclude Include="..\..\src\main-win\main-win-term-window.h" />
     <ClInclude Include="..\..\src\main-win\wav-reader.h" />
     <ClInclude Include="..\..\src\monster\monster-damage.h" />
     <ClInclude Include="..\..\src\object-enchant\others\apply-magic-amulet.h" />
