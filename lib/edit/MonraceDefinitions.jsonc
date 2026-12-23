@@ -23044,8 +23044,8 @@
         },
       ],
       "flavor": {
-        "ja": "ソーサラーの着る黒いローブに身を包んだ、ぞっとするようなオーガだ。",
-        "en": "A hideous ogre wrapped in black sorcerous robes.",
+        "ja": "呪術師の纏う黒く染めた獣皮に身を包んだ、ぞっとするようなオーガだ。",
+        "en": "A hideous ogre wrapped in the black-dyed hides of a sorcerer.",
       },
       "flags": [
         "DROP_1D2",
@@ -57656,8 +57656,8 @@
         },
       ],
       "flavor": {
-        "ja": "金属の鎧に身を包んだ力強いオーガであり、同族の中で最も強力だ。",
-        "en": "It is a massive ogre in metal armour, a champion of its kind.",
+        "ja": "サイの皮の鎧に身を包んだ力強いオーガであり、同族の中で最も強力だ。",
+        "en": "It is a massive ogre in rhino-hide armour, a champion of its kind.",
       },
       "flags": [
         "RAND_25",
