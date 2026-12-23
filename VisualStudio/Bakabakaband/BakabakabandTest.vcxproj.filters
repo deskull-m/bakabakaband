@@ -64,6 +64,9 @@
     <Filter Include="main-unix">
       <UniqueIdentifier>{cd9ecb23-b373-5940-97e3-fbec78538803}</UniqueIdentifier>
     </Filter>
+    <Filter Include="main-win">
+      <UniqueIdentifier>{2425b4a7-7611-44c9-9a57-cc22b20d2e1e}</UniqueIdentifier>
+    </Filter>
     <Filter Include="market">
       <UniqueIdentifier>{3a7c9e51-2b64-4d18-9f0a-5c1e8b4d7a32}</UniqueIdentifier>
     </Filter>
@@ -288,6 +291,9 @@
     </ClCompile>
     <ClCompile Include="..\..\src\test\main-unix\test-x11-settings.cpp">
       <Filter>main-unix</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\test\main-win\test-main-win-preference.cpp">
+      <Filter>main-win</Filter>
     </ClCompile>
     <ClCompile Include="..\..\src\test\main\test-cfg-reader.cpp">
       <Filter>main</Filter>
