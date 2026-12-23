@@ -9078,6 +9078,7 @@
       "rarity": 2,
       "exp": 45,
       "body_structure": "HUMANOID",
+      "player_race": "HORROR",
       "escorts": [],
       "blows": [
         {
@@ -9435,6 +9436,7 @@
       "rarity": 1,
       "exp": 30,
       "body_structure": "HUMANOID",
+      "player_race": "HORROR",
       "escorts": [],
       "blows": [
         {
@@ -9944,6 +9946,7 @@
       "rarity": 2,
       "exp": 150,
       "body_structure": "QUADRUPED",
+      "player_race": "LIZARD",
       "evolve": {
         "need_exp": 1200,
         "to": 504,
@@ -11499,6 +11502,7 @@
       "rarity": 1,
       "exp": 57,
       "body_structure": "QUADRUPED",
+      "player_race": "HORROR",
       "escorts": [],
       "blows": [
         {
@@ -13655,6 +13659,7 @@
       "rarity": 5,
       "exp": 50,
       "body_structure": "HUMANOID",
+      "player_race": "APE",
       "player_class": "CLASSLESS",
       "escorts": [],
       "blows": [
@@ -17054,6 +17059,7 @@
       "rarity": 1,
       "exp": 75,
       "body_structure": "HUMANOID",
+      "player_race": "HORROR",
       "player_class": "CLASSLESS",
       "escorts": [],
       "blows": [
@@ -19113,6 +19119,7 @@
       "rarity": 3,
       "exp": 75,
       "body_structure": "WORM",
+      "player_race": "NAGA",
       "escorts": [],
       "blows": [
         {
@@ -23556,6 +23563,7 @@
       "rarity": 5,
       "exp": 125,
       "body_structure": "INCORPOREAL",
+      "player_race": "MIMIC",
       "escorts": [],
       "blows": [
         {
@@ -24404,6 +24412,7 @@
       "rarity": 5,
       "exp": 150,
       "body_structure": "HUMANOID",
+      "player_race": "DEEPONE",
       "evolve": {
         "need_exp": 7000,
         "to": 2037,
@@ -28411,6 +28420,7 @@
       "rarity": 3,
       "exp": 310,
       "body_structure": "INCORPOREAL",
+      "player_race": "NIGHTSHADE",
       "escorts": [],
       "blows": [
         {
@@ -31877,6 +31887,7 @@
       "rarity": 3,
       "exp": 800,
       "body_structure": "HUMANOID",
+      "player_race": "ALIEN",
       "escorts": [],
       "blows": [
         {
@@ -32088,6 +32099,7 @@
       "rarity": 3,
       "exp": 2500,
       "body_structure": "INCORPOREAL",
+      "player_race": "QUYLTHLUG",
       "escorts": [],
       "blows": [
         {
@@ -33585,6 +33597,7 @@
       "rarity": 3,
       "exp": 15000,
       "body_structure": "HUMANOID",
+      "player_race": "DEEPONE",
       "escorts": [],
       "blows": [
         {
@@ -33662,6 +33675,7 @@
       "rarity": 3,
       "exp": 15000,
       "body_structure": "HUMANOID",
+      "player_race": "DEEPONE",
       "escorts": [],
       "blows": [
         {
@@ -34504,6 +34518,7 @@
       "rarity": 2,
       "exp": 1000,
       "body_structure": "WINGED_HUMANOID",
+      "player_race": "HORROR",
       "escorts": [],
       "blows": [
         {
@@ -38071,6 +38086,7 @@
       "rarity": 3,
       "exp": 1500,
       "body_structure": "HUMANOID",
+      "player_race": "HORROR",
       "escorts": [],
       "blows": [
         {
@@ -38299,6 +38315,7 @@
       "rarity": 2,
       "exp": 1850,
       "body_structure": "FORMLESS",
+      "player_race": "OOZE",
       "armament_level": 0,
       "escorts": [],
       "blows": [
@@ -38370,6 +38387,7 @@
       "rarity": 2,
       "exp": 2300,
       "body_structure": "HUMANOID",
+      "player_race": "HORROR",
       "escorts": [],
       "blows": [
         {
@@ -42634,6 +42652,7 @@
       "rarity": 4,
       "exp": 6000,
       "body_structure": "INCORPOREAL",
+      "player_race": "NIGHTSHADE",
       "escorts": [],
       "blows": [
         {
@@ -44297,6 +44316,7 @@
       "rarity": 4,
       "exp": 8100,
       "body_structure": "INCORPOREAL",
+      "player_race": "NIGHTSHADE",
       "escorts": [],
       "blows": [
         {
@@ -46274,6 +46294,7 @@
       "rarity": 4,
       "exp": 15000,
       "body_structure": "INCORPOREAL",
+      "player_race": "NIGHTSHADE",
       "escorts": [],
       "blows": [
         {
@@ -47422,6 +47443,7 @@
       "rarity": 4,
       "exp": 6000,
       "body_structure": "INCORPOREAL",
+      "player_race": "BEHOLDER",
       "evolve": {
         "need_exp": 40000,
         "to": 1184,
@@ -52123,6 +52145,7 @@
       "rarity": 2,
       "exp": 34000,
       "body_structure": "WINGED_HUMANOID",
+      "player_race": "GREAT_OLD_ONE",
       "armament_level": 0,
       "escorts": [],
       "blows": [
@@ -53178,6 +53201,7 @@
       "rarity": 3,
       "exp": 95000,
       "body_structure": "FORMLESS",
+      "player_race": "GREAT_OLD_ONE",
       "armament_level": 0,
       "escorts": [],
       "blows": [
@@ -53437,6 +53461,7 @@
       "rarity": 3,
       "exp": 98000,
       "body_structure": "HUMANOID",
+      "player_race": "GREAT_OLD_ONE",
       "escorts": [],
       "blows": [
         {
@@ -53968,6 +53993,7 @@
       "rarity": 2,
       "exp": 125000,
       "body_structure": "WINGED_HUMANOID",
+      "player_race": "GREAT_OLD_ONE",
       "armament_level": 0,
       "escorts": [],
       "blows": [
@@ -58369,6 +58395,7 @@
       "rarity": 1,
       "exp": 60,
       "body_structure": "HUMANOID",
+      "player_race": "NAGA",
       "escorts": [],
       "blows": [
         {
@@ -65321,6 +65348,7 @@
       "rarity": 3,
       "exp": 13500,
       "body_structure": "HUMANOID",
+      "player_race": "ALIEN",
       "civilization": "GALACTIC",
       "escorts": [],
       "blows": [
@@ -68994,6 +69022,7 @@
       "rarity": 2,
       "exp": 250,
       "body_structure": "HUMANOID",
+      "player_race": "GIANT",
       "civilization": "IRON",
       "escorts": [
         {
@@ -72037,6 +72066,7 @@
       "rarity": 1,
       "exp": 900,
       "body_structure": "HUMANOID",
+      "player_race": "OGRE",
       "player_class": "SOLDIER",
       "civilization": "IRON",
       "escorts": [],
@@ -75707,6 +75737,7 @@
       "rarity": 4,
       "exp": 6000,
       "body_structure": "INCORPOREAL",
+      "player_race": "BEHOLDER",
       "evolve": {
         "need_exp": 40000,
         "to": 1185,
@@ -85969,6 +86000,7 @@
       "rarity": 2,
       "exp": 230,
       "body_structure": "QUADRUPED",
+      "player_race": "ZOMBIE",
       "player_realm1": "DEATH",
       "escorts": [],
       "blows": [
@@ -88675,6 +88707,7 @@
       "rarity": 2,
       "exp": 65,
       "body_structure": "FORMLESS",
+      "player_race": "HORROR",
       "armament_level": 0,
       "escorts": [
         {
@@ -92533,6 +92566,7 @@
       "rarity": 4,
       "exp": 35000,
       "body_structure": "HUMANOID",
+      "player_race": "BALROG",
       "escorts": [],
       "blows": [
         {
@@ -94927,6 +94961,7 @@
       "rarity": 3,
       "exp": 11000,
       "body_structure": "QUADRUPED",
+      "player_race": "ELDRAZI",
       "escorts": [],
       "blows": [
         {
@@ -104985,6 +105020,7 @@
       "rarity": 1,
       "exp": 1200,
       "body_structure": "INCORPOREAL",
+      "player_race": "GHOST",
       "escorts": [],
       "flavor": {
         "ja": "風評被害により自分を滅ぼしたホモ共に復讐するため、冥界から復活した！実際はただの不景気で潰れただけのようだ。",
@@ -105570,6 +105606,7 @@
       "rarity": 2,
       "exp": 500,
       "body_structure": "HUMANOID",
+      "player_race": "ALIEN",
       "civilization": "GALACTIC",
       "escorts": [],
       "blows": [
@@ -106188,6 +106225,7 @@
       "rarity": 4,
       "exp": 35000,
       "body_structure": "HUMANOID",
+      "player_race": "BALROG",
       "escorts": [],
       "blows": [
         {
@@ -112762,6 +112800,7 @@
       "rarity": 7,
       "exp": 35000,
       "body_structure": "HUMANOID",
+      "player_race": "BALROG",
       "escorts": [],
       "blows": [
         {
@@ -113067,6 +113106,7 @@
       "rarity": 3,
       "exp": 10000,
       "body_structure": "HUMANOID",
+      "player_race": "GREAT_OLD_ONE",
       "escorts": [],
       "blows": [
         {
@@ -119143,6 +119183,7 @@
       "rarity": 3,
       "exp": 37000,
       "body_structure": "INCORPOREAL",
+      "player_race": "ZOMBIE",
       "escorts": [],
       "blows": [
         {
@@ -120765,6 +120806,7 @@
       "rarity": 3,
       "exp": 76000,
       "body_structure": "WINGED_HUMANOID",
+      "player_race": "PHYREXIAN",
       "player_class": "NOBLE",
       "escorts": [],
       "blows": [
@@ -123616,6 +123658,7 @@
       "rarity": 3,
       "exp": 110,
       "body_structure": "HUMANOID",
+      "player_race": "ALIEN",
       "civilization": "GALACTIC",
       "escorts": [],
       "blows": [
@@ -129816,6 +129859,7 @@
       "rarity": 5,
       "exp": 150,
       "body_structure": "HUMANOID",
+      "player_race": "DEEPONE",
       "escorts": [],
       "blows": [
         {
@@ -131526,6 +131570,7 @@
       "rarity": 3,
       "exp": 40,
       "body_structure": "AMORPHOUS",
+      "player_race": "FACE",
       "escorts": [],
       "blows": [
         {
@@ -137413,6 +137458,7 @@
       "rarity": 2,
       "exp": 24500,
       "body_structure": "HUMANOID",
+      "player_race": "PLANESWALKER",
       "player_class": "BEASTMASTER",
       "civilization": "IRON",
       "escorts": [],
@@ -138821,6 +138867,7 @@
       "rarity": 4,
       "exp": 6000,
       "body_structure": "HUMANOID",
+      "player_race": "PLANESWALKER",
       "player_class": "MAGE",
       "player_realm1": "DAEMON",
       "player_realm2": "DEATH",
@@ -145286,6 +145333,7 @@
       "rarity": 1,
       "exp": 0,
       "body_structure": "HUMANOID",
+      "player_race": "APE",
       "escorts": [],
       "blows": [
         {
@@ -146872,6 +146920,7 @@
       "rarity": 1,
       "exp": 1500,
       "body_structure": "INCORPOREAL",
+      "player_race": "VIRUS",
       "escorts": [],
       "blows": [
         {
