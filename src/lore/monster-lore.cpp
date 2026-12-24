@@ -1,7 +1,5 @@
 /*!
  * @brief モンスターの思い出表示に必要なフラグ類の処理
- * @date 2020/06/09
- * @author Hourier
  */
 
 #include "lore/monster-lore.h"

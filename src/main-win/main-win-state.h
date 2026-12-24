@@ -1,8 +1,6 @@
 #pragma once
 /*!
  * @file main-win-state.h
- * @date 2026/11/29
- * @author Hourier
  * @brief Windows版で main-win.cpp とほかの翻訳単位が共有する状態
  */
 

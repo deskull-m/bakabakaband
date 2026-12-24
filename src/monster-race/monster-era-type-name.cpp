@@ -1,7 +1,5 @@
 /*!
  * @brief モンスター文明ランク名称取得実装
- * @author Hourier
- * @date 2025/11/21
  */
 
 #include "monster-race/monster-era-type-name.h"

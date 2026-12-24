@@ -1,7 +1,5 @@
 /*!
  * @brief アライアンス情報の表示を行う。
- * @date 2021/06/21
- * @author Deskull
  */
 
 #include "alliance/alliance.h"

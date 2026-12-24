@@ -1,7 +1,5 @@
 /*!
  * @brief 剣術家のレイシャルパワー処理
- * @date 2020/05/16
- * @author Hourier
  */
 
 #include "mind/mind-samurai.h"

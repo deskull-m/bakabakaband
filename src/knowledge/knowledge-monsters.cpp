@@ -1,8 +1,6 @@
 /*!
  * @file knowledge-monsters.cpp
  * @brief 既知のモンスターに関する情報を表示する
- * @date 2020/04/24
- * @author Hourier
  * @todo サブルーチン分割を行うと行数が膨れ上がりそう、再分割も検討すべし
  */
 

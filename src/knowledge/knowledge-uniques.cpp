@@ -1,7 +1,5 @@
 /*!
  * @brief 既知/存命のユニークを表示する
- * @date 2020/04/23
- * @author Hourier
  */
 
 #include "knowledge/knowledge-uniques.h"

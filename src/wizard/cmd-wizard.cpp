@@ -1,7 +1,5 @@
 /*!
  * @brief デバッグコマンドの分岐実装
- * @date 2020/08/01
- * @author Hourier
  * @details 通常のコマンドではないのでcmd-xxx/ ではなくwizard/ 以下に置く
  */
 

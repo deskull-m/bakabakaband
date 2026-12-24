@@ -1,7 +1,5 @@
 /*!
  * @brief スポイラー出力処理 (行数の都合でモンスター進化ツリーもここに入っている)
- * @date 2014/02/17
- * @author
  * Copyright (c) 1997 Ben Harrison, and others
  * This software may be copied and distributed for educational, research,
  * and not for profit purposes provided that this copyright and statement

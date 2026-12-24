@@ -1,6 +1,5 @@
 /*!
  * @brief ゲーム属性を変更するデバッグコマンド
- * @date 2021/03/07
  */
 
 #include "wizard/wizard-game-modifier.h"

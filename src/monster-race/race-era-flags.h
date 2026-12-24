@@ -1,7 +1,5 @@
 /*!
  * @brief モンスター文明ランク列挙型
- * @author Hourier
- * @date 2025/11/21
  */
 
 #pragma once

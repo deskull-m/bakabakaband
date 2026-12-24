@@ -1,7 +1,5 @@
 /*!
  * @brief モンスター同士が乱闘する処理
- * @date 2020/05/23
- * @author Hourier
  */
 
 #include "melee/monster-attack-monster.h"

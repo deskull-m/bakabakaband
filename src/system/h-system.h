@@ -2,8 +2,6 @@
  * @file h-system.h
  * @brief 馬鹿馬鹿蛮怒用システムヘッダーファイル /
  * The most basic "include" file. This file simply includes other low level header files.
- * @date 2014/08/16
- * @author
  * 不明(馬鹿馬鹿蛮怒スタッフ？)
  * @details
  * Include the basic "system" files.
