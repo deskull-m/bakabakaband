@@ -46586,6 +46586,7 @@
       "rarity": 1,
       "exp": 35000,
       "body_structure": "HUMANOID",
+      "player_race": "AVATAR",
       "civilization": "IRON",
       "escorts": [],
       "blows": [
@@ -46690,6 +46691,7 @@
       "rarity": 7,
       "exp": 35000,
       "body_structure": "HUMANOID",
+      "player_race": "AVATAR",
       "civilization": "IRON",
       "escorts": [],
       "blows": [
@@ -54130,6 +54132,7 @@
       "rarity": 1,
       "exp": 100000,
       "body_structure": "HUMANOID",
+      "player_race": "AVATAR",
       "civilization": "IRON",
       "escorts": [],
       "blows": [
@@ -87183,6 +87186,7 @@
       "rarity": 3,
       "exp": 19000,
       "body_structure": "HUMANOID",
+      "player_race": "DUNADAN",
       "player_class": "MAGE",
       "player_realm1": "DEATH",
       "player_realm2": "SORCERY",
