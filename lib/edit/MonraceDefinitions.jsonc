@@ -69973,6 +69973,7 @@
       "rarity": 4,
       "exp": 2000,
       "body_structure": "HUMANOID",
+      "player_race": "HORROR",
       "player_class": "WARRIOR_MAGE",
       "player_realm1": "ARCANE",
       "player_realm2": "CHAOS",
@@ -82434,6 +82435,7 @@
       "rarity": 4,
       "exp": 150,
       "body_structure": "HUMANOID",
+      "player_race": "ALIEN",
       "civilization": "INDUSTRIAL",
       "escorts": [],
       "blows": [
@@ -108541,6 +108543,7 @@
       "rarity": 2,
       "exp": 30000,
       "body_structure": "HUMANOID",
+      "player_race": "OGRE",
       "player_class": "MAGE",
       "player_realm1": "DEATH",
       "player_realm2": "NATURE",
@@ -112373,6 +112376,7 @@
       "rarity": 4,
       "exp": 3900,
       "body_structure": "HUMANOID",
+      "player_race": "HORROR",
       "civilization": "IRON",
       "escorts": [],
       "blows": [
@@ -113704,6 +113708,7 @@
       "rarity": 2,
       "exp": 60,
       "body_structure": "HUMANOID",
+      "player_race": "HORROR",
       "civilization": "IRON",
       "escorts": [],
       "blows": [
