@@ -12814,6 +12814,7 @@
       "rarity": 2,
       "exp": 4,
       "body_structure": "AMORPHOUS",
+      "player_race": "VIRUS",
       "evolve": {
         "need_exp": 1000,
         "to": 921,
@@ -87394,6 +87395,7 @@
       "rarity": 2,
       "exp": 45,
       "body_structure": "QUADRUPED",
+      "player_race": "DINOSAUR",
       "escorts": [],
       "blows": [
         {
@@ -121462,6 +121464,7 @@
       "rarity": 20,
       "exp": 28000,
       "body_structure": "DRACONIC",
+      "player_race": "DINOSAUR",
       "escorts": [],
       "blows": [
         {
@@ -138511,6 +138514,7 @@
       "rarity": 1,
       "exp": 18000,
       "body_structure": "HUMANOID",
+      "player_race": "AVATAR",
       "escorts": [],
       "blows": [
         {
@@ -141887,6 +141891,7 @@
       "rarity": 6,
       "exp": 195000,
       "body_structure": "HUMANOID",
+      "player_race": "IRON",
       "escorts": [],
       "blows": [
         {
@@ -144984,6 +144989,7 @@
       "rarity": 3,
       "exp": 26000,
       "body_structure": "HUMANOID",
+      "player_race": "ANDROID",
       "civilization": "SOLAR",
       "escorts": [],
       "blows": [
@@ -145309,6 +145315,7 @@
       "rarity": 3,
       "exp": 82000,
       "body_structure": "HUMANOID",
+      "player_race": "IRON",
       "escorts": [],
       "blows": [
         {
