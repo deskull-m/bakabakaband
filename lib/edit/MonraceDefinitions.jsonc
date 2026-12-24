@@ -87338,6 +87338,7 @@
       "rarity": 3,
       "exp": 20000,
       "body_structure": "HUMANOID",
+      "player_race": "ZOMBIE",
       "escorts": [],
       "blows": [
         {
@@ -134905,6 +134906,7 @@
       "rarity": 2,
       "exp": 55,
       "body_structure": "HUMANOID",
+      "player_race": "ELEMENTAL",
       "player_class": "CLASSLESS",
       "escorts": [],
       "blows": [
