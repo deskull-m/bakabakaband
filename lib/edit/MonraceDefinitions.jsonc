@@ -81064,6 +81064,7 @@
         "ja": "ケット・シー",
         "en": "Cait Sith",
       },
+      "player_race": "CAT",
       "symbol": {
         "character": "f",
         "color": "Light Blue",
@@ -129063,6 +129064,7 @@
         "ja": "ギュネ・フォス",
         "en": "Guene foss",
       },
+      "player_race": "ARCHON",
       "symbol": {
         "character": "p",
         "color": "Yellow",
