@@ -1478,6 +1478,9 @@ void teleport_creature_to(CreatureEntity &target, const Pos2D &pos, teleport_fla
 - **獣 (分類フラグ `RAT` / `BAT` / `BEAR` / `BOVINE` / `ELEPHANT` / `DEER` / `BOAR` / `HIPPO` / `TANUKI` / `SQUIRREL` / `WEREWOLF` / `MONKEY_SPACE`、#9935 で未確認だった 47 体) の種族も解説文と照らし合わせた** (#9935)。合わなかった 1 体に `player_race` を付けた:
   精霊牛 1270 (巨大なナスに四本の棒を刺して生まれた牛。分類フラグ `BOVINE` で牛になっていた) → `PLANT` (キュウリの精霊馬 1269 と同じ)。
   ピカチャウ (ルルイエのすがた) 1421 はネタとしてネズミのまま。アウルベア 188・麒麟 989・猿空間の 2 体 (1880 / 2251) も据え置いた。分類フラグと体構造は変えていない。
+- **水棲・その他の小分類 (分類フラグ `LEECH` / `SLUG` / `GHOST` / `HARPY` / `MERFOLK` / `OCTOPUS` / `SCORPION` / `IXITXACHITL` / `EXPLOSIVE` / `DINOSAUR` / `SQUID` / `HAND` / `KRAKEN` / `TURTLE` / `ALARM` / `SHIP` / `WHEEL` / `FACE` / `PLANESWALKER` / `CANCER`、41 体) の種族も解説文と照らし合わせた** (#9935)。合わなかった 1 体に `player_race` を付けた:
+  怒竜級陸軍空中戦艦 1903 (空を飛ぶ戦艦。分類フラグ `SHIP` で船になっていた) → `AIRCRAFT` (ほかのヘリ・羽ばたき飛行機械と同じ)。
+  鯨の形の宇宙戦艦『グレート・シング』1554 は船、ニクシー 248・セイレーン 1272 はマーフォークのまま。分類フラグと体構造は変えていない。
 - **付けなかったもの**: 抽象的な存在・球体・機械兵器・アイテムの姿の怪物など
   種族を決めにくいもの、`Lord` の称号を持つだけの悪魔・神格 (`NOBLE` を付けない)、
   対応する種族フラグが無いもの。種族を持たない個体は

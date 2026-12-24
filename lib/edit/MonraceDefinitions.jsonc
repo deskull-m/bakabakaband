@@ -121421,6 +121421,7 @@
         "ja": "怒竜級陸軍空中戦艦",
         "en": "Doryu class army air battleship",
       },
+      "player_race": "AIRCRAFT",
       "symbol": {
         "character": "l",
         "color": "Gray",
