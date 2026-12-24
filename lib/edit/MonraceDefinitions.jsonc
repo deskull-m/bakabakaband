@@ -81503,6 +81503,7 @@
       "rarity": 3,
       "exp": 813,
       "body_structure": "QUADRUPED",
+      "player_race": "PLANT",
       "escorts": [],
       "blows": [
         {
@@ -84362,6 +84363,7 @@
       "rarity": 3,
       "exp": 6500,
       "body_structure": "WORM",
+      "player_race": "IRON",
       "escorts": [],
       "blows": [
         {
@@ -84439,6 +84441,7 @@
       "rarity": 255,
       "exp": 1500,
       "body_structure": "WORM",
+      "player_race": "IRON",
       "escorts": [],
       "blows": [
         {
@@ -84494,6 +84497,7 @@
       "rarity": 255,
       "exp": 1500,
       "body_structure": "WORM",
+      "player_race": "IRON",
       "escorts": [],
       "blows": [
         {
@@ -86385,6 +86389,7 @@
       "rarity": 3,
       "exp": 4000,
       "body_structure": "INCORPOREAL",
+      "player_race": "FACE",
       "escorts": [],
       "blows": [
         {
@@ -87868,6 +87873,7 @@
       "rarity": 3,
       "exp": 10,
       "body_structure": "AVIAN",
+      "player_race": "PAPER",
       "escorts": [],
       "blows": [
         {
@@ -121714,6 +121720,7 @@
       "rarity": 1,
       "exp": 40000,
       "body_structure": "HUMANOID",
+      "player_race": "AVATAR",
       "escorts": [],
       "blows": [
         {
@@ -129868,6 +129875,7 @@
       "rarity": 2,
       "exp": 100,
       "body_structure": "HUMANOID",
+      "player_race": "STONE",
       "player_class": "CLASSLESS",
       "escorts": [],
       "blows": [
