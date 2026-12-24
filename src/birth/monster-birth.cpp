@@ -351,7 +351,7 @@ tl::optional<PlayerRaceType> determine_player_race_from_monrace(const MonraceDef
         return PlayerRaceType::MERFOLK;
     }
     if (kind_flags.has(MonsterKindType::DRAGON)) {
-        return PlayerRaceType::DRACONIAN;
+        return PlayerRaceType::DRAGON;
     }
     if (kind_flags.has(MonsterKindType::FAIRY)) {
         return PlayerRaceType::SPRITE;

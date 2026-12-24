@@ -122,7 +122,8 @@ void set_race_ability_info(CreatureEntity &creature, self_info_type *self_ptr)
         }
 
         break;
-    case PlayerRaceType::DRACONIAN: {
+    case PlayerRaceType::DRACONIAN:
+    case PlayerRaceType::DRAGON: {
         constexpr auto fmt = _("あなたは {} ダメージのブレスを吐くことができる。({} MP)", "You can breathe, dam. {} (cost {}).");
         const auto dam = 2 * creature.get_level();
         const auto cost = creature.get_level();

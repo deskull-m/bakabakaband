@@ -221,6 +221,7 @@ void set_race_racial_command(CreatureEntity &creature, rc_type *rc_ptr)
         rc_ptr->add_power(rpi, RC_IDX_RACE_0);
         break;
     case PlayerRaceType::DRACONIAN:
+    case PlayerRaceType::DRAGON:
         rpi = rpi_type(_("ブレス", "Breath Weapon"));
         rpi.info = fmt::format("{}{}", KWD_DAM, rc_ptr->lvl * 2);
         rpi.text = _("元素のブレスを放つ", "Fires a breath of an element.");

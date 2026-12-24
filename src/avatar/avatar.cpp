@@ -350,6 +350,7 @@ void initialize_virtues(CreatureEntity &creature)
         break;
     case PlayerRaceType::DARK_ELF:
     case PlayerRaceType::DRACONIAN:
+    case PlayerRaceType::DRAGON:
     case PlayerRaceType::S_FAIRY:
         add_virtue(Virtue::ENCHANT);
         break;
