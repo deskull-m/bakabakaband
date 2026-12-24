@@ -29,9 +29,10 @@ int64_t reduce_alliance_power(int64_t base_power, int64_t subtracted)
     return (std::max<int64_t>)(0, base_power - subtracted);
 }
 
-QuestCompletionChecker::QuestCompletionChecker(CreatureEntity &creature, const CreatureEntity &monster)
+QuestCompletionChecker::QuestCompletionChecker(CreatureEntity &creature, const CreatureEntity &monster, bool is_death)
     : creature_ptr(&creature)
     , m_ptr(&monster)
+    , is_death(is_death)
     , quest_idx(QuestId::NONE)
 {
 }
@@ -196,9 +197,11 @@ std::tuple<bool, bool> QuestCompletionChecker::complete_random()
 
 void QuestCompletionChecker::complete_kill_any_level()
 {
-    // 標的アライアンスの構成員を倒したので、その種族の戦力ぶん基本勢力指数を削る。
+    // 標的アライアンスの構成員を「倒した」ので、その種族の戦力ぶん基本勢力指数を削る。
+    // charm/テレポートレベル/逃走等の撃破でない完了契機 (is_death == false) では削らない
+    // (カウント自体は KILL_NUMBER / KILL_ALL と同じく従来どおり進める)。
     const auto it = alliance_list.find(this->q_ptr->target_alliance);
-    if (it != alliance_list.end()) {
+    if (this->is_death && (it != alliance_list.end())) {
         auto &alliance = *it->second;
         const auto &monrace = MonraceList::get_instance().get_monrace(this->m_ptr->get_r_idx());
         alliance.set_base_power(reduce_alliance_power(alliance.get_base_power(), monrace.calc_power()));

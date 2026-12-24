@@ -13,7 +13,7 @@ enum class QuestKindType : short;
 enum class AllianceType : int;
 class QuestCompletionChecker {
 public:
-    QuestCompletionChecker(CreatureEntity &creature, const CreatureEntity &monster);
+    QuestCompletionChecker(CreatureEntity &creature, const CreatureEntity &monster, bool is_death = false);
     virtual ~QuestCompletionChecker() = default;
 
     void complete();
@@ -21,6 +21,7 @@ public:
 private:
     CreatureEntity *creature_ptr;
     const CreatureEntity *m_ptr;
+    bool is_death; //!< 撃破による完了判定か (charm/テレポートレベル/逃走等は false)
     QuestId quest_idx;
     QuestType *q_ptr = nullptr;
 

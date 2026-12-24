@@ -1,4 +1,5 @@
 #include "load/quest-loader.h"
+#include "alliance/alliance.h"
 #include "artifact/fixed-art-types.h"
 #include "load/load-util.h"
 #include "load/load-zangband.h"
@@ -52,6 +53,14 @@ static void load_quest_details(CreatureEntity &creature, QuestType *q_ptr, const
         q_ptr->target_alliance = i2enum<AllianceType>(0);
     } else {
         q_ptr->target_alliance = i2enum<AllianceType>(rd_s32b());
+    }
+    // KILL_ANY_LEVEL (アライアンス討伐) のクエスト名は保存されないため、標的アライアンス名から復元する
+    // (スロットの JSON 名「ランダムクエスト」のままだとクエスト一覧・達成日記に出てしまう)。
+    if (q_ptr->type == QuestKindType::KILL_ANY_LEVEL) {
+        const auto it = alliance_list.find(q_ptr->target_alliance);
+        if (it != alliance_list.end()) {
+            q_ptr->name = it->second->name;
+        }
     }
     if ((q_ptr->type == QuestKindType::RANDOM) && !q_ptr->get_bounty().is_valid()) {
         auto &quests = QuestList::get_instance();

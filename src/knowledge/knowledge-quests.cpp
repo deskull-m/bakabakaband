@@ -5,6 +5,7 @@
  */
 
 #include "knowledge/knowledge-quests.h"
+#include "alliance/alliance.h"
 #include "artifact/fixed-art-types.h"
 #include "dungeon/quest.h"
 #include "flavor/flavor-describer.h"
@@ -123,6 +124,16 @@ static void do_cmd_knowledge_quests_current(CreatureEntity &creature, std::ostre
                 case QuestKindType::TOWER:
                     note = _(" - 全てのモンスターを倒す。", " - Kill all monsters.");
                     break;
+                case QuestKindType::KILL_ANY_LEVEL: {
+                    const auto it = alliance_list.find(quest.target_alliance);
+                    const std::string alliance_name = (it != alliance_list.end()) ? it->second->name : std::string(_("謎の勢力", "an unknown faction"));
+#ifdef JP
+                    note = fmt::format(" - {}の構成員を {} 体倒す。(あと {} 体)", alliance_name, quest.max_num, quest.max_num - quest.cur_num);
+#else
+                    note = fmt::format(" - Kill {} members of {}, have killed {}.", quest.max_num, alliance_name, quest.cur_num);
+#endif
+                    break;
+                }
                 default:
                     break;
                 }

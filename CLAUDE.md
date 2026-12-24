@@ -6390,8 +6390,13 @@ E3=54)。**現在の `SAVEFILE_VERSION` は 66** で、v54 以降は本統合と
   `KILL_ANY_LEVEL` かつ `target_alliance != NONE` かつ倒したモンスターの
   `get_alliance_idx() == target_alliance` のとき、**どの階でも**撃破を数える
   (フロア階一致ガードは元から `KILL_ANY_LEVEL` を通す)。
-- **戦力削り** (`complete_kill_any_level()`): 数えた撃破ごとに、標的アライアンスの
-  `base_power` (基本勢力指数) を**倒した種族の `calc_power()` ぶん削る** (下限 0)。
+- **戦力削り** (`complete_kill_any_level()`): **撃破のとき** (`is_death == true`) だけ、
+  標的アライアンスの `base_power` (基本勢力指数) を**倒した種族の `calc_power()` ぶん削る**
+  (下限 0)。`QuestCompletionChecker` の `complete()` は撃破
+  (`monster-death.cpp`、`is_death = true`) 以外に **charm (`set_pet`)・テレポートレベル
+  (`spells-world.cpp`)・逃走 (`monster-runaway.cpp`)** からも呼ばれるため、これらの
+  撃破でない完了契機では**カウント (`cur_num++`) だけ進め戦力は削らない**
+  (カウントを進める点は `KILL_NUMBER` / `KILL_ALL` の従来挙動に合わせる)。
   `cur_num` が `max_num` に達したら `complete_quest()` で完了 (威信加算・日記記録・
   達成演出)。階段・報酬は現在フロアに生成しない (`switch_completion()` が
   `{false, false}` を返す) ので「どこでも討伐」の性格に合う。
@@ -6410,9 +6415,21 @@ E3=54)。**現在の `SAVEFILE_VERSION` は 66** で、v54 以降は本統合と
   **ランダムクエスト枠への自動生成 (出現頻度・対象アライアンスの選定) はバランス判断を
   要する後続段**とし、本段では配線しない (モンスターのレベルアップが wizard `L`
   のみで始まり通常バランスを変えなかったのと同じ方針)。
+- **保存・表示**: クエスト名は保存されないため、ロード時に `KILL_ANY_LEVEL` なら
+  `target_alliance` からアライアンス名を復元する (`quest-loader.cpp`。スロットの JSON 名
+  「ランダムクエスト」のままだとクエスト一覧・達成日記に出てしまう)。知識画面の現在の
+  クエスト表示 (`knowledge-quests.cpp`) にも `KILL_NUMBER` と同様の進捗 (残り撃破数) を出す。
+  Godot のロード一覧スキャナ (`main-godot/save-file-scanner.cpp`) も v67 の 4 バイトを
+  読み飛ばすよう合わせてある (合わせないと全ランダムクエスト枠で 4 バイトずれ、以降の
+  荒野サイズ等を誤読する)。
 - **既知の制限**: クエストフロア内 (`floor.quest_number` が設定済み) では
   `set_quest_idx()` がそのフロアのクエストを優先するため、アライアンス討伐の撃破は
-  数えない。通常のダンジョン・荒野では数える。
+  数えない。通常のダンジョン・荒野では数える。また `set_quest_idx()` は逆順 `find_if` で
+  **1 つのクエストしか選ばない**ため、**同じアライアンスを標的とする KILL_ANY_LEVEL を
+  2 つ同時に受けると**、ID の大きい方だけがその撃破を数える (他方はそれが完了してから
+  数え始める)。これは全クエスト型共通の単一ディスパッチの性質で、現状この重複は wizard
+  コマンドでしか作れないため許容する (複数同時討伐を正しく扱うにはディスパッチ自体の
+  改修が要り、別提案とする)。
 - 旧 `enum` コメント (「ランダムで選ばれた特定のユニークモンスターを倒す」) は実コードと
   矛盾していたので是正した。
 
