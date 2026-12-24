@@ -228,33 +228,34 @@ ProcessResult effect_monster_psi(CreatureEntity &creature, EffectMonster *em_ptr
  * @brief モンスターのPsi攻撃(PSI_DRAIN)に対する耐性を発動する
  * @param creature クリーチャーへの参照
  * @param em_ptr モンスター効果への参照ポインタ
+ * @return 耐性を発動した場合TRUE、そうでなければFALSE
  * @details
  * 耐性を発動した精神の堕落したモンスターは効力を跳ね返すことがある。
  */
-static void effect_monster_psi_drain_resist(CreatureEntity &creature, EffectMonster *em_ptr)
+static bool effect_monster_psi_drain_resist(CreatureEntity &creature, EffectMonster *em_ptr)
 {
     if (resisted_psi_because_empty_mind(creature, em_ptr)) {
-        return;
+        return true;
     }
     if (!resisted_psi_because_weird_mind_or_powerful(em_ptr)) {
-        return;
+        return false;
     }
     if (!reflects_psi_with_currupted_mind(creature, em_ptr)) {
-        return;
+        return true;
     }
 
     /* プレイヤーの反射判定 */
     if ((creature.does_save_against(em_ptr->monrace->level)) && !check_multishadow(creature)) {
         msg_print(_("あなたは効力を跳ね返した！", "You resist the effects!"));
         em_ptr->dam = 0;
-        return;
+        return true;
     }
 
     angband_strcpy(em_ptr->killer, monster_desc(creature, *em_ptr->m_ptr, MD_WRONGDOER_NAME), sizeof(em_ptr->killer));
     if (check_multishadow(creature)) {
         take_hit(creature, DAMAGE_ATTACK, em_ptr->dam, em_ptr->killer);
         em_ptr->dam = 0;
-        return;
+        return true;
     }
 
     msg_print(_("超能力パワーを吸いとられた！", "Your psychic energy is drained!"));
@@ -267,6 +268,7 @@ static void effect_monster_psi_drain_resist(CreatureEntity &creature, EffectMons
     dur.set_flag(MainWindowRedrawingFlag::MP);
     take_hit(creature, DAMAGE_ATTACK, em_ptr->dam, em_ptr->killer);
     em_ptr->dam = 0;
+    return true;
 }
 
 /*!
@@ -293,7 +295,7 @@ static void effect_monster_psi_drain_change_power(CreatureEntity &creature, Effe
  * @param em_ptr モンスター効果への参照ポインタ
  * @return PROICESS_CONTINUE
  * @details
- * ダメージがないか3/4の確率で追加効果なし
+ * モンスターが耐性を発動したときは、ダメージをMPに変換しない
  */
 ProcessResult effect_monster_psi_drain(CreatureEntity &creature, EffectMonster *em_ptr)
 {
@@ -301,8 +303,7 @@ ProcessResult effect_monster_psi_drain(CreatureEntity &creature, EffectMonster *
         em_ptr->obvious = true;
     }
 
-    effect_monster_psi_drain_resist(creature, em_ptr);
-    if (em_ptr->dam > 0) {
+    if (!effect_monster_psi_drain_resist(creature, em_ptr)) {
         effect_monster_psi_drain_change_power(creature, em_ptr);
     }
 
