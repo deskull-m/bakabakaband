@@ -602,7 +602,7 @@ D:##############################################################################
 
 # Default starting position
 ?:[EQU $LEAVING_QUEST 0]
-P:33:95
+P:33:96
 
 # Starting position when coming from quest 20
 ?:[EQU $LEAVING_QUEST 20]
@@ -610,7 +610,7 @@ P:56:128
 
 # Starting position when coming from quest 21
 ?:[EQU $LEAVING_QUEST 21]
-P:38:41
+P:48:81
 
 # Starting position when coming from quest 24
 ?:[EQU $LEAVING_QUEST 24]
