@@ -119324,6 +119324,7 @@
       "rarity": 2,
       "exp": 0,
       "body_structure": "HUMANOID",
+      "player_race": "ALIEN",
       "player_class": "NOBLE",
       "civilization": "INDUSTRIAL",
       "evolve": {
@@ -129827,6 +129828,7 @@
       "rarity": 5,
       "exp": 0,
       "body_structure": "HUMANOID",
+      "player_race": "HORROR",
       "civilization": "INDUSTRIAL",
       "stat_modifiers": {
         "WIS": -1,
