@@ -1,7 +1,5 @@
 /*!
  * @brief モンスター情報のアップデート処理
- * @date 2020/03/08
- * @author Hourier
  */
 
 #include "monster/monster-update.h"

@@ -1,7 +1,5 @@
 /*
  * @brief モンスターがダメージを受けた時の処理と経験値の加算処理
- * @date 2021/08/04
- * @author Hourier
  */
 
 #include "monster/monster-damage.h"

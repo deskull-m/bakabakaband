@@ -1,7 +1,5 @@
 /*!
  * @brief モンスターの移動方向を決定する処理
- * @date 2020/03/08
- * @author Hourier
  */
 
 #include "monster-floor/monster-direction.h"

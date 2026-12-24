@@ -1,8 +1,6 @@
 /*
  * @file item-entity.cpp
  * @brief アイテム実体とそれにまつわる判定処理群
- * @author Hourier
- * @date 2022/11/25
  * @details オブジェクトの状態を変更するメソッドは道半ば
  */
 

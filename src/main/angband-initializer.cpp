@@ -1,8 +1,6 @@
 /*!
  * @file angband-initializer.cpp
  * @brief 馬鹿馬鹿蛮怒のシステム初期化
- * @date 2014/01/28
- * @author
  * <pre>
  * Copyright (c) 1997 Ben Harrison, James E. Wilson, Robert A. Koeneke
  * This software may be copied and distributed for educational, research,

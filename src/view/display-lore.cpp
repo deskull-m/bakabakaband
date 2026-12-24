@@ -1,7 +1,5 @@
 /*!
  * @brief モンスターの思い出を表示する処理
- * @date 2020/06/09
- * @author Hourier
  */
 
 #include "view/display-lore.h"

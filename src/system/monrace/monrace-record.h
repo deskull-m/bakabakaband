@@ -2,8 +2,6 @@
 
 /*!
  * @brief モンスター種族に関するプレイ中の動的な記録を管理するクラス
- * @author Hourier
- * @date 2026/05/26
  */
 
 class MonraceRecord {

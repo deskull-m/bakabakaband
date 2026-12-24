@@ -1,8 +1,6 @@
 /*!
  * @file achievement-definitions.cpp
  * @brief 実績定義データベースの実装
- * @date 2025/11/26
- * @author deskull
  */
 
 #include "achievement/achievement-definitions.h"

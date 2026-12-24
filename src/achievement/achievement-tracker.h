@@ -3,8 +3,6 @@
 /*!
  * @file achievement-tracker.h
  * @brief 実績追跡システム
- * @date 2025/11/26
- * @author deskull
  */
 
 #include "achievement/achievement-types.h"

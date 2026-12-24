@@ -2,8 +2,6 @@
 
 /*!
  * @brief モンスター種族に関するプレイ中の動的な記録を集合論的に取り扱うリポジトリ
- * @author Hourier
- * @date 2026/05/26
  */
 
 #include "system/enums/monrace/monrace-id.h"

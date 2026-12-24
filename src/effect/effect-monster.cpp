@@ -1,7 +1,5 @@
 /*!
  * @brief 魔法によるモンスターへの効果まとめ
- * @date 2020/04/29
- * @author Hourier
  */
 
 #include "effect/effect-monster.h"

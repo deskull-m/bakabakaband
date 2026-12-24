@@ -1,7 +1,5 @@
 /*!
  * @brief これまでの行いを表示する
- * @date 2021/06/21
- * @author Deskull
  */
 
 #include "alliance/alliance.h"

@@ -1,7 +1,5 @@
 /*!
  * @brief モンスターからプレイヤーへの直接攻撃処理
- * @date 2020/05/23
- * @author Hourier
  */
 
 #include "monster-attack/monster-attack-player.h"

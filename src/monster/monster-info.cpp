@@ -1,7 +1,5 @@
 /*!
  * @brief モンスター情報の記述 / describe monsters (using monster memory)
- * @date 2013/12/11
- * @author
  * Copyright (c) 1997 Ben Harrison, James E. Wilson, Robert A. Koeneke
  * This software may be copied and distributed for educational, research,
  * and not for profit purposes provided that this copyright and statement

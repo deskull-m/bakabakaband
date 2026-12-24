@@ -1,7 +1,5 @@
 /*
  * @brief ゲーム内で広範に使われる定数群の定義
- * @author Hourier
- * @date 2022/11/02
  */
 
 #pragma once

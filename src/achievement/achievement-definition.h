@@ -3,8 +3,6 @@
 /*!
  * @file achievement-definition.h
  * @brief 実績定義構造体
- * @date 2025/11/26
- * @author deskull
  */
 
 #include "achievement/achievement-types.h"

@@ -1,7 +1,5 @@
 /*!
  * @brief モンスター文明ランク名称取得
- * @author Hourier
- * @date 2025/11/21
  */
 
 #pragma once
