@@ -1,4 +1,5 @@
 #include "dungeon/quest-completion-checker.h"
+#include "alliance/alliance.h"
 #include "effect/effect-characteristics.h"
 #include "floor/floor-object.h"
 #include "floor/floor-util.h"
@@ -12,10 +13,21 @@
 #include "system/grid-type-definition.h"
 #include "system/item-entity.h"
 #include "system/monrace/monrace-definition.h"
+#include "system/monrace/monrace-list.h"
 #include "system/terrain/terrain-definition.h"
 #include "util/bit-flags-calculator.h"
 #include "view/display-messages.h"
 #include <algorithm>
+
+bool quest_counts_alliance_kill(QuestKindType type, AllianceType target, AllianceType killed)
+{
+    return (type == QuestKindType::KILL_ANY_LEVEL) && (target != AllianceType::NONE) && (killed == target);
+}
+
+int64_t reduce_alliance_power(int64_t base_power, int64_t subtracted)
+{
+    return (std::max<int64_t>)(0, base_power - subtracted);
+}
 
 QuestCompletionChecker::QuestCompletionChecker(CreatureEntity &creature, const CreatureEntity &monster)
     : creature_ptr(&creature)
@@ -79,6 +91,10 @@ static bool check_quest_completion(CreatureEntity &creature, const QuestType &qu
 
     auto is_target = (quest.type == QuestKindType::RANDOM) && (quest.r_idx == monster.get_r_idx());
     if ((quest.type == QuestKindType::KILL_LEVEL) || is_target) {
+        return true;
+    }
+
+    if (quest_counts_alliance_kill(quest.type, quest.target_alliance, monster.get_alliance_idx())) {
         return true;
     }
 
@@ -180,6 +196,14 @@ std::tuple<bool, bool> QuestCompletionChecker::complete_random()
 
 void QuestCompletionChecker::complete_kill_any_level()
 {
+    // 標的アライアンスの構成員を倒したので、その種族の戦力ぶん基本勢力指数を削る。
+    const auto it = alliance_list.find(this->q_ptr->target_alliance);
+    if (it != alliance_list.end()) {
+        auto &alliance = *it->second;
+        const auto &monrace = MonraceList::get_instance().get_monrace(this->m_ptr->get_r_idx());
+        alliance.set_base_power(reduce_alliance_power(alliance.get_base_power(), monrace.calc_power()));
+    }
+
     this->q_ptr->cur_num++;
     if (this->q_ptr->cur_num >= this->q_ptr->max_num) {
         complete_quest(*this->creature_ptr, this->quest_idx);

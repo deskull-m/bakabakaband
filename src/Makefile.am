@@ -1377,6 +1377,8 @@ hengband_test_SOURCES = \
 	test/core/test-score-file.cpp \
 	test/core/test-score-util.cpp \
 	\
+	test/dungeon/test-quest-alliance-subjugation.cpp \
+	\
 	test/flavor/test-flavor-util.cpp \
 	\
 	test/floor/test-floor-events.cpp \

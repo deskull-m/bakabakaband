@@ -6376,6 +6376,46 @@ E3=54)。**現在の `SAVEFILE_VERSION` は 66** で、v54 以降は本統合と
   含めない方針。今後モンスターにも持たせたいフィールドが出てきた場合に
   個別に `wr_creature_common()` へ移行する。
 
+### アライアンス討伐クエスト (`QuestKindType::KILL_ANY_LEVEL`) — Issue #1139
+
+変愚リファクタリング以来「未使用でかつ機能していない」まま残っていた
+`KILL_ANY_LEVEL` を、bakaba のアライアンスシステムに接続した
+**「標的アライアンスの構成員をどの階でも規定数倒し、そのアライアンスの戦力指数を削る」**
+クエストとして機能させた。
+
+- **標的の保持**: `QuestType::target_alliance` (`AllianceType`、既定 `NONE`)。
+  実行中クエストブロックの `r_idx` の直後に `s32b` で保存 (savefile v67)。
+  読込は `older_than(67)` なら `NONE`。
+- **達成判定** (`quest-completion-checker.cpp`): `check_quest_completion()` は
+  `KILL_ANY_LEVEL` かつ `target_alliance != NONE` かつ倒したモンスターの
+  `get_alliance_idx() == target_alliance` のとき、**どの階でも**撃破を数える
+  (フロア階一致ガードは元から `KILL_ANY_LEVEL` を通す)。
+- **戦力削り** (`complete_kill_any_level()`): 数えた撃破ごとに、標的アライアンスの
+  `base_power` (基本勢力指数) を**倒した種族の `calc_power()` ぶん削る** (下限 0)。
+  `cur_num` が `max_num` に達したら `complete_quest()` で完了 (威信加算・日記記録・
+  達成演出)。階段・報酬は現在フロアに生成しない (`switch_completion()` が
+  `{false, false}` を返す) ので「どこでも討伐」の性格に合う。
+- **判定・削りの純ロジックは自由関数に抽出**: `quest_counts_alliance_kill(type,
+  target, killed)` と `reduce_alliance_power(base_power, subtracted)`
+  (`quest-completion-checker.{h,cpp}`)。境界は
+  `src/test/dungeon/test-quest-alliance-subjugation.cpp` で検証。
+- **到達経路 (第 1 段)**: wizard デバッグコマンド `A`
+  (`wiz_create_alliance_subjugation_quest`、`wizard-game-modifier.cpp`) で標的
+  アライアンスと撃破数を指定し、空きのランダムクエスト枠 (`RANDOM_QUEST1..10`) に
+  `KILL_ANY_LEVEL` クエストを `TAKEN` で割り当てる。`castle_quest()` の
+  `KILL_ANY_LEVEL` 受託フローも `target_alliance` ベースのアライアンス名表示に
+  改めた (標的は受託前に設定済みが前提)。
+- **既定バランスは不変**: クエストデータ (`lib/edit/quests/`) にも動的生成経路にも
+  `KILL_ANY_LEVEL` を割り当てる所は無く、現状は上記 wizard コマンドでのみ到達する。
+  **ランダムクエスト枠への自動生成 (出現頻度・対象アライアンスの選定) はバランス判断を
+  要する後続段**とし、本段では配線しない (モンスターのレベルアップが wizard `L`
+  のみで始まり通常バランスを変えなかったのと同じ方針)。
+- **既知の制限**: クエストフロア内 (`floor.quest_number` が設定済み) では
+  `set_quest_idx()` がそのフロアのクエストを優先するため、アライアンス討伐の撃破は
+  数えない。通常のダンジョン・荒野では数える。
+- 旧 `enum` コメント (「ランダムで選ばれた特定のユニークモンスターを倒す」) は実コードと
+  矛盾していたので是正した。
+
 ---
 
 ## 開発フロー

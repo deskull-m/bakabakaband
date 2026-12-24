@@ -92,6 +92,7 @@
     <ClCompile Include="..\..\src\test\combat\test-slaying.cpp" />
     <ClCompile Include="..\..\src\test\core\test-score-file.cpp" />
     <ClCompile Include="..\..\src\test\core\test-score-util.cpp" />
+    <ClCompile Include="..\..\src\test\dungeon\test-quest-alliance-subjugation.cpp" />
     <ClCompile Include="..\..\src\test\flavor\test-flavor-util.cpp" />
     <ClCompile Include="..\..\src\test\definitions-reader\test-ego-reader.cpp" />
     <ClCompile Include="..\..\src\test\definitions-reader\test-dungeon-grid.cpp" />

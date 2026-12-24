@@ -139,6 +139,7 @@ static bool wr_savefile_new(CreatureEntity &creature)
         wr_s16b((int16_t)quest.max_num);
         wr_s16b(enum2i(quest.type));
         wr_s16b(enum2i(quest.r_idx));
+        wr_s32b(enum2i(quest.target_alliance));
         wr_s16b(enum2i(quest.get_reward().value_or(FixedArtifactId::NONE)));
         wr_byte((byte)quest.flags);
         wr_byte((byte)quest.dungeon);

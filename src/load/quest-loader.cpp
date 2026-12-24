@@ -48,6 +48,11 @@ static void load_quest_details(CreatureEntity &creature, QuestType *q_ptr, const
     q_ptr->type = i2enum<QuestKindType>(rd_s16b());
 
     q_ptr->r_idx = i2enum<MonraceId>(rd_s16b());
+    if (loading_savefile_version_is_older_than(67)) {
+        q_ptr->target_alliance = i2enum<AllianceType>(0);
+    } else {
+        q_ptr->target_alliance = i2enum<AllianceType>(rd_s32b());
+    }
     if ((q_ptr->type == QuestKindType::RANDOM) && !q_ptr->get_bounty().is_valid()) {
         auto &quests = QuestList::get_instance();
         determine_random_questor(creature, quests.get_quest(loading_quest_id));

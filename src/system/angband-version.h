@@ -84,6 +84,9 @@ constexpr std::string_view VARIANT_NAME("Bakabaka");
  * 66: 種族変化の履歴 (CreatureEntity::old_races) を全種族 (MAX_RACES) 分記録できるようにした。
  *     旧 old_race1/2 (32 ビット 2 つ = 種族 0〜63 のみ) の代わりに FlagGroup (先頭にバイト数) で
  *     保存する。読込は older_than(66) なら旧 2 ワードを読んで種族 0〜63 に写す。
+ * 67: クエストの標的アライアンス (QuestType::target_alliance) を保存。KILL_ANY_LEVEL
+ *     (アライアンス討伐クエスト) で使う。実行中クエストブロックの r_idx の直後に s32b で
+ *     書く。読込は older_than(67) なら AllianceType::NONE とする。
  *
  * **採番の衝突に注意**: 作業ブランチごとに独立して番号を進めると、同じ番号で
  * 別フォーマットのセーブデータが 2 種類生まれ、どちらのビルドでも読めなくなる
@@ -91,7 +94,7 @@ constexpr std::string_view VARIANT_NAME("Bakabaka");
  * **バージョンを上げる前に必ず develop の最新を取り込み、この一覧の末尾に
  * 追記すること。**
  */
-constexpr uint32_t SAVEFILE_VERSION = 66;
+constexpr uint32_t SAVEFILE_VERSION = 67;
 
 /*!
  * @brief バージョンが開発版が安定版かを返す(廃止予定)
