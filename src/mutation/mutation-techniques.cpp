@@ -23,9 +23,10 @@
 #include <fmt/format.h>
 
 /*!
- * 岩石食い
+ * @brief 岩石食い
  * @param creature クリーチャーへの参照
- * @return コマンドの入力方向に地形があればTRUE
+ * @return 方向の入力を取り消したらfalse、それ以外は岩を食べられなくてもtrue
+ * @details 岩を食べたときだけ、岩を崩してそのマスへ移動する。
  */
 bool eat_rock(CreatureEntity &creature)
 {
@@ -42,19 +43,35 @@ bool eat_rock(CreatureEntity &creature)
     stop_mouth(creature);
     if (terrain_mimic.flags.has_not(TerrainCharacteristics::STONE)) {
         msg_print(_("この地形は食べられない。", "You cannot eat this feature."));
-    } else if (terrain.flags.has(TerrainCharacteristics::PERMANENT)) {
+        return true;
+    }
+
+    if (terrain.flags.has(TerrainCharacteristics::PERMANENT)) {
         msg_print(_("いてっ！この{}はあなたの歯より硬い！", "Ouch!  This {} is harder than your teeth!"), terrain_mimic.name);
-    } else if (grid.has_monster()) {
+        return true;
+    }
+
+    if (grid.has_monster()) {
         const auto &monster = creature.get_floor()->get_monster(grid.m_idx);
         msg_print(_("何かが邪魔しています！", "There's something in the way!"));
         if (!monster.is_visible_on_map() || !monster.is_pet()) {
             do_cmd_attack(creature, pos.y, pos.x, HISSATSU_NONE);
         }
-    } else if (terrain.flags.has(TerrainCharacteristics::TREE)) {
+
+        return true;
+    }
+
+    if (terrain.flags.has(TerrainCharacteristics::TREE)) {
         msg_print(_("木の味は好きじゃない！", "You don't like the woody taste!"));
-    } else if (terrain.flags.has(TerrainCharacteristics::GLASS)) {
+        return true;
+    }
+
+    if (terrain.flags.has(TerrainCharacteristics::GLASS)) {
         msg_print(_("ガラスの味は好きじゃない！", "You don't like the glassy taste!"));
-    } else if (terrain.flags.has(TerrainCharacteristics::DOOR) || terrain.flags.has(TerrainCharacteristics::CAN_DIG)) {
+        return true;
+    }
+
+    if (terrain.flags.has(TerrainCharacteristics::DOOR) || terrain.flags.has(TerrainCharacteristics::CAN_DIG)) {
         (void)set_food(creature, creature.get_food() + 3000);
     } else if (terrain.flags.has(TerrainCharacteristics::MAY_HAVE_GOLD) || terrain.flags.has(TerrainCharacteristics::HAS_GOLD)) {
         (void)set_food(creature, creature.get_food() + 5000);
