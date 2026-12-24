@@ -1081,7 +1081,7 @@ int ItemEntity::is_similar_part(const ItemEntity &other, bool allow_stack_force)
         return 0;
     }
 
-    constexpr auto max_stack_size = 99;
+    constexpr auto max_stack_size = 9999;
     auto max_num = max_stack_size;
     switch (this->bi_key.tval()) {
     case ItemKindType::CHEST:
