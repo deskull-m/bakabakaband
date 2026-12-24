@@ -50595,6 +50595,7 @@
       "rarity": 3,
       "exp": 38000,
       "body_structure": "HUMANOID",
+      "player_race": "AVATAR",
       "player_class": "MAGE",
       "player_realm1": "DEATH",
       "player_realm2": "SORCERY",
