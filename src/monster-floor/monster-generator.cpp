@@ -230,6 +230,10 @@ tl::optional<MONSTER_IDX> place_specific_monster(CreatureEntity &creature, POSIT
         return m_idx;
     }
 
+    // 護衛・増援の親子関係は、この生成が召喚 (summoner_m_idx あり) のときだけ付ける。
+    // 初期配置 (フロア生成等) で一緒に湧いた護衛は「〜が率いる」「〜が召喚した」の関係を持たせない (#6699)。
+    const tl::optional<MONSTER_IDX> escort_summoner = summoner_m_idx.has_value() ? m_idx : tl::nullopt;
+
     /* Reinforcement */
     for (const auto &reinforce : monrace.get_reinforces()) {
         if (!reinforce.is_valid()) {
@@ -243,7 +247,7 @@ tl::optional<MONSTER_IDX> place_specific_monster(CreatureEntity &creature, POSIT
             int d;
             for (d = scatter_min; d <= scatter_max; d++) {
                 const auto pos_neighbor = scatter(floor, pos, d, PROJECT_NONE);
-                if (place_monster_one(creature, pos_neighbor.y, pos_neighbor.x, reinforce.get_monrace_id(), mode, *m_idx)) {
+                if (place_monster_one(creature, pos_neighbor.y, pos_neighbor.x, reinforce.get_monrace_id(), mode, escort_summoner)) {
                     break;
                 }
             }
@@ -275,9 +279,9 @@ tl::optional<MONSTER_IDX> place_specific_monster(CreatureEntity &creature, POSIT
             break;
         }
 
-        (void)place_monster_one(creature, pos_neighbor.y, pos_neighbor.x, monrace_id, mode, *m_idx);
+        (void)place_monster_one(creature, pos_neighbor.y, pos_neighbor.x, monrace_id, mode, escort_summoner);
         if (monrace.misc_flags.has(MonsterMiscType::HAS_FRIENDS) || monrace.misc_flags.has(MonsterMiscType::MORE_ESCORT)) {
-            place_monster_group(creature, pos_neighbor, monrace_id, mode | PM_HAVE_MASTER, *m_idx);
+            place_monster_group(creature, pos_neighbor, monrace_id, mode | PM_HAVE_MASTER, escort_summoner);
         }
     }
 
