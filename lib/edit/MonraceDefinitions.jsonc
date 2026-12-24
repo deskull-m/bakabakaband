@@ -116129,6 +116129,7 @@
         "ja": "膨らんだ意識曲げ",
         "en": "Distended mindbender",
       },
+      "player_race": "INSECT",
       "symbol": {
         "character": "I",
         "color": "Violet",
@@ -120760,6 +120761,7 @@
         "ja": "完成化した『ウェザーライト』",
         "en": "Weatherlight Compleated",
       },
+      "player_race": "SHIP",
       "symbol": {
         "character": "l",
         "color": "Dark Gray",
