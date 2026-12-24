@@ -90864,6 +90864,7 @@
         "ja": "パックンフラワー",
         "en": "Piranha Plant",
       },
+      "player_race": "PLANT",
       "symbol": {
         "character": "#",
         "color": "Red",
