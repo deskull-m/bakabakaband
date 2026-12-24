@@ -91427,6 +91427,7 @@
       "rarity": 2,
       "exp": 30,
       "body_structure": "HUMANOID",
+      "player_race": "BEASTMAN",
       "civilization": "INDUSTRIAL",
       "escorts": [],
       "blows": [
