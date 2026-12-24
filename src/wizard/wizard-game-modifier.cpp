@@ -4,6 +4,7 @@
  */
 
 #include "wizard/wizard-game-modifier.h"
+#include "alliance/alliance.h"
 #include "core/asking-player.h"
 #include "dungeon/quest.h"
 #include "io/input-key-requester.h"
@@ -30,6 +31,7 @@
 
 void wiz_enter_quest(CreatureEntity &creature);
 void wiz_complete_quest(CreatureEntity &creature);
+void wiz_create_alliance_subjugation_quest(CreatureEntity &creature);
 void wiz_restore_monster_max_num(MonraceId r_idx);
 
 /*!
@@ -39,6 +41,7 @@ constexpr std::array wizard_game_modifier_menu_table = {
     std::make_tuple('t', _("プレイ時間変更", "Modify played time")),
     std::make_tuple('q', _("現在のクエストを完了", "Complete current quest")),
     std::make_tuple('Q', _("クエストに突入", "Enter quest")),
+    std::make_tuple('A', _("アライアンス討伐クエスト生成", "Create alliance subjugation quest")),
     std::make_tuple('u', _("ユニーク/ナズグルの生存数を復元", "Restore living info of unique/nazgul")),
     std::make_tuple('g', _("モンスター闘技場出場者更新", "Update gambling monster")),
 };
@@ -91,6 +94,9 @@ void wizard_game_modifier(CreatureEntity &creature)
     case 'Q':
         wiz_enter_quest(creature);
         break;
+    case 'A':
+        wiz_create_alliance_subjugation_quest(creature);
+        break;
     case 'u':
         wiz_restore_monster_max_num(i2enum<MonraceId>(command_arg));
         break;
@@ -123,6 +129,56 @@ void wiz_enter_quest(CreatureEntity &creature)
     if (quest.dungeon == DungeonId::WILDERNESS) {
         exe_enter_quest(creature, *quest_id);
     }
+}
+
+/*!
+ * @brief アライアンス討伐クエスト(KILL_ANY_LEVEL)を生成してランダムクエスト枠に割り当てる
+ * @param creature クリーチャーへの参照
+ * @details 標的アライアンスの構成員をどの階でも規定数倒すクエスト。倒すたびに
+ * そのアライアンスの基本勢力指数が削られる。
+ */
+void wiz_create_alliance_subjugation_quest(CreatureEntity &creature)
+{
+    const auto max_alliance = enum2i(alliance_list.rbegin()->first);
+    const auto alliance_id = input_numerics("AllianceID", 1, max_alliance, AllianceType::AMBER);
+    if (!alliance_id) {
+        return;
+    }
+
+    if (!alliance_list.contains(*alliance_id)) {
+        msg_print(_("そのアライアンスは存在しません。", "No such alliance."));
+        return;
+    }
+
+    const auto count = input_numerics("KillCount", 1, 100, 5);
+    if (!count) {
+        return;
+    }
+
+    auto &quests = QuestList::get_instance();
+    tl::optional<QuestId> slot;
+    for (const auto quest_id : RANDOM_QUEST_ID_RANGE) {
+        if (quests.get_quest(quest_id).status != QuestStatusType::TAKEN) {
+            slot = quest_id;
+            break;
+        }
+    }
+
+    if (!slot) {
+        msg_print(_("空きのクエスト枠がありません。", "No free quest slot."));
+        return;
+    }
+
+    auto &quest = quests.get_quest(*slot);
+    quest.reset();
+    quest.type = QuestKindType::KILL_ANY_LEVEL;
+    quest.target_alliance = *alliance_id;
+    quest.max_num = *count;
+    quest.cur_num = 0;
+    quest.level = creature.get_level();
+    quest.status = QuestStatusType::TAKEN;
+    quest.name = alliance_list.at(*alliance_id)->name;
+    msg_print(_("アライアンス討伐クエストを生成しました。", "Created an alliance subjugation quest."));
 }
 
 /*!

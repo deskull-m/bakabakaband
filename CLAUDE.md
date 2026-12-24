@@ -6383,6 +6383,63 @@ E3=54)。**現在の `SAVEFILE_VERSION` は 66** で、v54 以降は本統合と
   含めない方針。今後モンスターにも持たせたいフィールドが出てきた場合に
   個別に `wr_creature_common()` へ移行する。
 
+### アライアンス討伐クエスト (`QuestKindType::KILL_ANY_LEVEL`) — Issue #1139
+
+変愚リファクタリング以来「未使用でかつ機能していない」まま残っていた
+`KILL_ANY_LEVEL` を、bakaba のアライアンスシステムに接続した
+**「標的アライアンスの構成員をどの階でも規定数倒し、そのアライアンスの戦力指数を削る」**
+クエストとして機能させた。
+
+- **標的の保持**: `QuestType::target_alliance` (`AllianceType`、既定 `NONE`)。
+  実行中クエストブロックの `r_idx` の直後に `s32b` で保存 (savefile v67)。
+  読込は `older_than(67)` なら `NONE`。
+- **達成判定** (`quest-completion-checker.cpp`): `check_quest_completion()` は
+  `KILL_ANY_LEVEL` かつ `target_alliance != NONE` かつ倒したモンスターの
+  `get_alliance_idx() == target_alliance` のとき、**どの階でも**撃破を数える
+  (フロア階一致ガードは元から `KILL_ANY_LEVEL` を通す)。
+- **戦力削り** (`complete_kill_any_level()`): **撃破のとき** (`is_death == true`) だけ、
+  標的アライアンスの `base_power` (基本勢力指数) を**倒した種族の `calc_power()` ぶん削る**
+  (下限 0)。`QuestCompletionChecker` の `complete()` は撃破
+  (`monster-death.cpp`、`is_death = true`) 以外に **charm (`set_pet`)・テレポートレベル
+  (`spells-world.cpp`)・逃走 (`monster-runaway.cpp`)** からも呼ばれるため、これらの
+  撃破でない完了契機では**カウント (`cur_num++`) だけ進め戦力は削らない**
+  (カウントを進める点は `KILL_NUMBER` / `KILL_ALL` の従来挙動に合わせる)。
+  `cur_num` が `max_num` に達したら `complete_quest()` で完了 (威信加算・日記記録・
+  達成演出)。階段・報酬は現在フロアに生成しない (`switch_completion()` が
+  `{false, false}` を返す) ので「どこでも討伐」の性格に合う。
+- **判定・削りの純ロジックは自由関数に抽出**: `quest_counts_alliance_kill(type,
+  target, killed)` と `reduce_alliance_power(base_power, subtracted)`
+  (`quest-completion-checker.{h,cpp}`)。境界は
+  `src/test/dungeon/test-quest-alliance-subjugation.cpp` で検証。
+- **到達経路 (第 1 段)**: wizard デバッグコマンド `A`
+  (`wiz_create_alliance_subjugation_quest`、`wizard-game-modifier.cpp`) で標的
+  アライアンスと撃破数を指定し、空きのランダムクエスト枠 (`RANDOM_QUEST1..10`) に
+  `KILL_ANY_LEVEL` クエストを `TAKEN` で割り当てる。`castle_quest()` の
+  `KILL_ANY_LEVEL` 受託フローも `target_alliance` ベースのアライアンス名表示に
+  改めた (標的は受託前に設定済みが前提)。
+- **既定バランスは不変**: クエストデータ (`lib/edit/quests/`) にも動的生成経路にも
+  `KILL_ANY_LEVEL` を割り当てる所は無く、現状は上記 wizard コマンドでのみ到達する。
+  **ランダムクエスト枠への自動生成 (出現頻度・対象アライアンスの選定) はバランス判断を
+  要する後続段**とし、本段では配線しない (モンスターのレベルアップが wizard `L`
+  のみで始まり通常バランスを変えなかったのと同じ方針)。
+- **保存・表示**: クエスト名は保存されないため、ロード時に `KILL_ANY_LEVEL` なら
+  `target_alliance` からアライアンス名を復元する (`quest-loader.cpp`。スロットの JSON 名
+  「ランダムクエスト」のままだとクエスト一覧・達成日記に出てしまう)。知識画面の現在の
+  クエスト表示 (`knowledge-quests.cpp`) にも `KILL_NUMBER` と同様の進捗 (残り撃破数) を出す。
+  Godot のロード一覧スキャナ (`main-godot/save-file-scanner.cpp`) も v67 の 4 バイトを
+  読み飛ばすよう合わせてある (合わせないと全ランダムクエスト枠で 4 バイトずれ、以降の
+  荒野サイズ等を誤読する)。
+- **既知の制限**: クエストフロア内 (`floor.quest_number` が設定済み) では
+  `set_quest_idx()` がそのフロアのクエストを優先するため、アライアンス討伐の撃破は
+  数えない。通常のダンジョン・荒野では数える。また `set_quest_idx()` は逆順 `find_if` で
+  **1 つのクエストしか選ばない**ため、**同じアライアンスを標的とする KILL_ANY_LEVEL を
+  2 つ同時に受けると**、ID の大きい方だけがその撃破を数える (他方はそれが完了してから
+  数え始める)。これは全クエスト型共通の単一ディスパッチの性質で、現状この重複は wizard
+  コマンドでしか作れないため許容する (複数同時討伐を正しく扱うにはディスパッチ自体の
+  改修が要り、別提案とする)。
+- 旧 `enum` コメント (「ランダムで選ばれた特定のユニークモンスターを倒す」) は実コードと
+  矛盾していたので是正した。
+
 ---
 
 ## 開発フロー
