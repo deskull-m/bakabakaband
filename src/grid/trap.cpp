@@ -404,7 +404,7 @@ void hit_trap(CreatureEntity &creature, bool break_trap)
         break;
     case TrapType::POISON:
         msg_print(_("刺激的な緑色のガスに包み込まれた！", "A pungent green gas surrounds you!"));
-        if (creature.has_resist_pois() == 0) {
+        if (!(creature.has_resist_pois() || is_oppose_pois(creature))) {
             (void)BadStatusSetter(creature).mod_poison(randint0(20) + 10);
         }
 
