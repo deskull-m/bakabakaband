@@ -28,5 +28,6 @@ enum class MonsterDropType {
     DROP_NASTY = 24,
     DROP_JUNK = 25,
     DROP_SCALE = 26,
+    DROP_SOUL = 27, // ソウルを落とす (#701)
     MAX,
 };

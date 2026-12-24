@@ -228,8 +228,11 @@ static void store_monster_remains(CreatureEntity &creature, MonsterDeath *md_ptr
         deliver(item);
     }
 
+    // ソウルは DROP_SOUL フラグを持つ種族か、ユニークだけが落とす (#701)。
+    // ひとまず全ユニークへ付与する方針のため、UNIQUE はフラグの有無によらずドロップ対象とする。
+    const auto drops_soul = md_ptr->monrace->drop_flags.has(MonsterDropType::DROP_SOUL) || md_ptr->monrace->kind_flags.has(MonsterKindType::UNIQUE);
     try {
-        if (one_in_(md_ptr->monrace->kind_flags.has(MonsterKindType::UNIQUE) ? 1 : 4)) {
+        if (drops_soul && one_in_(md_ptr->monrace->kind_flags.has(MonsterKindType::UNIQUE) ? 1 : 4)) {
             item.generate(BaseitemList::get_instance().lookup_baseitem_id({ ItemKindType::MONSTER_REMAINS, SV_SOUL }));
             item.pval = enum2i(monrace_id);
             deliver(item);
