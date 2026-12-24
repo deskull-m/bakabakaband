@@ -74430,6 +74430,7 @@
       "rarity": 2,
       "exp": 200,
       "body_structure": "HUMANOID",
+      "player_race": "GHOST",
       "player_class": "SAMURAI",
       "civilization": "INDUSTRIAL",
       "escorts": [],
@@ -84156,6 +84157,7 @@
       "rarity": 4,
       "exp": 1000,
       "body_structure": "HUMANOID",
+      "player_race": "PLANESWALKER",
       "civilization": "IRON",
       "escorts": [],
       "blows": [
@@ -105483,6 +105485,7 @@
       "rarity": 4,
       "exp": 26000,
       "body_structure": "HUMANOID",
+      "player_race": "PLANESWALKER",
       "player_class": "MAGE",
       "player_realm1": "CHAOS",
       "player_realm2": "NATURE",
@@ -125850,6 +125853,7 @@
       "rarity": 2,
       "exp": 40000,
       "body_structure": "HUMANOID",
+      "player_race": "ANDROID",
       "civilization": "INDUSTRIAL",
       "escorts": [],
       "blows": [
@@ -134928,6 +134932,7 @@
       "rarity": 2,
       "exp": 7000,
       "body_structure": "HUMANOID",
+      "player_race": "PLANESWALKER",
       "civilization": "IRON",
       "escorts": [],
       "blows": [
@@ -135003,6 +135008,7 @@
       "rarity": 7,
       "exp": 8000,
       "body_structure": "HUMANOID",
+      "player_race": "PLANESWALKER",
       "civilization": "IRON",
       "escorts": [],
       "blows": [
@@ -139268,6 +139274,7 @@
       "rarity": 1,
       "exp": 7000,
       "body_structure": "HUMANOID",
+      "player_race": "IMP",
       "civilization": "IRON",
       "escorts": [],
       "blows": [
