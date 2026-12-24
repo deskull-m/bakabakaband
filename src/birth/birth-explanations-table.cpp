@@ -321,6 +321,8 @@ const std::vector<std::string_view> race_explanations = {
         "Beebles are small beasts no taller than sprites. Truly annoying creatures, they are even weaker than yeeks and have no special abilities. They cannot be chosen at character creation and exist mainly as such monsters."),
     _("航空機は空を飛ぶために造られた機械です。能力は鳥に準じ、宙に浮いて地に縛られませんが、生き物ではないため食事の代わりに魔力で動きます。プレイヤーが作成時に選ぶことはできず、もっぱら飛行機械のモンスターとして存在します。",
         "Aircraft are machines built to fly. Their abilities follow those of birds and they levitate free of the ground, but being nonliving they run on mana instead of food. They cannot be chosen at character creation and exist mainly as flying-machine monsters."),
+    _("ドラゴンは鱗に覆われた巨体と翼を持つ竜そのものです。竜の血を引く人型のドラコニアンとは別の種族で、長い寿命と強靭な肉体を持ち、四大元素への耐性を生まれ持ち、成長すると毒や恐怖にも強くなります。肉食で、ブレスを吐くことができます。プレイヤーが作成時に選ぶことはできず、もっぱら竜のモンスターとして存在します。",
+        "Dragons are true dragons, with huge scaled bodies and wings. They are a race apart from the humanoid Draconians who merely carry dragon blood. Long-lived and mighty, they are born resistant to the four elements and grow resistant to poison and fear. They eat meat and can breathe. They cannot be chosen at character creation and exist mainly as dragon monsters."),
 };
 
 /*! 職業の解説メッセージテーブル */

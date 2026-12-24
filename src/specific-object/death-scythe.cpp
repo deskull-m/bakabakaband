@@ -53,6 +53,7 @@ static int calc_death_scythe_reflection_magnification_mimic_none(CreatureEntity 
     case PlayerRaceType::SPECTRE:
     case PlayerRaceType::BALROG:
     case PlayerRaceType::DRACONIAN:
+    case PlayerRaceType::DRAGON:
         return 30;
     default:
         return 10;

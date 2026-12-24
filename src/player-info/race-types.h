@@ -140,6 +140,7 @@ enum class PlayerRaceType : int {
     TITAN = 131, //!< タイタン。NPC専用 (純血)
     BEEBLE = 132, //!< ビーブル。NPC専用
     AIRCRAFT = 133, //!< 航空機。NPC専用 (鳥に準ずる)
+    DRAGON = 134, //!< ドラゴン。NPC専用 (竜そのもの。ドラコニアンとは別)
     MAX,
     NONE = -1,
 };

@@ -100,7 +100,7 @@ bool player_counts_as_kind(CreatureEntity &player, MonsterKindType kind)
     case MonsterKindType::GIANT:
         return race.equals(PlayerRaceType::GIANT);
     case MonsterKindType::DRAGON:
-        return race.equals(PlayerRaceType::DRACONIAN);
+        return race.equals(PlayerRaceType::DRACONIAN) || race.equals(PlayerRaceType::DRAGON);
     case MonsterKindType::EVIL:
         return player.alignment < -10;
     case MonsterKindType::GOOD:

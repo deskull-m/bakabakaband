@@ -2361,6 +2361,29 @@ const player_race_info race_info[MAX_RACES] =
 			{ TR_LEVITATION },
 		},
     },
+	{
+		{ "ドラゴン", "Dragon" }, "dD",
+		{  4,  2,  2,  0,  4,  0 },
+		-5, 6, 4, -2, 2, 12, 15, 0,
+		14, 250,
+		200, 50,
+		200, 20, 255, 50,
+		190, 20, 240, 50,
+		5,
+		0x07FFE757,
+		PlayerRaceLifeType::LIVING,
+		PlayerRaceFoodType::CORPSE,
+		false,
+        {
+			{ TR_RES_FIRE },
+			{ TR_RES_COLD },
+			{ TR_RES_ACID },
+			{ TR_RES_ELEC },
+			{ TR_RES_POIS, 20 },
+			{ TR_RES_FEAR, 30 },
+			{ TR_LEVITATION },
+		},
+    },
 };
 
 // clang-format on

@@ -1311,7 +1311,7 @@ void CreatureEntity::initialize_equivalent_player_races()
         mp.equivalent_player_races.push_back(PlayerRaceType::NIBELUNG);
     }
     if (monrace.kind_flags.has(MonsterKindType::DRAGON)) {
-        mp.equivalent_player_races.push_back(PlayerRaceType::DRACONIAN);
+        mp.equivalent_player_races.push_back(PlayerRaceType::DRAGON);
     }
     if (monrace.kind_flags.has(MonsterKindType::MINDFLAYER)) {
         mp.equivalent_player_races.push_back(PlayerRaceType::MIND_FLAYER);

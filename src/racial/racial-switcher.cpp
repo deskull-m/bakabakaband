@@ -436,6 +436,7 @@ bool switch_race_racial_execution(CreatureEntity &creature, const int32_t comman
         return true;
     }
     case PlayerRaceType::DRACONIAN:
+    case PlayerRaceType::DRAGON:
         return draconian_breath(creature);
     case PlayerRaceType::MIND_FLAYER: {
         const auto dir = get_aim_dir(creature);

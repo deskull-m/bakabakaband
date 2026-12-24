@@ -53,6 +53,7 @@ static int get_history_chart(CreatureEntity &creature)
     case PlayerRaceType::NIBELUNG:
         return 87;
     case PlayerRaceType::DRACONIAN:
+    case PlayerRaceType::DRAGON:
         return 89;
     case PlayerRaceType::MIND_FLAYER:
         return 92;
