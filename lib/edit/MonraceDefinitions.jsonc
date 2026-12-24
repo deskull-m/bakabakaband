@@ -47168,6 +47168,7 @@
       "rarity": 3,
       "exp": 30500,
       "body_structure": "QUADRUPED",
+      "player_race": "AVATAR",
       "escorts": [],
       "blows": [
         {
@@ -81142,6 +81143,7 @@
       "rarity": 2,
       "exp": 22,
       "body_structure": "QUADRUPED",
+      "player_race": "STONE",
       "escorts": [],
       "flavor": {
         "ja": "陶器でできた猫の置物だ！手招きするとがっぽがっぽだ！",
@@ -87827,6 +87829,7 @@
       "rarity": 3,
       "exp": 50,
       "body_structure": "QUADRUPED",
+      "player_race": "PAPER",
       "escorts": [],
       "blows": [
         {
