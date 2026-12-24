@@ -81564,6 +81564,7 @@
         "ja": "精霊牛",
         "en": "Spirit cow",
       },
+      "player_race": "PLANT",
       "symbol": {
         "character": "q",
         "color": "Blue",
