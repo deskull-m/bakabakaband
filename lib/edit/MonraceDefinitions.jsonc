@@ -21178,6 +21178,7 @@
       "rarity": 3,
       "exp": 600,
       "body_structure": "HUMANOID",
+      "player_race": "STONE",
       "escorts": [],
       "blows": [
         {
@@ -39679,6 +39680,7 @@
       "rarity": 4,
       "exp": 6250,
       "body_structure": "QUADRUPED",
+      "player_race": "GREAT_OLD_ONE",
       "armament_level": 0,
       "escorts": [],
       "blows": [
@@ -49788,6 +49790,7 @@
       "rarity": 1,
       "exp": 30000,
       "body_structure": "INSECTOID",
+      "player_race": "GREAT_OLD_ONE",
       "armament_level": 0,
       "escorts": [],
       "blows": [
@@ -65043,6 +65046,7 @@
       "rarity": 4,
       "exp": 10,
       "body_structure": "INSECTOID",
+      "player_race": "EXPLOSIVE",
       "escorts": [],
       "blows": [
         {
@@ -79508,6 +79512,7 @@
       "rarity": 4,
       "exp": 36000,
       "body_structure": "AMORPHOUS",
+      "player_race": "ALIEN",
       "escorts": [],
       "blows": [
         {
@@ -129521,6 +129526,7 @@
       "rarity": 2,
       "exp": 33000,
       "body_structure": "HUMANOID",
+      "player_race": "IRON",
       "player_class": "CLASSLESS",
       "escorts": [],
       "blows": [
@@ -129604,6 +129610,7 @@
       "rarity": 2,
       "exp": 33000,
       "body_structure": "HUMANOID",
+      "player_race": "IRON",
       "player_class": "CLASSLESS",
       "escorts": [],
       "blows": [
