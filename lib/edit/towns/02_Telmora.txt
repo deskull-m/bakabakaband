@@ -755,7 +755,7 @@ P:11:33
 
 # Starting position when coming from quest 16
 ?:[EQU $LEAVING_QUEST 16]
-P:129:235
+P:61:165
 
 # Starting position when coming from quest 26
 ?:[EQU $LEAVING_QUEST 26]

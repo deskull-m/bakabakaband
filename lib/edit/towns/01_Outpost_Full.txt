@@ -828,7 +828,7 @@ P:81:177
 
 # Starting position when coming from quest 28
 ?:[EQU $LEAVING_QUEST 28]
-P:22:92
+P:22:98
 
 # Starting position when coming from quest 31
 ?:[EQU $LEAVING_QUEST 31]
