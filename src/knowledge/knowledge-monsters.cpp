@@ -132,6 +132,12 @@ static std::vector<MonraceId> collect_monsters(short grp_cur, monster_lore_mode 
             if (monrace->kind_flags.has_not(MonsterKindType::PERVERT)) {
                 continue;
             }
+        } else if (group_char.starts_with("K:")) {
+            // 全種族分類フラグ用の汎用グループ (#966)。キーは "K:<MonsterKindType の整数値>"。
+            const auto kind = i2enum<MonsterKindType>(std::stoi(std::string(group_char.substr(2))));
+            if (monrace->kind_flags.has_not(kind)) {
+                continue;
+            }
         } else {
             if (angband_strchr(group_char.data(), monrace->symbol_definition.character) == nullptr) {
                 continue;
