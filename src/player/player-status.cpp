@@ -2419,18 +2419,11 @@ static int16_t calc_to_hit_bow(CreatureEntity &creature, bool is_real_value)
     pow += ((int)(adj_dex_th[creature.get_stat_index(A_DEX)]) - 128);
     pow += ((int)(adj_str_th[creature.get_stat_index(A_STR)]) - 128);
 
-    {
-        ItemEntity *o_ptr;
-        o_ptr = creature.inventory[INVEN_BOW].get();
-        if (o_ptr->is_valid()) {
-            if (o_ptr->curse_flags.has(CurseTraitType::LOW_MELEE)) {
-                if (o_ptr->curse_flags.has(CurseTraitType::HEAVY_CURSE)) {
-                    pow -= 15;
-                } else {
-                    pow -= 5;
-                }
-            }
-        }
+    // 弓の呪いの種類は *鑑定* するまで分からない
+    const auto &bow = *creature.inventory[INVEN_BOW];
+    const auto is_curse_counted = bow.is_valid() && (bow.is_fully_known() || is_real_value);
+    if (is_curse_counted && bow.curse_flags.has(CurseTraitType::LOW_MELEE)) {
+        pow -= bow.curse_flags.has(CurseTraitType::HEAVY_CURSE) ? 15 : 5;
     }
 
     pow -= creature.get_stun_damage_penalty();
@@ -2446,17 +2439,14 @@ static int16_t calc_to_hit_bow(CreatureEntity &creature, bool is_real_value)
         pow -= 12;
     }
 
-    auto *o_ptr = creature.inventory[INVEN_BOW].get();
-
-    if (is_heavy_shoot(creature, o_ptr)) {
-        pow += 2 * (calc_bow_weight_limit(creature) - o_ptr->weight / 10);
+    const auto is_heavy = is_heavy_shoot(creature, &bow);
+    if (is_heavy) {
+        pow += 2 * (calc_bow_weight_limit(creature) - bow.weight / 10);
     }
 
-    if (o_ptr->is_valid()) {
-        if (!is_heavy_shoot(creature, creature.inventory[INVEN_BOW].get())) {
-            if (CreatureClass(creature).equals(PlayerClassType::SNIPER) && (creature.get_tval_ammo() == ItemKindType::BOLT)) {
-                pow += (10 + (creature.get_level() / 5));
-            }
+    if (bow.is_valid() && !is_heavy) {
+        if (CreatureClass(creature).equals(PlayerClassType::SNIPER) && (creature.get_tval_ammo() == ItemKindType::BOLT)) {
+            pow += (10 + (creature.get_level() / 5));
         }
     }
 
