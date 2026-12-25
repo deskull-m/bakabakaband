@@ -3,15 +3,19 @@
  * @brief 友好モンスターの敵対化時に被召喚者を集める collect_summoned_followers の境界 (Issue #353)
  */
 
+#include "monster/monster-compaction.h"
 #include "monster/monster-flag-types.h"
 #include "monster/monster-status-setter.h"
 #include "system/creature-entity.h"
+#include "system/enums/monrace/monrace-id.h"
 #include "system/floor/floor-info.h"
 #include "system/floor/monster-corpse.h"
 #include "system/grid-type-definition.h"
+#include "system/player-type-definition.h"
 #include <algorithm>
 #include <doctest/doctest.h>
 #include <memory>
+#include <vector>
 
 namespace {
 //! フロアの m_idx 番目を「親 parent を持つ (友好なら friendly=true)」個体に仕立てる。
@@ -70,6 +74,17 @@ TEST_CASE("collect_summoned_followers")
         CHECK(contains(followers, 4));
     }
 
+    SUBCASE("親に近い世代から順に (幅優先で) 並べる")
+    {
+        make_follower(floor, 2, 1, true);
+        make_follower(floor, 3, 1, true);
+        make_follower(floor, 4, 2, true);
+        make_follower(floor, 5, 3, true);
+        make_follower(floor, 7, 5, true);
+
+        CHECK(collect_summoned_followers(floor, 1) == std::vector<MONSTER_IDX>{ 2, 3, 4, 5, 7 });
+    }
+
     SUBCASE("敵対している中間ノードはその先の部分木を遮る")
     {
         make_follower(floor, 2, 1, true); // 友好な子
@@ -109,4 +124,30 @@ TEST_CASE("collect_summoned_followers")
         CHECK_FALSE(contains(followers, 4));
         CHECK_FALSE(contains(followers, 5));
     }
+}
+
+TEST_CASE("compact_monsters はペットでない召喚主の移動先へ被召喚者の親リンクを張り替える")
+{
+    auto floor_ptr = std::make_unique<FloorType>();
+    auto &floor = *floor_ptr;
+    auto player_ptr = std::make_unique<PlayerType>();
+    auto &player = *player_ptr;
+    player.set_floor(&floor);
+
+    // 1 と 3 が空き。召喚主 4 はペットではない友好的な個体で、被召喚者 5 を持つ。
+    for (const MONSTER_IDX m_idx : { 2, 4, 5 }) {
+        floor.m_list[m_idx].set_r_idx(MonraceId::FILTHY_URCHIN);
+        floor.m_list[m_idx].set_constant_flag(MonsterConstantFlagType::FRIENDLY);
+    }
+    floor.m_list[5].set_parent_m_idx(4);
+    floor.m_max = 6;
+
+    compact_monsters(player, 0);
+
+    // 5 → 3、4 → 1 の順に詰められる。
+    CHECK(floor.m_max == 4);
+    REQUIRE(floor.m_list[3].is_valid());
+    CHECK(floor.m_list[3].get_parent_m_idx() == 1);
+    CHECK(collect_summoned_followers(floor, 1) == std::vector<MONSTER_IDX>{ 3 });
+    CHECK(collect_summoned_followers(floor, 4).empty());
 }

@@ -56,13 +56,11 @@ static void compact_monsters_aux(CreatureEntity &creature, MONSTER_IDX i1, MONST
         health_track(creature, i2);
     }
 
-    if (monster.is_pet()) {
-        for (int i = 1; i < floor.m_max; i++) {
-            CreatureEntity *m2_ptr = &floor.get_monster(static_cast<MONSTER_IDX>(i));
-
-            if (m2_ptr->get_parent_m_idx() == i1) {
-                m2_ptr->set_parent_m_idx(i2);
-            }
+    // 召喚主への参照を新しい添字へ張り替える。ペット以外 (友好的・敵対的) の個体も召喚主になる。
+    for (auto i = 1; i < floor.m_max; i++) {
+        auto &child_monster = floor.get_monster(static_cast<MONSTER_IDX>(i));
+        if (child_monster.get_parent_m_idx() == i1) {
+            child_monster.set_parent_m_idx(i2);
         }
     }
 

@@ -25,6 +25,7 @@
 #include "util/string-processor.h"
 #include "view/display-messages.h"
 #include "world/world.h"
+#include <queue>
 #include <string>
 #include <unordered_set>
 #include <vector>
@@ -73,11 +74,12 @@ std::vector<MONSTER_IDX> collect_summoned_followers(const FloorType &floor, MONS
     }
 
     const auto monster_count = static_cast<int>(floor.m_list.size());
-    std::vector<MONSTER_IDX> frontier = { leader_m_idx };
+    std::queue<MONSTER_IDX> frontier;
+    frontier.push(leader_m_idx);
     std::unordered_set<MONSTER_IDX> visited = { leader_m_idx };
     while (!frontier.empty()) {
-        const auto parent_m_idx = frontier.back();
-        frontier.pop_back();
+        const auto parent_m_idx = frontier.front();
+        frontier.pop();
         for (auto m_idx = 1; m_idx < monster_count; ++m_idx) {
             const auto &child = floor.m_list[m_idx];
             if (child.get_parent_m_idx() != parent_m_idx) {
@@ -92,7 +94,7 @@ std::vector<MONSTER_IDX> collect_summoned_followers(const FloorType &floor, MONS
             }
             visited.insert(static_cast<MONSTER_IDX>(m_idx));
             followers.push_back(static_cast<MONSTER_IDX>(m_idx));
-            frontier.push_back(static_cast<MONSTER_IDX>(m_idx));
+            frontier.push(static_cast<MONSTER_IDX>(m_idx));
         }
     }
 
@@ -112,12 +114,13 @@ void anger_monster(CreatureEntity &creature, CreatureEntity &target)
 
     const auto m_name = monster_desc(creature, target, 0);
     msg_print(_("{}は怒った！", "{} gets angry!"), str_upcase_first(m_name));
-    target.set_hostile();
 
-    // 友好的だった親が敵対化したので、その被召喚者も連鎖的に敵対化させる (Issue #353)。
-    // 部分木を先に確定させてから敵対化する (set_hostile がフラグを消すため)。
+    // 友好的だった親が敵対化するので、その被召喚者も連鎖的に敵対化させる (Issue #353)。
+    // set_hostile() は同アライアンスの個体のフラグもまとめて消すので、親を敵対化する前に部分木を確定させる。
     auto &floor = *target.get_floor();
-    for (const auto follower_m_idx : collect_summoned_followers(floor, target.get_self_m_idx())) {
+    const auto followers = collect_summoned_followers(floor, target.get_self_m_idx());
+    target.set_hostile();
+    for (const auto follower_m_idx : followers) {
         auto &follower = floor.m_list[follower_m_idx];
         if (follower.is_visible_on_map()) {
             const auto follower_name = monster_desc(creature, follower, 0);
