@@ -100988,7 +100988,7 @@
       "exp": 2000,
       "body_structure": "HUMANOID",
       "player_race": "HALF_ORC",
-      "civilization": "IRON",
+      "civilization": "ATOMIC",
       "escorts": [],
       "blows": [
         {
@@ -101034,6 +101034,9 @@
         "list": ["ROCKET"],
         "probability": "1_IN_3",
       },
+      "equip_kind": [
+        { "id": 835, "probability": "1_IN_1", "grade": 0, "dice": "1d1", "apply_magic": false },
+      ],
     },
     {
       "id": 1583,

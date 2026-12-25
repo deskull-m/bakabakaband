@@ -942,6 +942,29 @@ void equip_spellcaster_monster_initial_robe(CreatureEntity &monster)
     (void)give_item_to_monster(monster, robe);
 }
 
+void equip_karateka_monster_keikogi(CreatureEntity &monster)
+{
+    // 忍者を兼ねる個体は忍者の装備を優先する (優先順位は NINJA > KARATEKA)。
+    const auto &monrace = monster.get_monrace();
+    if (monrace.kind_flags.has_not(MonsterKindType::KARATEKA) || monrace.kind_flags.has(MonsterKindType::NINJA)) {
+        return;
+    }
+
+    if (!monster.can_equip_to(INVEN_BODY)) {
+        return;
+    }
+
+    if (monster.inventory[INVEN_BODY]->is_valid() || monster.is_slot_covered(INVEN_BODY)) {
+        return;
+    }
+
+    ItemEntity keikogi({ ItemKindType::SOFT_ARMOR, SV_KEIKOGI });
+    keikogi.number = 1;
+
+    // 他の役割装備と同様、エゴ・アーティファクト化や強化値は付けない。
+    (void)give_item_to_monster(monster, keikogi);
+}
+
 void equip_monster_by_armament_budget(CreatureEntity &monster)
 {
     // 武具を自ら調えない体 (獣・鳥・蟲・蠕虫・不定形・非実体等) は対象外。
