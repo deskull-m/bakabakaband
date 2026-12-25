@@ -730,7 +730,7 @@ static bool process_keydown(WPARAM wParam, LPARAM lParam)
     auto ma = any_bits(static_cast<ushort>(GetKeyState(VK_MENU)), 0x8000);
     term_no_press = ma;
     if (special_key[(byte)(wParam)] || (ma && !ignore_key[(byte)(wParam)])) {
-        bool ext_key = any_bits(static_cast<ulong>(lParam), 0x1000000UL);
+        bool ext_key = any_bits(static_cast<uint32_t>(lParam), 0x1000000U);
         bool numpad = false;
 
         term_keypress(31);
