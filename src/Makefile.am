@@ -1388,6 +1388,7 @@ hengband_test_SOURCES = \
 	test/game-option/test-runtime-arguments.cpp \
 	\
 	test/monster-floor/test-monster-corpse.cpp \
+	test/monster-floor/test-monster-hostility-propagation.cpp \
 	test/object/test-magic-device-shatter.cpp \
 	\
 	test/definitions-reader/test-ego-reader.cpp \
