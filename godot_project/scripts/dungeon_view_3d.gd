@@ -20,6 +20,10 @@ extends SubViewportContainer
 ##   明るさで描き、未知のグリッドは描かない。盲目なら全て記憶だけとして描く。プレイヤーの光源と
 ##   光を持つモンスターには OmniLight3D を置く。見え方の判定はすべてゲーム側の値 (スナップショット)
 ##   に従い、3D の光の届き方で見えるかどうかを決めることはしない
+## - FPS モード (#8805、下のバーの「FPS」ボタン・Ctrl+Shift+F): カメラをプレイヤーの目の高さに置き、
+##   向いている方を見る一人称の視点にする。向きは 8 方向 (45 度) 単位で、←→ キーで回る。
+##   ↑↓ とテンキーは向きに合わせてゲームの方向に直して送る (main.gd が first_person_direction() で変換する)。
+##   ターゲットの選択・場所の指定の間はカーソルが見えるよう、いつもの見下ろしの視点に戻す
 ## - Original32 (32×32) のタイル表示中は、スナップショットのタイルの番号 (tiles / tile / player_tile) を使い、
 ##   地形の箱・板にタイルを貼り、クリーチャーとプレイヤーはタイルの立像 (切り抜いた板)、床アイテムは
 ##   床に寝かせたタイルで描く。タイルの無い記号 (文字で描く記号) は従来どおり立体の文字で描く
@@ -147,7 +151,7 @@ func _ready() -> void:
 	_world.add_child(sun)
 
 	_camera = Camera3D.new()
-	_camera.fov = 50.0
+	_camera.fov = OVERHEAD_FOV
 	_world.add_child(_camera)
 
 	_terrain_material = ShaderMaterial.new()
@@ -419,7 +423,9 @@ static func disc_color(color: Color) -> Color:
 ## 立体の文字 (とタイルの立像) をカメラの水平方向へ向け、少し後ろへ傾けて上から読みやすくする
 func _face_token_to_camera(token: Node3D) -> void:
 	var glyph: Node3D = token.get_child(0)
-	glyph.rotation = Vector3(-deg_to_rad(TOKEN_TILT_DEG), -_camera_yaw, 0.0)
+	# 一人称の視点では目の高さから見るので、文字を後ろへ傾けない
+	var tilt := 0.0 if _is_first_person_view() else TOKEN_TILT_DEG
+	glyph.rotation = Vector3(-deg_to_rad(tilt), -_camera_yaw, 0.0)
 	var standee := token.get_node_or_null("Standee") as Node3D
 	if standee != null:
 		standee.rotation = glyph.rotation
@@ -905,6 +911,12 @@ const CAMERA_OFFSET_DIR := Vector2(0.85, 0.55)
 
 
 func _update_camera() -> void:
+	var first_person := _is_first_person_view()
+	_player_token.visible = not first_person
+	if first_person:
+		_place_first_person_camera()
+		return
+	_camera.fov = OVERHEAD_FOV
 	var player := InputIntents.floor_to_world(_player)
 	var cursor := InputIntents.floor_to_world(_cursor)
 	var focus := camera_focus(player, cursor, _cursor_shown)
@@ -924,7 +936,10 @@ func _gui_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton:
 		if event.button_index == MOUSE_BUTTON_MIDDLE:
 			_dragging = event.pressed
-		elif event.pressed and event.shift_pressed and (event.button_index == MOUSE_BUTTON_WHEEL_UP or event.button_index == MOUSE_BUTTON_WHEEL_DOWN):
+			if not _dragging and _first_person:
+				# 一人称の視点では向きを 8 方向に揃える (キーの方向を向きに合わせて直すため)
+				_yaw_target = snap_yaw(_camera_yaw)
+		elif event.pressed and event.shift_pressed and not _is_first_person_view() and (event.button_index == MOUSE_BUTTON_WHEEL_UP or event.button_index == MOUSE_BUTTON_WHEEL_DOWN):
 			_camera_distance = clampf(_camera_distance + (-1.5 if event.button_index == MOUSE_BUTTON_WHEEL_UP else 1.5), 4.0, 60.0)
 			_update_camera()
 		elif event.pressed and (event.button_index == MOUSE_BUTTON_LEFT or event.button_index == MOUSE_BUTTON_RIGHT):
@@ -937,6 +952,7 @@ func _gui_input(event: InputEvent) -> void:
 		accept_event()
 	elif event is InputEventMouseMotion and _dragging:
 		_camera_yaw += event.relative.x * 0.01
+		_yaw_target = _camera_yaw
 		_update_camera()
 		accept_event()
 
@@ -1117,6 +1133,7 @@ static func camera_focus(player: Vector3, cursor: Vector3, cursor_shown: bool) -
 
 
 func _process(delta: float) -> void:
+	_turn_toward_target(delta)
 	if _cursor_ring == null or not _cursor_ring.visible:
 		return
 	# 照準の輪をゆっくり回して脈打たせ、どこにあるか目に付くようにする
@@ -1133,3 +1150,83 @@ func get_target_markers() -> Dictionary:
 		"cursor": _cursor,
 		"path_marks": _path_mm.visible_instance_count if _path_mm else 0,
 	}
+
+
+# ---- FPS モード (一人称の視点、#8805) ----
+
+## 見下ろしの視点・一人称の視点の視野角
+const OVERHEAD_FOV := 50.0
+const FIRST_PERSON_FOV := 75.0
+## 目の高さ (壁の高さ 1.0 より低く、クリーチャーの文字の真ん中あたり)
+const EYE_HEIGHT := 0.55
+## グリッドの中心からどれだけ後ろに立つか (足元の床と隣のマスが目に入るように)
+const EYE_BACK_OFFSET := 0.35
+## 見下ろす角度 (度)。少し下を向けて、足元の床アイテムも見えるようにする
+const FIRST_PERSON_PITCH_DEG := 8.0
+## 向きを変えるときの速さ (1 秒あたりに残りの角度の何割を詰めるか)
+const TURN_SPEED := 12.0
+
+var _first_person := false
+var _yaw_target := 0.0
+
+
+## FPS モードにする・戻す。入るときは向きを 8 方向に揃える
+func set_first_person(on: bool) -> void:
+	if on == _first_person:
+		return
+	_first_person = on
+	if on:
+		_camera_yaw = snap_yaw(_camera_yaw)
+	_yaw_target = _camera_yaw
+	_update_camera()
+
+
+func is_first_person() -> bool:
+	return _first_person
+
+
+## 一人称の視点で描いているか (FPS モードでも、カーソルを出している間は見下ろしの視点に戻す)
+func _is_first_person_view() -> bool:
+	return _first_person and not _cursor_shown
+
+
+## 向きを 45 度 x steps 回す (正で時計回り = 右)
+func turn(steps: int) -> void:
+	_yaw_target = snap_yaw(_yaw_target) + steps * PI / 4.0
+
+
+## 角度を最も近い 45 度の倍数に揃える
+static func snap_yaw(yaw: float) -> float:
+	return round(yaw / (PI / 4.0)) * (PI / 4.0)
+
+
+## 一人称の視点で、画面上の方向 (テンキー配置。8 = 前) をゲームの方向に直す。
+## 回っている途中でも、向かう先の向きで決める
+func first_person_direction(screen_dir: int) -> int:
+	return InputIntents.rotate_direction(screen_dir, _yaw_target)
+
+
+## 向き yaw (北が 0、時計回りが正) の前方の単位ベクトル (床と平行)
+static func forward_vector(yaw: float) -> Vector3:
+	return Vector3(0, 0, -1).rotated(Vector3.UP, -yaw)
+
+
+func _place_first_person_camera() -> void:
+	_camera.fov = FIRST_PERSON_FOV
+	var forward := forward_vector(_camera_yaw)
+	var eye := InputIntents.floor_to_world(_player, 1.0, EYE_HEIGHT) - forward * EYE_BACK_OFFSET
+	_camera.position = eye
+	var look := eye + forward * 4.0 - Vector3(0, 4.0 * tan(deg_to_rad(FIRST_PERSON_PITCH_DEG)), 0)
+	_camera.look_at(look, Vector3.UP)
+	_face_tokens_to_camera()
+
+
+func _turn_toward_target(delta: float) -> void:
+	if _dragging or is_equal_approx(_camera_yaw, _yaw_target):
+		return
+	var rest := _yaw_target - _camera_yaw
+	if absf(rest) < 0.002:
+		_camera_yaw = _yaw_target
+	else:
+		_camera_yaw += rest * minf(1.0, TURN_SPEED * delta)
+	_update_camera()
