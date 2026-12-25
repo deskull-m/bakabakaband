@@ -1466,6 +1466,7 @@ hengband_test_SOURCES = \
 	\
 	test/player/test-personality-sex-restriction.cpp \
 	test/player/test-player-realm.cpp \
+	test/player/test-player-skill.cpp \
 	test/player/test-player-status-flags.cpp \
 	test/player/test-player-status-resist.cpp \
 	test/player/test-player-status-table.cpp \
