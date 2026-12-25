@@ -270,9 +270,14 @@ tl::optional<std::string> from_utf16(std::wstring_view str, UINT code_page, DWOR
  */
 tl::optional<std::string> convert_code_page(std::string_view str, UINT from_code_page, UINT to_code_page)
 {
-    const auto utf16_str = to_utf16(str, from_code_page, 0);
+    auto utf16_str = to_utf16(str, from_code_page, 0);
     if (!utf16_str) {
         return tl::nullopt;
+    }
+
+    // CP932 は U+301C を変換できず '?' になるため、波ダッシュを 0x8160 に対応する U+FF5E へ寄せる
+    if (to_code_page == 932) {
+        std::ranges::replace(*utf16_str, L'\x301C', L'\xFF5E');
     }
 
     return from_utf16(*utf16_str, to_code_page, 0, nullptr);
