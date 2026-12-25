@@ -79,7 +79,7 @@ void wield_all(CreatureEntity &creature)
         }
 
         auto &wield_slot_item = *creature.inventory[slot];
-        if (wield_slot_item.is_valid()) {
+        if (wield_slot_item.is_valid() || !creature.find_conflicting_armor_slots(item, slot).empty()) {
             continue;
         }
 

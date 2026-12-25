@@ -359,6 +359,9 @@ static void display_equipment(CreatureEntity &creature, const ItemTester &item_t
         if (is_two_handed && creature.has_two_handed_weapons()) {
             item_name = _("(武器を両手持ち)", "(wielding with two-hands)");
             attr = TERM_WHITE;
+        } else if (creature.is_slot_covered(i_idx)) {
+            item_name = _("(全身鎧に覆われている)", "(covered by full-body armour)");
+            attr = TERM_L_DARK;
         } else {
             item_name = describe_flavor(creature, item, 0);
             attr = tval_to_attr[enum2i(item.bi_key.tval()) % 128];

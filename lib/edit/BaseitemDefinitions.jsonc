@@ -29504,5 +29504,41 @@
         "en": "A small knife with a sharp edge knapped from obsidian.",
       },
     },
+    {
+      "id": 834,
+      "name": {
+        "ja": "全身板金鎧",
+        "en": "Full-Body Plate Armour~",
+      },
+      "symbol": {
+        "character": "[",
+        "color": "White",
+      },
+      "itemkind": {
+        "type_value": 37,
+        "subtype_value": 32,
+      },
+      "parameter_value": 0,
+      "level": 50,
+      "weight": 500,
+      "cost": 4000,
+      "base_ac": 50,
+      "base_dice": "2d4",
+      "hit_bonus": -4,
+      "damage_bonus": 0,
+      "ac_bonus": 0,
+      "allocations": [
+        {
+          "depth": 50,
+          "rarity": 2,
+        },
+      ],
+      "civilization": "IRON",
+      "flags": ["FULL_BODY"],
+      "flavor": {
+        "ja": "兜から篭手、鉄靴までが一揃いに仕立てられた板金の鎧だ。継ぎ目なく全身を覆うため、他の兜や篭手、靴を重ねて着けることはできない。",
+        "en": "A suit of plate made as one piece from helm to gauntlets to sabatons.  It covers the whole body, leaving no room for any other headgear, gloves or boots.",
+      },
+    },
   ],
 }

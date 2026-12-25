@@ -192,8 +192,9 @@ enum tr_type : int {
     TR_IM_LITE = 177, //!< 閃光免疫
     TR_JOKE = 178, //!< ネタ装備 (下着・水着・衣装・かぶりもの等、まともな装具ではない品)
     TR_BLESSED_EVIL = 179, //!< 邪の神の祝福 / Item is blessed by the gods of evil
+    TR_FULL_BODY = 180, //!< 全身鎧 (体の枠に入れ、頭・腕・足も覆う)。判定は ItemEntity::is_full_body_armor() を使うこと
 
-    TR_FLAG_MAX = 180,
+    TR_FLAG_MAX = 181,
 };
 
 /** 能力値(STR,INT,WIS,DEX,CON,CHR)のpvalを増減させるフラグのリスト */

@@ -261,6 +261,8 @@ static void add_equipment_to_json(nlohmann::json &j, CreatureEntity &creature)
             is_two_handed |= ((i_idx == INVEN_SUB_HAND) && can_attack_with_main_hand(creature));
             if (is_two_handed && creature.has_two_handed_weapons()) {
                 item_name = _("(武器を両手持ち)", "(wielding with two-hands)");
+            } else if (creature.is_slot_covered(i_idx)) {
+                item_name = _("(全身鎧に覆われている)", "(covered by full-body armour)");
             }
 
             nlohmann::json entry;

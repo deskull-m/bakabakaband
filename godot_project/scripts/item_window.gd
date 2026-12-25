@@ -202,6 +202,8 @@ static func format_equipment(data: Dictionary, color_of: Callable) -> String:
 		var item = slot.get("item")
 		if item is Dictionary:
 			out.append("%s  [color=#a0a0a0]%s[/color]" % [format_item_line(label, item, color_of), slot_name])
+		elif bool(slot.get("is_covered", false)):
+			out.append("[color=#606060]%s) (全身鎧に覆われている: %s)[/color]" % [label, slot_name])
 		elif not bool(slot.get("can_equip", true)):
 			out.append("[color=#606060]%s) (装備できない部位: %s)[/color]" % [label, slot_name])
 		else:

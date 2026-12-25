@@ -105,7 +105,7 @@ static bool acid_minus_ac(CreatureEntity &creature)
         INVEN_FEET,
     };
 
-    const auto slot = rand_choice(candidates);
+    const auto slot = creature.resolve_armor_slot(rand_choice(candidates));
     auto &item = *creature.inventory[slot];
     if (!item.is_valid() || !item.is_protector()) {
         return false;

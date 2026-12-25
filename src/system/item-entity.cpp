@@ -326,6 +326,17 @@ bool ItemEntity::is_protector() const
 }
 
 /*!
+ * @brief 体・頭・腕・足を 1 つで覆う全身鎧かを判定する (Issue #568)
+ * @return 全身鎧か否か
+ * @details 固定アーティファクトの get_flags() はベースアイテムのフラグをアーティファクトのもので
+ * 置き換えるので、ベースアイテムの定義を直接見る。
+ */
+bool ItemEntity::is_full_body_armor() const
+{
+    return this->is_valid() && this->get_baseitem().flags.has(TR_FULL_BODY);
+}
+
+/*!
  * @brief オーラを纏える防具かどうかを判定する
  * @return オーラを纏えるか否か
  */

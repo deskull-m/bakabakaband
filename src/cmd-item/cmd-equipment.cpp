@@ -53,6 +53,7 @@
 #include "view/display-messages.h"
 #include <fmt/format.h>
 #include <utility>
+#include <vector>
 
 /*!
  * @brief 装備時にアイテムを呪う処理
@@ -119,6 +120,68 @@ void do_cmd_equip(CreatureEntity &creature)
 }
 
 /*!
+ * @brief 全身鎧と同時に着けられない装備を外してよいか確かめる (Issue #568)
+ * @param creature クリーチャーへの参照
+ * @param item これから装備する品
+ * @param slot 装備する部位
+ * @param conflicting_slots 空けなければならない他の部位
+ * @return 外してよければ true。呪われていて外せないか、取り消されたら false
+ */
+static bool check_conflicting_armors(CreatureEntity &creature, const ItemEntity &item, int slot, const std::vector<int> &conflicting_slots)
+{
+    for (const auto conflicting_slot : conflicting_slots) {
+        const auto &worn_item = *creature.inventory[conflicting_slot];
+        if (!worn_item.is_cursed()) {
+            continue;
+        }
+
+        const auto worn_name = describe_flavor(creature, worn_item, OD_OMIT_PREFIX | OD_NAME_ONLY);
+#ifdef JP
+        msg_print("{}{}は呪われているようだ。", describe_use(creature, conflicting_slot), worn_name);
+#else
+        msg_print("The {} you are {} appears to be cursed.", worn_name, describe_use(creature, conflicting_slot));
+#endif
+        return false;
+    }
+
+    if (creature.is_slot_covered(slot)) {
+        const auto armor_name = describe_flavor(creature, *creature.inventory[INVEN_BODY], OD_OMIT_PREFIX | OD_NAME_ONLY);
+        return input_check(fmt::format(_("{}を脱がなければ装備できません。脱ぎますか？", "You must take off your {} first. Take it off? "), armor_name));
+    }
+
+    const auto num_taking_off = conflicting_slots.size() + (creature.inventory[slot]->is_valid() ? 1 : 0);
+    if (conflicting_slots.empty() || (num_taking_off < 2)) {
+        return true;
+    }
+
+    const auto item_name = describe_flavor(creature, item, OD_OMIT_PREFIX | OD_NAME_ONLY);
+    return input_check(fmt::format(_("{}を着るには装備を{}つ外す必要があります。外しますか？", "To wear the {} you must take off {} items. Take them off? "), item_name, num_taking_off));
+}
+
+/*!
+ * @brief 全身鎧と同時に着けられない装備を外す (Issue #568)
+ * @param creature クリーチャーへの参照
+ * @param slot 外す部位
+ * @details 続けて外すので、ザックに入らない品は足元に落とす。
+ * inven_takeoff() は装備から消してからザックに入れるため、あふれた品を抱えたまま呼ぶと品が消えてしまう。
+ */
+static void take_off_conflicting_armor(CreatureEntity &creature, int slot)
+{
+    const auto &worn_item = *creature.inventory[slot];
+    if (creature.can_store_item(worn_item)) {
+        (void)inven_takeoff(creature, static_cast<INVENTORY_IDX>(slot), 255);
+        return;
+    }
+
+    auto item = worn_item.clone();
+    const auto item_name = describe_flavor(creature, item, 0);
+    inven_item_increase(creature, static_cast<INVENTORY_IDX>(slot), -item.number);
+    inven_item_optimize(creature, static_cast<INVENTORY_IDX>(slot));
+    msg_print(_("ザックに入らないので、{}を足元に落とした。", "You have no room for {}, so you drop it."), item_name);
+    (void)drop_near(creature, item, creature.get_position());
+}
+
+/*!
  * @brief 装備するコマンドのメインルーチン / Wield or wear a single item from the pack or floor
  * @param creature クリーチャーへの参照
  */
@@ -142,8 +205,8 @@ void do_cmd_wield(CreatureEntity &creature)
         return;
     }
 
-    // 頭部失失チェック
-    if (slot == INVEN_HEAD && creature.get_mutations().has(PlayerMutationType::LOST_HEAD)) {
+    // 頭部失失チェック (全身鎧は頭も覆う)
+    if ((slot == INVEN_HEAD || item_chosen->is_full_body_armor()) && creature.get_mutations().has(PlayerMutationType::LOST_HEAD)) {
         msg_print(_("あなたは頭がないので、頭に何も装備できない！", "You have no head and cannot equip anything on your head!"));
         return;
     }
@@ -242,6 +305,11 @@ void do_cmd_wield(CreatureEntity &creature)
         return;
     }
 
+    const auto conflicting_slots = creature.find_conflicting_armor_slots(*item_chosen, slot);
+    if (!check_conflicting_armors(creature, *item_chosen, slot, conflicting_slots)) {
+        return;
+    }
+
     auto should_equip_cursed = item_chosen->is_cursed() && item_chosen->is_known();
     should_equip_cursed |= item_chosen->ident.has(IdentificationFlag::SENSE) && is_cursed_feeling(item_chosen->feeling);
     should_equip_cursed &= confirm_wear;
@@ -290,6 +358,10 @@ void do_cmd_wield(CreatureEntity &creature)
     } else {
         floor_item_increase(creature, 0 - i_idx, -1);
         floor_item_optimize(creature, 0 - i_idx);
+    }
+
+    for (const auto conflicting_slot : conflicting_slots) {
+        take_off_conflicting_armor(creature, conflicting_slot);
     }
 
     auto &wield_slot_item = *creature.inventory[slot];

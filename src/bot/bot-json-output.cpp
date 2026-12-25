@@ -1077,6 +1077,10 @@ nlohmann::json make_equipment_json(PlayerType *player_ptr)
 
         auto entry = make_item_json(player_ptr, *item);
         entry["slot"] = equipment_slot_label(i_idx);
+        if (item->is_full_body_armor()) {
+            entry["full_body"] = true;
+        }
+
         items.push_back(std::move(entry));
     }
 
