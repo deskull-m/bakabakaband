@@ -397,7 +397,10 @@ static void wiz_display_item(CreatureEntity &creature, ItemEntity *o_ptr)
     const auto item_name = describe_flavor(creature, *o_ptr, OD_STORE);
     prt(item_name, 2, j);
 
-    auto line = 4;
+    // 画面は 24 行 (行 0-23)。ヘッダを 7 行 (行 3-9) に詰め、フラグ行列を両カラムとも
+    // 行 10-23 に収める。以前はヘッダが 9 行 (行 4-12) あり、左カラムの FLAGS2 が
+    // 行 24-26 まで溢れて表示が崩れていた (Issue #1954)。
+    auto line = 3;
     const auto &bi_key = o_ptr->bi_key;
     const auto item_level = o_ptr->get_baseitem_level();
     prt(fmt::format("kind = {:<5}  level = {:<4}  tval = {:<5}  sval = {:<5}", o_ptr->bi_id, item_level, enum2i(bi_key.tval()), *bi_key.sval()), line, j);
@@ -411,12 +414,14 @@ static void wiz_display_item(CreatureEntity &creature, ItemEntity *o_ptr)
         }
     }
     prt(fmt::format("ident = {:04x}  activation_id = {:<4}  timeout = {}", ident_byte, enum2i(o_ptr->activation_id), o_ptr->timeout), ++line, j);
-    prt(fmt::format("chest_level = {:<4}  fuel = {}", o_ptr->chest_level, o_ptr->fuel), ++line, j);
-    prt(fmt::format("smith_hit = {:<4}  smith_damage = {:<4}", o_ptr->smith_hit, o_ptr->smith_damage), ++line, j);
-    prt(fmt::format("cursed  = {}  captured_monster_speed = {:<4}", o_ptr->curse_flags.to_ulong(), o_ptr->captured_monster_speed), ++line, j);
-    prt(fmt::format("captured_monster_cur_hp = {:<4}  captured_monster_max_hp = {:<4}", o_ptr->captured_monster_current_hp, o_ptr->captured_monster_max_hp), ++line, j);
+    // chest/fuel と鍛冶補正を 1 行に集約 (24 行に収めるためのラベル短縮)。
+    prt(fmt::format("chest = {:<4}  fuel = {:<5}  smith_h = {:<4}  smith_d = {:<4}", o_ptr->chest_level, o_ptr->fuel, o_ptr->smith_hit, o_ptr->smith_damage), ++line, j);
+    // 呪いと捕獲モンスター情報を 1 行に集約。
+    prt(fmt::format("cursed = {}  cap_spd = {:<4}  cap_hp = {:<4}/{:<4}", o_ptr->curse_flags.to_ulong(), o_ptr->captured_monster_speed, o_ptr->captured_monster_current_hp, o_ptr->captured_monster_max_hp), ++line, j);
 
     const auto flags = o_ptr->get_flags();
+    // フラグ行列は両カラムとも行 10 から始める (右カラムの FLAGS3 と揃える)。
+    line = 9;
     prt("+------------FLAGS1------------+", ++line, j);
     prt("AFFECT........SLAY........BRAND.", ++line, j);
     prt("      mf      cvae      xsqpaefc", ++line, j);
