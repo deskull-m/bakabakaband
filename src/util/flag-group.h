@@ -562,7 +562,7 @@ public:
     [[nodiscard]] uint32_t to_ulong() const
     {
         const auto value = this->to_ullong();
-        if (value > std::numeric_limits<uint32_t>::max()) {
+        if (value > (std::numeric_limits<uint32_t>::max)()) {
             throw std::overflow_error("FlagGroup bit does not fit in 32 bits");
         }
         return static_cast<uint32_t>(value);
