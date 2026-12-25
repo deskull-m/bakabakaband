@@ -2,6 +2,7 @@
 #include "player-ability/player-ability-types.h"
 #include <algorithm>
 #include <initializer_list>
+#include <limits>
 #include <vector>
 
 namespace {
@@ -86,12 +87,13 @@ static constexpr int32_t player_exp_a[PY_MAX_LEVEL] = { 20, 50, 100, 170, 280, 4
  * @param expfact 経験値の補正 (%)
  * @param is_android アンドロイドか (強化値の表を使う)
  * @return 必要な経験値の 100 倍
- * @details 補正の 100 で割る前の値なので、割った端数まで扱う計算に使う
+ * @details 補正の 100 で割る前の値なので、割った端数まで扱う計算に使う。
+ * レベル50台の表の値に大きな補正を掛けると 32 ビットに収まらない (#9958)
  */
-int32_t calc_next_level_exp_x100(int level, int expfact, bool is_android)
+int64_t calc_next_level_exp_x100(int level, int expfact, bool is_android)
 {
     const auto &table = is_android ? player_exp_a : player_exp;
-    return table[level - 1] * expfact;
+    return static_cast<int64_t>(table[level - 1]) * expfact;
 }
 
 /*!
@@ -103,7 +105,8 @@ int32_t calc_next_level_exp_x100(int level, int expfact, bool is_android)
  */
 int32_t calc_next_level_exp(int level, int expfact, bool is_android)
 {
-    return calc_next_level_exp_x100(level, expfact, is_android) / 100;
+    const auto next_exp = calc_next_level_exp_x100(level, expfact, is_android) / 100;
+    return static_cast<int32_t>(std::min<int64_t>(next_exp, std::numeric_limits<int32_t>::max()));
 }
 
 /*!
