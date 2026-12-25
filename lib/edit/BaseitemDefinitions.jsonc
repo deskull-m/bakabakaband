@@ -24888,7 +24888,7 @@
         },
       ],
       "civilization": "INDUSTRIAL",
-      "flags": ["SHOW_MODS", "ACTIVATE"],
+      "flags": ["SHOW_MODS", "ACTIVATE", "STANDARDIZED"],
       "flavor": {
         "ja": "汚物は消毒しなければいけない（戒め）",
         "en": "",
@@ -24995,7 +24995,7 @@
         },
       ],
       "civilization": "INDUSTRIAL",
-      "flags": ["SHOW_MODS", "ACTIVATE"],
+      "flags": ["SHOW_MODS", "ACTIVATE", "STANDARDIZED"],
       "flavor": {
         "ja": "神秘の霧を放ち敵を葬るヤーナムの「聖歌隊」の武装だ。",
         "en": "",
@@ -25782,7 +25782,7 @@
           "rarity": 1,
         },
       ],
-      "flags": ["INVEN_ACTIVATE"],
+      "flags": ["INVEN_ACTIVATE", "STANDARDIZED"],
       "flavor": {
         "ja": "この安価な現代兵器はとあるアラジン神を恥辱と絶望に追いやった。",
         "en": "",
@@ -25888,7 +25888,7 @@
         },
       ],
       "civilization": "ATOMIC",
-      "flags": ["SHOW_MODS", "ACTIVATE"],
+      "flags": ["SHOW_MODS", "ACTIVATE", "STANDARDIZED"],
       "flavor": {
         "ja": "ロマン溢れる100万発入りのドリル型だ。",
         "en": "",
