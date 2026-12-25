@@ -381,7 +381,7 @@ static bool racial_power_select_power(CreatureEntity &creature, rc_type *rc_ptr)
     if (code) {
         rc_ptr->command_code = *code;
         if ((rc_ptr->command_code >= 0) && (rc_ptr->command_code < rc_ptr->power_count())) {
-            return true;
+            return RC_CONTINUE;
         }
     }
 
