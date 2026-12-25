@@ -384,6 +384,15 @@ ParseErrorType generate_quest_floor_from_json(CreatureEntity &creature, QuestTyp
     for (const auto &row : rows) {
         std::string buffer(row);
         parse_qtw_D(creature, &qg, buffer.data());
+
+        // letter[] は街の生成と共有なので、メッセージは凡例から直接刻む
+        for (auto i = 0; i < std::ssize(row); i++) {
+            const auto it = fixed_map.legend.find(row[i]);
+            if (it != fixed_map.legend.end()) {
+                creature.get_floor()->get_grid({ y, i }).terrain_description = it->second.message;
+            }
+        }
+
         (*qg.y)++;
     }
 

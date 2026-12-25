@@ -157,6 +157,7 @@ ParseErrorType parse_quest_legend_cell(const nlohmann::json &cell_data, QuestLeg
     grid.random = RANDOM_NONE;
     out.object_is_quest_reward = false;
     out.artifact_is_quest_reward = false;
+    out.message.clear();
 
     const auto &terrains = TerrainList::get_instance();
 
@@ -282,6 +283,10 @@ ParseErrorType parse_quest_legend_cell(const nlohmann::json &cell_data, QuestLeg
     }
 
     if (const auto err = info_set_integer(get_json_value(cell_data, "special"), grid.special, false, LEGEND_SHORT_RANGE); !err) {
+        return err.error();
+    }
+
+    if (const auto err = info_set_string(get_json_value(cell_data, "message"), out.message, false); !err) {
         return err.error();
     }
 

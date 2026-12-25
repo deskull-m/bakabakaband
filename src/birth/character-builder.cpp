@@ -15,6 +15,7 @@
 #include "birth/game-play-initializer.h"
 #include "birth/monster-birth.h"
 #include "birth/quick-start.h"
+#include "core/asking-player.h"
 #include "core/window-redrawer.h"
 #include "definitions-reader/town-map-loader.h"
 #include "dungeon/quest.h"
@@ -135,6 +136,25 @@ static BirthMode ask_birth_mode()
 }
 
 /*!
+ * @brief チュートリアルから始めるかをプレイヤーに問い合わせる
+ * @param creature クリーチャーへの参照
+ * @return チュートリアルから始めるならtrue
+ */
+static bool ask_tutorial(CreatureEntity &creature)
+{
+    term_clear();
+    put_str(_("基本的な操作を学べる訓練場から冒険を始めることができます。",
+                "You can start your adventure in a training ground to learn the basics."),
+        11, 2);
+    put_str(_("移動はテンキーかカーソルキーです。訓練場の出口は街に通じています。",
+                "Move with the numeric keypad or cursor keys. Its exit leads to the town."),
+        12, 2);
+    const auto is_tutorial = input_check_strict(creature, _("チュートリアルから始めますか？", "Start with the tutorial? "), UserCheck::NO_HISTORY);
+    term_clear();
+    return is_tutorial;
+}
+
+/*!
  * @brief プレイヤー作成処理のメインルーチン/ Create a new character.
  * @details
  * Note that we may be called with "junk" leftover in the various
@@ -191,6 +211,10 @@ void player_birth(CreatureEntity &creature, std::optional<QuestId> initial_quest
 
     if (g_window_flags[2].none()) {
         g_window_flags[2].set(SubWindowRedrawingFlag::INVENTORY);
+    }
+
+    if (!initial_quest_id && ask_tutorial(creature)) {
+        initial_quest_id = QuestId::TUTORIAL;
     }
 
     // ゲーム開始時に特定のクエストに突入する処理
