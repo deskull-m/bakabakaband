@@ -409,8 +409,23 @@ void store_maintenance(CreatureEntity &creature, size_t town_num, Store &store, 
         }
     }
 
+    // store_create() は 4 回試して何も仕入れられなければ在庫を増やさずに戻る。
+    // ブラックマーケット等で有効な品を引けない状況 (black_market_crap・価格不足・
+    // まとめ売りで既存在庫に合流等) が続くと目標在庫 j に到達できず無限ループに
+    // なるため、在庫が増えない試行が一定回数続いたら打ち切る (#9686)。
+    constexpr auto max_failed_store_creations = 200;
+    auto failed_store_creations = 0;
     while (store.stock_num < j) {
+        const auto previous_stock_num = store.stock_num;
         store_create(creature, town_num, store, 0);
+        if (store.stock_num > previous_stock_num) {
+            failed_store_creations = 0;
+            continue;
+        }
+
+        if (++failed_store_creations >= max_failed_store_creations) {
+            break;
+        }
     }
 }
 
