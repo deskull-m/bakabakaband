@@ -15,18 +15,19 @@
 
 namespace {
 //! フロアの m_idx 番目を「親 parent を持つ (友好なら friendly=true)」個体に仕立てる。
-void make_follower(FloorType &floor, MONSTER_IDX m_idx, MONSTER_IDX parent, bool friendly)
+//! 引数は int で受け、MONSTER_IDX (int16_t) への変換は明示する (MSVC /Wall の C4242 回避)。
+void make_follower(FloorType &floor, int m_idx, int parent, bool friendly)
 {
     auto &monster = floor.m_list[m_idx];
-    monster.set_parent_m_idx(parent);
+    monster.set_parent_m_idx(static_cast<MONSTER_IDX>(parent));
     if (friendly) {
         monster.set_constant_flag(MonsterConstantFlagType::FRIENDLY);
     }
 }
 
-bool contains(const std::vector<MONSTER_IDX> &followers, MONSTER_IDX m_idx)
+bool contains(const std::vector<MONSTER_IDX> &followers, int m_idx)
 {
-    return std::find(followers.begin(), followers.end(), m_idx) != followers.end();
+    return std::find(followers.begin(), followers.end(), static_cast<MONSTER_IDX>(m_idx)) != followers.end();
 }
 }
 
@@ -85,7 +86,7 @@ TEST_CASE("collect_summoned_followers")
     {
         make_follower(floor, 2, 1, true); // 子
         // リーダー(1) の親を子(2) に向けて循環を作る
-        floor.m_list[1].set_parent_m_idx(2);
+        floor.m_list[1].set_parent_m_idx(static_cast<MONSTER_IDX>(2));
         floor.m_list[1].set_constant_flag(MonsterConstantFlagType::FRIENDLY);
 
         const auto followers = collect_summoned_followers(floor, 1);
