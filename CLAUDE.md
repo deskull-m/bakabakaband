@@ -5892,6 +5892,32 @@ party_table.entry_item(party_id, std::max(1, PARTY_RARITY_WEIGHT_BASE / party.ra
 | 100 | 2 | 19 | 16% | 0.5% |
 | 127 | 1 | 8 | 7% | 0.3% |
 
+#### ダンジョンの生成モンスターバイアスへの追従 (#9598)
+
+パーティ抽選は、**ダンジョンの生成モンスターバイアス (`DungeonMode` / `r_chars` /
+各種モンスターフラグ) に従う**。以前はレベルと `rarity` だけで選んでおり、例えば
+不死系にバイアスのかかったダンジョンでもオークのパーティが素で湧いていた。
+
+- 通常の個体生成 (`prepare_monrace_allocation`) は、バイアスに合わない種族の重みを
+  `dungeon.normal_monster_rate`% に減らす (`restrict_monster_to_dungeon()` →
+  `update_prob2()`)。パーティにも**同じ扱い**を適用する。
+- 判定は `is_monrace_on_dungeon_bias(dungeon, floor_level, monrace_id)`
+  (`restrict_monster_to_dungeon()` の公開ラッパ、`monster-util.{h,cpp}`)。
+  **パーティは一団なので、メンバーが 1 体でもバイアス外なら
+  パーティ全体をバイアス外**とみなす (`does_party_fit_dungeon_bias()`、全メンバー適合判定)。
+- 重み補正は `calc_party_dungeon_bias_weight(rarity_weight, fits, normal_monster_rate)`
+  (`party-generator.h`、純粋関数)。合致なら不変、非合致なら `normal_monster_rate`% に
+  減らし、0 なら候補から除外する。
+- **既定の `normal_monster_rate` は 0** なので、バイアスを持つダンジョン
+  (`DungeonMode` が `NONE` 以外) では**バイアス外のパーティは生成されなくなる**。
+  バイアスの無いダンジョン (`DungeonMode::NONE`、大半) では
+  `is_monrace_on_dungeon_bias()` が常に真なので**全パーティがそのまま候補になり挙動は不変**。
+- ガードは個体生成と同じく **地下かつランダムクエスト中でない**とき
+  (`floor.is_underground() && !in_random_quest`) のみ。生成処理中なので
+  ダンジョン定義は `floor.get_generated_dungeon_definition()` を使う。
+- 純粋関数 `calc_party_dungeon_bias_weight()` の境界 (合致で不変・レート 0 で除外・
+  比例・単調性) は `src/test/monster-floor/test-party-generator.cpp` で検証。
+
 #### レベル帯別のパーティデータ (15 件)
 
 当初は `NOVICE_PARTY` 1 件のみ (しかも `max_level: 127` で全階層に出て、
