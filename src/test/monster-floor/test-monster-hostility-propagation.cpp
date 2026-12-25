@@ -135,7 +135,7 @@ TEST_CASE("compact_monsters はペットでない召喚主の移動先へ被召�
     player.set_floor(&floor);
 
     // 1 と 3 が空き。召喚主 4 はペットではない友好的な個体で、被召喚者 5 を持つ。
-    for (const MONSTER_IDX m_idx : { 2, 4, 5 }) {
+    for (const auto m_idx : std::vector<MONSTER_IDX>{ 2, 4, 5 }) {
         floor.m_list[m_idx].set_r_idx(MonraceId::FILTHY_URCHIN);
         floor.m_list[m_idx].set_constant_flag(MonsterConstantFlagType::FRIENDLY);
     }
