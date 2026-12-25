@@ -28,6 +28,7 @@
 #include "view/display-messages.h"
 #include "view/display-symbol.h"
 #include "world/world.h"
+#include <algorithm>
 #include <fmt/format.h>
 #include <string>
 
@@ -444,6 +445,9 @@ void do_cmd_options(CreatureEntity &creature)
         if (!allow_debug_opts) {
             n--;
         }
+
+        // 詐欺オプションを選んだまま一覧から隠れたときに、見えない項目を選び続けないようにする。
+        y = std::min(y, static_cast<TERM_LEN>(n) - 1);
 
         term_clear();
         prt(_("[ オプションの設定 ]", "Game options"), 1, 0);
