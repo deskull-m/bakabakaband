@@ -5715,6 +5715,38 @@ while (is_first_level_area || is_max_area) {   // ← true 初期化なので必
   **ロード直後の 1 フロア目は旧バイナリ生成のサイズのまま**になる (実測で
   225×141 が 1 件混ざった)。上限の検証では 2 件目以降を数えること。
 
+### Vault の回転・反転の禁止 (`NO_ROTATION` / `NO_REFLECTION`) — Issue #6879
+
+Vault は生成時に `coord_trans()` で 8 通り (transno 0-7) に向きを変えて配置される。
+**transno の下位 2bit が回転 (0/90/180/270 度)、上位 bit が反転 (鏡映)** を表す
+(`coord_trans()` 冒頭のコメントどおり)。野獣先輩 Vault のように「元の向きのまま
+出したい」個体のために、JSON `lib/edit/VaultDefinitions.jsonc` の `flags` で
+変換を禁止できる (`VaultFeatureType`、`src/room/vault-flag-types.h`)。
+
+```jsonc
+"flags": ["NO_ROTATION", "NO_REFLECTION"],
+```
+
+| フラグ | 打ち消す変換 | transno への作用 |
+|---|---|---|
+| `NO_ROTATION` | 回転 (90/180/270 度) | 下位 2bit をクリア (`transno &= ~3`) |
+| `NO_REFLECTION` | 反転 (鏡映) | 上位 bit をクリア (`transno &= ~4`) |
+
+- **2 軸は独立**。`NO_REFLECTION` だけなら回転 (格納に合わせた 90/270 度回転を含む)
+  は許し鏡映のみ禁止、両方指定すれば transno 0 固定で**作者が描いた向きのまま**出る。
+- 適用は `build_fixed_room()` のランダム変換選定の 1 箇所に集約した共通ヘルパ
+  `restrict_vault_transformation(flags, transno)` (`src/room/rooms-vault.{h,cpp}`)。
+  町定義マップで transno を明示する荒野の町 vault (`wild.cpp`) や、ウィザードの
+  Vault 生成 (transno 0 固定) は元からランダム変換しないので対象外。
+- **`NO_ROTATION` の意味を「回転のみ禁止」に正した** (従来は transno=0 で反転も
+  巻き込んで禁止していた)。唯一の使用個体 `BigYajue` (id 212, 野獣先輩) は従来の
+  完全ロックを保つため `["NO_ROTATION", "NO_REFLECTION"]` の両指定へ移行済み。
+- トークン登録は `src/definitions-reader/vault-info-tokens-table.h`、スキーマは
+  `schema/VaultDefinitions.schema.json` の `flags` enum。境界は
+  `src/test/room/test-vault-transformation.cpp` で検証している (フラグ無しは全 transno
+  不変 / `NO_ROTATION` は下位 2bit のみ / `NO_REFLECTION` は上位 bit のみ /
+  両方で常に 0)。
+
 ### 階の雰囲気での宿敵の方角表示 (`report_nemesis_direction`)
 
 `Ctrl-F` の「階の雰囲気」(`do_cmd_feeling()`、`src/cmd-io/cmd-dump.cpp`) の末尾で、

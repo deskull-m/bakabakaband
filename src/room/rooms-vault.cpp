@@ -286,6 +286,28 @@ static Pos2D coord_trans(const Pos2D &pos_initial, const Pos2DVec &offset, int t
 }
 
 /*!
+ * @brief Vaultのフラグに応じて変換ID(transno)から禁止された変換を取り除く
+ * @param flags Vaultのフラグ群
+ * @param transno 変換ID (0-7)。下位2bitが回転、上位bitが反転(鏡映)を表す
+ * @return フラグで許可された変換のみを残した変換ID
+ * @details
+ * NO_ROTATION は回転(下位2bit)を、NO_REFLECTION は反転(上位bit)を打ち消す。
+ * 両方指定すれば transno 0 (無変換) となり、元の向きのまま配置される。
+ */
+int restrict_vault_transformation(const EnumClassFlagGroup<VaultFeatureType> &flags, int transno)
+{
+    if (flags.has(VaultFeatureType::NO_ROTATION)) {
+        transno &= ~3;
+    }
+
+    if (flags.has(VaultFeatureType::NO_REFLECTION)) {
+        transno &= ~4;
+    }
+
+    return transno;
+}
+
+/*!
  * @brief Vaultをフロアに配置する / Hack -- fill in "vault" rooms
  * @param creature クリーチャーへの参照
  * @param yval 生成基準Y座標
@@ -941,12 +963,8 @@ bool build_fixed_room(CreatureEntity &creature, DungeonData *dd_ptr, int typ, bo
     }
 
     auto &vault = vaults_info[result];
-    auto num_transformation = randint0(8);
-
-    /* Check NO_ROTATION flag */
-    if (vault.flags.has(VaultFeatureType::NO_ROTATION)) {
-        num_transformation = 0;
-    }
+    /* Remove transformations forbidden by the vault's NO_ROTATION / NO_REFLECTION flags */
+    auto num_transformation = restrict_vault_transformation(vault.flags, randint0(8));
 
     /* calculate offsets */
     auto x = vault.wid;
