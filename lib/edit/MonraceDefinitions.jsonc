@@ -38976,6 +38976,15 @@
         "list": ["BLIND", "HEAL", "BA_DARK", "HASTE", "CONF"],
         "probability": "1_IN_3",
       },
+      "equip_kind": [
+        {
+          "id": 123,
+          "probability": "1_IN_1",
+          "grade": 0,
+          "dice": "1d1",
+          "fixed_artifact": 43,
+        },
+      ],
     },
     {
       "id": 671,
