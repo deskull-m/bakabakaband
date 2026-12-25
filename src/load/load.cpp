@@ -100,7 +100,8 @@ static void rd_world_info()
         return;
     }
 
-    wc_ptr->collapse_degree = rd_u32b();
+    // 桁あふれで負になっていた値 (#9959) は 0 に直す
+    wc_ptr->set_degree(static_cast<int32_t>(rd_u32b()));
 }
 
 /*!

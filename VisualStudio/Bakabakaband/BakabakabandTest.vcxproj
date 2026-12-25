@@ -80,6 +80,7 @@
     <ClCompile Include="..\..\src\test\wizard\test-wizard-monster-timed-effect.cpp" />
     <ClCompile Include="..\..\src\test\wizard\test-wizard-monster-unique.cpp" />
     <ClCompile Include="..\..\src\test\world\test-world-revive-turn.cpp" />
+    <ClCompile Include="..\..\src\test\world\test-world-collapsion.cpp" />
     <ClCompile Include="..\..\src\test\artifact\test-random-art-characteristics.cpp" />
     <ClCompile Include="..\..\src\test\autopick\test-autopick-editor-util.cpp" />
     <ClCompile Include="..\..\src\test\birth\test-history-editor.cpp" />
@@ -182,6 +183,7 @@
     <ClCompile Include="..\..\src\test\term\test-term-char.cpp" />
     <ClCompile Include="..\..\src\test\term\test-z-rand.cpp" />
     <ClCompile Include="..\..\src\test\term\test-z-term.cpp" />
+    <ClCompile Include="..\..\src\test\term\test-z-util.cpp" />
     <ClCompile Include="..\..\src\test\timed-effect\test-player-cut.cpp" />
     <ClCompile Include="..\..\src\test\timed-effect\test-player-stun.cpp" />
     <ClCompile Include="..\..\src\test\util\test-buffer-shaper.cpp" />
