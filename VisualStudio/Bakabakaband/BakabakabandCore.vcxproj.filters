@@ -646,6 +646,9 @@
     <ClCompile Include="..\..\src\market\building-craft-fix.cpp">
       <Filter>market</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\src\market\building-craft-soul.cpp">
+      <Filter>market</Filter>
+    </ClCompile>
     <ClCompile Include="..\..\src\market\building-monster.cpp">
       <Filter>market</Filter>
     </ClCompile>
@@ -3670,6 +3673,9 @@
       <Filter>market</Filter>
     </ClInclude>
     <ClInclude Include="..\..\src\market\building-craft-fix.h">
+      <Filter>market</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\market\building-craft-soul.h">
       <Filter>market</Filter>
     </ClInclude>
     <ClInclude Include="..\..\src\market\building-monster.h">

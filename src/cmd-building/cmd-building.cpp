@@ -31,6 +31,7 @@
 #include "market/building-actions-table.h"
 #include "market/building-craft-armor.h"
 #include "market/building-craft-fix.h"
+#include "market/building-craft-soul.h"
 #include "market/building-craft-weapon.h"
 #include "market/building-enchanter.h"
 #include "market/building-monster.h"
@@ -309,6 +310,10 @@ static bool bldg_process_command(CreatureEntity &creature, const building_type &
         return false;
     case BACT_BROKEN_WEAPON:
         creature.sub_au(repair_broken_weapon(creature, building_cost));
+        return false;
+
+    case BACT_SOUL_SYNTHESIS:
+        creature.sub_au(synthesize_soul_into_weapon(creature, building_cost));
         return false;
 
     case BACT_TRANS_SEX:
