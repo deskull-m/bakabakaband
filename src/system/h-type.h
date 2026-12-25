@@ -1,5 +1,3 @@
-#pragma once
-
 /*!
  * @file h-type.h
  * @brief ゲーム中に用いる変数型定義 / Basic "types".
@@ -30,6 +28,8 @@
  * These limits should be verified and coded into "h-constant.h".
  * </pre>
  */
+
+#pragma once
 
 #include <cassert>
 #include <cstdint>
@@ -63,7 +63,6 @@ constexpr auto MAX_MONSTER_NAME = 160; /*!< モンスター名称の最大バイ
 typedef unsigned char byte;
 typedef unsigned short ushort;
 typedef unsigned int uint;
-typedef unsigned long ulong;
 
 // 整数型のバイト数が2021年現在の通常環境と異なるならばコンパイルを通さない.
 static_assert(sizeof(char) == 1);
