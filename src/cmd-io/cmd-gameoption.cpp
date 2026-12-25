@@ -439,7 +439,9 @@ void do_cmd_options(CreatureEntity &creature)
     const auto &world = AngbandWorld::get_instance();
     while (true) {
         auto n = std::ssize(option_fields);
-        if (!InnerGameData::get_instance().is_no_score() && !allow_debug_opts) {
+        // 詐欺(デバッグ)オプションは allow_debug_opts が有効なときだけ一覧に出す (#2629)。
+        // スコア放棄済み (is_no_score) でもデバッグフラグが無ければ解放しない。
+        if (!allow_debug_opts) {
             n--;
         }
 
@@ -542,7 +544,9 @@ void do_cmd_options(CreatureEntity &creature)
         }
         case 'C':
         case 'c': {
-            if (!InnerGameData::get_instance().is_no_score() && !allow_debug_opts) {
+            // 詐欺(デバッグ)オプションの開放には allow_debug_opts を必須とする (#2629)。
+            // スコア放棄済み (is_no_score) でもデバッグフラグが無ければ開けない。
+            if (!allow_debug_opts) {
                 bell();
                 break;
             }
