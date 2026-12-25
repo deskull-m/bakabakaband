@@ -31259,6 +31259,7 @@
         "HURT_ROCK",
       ],
       "skill": {
+        "shoot": "7d6",
         "list": ["SHOOT"],
         "probability": "1_IN_8",
       },
@@ -40487,6 +40488,7 @@
         "RIDING",
       ],
       "skill": {
+        "shoot": "9d6",
         "list": ["BLIND", "SLOW", "CONF", "SHOOT", "BR_POIS"],
         "probability": "1_IN_6",
       },
@@ -43239,6 +43241,7 @@
         },
       ],
       "skill": {
+        "shoot": "12d12",
         "list": ["SLOW", "SHOOT", "BO_MANA", "BO_PLAS", "BA_ELEC", "BR_FORC"],
         "probability": "1_IN_6",
       },
@@ -59158,6 +59161,7 @@
         "ELEMENTAL",
       ],
       "skill": {
+        "shoot": "20d20",
         "list": [
           "SHRIEK",
           "DISPEL",
@@ -68889,6 +68893,7 @@
         "BASH_DOOR",
       ],
       "skill": {
+        "shoot": "2d5",
         "list": ["SHOOT"],
         "probability": "1_IN_5",
       },
@@ -102499,6 +102504,7 @@
         "EVIL",
       ],
       "skill": {
+        "shoot": "3d5",
         "list": ["SHOOT"],
         "probability": "1_IN_4",
       },
@@ -115319,6 +115325,7 @@
         "RANGER",
       ],
       "skill": {
+        "shoot": "2d5",
         "list": ["SHOOT", "SLOW"],
         "probability": "1_IN_8",
       },
@@ -127700,7 +127707,7 @@
         },
       ],
       "flavor": {
-        "ja": "SHOOT HURT 4d15名状しがたきメンポを除いては変幻自在の赤黒い闇のように目に映る、無貌のニンジャにして悪魔だ。",
+        "ja": "名状しがたきメンポを除いては変幻自在の赤黒い闇のように目に映る、無貌のニンジャにして悪魔だ。",
       },
       "flags": [
         "FORCE_MAXHP",
@@ -127726,6 +127733,7 @@
         "NINJA",
       ],
       "skill": {
+        "shoot": "4d15",
         "list": ["BLINK", "TPORT", "BR_FIRE", "SHOOT", "DRAIN_MANA", "BR_PLAS"],
         "probability": "1_IN_3",
       },
@@ -144927,6 +144935,7 @@
         "EVIL",
       ],
       "skill": {
+        "shoot": "3d5",
         "list": ["SHOOT"],
         "probability": "1_IN_4",
       },

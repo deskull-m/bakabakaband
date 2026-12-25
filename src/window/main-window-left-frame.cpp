@@ -107,6 +107,32 @@ void print_ac(CreatureEntity &creature)
 }
 
 /*!
+ * @brief HP・MP の値を 5 桁の欄に収まる文字列にする
+ * @param value 表示する値
+ * @return 4 桁幅に右詰めした文字列。5 桁に収まらない値は千単位の「k」表記にする
+ */
+static std::string format_gauge_value(int value)
+{
+    if (value > 99999) {
+        return fmt::format("{}k", value / 1000);
+    }
+
+    return fmt::format("{:4}", value);
+}
+
+/*!
+ * @brief HP・MP の現在値と最大値を並べて表示する
+ * @details 現在値は「/」の左 5 桁に右詰め、最大値は右 5 桁に左詰めで書く。
+ * 4 桁以下なら従来と同じ位置になる。
+ */
+static void print_gauge(int current, TERM_COLOR current_color, int max, TERM_COLOR max_color, TERM_LEN row, TERM_LEN col)
+{
+    c_put_str(current_color, fmt::format("{:>5}", format_gauge_value(current)), row, col + 2);
+    put_str("/", row, col + 7);
+    c_put_str(max_color, fmt::format("{:<5}", format_gauge_value(max)), row, col + 8);
+}
+
+/*!
  * @brief プレイヤーのHPを表示する / Prints Cur/Max hit points
  * @param creature クリーチャーへの参照
  */
@@ -122,10 +148,7 @@ void print_hp(CreatureEntity &creature)
         color = TERM_RED;
     }
 
-    c_put_str(color, fmt::format("{:4}", creature.hp), ROW_CURHP, COL_CURHP + 3);
-    put_str("/", ROW_CURHP, COL_CURHP + 7);
-    color = TERM_L_GREEN;
-    c_put_str(color, fmt::format("{:4}", creature.maxhp), ROW_CURHP, COL_CURHP + 8);
+    print_gauge(creature.hp, color, creature.maxhp, TERM_L_GREEN, ROW_CURHP, COL_CURHP);
 }
 
 /*!
@@ -149,10 +172,8 @@ void print_sp(CreatureEntity &creature)
         color = TERM_RED;
     }
 
-    c_put_str(color, fmt::format("{:4}", creature.get_current_mp()), ROW_CURSP, COL_CURSP + 3);
-    put_str("/", ROW_CURSP, COL_CURSP + 7);
-    color = (creature.get_max_mp() <= 0) ? TERM_SLATE : TERM_L_GREEN;
-    c_put_str(color, fmt::format("{:4}", creature.get_max_mp()), ROW_CURSP, COL_CURSP + 8);
+    const TERM_COLOR max_color = (creature.get_max_mp() <= 0) ? TERM_SLATE : TERM_L_GREEN;
+    print_gauge(creature.get_current_mp(), color, creature.get_max_mp(), max_color, ROW_CURSP, COL_CURSP);
 }
 
 /*!
@@ -376,7 +397,8 @@ void print_health(CreatureEntity &creature, bool riding)
 
     const auto max_width = 12; // 表示幅
     const auto &[wid, hgt] = term_get_size();
-    const auto extra_line_count = riding ? 0 : hgt - MAIN_TERM_MIN_ROWS;
+    // 状態異常の一覧は、すぐ下の時空崩壊度の行 (ROW_COLLAPSE) に掛からない行数までにする
+    const auto extra_line_count = riding ? 0 : std::max(0, hgt + ROW_COLLAPSE - ROW_INFO - 1);
     for (auto y = row; y < row + extra_line_count + 1; ++y) {
         term_erase(col, y, max_width);
     }

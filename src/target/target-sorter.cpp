@@ -100,6 +100,10 @@ bool TargetSorter::compare_importance(const FloorType &floor, const Pos2D &pos_a
         return false;
     }
 
+    if (grid1.has_corpse() != grid2.has_corpse()) {
+        return grid1.has_corpse();
+    }
+
     const auto &terrain_a = grid1.get_terrain();
     const auto &terrain_b = grid2.get_terrain();
     if (terrain_a.priority > terrain_b.priority) {

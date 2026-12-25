@@ -1503,6 +1503,7 @@ hengband_test_SOURCES = \
 	test/term/test-term-char.cpp \
 	test/term/test-z-rand.cpp \
 	test/term/test-z-term.cpp \
+	test/term/test-z-util.cpp \
 	\
 	test/timed-effect/test-player-cut.cpp \
 	test/timed-effect/test-player-stun.cpp \
@@ -1536,6 +1537,7 @@ hengband_test_SOURCES = \
 	test/wizard/test-wizard-monster-timed-effect.cpp \
 	test/wizard/test-wizard-monster-unique.cpp \
 	\
+	test/world/test-world-collapsion.cpp \
 	test/world/test-world-revive-turn.cpp
 
 hengband_test_LDADD = libhengband.a

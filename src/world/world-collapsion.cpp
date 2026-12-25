@@ -6,6 +6,7 @@
 #include "world/world.h"
 #include <algorithm>
 #include <cmath>
+#include <limits>
 
 WorldCollapsion world_collapsion;
 WorldCollapsion *wc_ptr = &world_collapsion;
@@ -35,7 +36,7 @@ void WorldCollapsion::plus_timed_world_collapsion(AngbandWorld *w_ptr, CreatureE
     if (w_ptr->total_winner) {
         multi /= 3;
     }
-    this->collapse_degree += std::max(1, static_cast<int>(std::round(std::sqrt(w_ptr->game_turn / 2000)) * multi));
+    this->add_degree(std::max(1, static_cast<int>(std::round(std::sqrt(w_ptr->game_turn / 2000)) * multi)));
 }
 
 /*!
@@ -52,7 +53,7 @@ DEPTH WorldCollapsion::plus_monster_level()
  */
 void WorldCollapsion::plus_collapsion(int value)
 {
-    this->collapse_degree += value;
+    this->add_degree(value);
 }
 
 /*!
@@ -60,11 +61,25 @@ void WorldCollapsion::plus_collapsion(int value)
  */
 void WorldCollapsion::plus_perm_collapsion(int permyriad)
 {
-    if (permyriad > 0) {
-        this->collapse_degree += static_cast<int32_t>((OVER_COLLAPSION_DEGREE - this->collapse_degree) * permyriad / 10000);
-    } else {
-        this->collapse_degree -= static_cast<int32_t>(this->collapse_degree * permyriad / 10000);
-    }
+    // 32 ビットで掛けると桁あふれして増減の符号が反転する (#9959)
+    const int64_t base = permyriad > 0 ? OVER_COLLAPSION_DEGREE - this->collapse_degree : this->collapse_degree;
+    this->add_degree(base * permyriad / 10000);
+}
+
+/*!
+ * @brief 時空崩壊度を設定する
+ * @param degree 時空崩壊度
+ * @details 0 未満にはしない。負になると、崩壊度 0 以上を生成条件とする通常のモンスターが一切生成されなくなる。
+ */
+void WorldCollapsion::set_degree(int64_t degree)
+{
+    constexpr int64_t max_degree = std::numeric_limits<int32_t>::max();
+    this->collapse_degree = static_cast<int32_t>(std::clamp<int64_t>(degree, 0, max_degree));
+}
+
+void WorldCollapsion::add_degree(int64_t value)
+{
+    this->set_degree(this->collapse_degree + value);
 }
 
 /*!

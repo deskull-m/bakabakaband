@@ -471,6 +471,13 @@ static bool monster_read_scroll(CreatureEntity &creature, CreatureEntity &monste
         msg_print(_("{}は{}を読んだ。", "{} reads {}."), str_upcase_first(m_name), scroll_name);
     }
 
+    // 効果でモンスター自身が消えると所持品も破棄されるので、効果を起こす前に消費する (#9966)
+    if (scroll.number > 1) {
+        scroll.number--;
+    } else {
+        scroll.wipe();
+    }
+
     switch (action) {
     case ScrollAction::TELEPORT_LEVEL:
         teleport_level(creature, m_idx);
@@ -492,12 +499,6 @@ static bool monster_read_scroll(CreatureEntity &creature, CreatureEntity &monste
         break;
     }
 
-    // 巻物を 1 個消費
-    if (scroll.number > 1) {
-        scroll.number--;
-    } else {
-        scroll.wipe();
-    }
     return true;
 }
 
@@ -684,6 +685,13 @@ static bool monster_use_wand_or_rod(CreatureEntity &creature, CreatureEntity &mo
         }
     }
 
+    // 攻撃の反射や反撃でモンスター自身が消えると所持品も破棄されるので、効果を起こす前に消費する (#9966)
+    if (is_wand) {
+        device.pval--;
+    } else {
+        device.timeout += device.get_baseitem_pval();
+    }
+
     auto heal = [&](int amount) {
         monster.heal_hp(amount);
     };
@@ -769,7 +777,6 @@ static bool monster_use_wand_or_rod(CreatureEntity &creature, CreatureEntity &mo
             (void)multiply_monster(creature, m_idx, monster.get_r_idx(), true, PM_NO_PET);
             break;
         }
-        device.pval--;
     } else {
         // ロッド
         switch (sval) {
@@ -813,7 +820,6 @@ static bool monster_use_wand_or_rod(CreatureEntity &creature, CreatureEntity &mo
             fire_ball_at_player(AttributeType::COLD, 48, 2);
             break;
         }
-        device.timeout += device.get_baseitem_pval();
     }
     return true;
 }
@@ -944,13 +950,18 @@ void process_monster(CreatureEntity &creature, MONSTER_IDX m_idx)
 
     // [フェーズ C-1 拡張] 巻物使用 (テレポートで離脱)
     if (monster_read_scroll(creature, monster, m_idx)) {
-        // テレポートが成功すると monster はもう近くにいない可能性があるが、
-        // 後続のチェックは monster へのポインタ経由なので継続可能
+        // テレポート・レベル等で自身がフロアから消えたら、以降の行動は行わない (#9966)
+        if (!monster.is_valid()) {
+            return;
+        }
     }
 
     // [フェーズ C-1 拡張] 杖/ロッド使用 (自己回復/自己加速/状態回復/プレイヤー攻撃)
     if (monster_use_wand_or_rod(creature, monster, m_idx)) {
-        // 同上、ターン消費とは別に副次行動として処理
+        // 反射した攻撃等で自身が倒れることがある
+        if (!monster.is_valid()) {
+            return;
+        }
     }
 
     if (process_stalking(creature, m_idx)) {
@@ -977,6 +988,10 @@ void process_monster(CreatureEntity &creature, MONSTER_IDX m_idx)
     process_monster_spawn_zanki(creature, m_idx);
     process_monster_change_feat(creature, m_idx);
     process_special(creature, m_idx);
+    if (!monster.is_valid()) {
+        return; // 自滅した
+    }
+
     process_sound(creature, m_idx);
     process_speak(creature, m_idx, oy, ox, turn_flags_ptr->aware);
 
@@ -1275,8 +1290,11 @@ void process_special(CreatureEntity &creature, MONSTER_IDX m_idx)
         project(creature, m_idx, 2, pos.y, pos.x, monrace.level + randint1(monrace.level), AttributeType::SHARDS,
             PROJECT_GRID | PROJECT_ITEM | PROJECT_KILL);
 
-        // モンスターを削除
-        delete_monster_idx(creature, m_idx);
+        // モンスターを削除 (誘爆で既に倒れていることがある)
+        if (monster.is_valid()) {
+            delete_monster_idx(creature, m_idx);
+        }
+
         return;
     }
 
@@ -1653,6 +1671,9 @@ void sweep_monster_process(CreatureEntity &creature)
                 monster.max_maxhp = monster.maxhp = monster.hp = -1;
                 MonsterDamageProcessor mdp(creature, m_idx, 0, &fear, AttributeType::ATTACK);
                 mdp.mon_take_hit(_("は爆発した。", " explodes."));
+                if (!monster.is_valid()) {
+                    continue;
+                }
             }
         }
 
