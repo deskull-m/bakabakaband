@@ -4,6 +4,7 @@
 #include <string_view>
 
 constexpr size_t PLAYER_NAME_MAX_WIDTH = 31; /*!< プレイヤー名の最大表示幅 / Max display width of a player's name */
+constexpr size_t PLAYER_NAME_MAX_BYTES = 40; /*!< セーブデータが名前として保持できるバイト数の上限 (ロード時に超過分は切り詰められる) / Max byte length of a player's name kept in the savefile */
 
 class PlayerType : public CreatureEntity {
 public:

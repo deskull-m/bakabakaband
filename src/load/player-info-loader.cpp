@@ -31,6 +31,7 @@
 #include "system/dungeon/dungeon-definition.h"
 #include "system/floor/floor-info.h"
 #include "system/inner-game-data.h"
+#include "system/player-type-definition.h"
 #include "world/world.h"
 
 /*!
@@ -69,13 +70,13 @@ void rd_base_info(CreatureEntity &creature)
     // 先頭でまとめて読み込む (wr_player 先頭の wr_creature_common() と対称)。
     if (!loading_savefile_version_is_older_than(51)) {
         rd_creature_common(creature);
-        if (creature.name.length() > 40) {
-            creature.name.resize(40);
+        if (creature.name.length() > PLAYER_NAME_MAX_BYTES) {
+            creature.name.resize(PLAYER_NAME_MAX_BYTES);
         }
     } else {
         creature.name = rd_string();
-        if (creature.name.length() > 40) {
-            creature.name.resize(40);
+        if (creature.name.length() > PLAYER_NAME_MAX_BYTES) {
+            creature.name.resize(PLAYER_NAME_MAX_BYTES);
         }
     }
     creature.died_from = rd_string();

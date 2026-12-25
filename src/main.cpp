@@ -416,7 +416,14 @@ int main(int argc, char *argv[])
                 // UTF-8 として不正なバイト列は変換できないので、これまでどおりそのまま使う。
                 const auto name = utf8_to_sys(arg).value_or(std::string(arg));
 #endif
-                creature.name = str_prefix_by_width(name, PLAYER_NAME_MAX_WIDTH);
+                // 表示幅で切り詰めたうえ、セーブデータが保持できるバイト数にも収める。
+                // UTF-8 構成では 31 桁の名前が PLAYER_NAME_MAX_BYTES バイトを超えうるので、
+                // ロード時のバイト単位の切り詰めで文字が壊れないよう、文字の境界で止める。
+                auto truncated = str_prefix_by_width(name, PLAYER_NAME_MAX_WIDTH);
+                if (truncated.length() > PLAYER_NAME_MAX_BYTES) {
+                    truncated = truncated.substr(0, mb_char_start_pos(truncated, PLAYER_NAME_MAX_BYTES));
+                }
+                creature.name = std::string(truncated);
             }
             break;
         case 'm':
