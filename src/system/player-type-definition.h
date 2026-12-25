@@ -3,6 +3,8 @@
 #include "system/creature-entity.h"
 #include <string_view>
 
+constexpr size_t PLAYER_NAME_MAX_WIDTH = 31; /*!< プレイヤー名の最大表示幅 / Max display width of a player's name */
+
 class PlayerType : public CreatureEntity {
 public:
     PlayerType();
