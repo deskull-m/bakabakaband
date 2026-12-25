@@ -19,6 +19,7 @@ angband_files = \
 	032_DarkElvenLords.jsonc 033_CloningPits.jsonc \
 	034_DumpWitness.jsonc 035_GoHomeMelko.jsonc \
 	036_HakusinKarate.jsonc 037_INM01.jsonc \
+	038_Tutorial.jsonc \
 	040_RandomQuest.jsonc \
 	041_RandomQuest.jsonc 042_RandomQuest.jsonc \
 	043_RandomQuest.jsonc 044_RandomQuest.jsonc \

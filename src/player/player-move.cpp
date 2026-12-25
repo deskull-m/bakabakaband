@@ -274,6 +274,11 @@ bool move_player_effect(CreatureEntity &creature, POSITION ny, POSITION nx, BIT_
         const auto &quests = QuestList::get_instance();
         if (quests.get_quest(floor.quest_number).type == QuestKindType::FIND_EXIT) {
             complete_quest(creature, floor.quest_number);
+
+            // チュートリアルには報酬を受け取る建物が無いので、その場で完了とする
+            if (floor.quest_number == QuestId::TUTORIAL) {
+                QuestList::get_instance().get_quest(QuestId::TUTORIAL).status = QuestStatusType::FINISHED;
+            }
         }
         leave_quest_check(creature);
         floor.quest_number = i2enum<QuestId>(grid_new.special);
