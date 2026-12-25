@@ -4,6 +4,19 @@
     <BakabakabandDebugBuild Condition="$(Configuration.EndsWith('Debug'))">true</BakabakabandDebugBuild>
     <BakabakabandJapanese Condition="!$(Configuration.StartsWith('English'))">true</BakabakabandJapanese>
   </PropertyGroup>
+  <!--
+    内部の文字コードを UTF-8 にした日本語版の仮の構成 (Issue #6140)。/p:BakabakabandUtf8Internal=true で選ぶ (英語版では無視する)。
+    中間ファイルとテストの出力先は、既定の構成と混ざらないよう「構成名-UTF8」に分ける。
+  -->
+  <PropertyGroup Label="UserMacros">
+    <BakabakabandUtf8Build Condition="'$(BakabakabandJapanese)'=='true' and '$(BakabakabandUtf8Internal)'=='true'">true</BakabakabandUtf8Build>
+    <BakabakabandJapaneseEncoding Condition="'$(BakabakabandUtf8Build)'=='true'">UTF8</BakabakabandJapaneseEncoding>
+    <BakabakabandJapaneseEncoding Condition="'$(BakabakabandUtf8Build)'!='true'">SJIS</BakabakabandJapaneseEncoding>
+    <BakabakabandExecutionCharset Condition="'$(BakabakabandUtf8Build)'=='true'">utf-8</BakabakabandExecutionCharset>
+    <BakabakabandExecutionCharset Condition="'$(BakabakabandUtf8Build)'!='true'">shift-jis</BakabakabandExecutionCharset>
+    <BakabakabandConfigurationDir Condition="'$(BakabakabandUtf8Build)'=='true'">$(Configuration)-UTF8</BakabakabandConfigurationDir>
+    <BakabakabandConfigurationDir Condition="'$(BakabakabandUtf8Build)'!='true'">$(Configuration)</BakabakabandConfigurationDir>
+  </PropertyGroup>
   <PropertyGroup Label="Configuration">
     <PlatformToolset>v145</PlatformToolset>
     <CharacterSet>Unicode</CharacterSet>

@@ -38,7 +38,7 @@
   <PropertyGroup Label="UserMacros" />
   <PropertyGroup>
     <_ProjectFileVersion>10.0.40219.1</_ProjectFileVersion>
-    <OutDir>$(Configuration)\</OutDir>
+    <OutDir>$(BakabakabandConfigurationDir)\</OutDir>
   </PropertyGroup>
   <ItemGroup>
     <ClCompile Include="..\..\src\achievement\achievement-checker.cpp" />

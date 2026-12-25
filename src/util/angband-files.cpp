@@ -30,7 +30,12 @@
 
 #ifdef _WIN32
 namespace {
-std::filesystem::path path_from_sjis(std::string_view src)
+/*!
+ * @brief 内部の文字コードのパスを、UTF-16 に変換して std::filesystem::path にする
+ * @param src 内部の文字コードのパス
+ * @return パス。変換に失敗した場合は空のパス
+ */
+std::filesystem::path path_from_sys(std::string_view src)
 {
     to_wchar wide(src);
     const auto *wstr = wide.wc_str();
@@ -182,7 +187,7 @@ std::filesystem::path path_build(const std::filesystem::path &path, std::string_
 
     if ((file[0] == '~') || prefix(file, PATH_SEP) || path.empty()) {
 #ifdef _WIN32
-        return path_from_sjis(file);
+        return path_from_sys(file);
 #else
         return std::filesystem::path(file);
 #endif
@@ -196,9 +201,9 @@ std::filesystem::path path_build(const std::filesystem::path &path, std::string_
     }
 
 #ifdef _WIN32
-    // システムロケールがUTF-8の場合、appendによるUTF-16への変換時に
-    // Shift-JISをUTF-8とみなしてしまい変換に失敗するので、自前でUTF-16に変換してからappendする
-    const std::filesystem::path path_ret = parsed_path.append(path_from_sjis(file).native());
+    // append() は std::string を ANSI のコードページで UTF-16 に変換する。ANSI のコードページと内部の文字コードは
+    // 同じとは限らない (システムロケールが UTF-8 の Windows で Shift_JIS の版を動かすなど) ので、自前で UTF-16 に変換してから append する
+    const std::filesystem::path path_ret = parsed_path.append(path_from_sys(file).native());
     if (path_ret.native().size() > max_path_length) {
         THROW_EXCEPTION(std::runtime_error, "Path is too long!");
     }
@@ -733,3 +738,53 @@ errr fd_close(int fd)
     (void)FD_SYS_CLOSE(fd);
     return 0;
 }
+
+#if defined(JP) && defined(UTF8) && !defined(_WIN32)
+/*!
+ * @brief 旧版の名前のファイルを、今の名前に付け替える
+ * @param path 今の名前のファイルのパス
+ * @return 旧名のファイルを引き継いだときは、読み書きに使うファイルのパス (付け替えたら path、付け替えに失敗したら旧名のファイルのパス。
+ * 付け替えに失敗した後に今の名前のファイルができていれば path)。
+ * 旧名のファイルが無いとき、今の名前のファイルがあるとき、それを確かめられないときは tl::nullopt
+ * @details 内部の文字コードが EUC-JP の版は、プレイヤー名から作るファイル (セーブファイル・日記) の名前に、
+ * 名前を EUC-JP にしたバイト列を使っていた。path のファイルが無く、名前を EUC-JP にしたファイル (旧名) があれば、
+ * 旧名のファイルを path に付け替える。旧名を作る変換は、EUC-JP の版が UTF-8 の入力から名前を作る変換 (utf8_to_euc()) と同じにする。
+ */
+tl::optional<std::filesystem::path> rename_legacy_named_file(const std::filesystem::path &path)
+{
+    const auto filename = path.filename().string();
+    const auto legacy_filename = utf8_to_euc(filename);
+    if (!legacy_filename || (*legacy_filename == filename)) {
+        return tl::nullopt;
+    }
+
+    // 今の名前のファイルがあるか確かめられなければ、上書きしないよう付け替えない
+    std::error_code ec;
+    const auto path_exists = std::filesystem::exists(path, ec);
+    if (ec || path_exists) {
+        return tl::nullopt;
+    }
+
+    const auto legacy_path = path.parent_path() / *legacy_filename;
+    if (!std::filesystem::exists(legacy_path, ec)) {
+        return tl::nullopt;
+    }
+
+    std::filesystem::rename(legacy_path, path, ec);
+    if (!ec) {
+        return path;
+    }
+
+    // 同じ名前で動いている別のプロセスが先に付け替えたこともあるので、付け替えに失敗したら確かめ直す。
+    // 今の名前のファイルがあればそれを使い、旧名のファイルが残っているときだけ旧名のファイルを使う
+    if (std::filesystem::exists(path, ec)) {
+        return path;
+    }
+
+    if (std::filesystem::exists(legacy_path, ec)) {
+        return legacy_path;
+    }
+
+    return tl::nullopt;
+}
+#endif

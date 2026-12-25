@@ -3,6 +3,8 @@
 #include "core/asking-player.h"
 #include "game-option/birth-options.h"
 #include "io/files-util.h"
+#include "io/uid-checker.h"
+#include "io/write-diary.h"
 #include "locale/multibyte-char.h"
 #include "player/player-personality.h"
 #include "system/creature-entity.h"
@@ -113,6 +115,26 @@ void process_player_name(CreatureEntity &creature, bool is_new_savefile)
         savefile_base = savefile.filename();
 #endif
     }
+
+#if defined(JP) && defined(UTF8) && !defined(_WIN32)
+    if (is_modified) {
+        // 旧名のファイルを付け替える。キャラクターの作成で名前を入れたときにも付け替えるが、作成をやめても中身は失われず、
+        // 旧版でも同じ名前なら同じファイルに書いていた。付け替えられずに旧名のセーブファイルを使うときも、
+        // 日記などに使う savefile_base は内部の文字コードのままにするため、savefile_base を決めた後で付け替える。
+        // セーブファイルのディレクトリは setgid で動くときにだけ書けることがあるので、権限を得てから付け替える
+        safe_setuid_grab();
+        const auto inherited_savefile = rename_legacy_named_file(savefile);
+        safe_setuid_drop();
+
+        // 旧名のセーブファイルを引き継いだときだけ、日記も付け替える。
+        // セーブファイルと関係なく付け替えると、旧名の日記だけが残っている別のキャラクターの記録をつないでしまう。
+        // 日記はユーザーディレクトリにあるので、権限は要らない。付け替えられなければ、新しい名前の日記に書く
+        if (inherited_savefile) {
+            savefile = *inherited_savefile;
+            (void)rename_legacy_named_file(get_diary_path());
+        }
+    }
+#endif
 
     if (world.character_generated && old_player_base != creature.base_name) {
         autopick_load_pref(creature, false);
