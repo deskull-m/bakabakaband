@@ -527,6 +527,8 @@ static void dump_aux_equipment_inventory(CreatureEntity &creature, std::ostream 
             is_two_handed |= ((i_idx == INVEN_SUB_HAND) && can_attack_with_main_hand(creature));
             if (is_two_handed && creature.has_two_handed_weapons()) {
                 item_name = _("(武器を両手持ち)", "(wielding with two-hands)");
+            } else if (creature.is_slot_covered(i_idx)) {
+                item_name = _("(全身鎧に覆われている)", "(covered by full-body armour)");
             }
 
             fmt::println(fff, "{}) {}", index_to_label(i_idx), item_name);

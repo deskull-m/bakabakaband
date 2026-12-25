@@ -67,6 +67,7 @@
 #include "view/view-event.h"
 #include "world/world.h"
 #include <algorithm>
+#include <array>
 #include <fmt/format.h>
 
 /*!
@@ -736,7 +737,8 @@ int16_t CreatureEntity::acquire_item(const ItemEntity &item)
     // 得るような不整合が起きる。
     const auto eq_slot = wield_slot(*this, item);
     const bool can_auto_equip = (eq_slot >= INVEN_MAIN_HAND) && (eq_slot < INVEN_TOTAL) && this->can_equip_to(eq_slot) && !this->inventory[eq_slot]->is_valid() && (item.number == 1);
-    if (can_auto_equip) {
+    // 全身鎧と頭・腕・足の防具は同時に着けられない (Issue #568)
+    if (can_auto_equip && this->find_conflicting_armor_slots(item, eq_slot).empty()) {
         *this->inventory[eq_slot] = item.clone();
         return eq_slot;
     }
@@ -868,6 +870,42 @@ bool CreatureEntity::can_equip_to(int slot) const
 
     const auto &policy = get_body_slot_policy(this->get_body_structure());
     return policy.is_allowed(slot);
+}
+
+namespace {
+//! 全身鎧が体のほかに覆うスロット
+constexpr std::array<int, 3> FULL_BODY_COVERED_SLOTS = { { INVEN_HEAD, INVEN_ARMS, INVEN_FEET } };
+}
+
+bool CreatureEntity::is_slot_covered(int slot) const
+{
+    const auto is_coverable = std::find(FULL_BODY_COVERED_SLOTS.begin(), FULL_BODY_COVERED_SLOTS.end(), slot) != FULL_BODY_COVERED_SLOTS.end();
+    return is_coverable && this->inventory[INVEN_BODY]->is_full_body_armor();
+}
+
+int CreatureEntity::resolve_armor_slot(int slot) const
+{
+    return this->is_slot_covered(slot) ? static_cast<int>(INVEN_BODY) : slot;
+}
+
+std::vector<int> CreatureEntity::find_conflicting_armor_slots(const ItemEntity &item, int slot) const
+{
+    if (this->is_slot_covered(slot)) {
+        return { INVEN_BODY };
+    }
+
+    std::vector<int> slots;
+    if ((slot != INVEN_BODY) || !item.is_full_body_armor()) {
+        return slots;
+    }
+
+    for (const auto covered_slot : FULL_BODY_COVERED_SLOTS) {
+        if (this->inventory[covered_slot]->is_valid()) {
+            slots.push_back(covered_slot);
+        }
+    }
+
+    return slots;
 }
 
 bool CreatureEntity::is_armament_capable() const

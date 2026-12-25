@@ -206,7 +206,9 @@ short wield_slot(CreatureEntity &creature, const ItemEntity &item)
 
     // [モンスター体構造] 体構造で装備不可なスロットなら、拡張スロットを試す。
     // それでもダメなら -1 (パック行き)。プレイヤーは常に can_equip_to=true。
-    if (!creature.can_equip_to(desired)) {
+    // 全身鎧は頭・腕・足も覆うので、そのすべてが在る体でなければ着られない (Issue #568)。
+    const auto can_cover_body = creature.can_equip_to(INVEN_HEAD) && creature.can_equip_to(INVEN_ARMS) && creature.can_equip_to(INVEN_FEET);
+    if (!creature.can_equip_to(desired) || (item.is_full_body_armor() && !can_cover_body)) {
         const auto extended = find_extended_slot(creature, item.bi_key.tval());
         return extended;
     }

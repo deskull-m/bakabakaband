@@ -1611,6 +1611,30 @@ public:
     virtual bool can_equip_to(int slot) const;
 
     /*!
+     * @brief 指定スロットが全身鎧に覆われているか判定する (Issue #568)
+     * @param slot inventory_slot_type
+     * @return 全身鎧を体に着けていて、slot が頭・腕・足なら true
+     * @details 全身鎧は体のスロットだけに入り、頭・腕・足は空のままになる。
+     *          「空いている部位」を見る処理は、この判定も併せて見ること。
+     */
+    bool is_slot_covered(int slot) const;
+
+    /*!
+     * @brief 指定スロットを実際に守っている防具のスロットを返す
+     * @param slot inventory_slot_type
+     * @return 全身鎧に覆われている部位なら INVEN_BODY、それ以外は slot のまま
+     */
+    int resolve_armor_slot(int slot) const;
+
+    /*!
+     * @brief 防具を身に着けるために空けなければならない、他のスロットを求める
+     * @param item 身に着ける品
+     * @param slot 身に着けるスロット
+     * @return 装備中の品があり、item と同時に着けられないスロットの一覧 (slot 自身は含まない)
+     */
+    std::vector<int> find_conflicting_armor_slots(const ItemEntity &item, int slot) const;
+
+    /*!
      * @brief 武具を自ら調えて身に着ける体か判定する
      * @return 自分で武具を調達・着用する体構造なら true
      * @details `can_equip_to()` の「構造上そのスロットが在るか」とは**別軸**で、

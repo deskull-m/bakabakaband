@@ -435,6 +435,7 @@ godot::Dictionary HengbandGame::get_inventory()
         e["label"] = godot::String::chr(static_cast<char32_t>(slot.label));
         e["slot_name"] = godot::String::utf8(slot.slot_name.c_str());
         e["can_equip"] = slot.can_equip;
+        e["is_covered"] = slot.is_covered;
         e["item"] = slot.has_item ? godot::Variant(observed_item_to_dict(slot.item)) : godot::Variant();
         equipment.push_back(e);
     }

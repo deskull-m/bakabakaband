@@ -33,7 +33,7 @@ bool apply_disenchant(CreatureEntity &creature, BIT_FLAGS mode)
         INVEN_FEET,
     };
 
-    const auto t = rand_choice(candidates);
+    const auto t = creature.resolve_armor_slot(rand_choice(candidates));
     auto &item = *creature.inventory[t];
     if (!item.is_valid()) {
         return false;

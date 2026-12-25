@@ -1489,6 +1489,7 @@ hengband_test_SOURCES = \
 	test/system/test-creature-old-races.cpp \
 	test/system/test-deferred-update-requests.cpp \
 	test/system/test-dungeon-record.cpp \
+	test/system/test-full-body-armor.cpp \
 	test/system/test-item-entity.cpp \
 	\
 	test/system/baseitem/test-baseitem-allocation.cpp \

@@ -128,6 +128,7 @@ public:
     bool is_convertible() const;
     bool is_lance() const;
     bool is_protector() const;
+    bool is_full_body_armor() const;
     bool can_be_aura_protector() const;
     bool is_rare() const;
     bool is_ego() const;

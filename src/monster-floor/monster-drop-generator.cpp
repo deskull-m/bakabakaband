@@ -13,6 +13,7 @@
 #include "monster-race/race-misc-flags.h"
 #include "object-enchant/item-apply-magic.h"
 #include "object-enchant/item-magic-applier.h"
+#include "object-enchant/tr-types.h"
 #include "object-enchant/trg-types.h"
 #include "object/object-info.h"
 #include "object/tval-types.h"
@@ -540,6 +541,12 @@ const std::map<int, std::vector<ArmamentCandidate>> &get_armament_candidates()
                     continue;
                 }
 
+                // 全身鎧は 1 部位分の予算で 4 部位分の AC になり釣り合わないので、充填では選ばない (Issue #568)。
+                // 着せたい種族は equip_kind で名指しする。
+                if (baseitem.flags.has(TR_FULL_BODY)) {
+                    continue;
+                }
+
                 const auto quality = calc_armament_quality(baseitem);
                 if (quality <= 0) {
                     continue;
@@ -968,7 +975,7 @@ void equip_monster_by_armament_budget(CreatureEntity &monster)
     // 体構造的に装備でき、かつまだ空いているスロットだけを対象にする。
     std::vector<const ArmamentSlotEntry *> targets;
     for (const auto &entry : slot_entries) {
-        if (!monster.can_equip_to(entry.slot) || monster.inventory[entry.slot]->is_valid()) {
+        if (!monster.can_equip_to(entry.slot) || monster.inventory[entry.slot]->is_valid() || monster.is_slot_covered(entry.slot)) {
             continue;
         }
 

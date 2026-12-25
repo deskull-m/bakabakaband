@@ -96,6 +96,10 @@ bool screen_object(CreatureEntity &creature, const ItemEntity &item, BIT_FLAGS m
         info[i++] = _("それはまともな装具ではない。", "It is not a serious piece of gear.");
     }
 
+    if (item.is_full_body_armor()) {
+        info[i++] = _("それは体・頭・腕・足を覆う全身鎧だ。", "It covers your body, head, arms and feet.");
+    }
+
     const auto &bi_key = item.bi_key;
     if (bi_key.tval() == ItemKindType::FIGURINE) {
         info[i++] = _("それは投げた時ペットに変化する。", "It will transform into a pet when thrown.");

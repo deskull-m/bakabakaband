@@ -63,6 +63,9 @@ COMMAND_CODE show_equipment(CreatureEntity &creature, int target_item, BIT_FLAGS
         if (is_two_handed) {
             out_desc[k] = _("(武器を両手持ち)", "(wielding with two-hands)");
             out_color[k] = TERM_WHITE;
+        } else if (creature.is_slot_covered(i_idx)) {
+            out_desc[k] = _("(全身鎧に覆われている)", "(covered by full-body armour)");
+            out_color[k] = TERM_L_DARK;
         } else {
             out_desc[k] = item_name;
             out_color[k] = tval_to_attr[enum2i(item.bi_key.tval()) % 128];

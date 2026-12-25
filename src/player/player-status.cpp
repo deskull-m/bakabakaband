@@ -744,7 +744,7 @@ static void update_max_mana(CreatureEntity &creature)
 
     if (mp_ptr->has_glove_mp_penalty) {
         creature.set_cumber_glove(false);
-        const auto *o_ptr = creature.inventory[INVEN_ARMS].get();
+        const auto *o_ptr = creature.inventory[creature.resolve_armor_slot(INVEN_ARMS)].get();
         const auto flags = o_ptr->get_flags();
         auto should_mp_decrease = o_ptr->is_valid();
         should_mp_decrease &= flags.has_not(TR_FREE_ACT);
@@ -1783,13 +1783,13 @@ static ARMOUR_CLASS calc_to_ac(CreatureEntity &creature, bool is_real_value)
         if (!creature.inventory[INVEN_SUB_HAND]->is_valid() && (creature.get_level() > 10)) {
             ac += ((creature.get_level() - 8) / 3);
         }
-        if (!creature.inventory[INVEN_HEAD]->is_valid() && (creature.get_level() > 4)) {
+        if (!creature.inventory[creature.resolve_armor_slot(INVEN_HEAD)]->is_valid() && (creature.get_level() > 4)) {
             ac += (creature.get_level() - 2) / 3;
         }
-        if (!creature.inventory[INVEN_ARMS]->is_valid()) {
+        if (!creature.inventory[creature.resolve_armor_slot(INVEN_ARMS)]->is_valid()) {
             ac += (creature.get_level() / 2);
         }
-        if (!creature.inventory[INVEN_FEET]->is_valid()) {
+        if (!creature.inventory[creature.resolve_armor_slot(INVEN_FEET)]->is_valid()) {
             ac += (creature.get_level() / 3);
         }
     }
