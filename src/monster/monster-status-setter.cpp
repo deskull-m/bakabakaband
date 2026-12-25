@@ -26,6 +26,8 @@
 #include "view/display-messages.h"
 #include "world/world.h"
 #include <string>
+#include <unordered_set>
+#include <vector>
 
 /*!
  * @brief モンスターをペットにする
@@ -52,6 +54,52 @@ void set_pet(CreatureEntity &creature, CreatureEntity &target)
 }
 
 /*!
+ * @brief 敵対化した親モンスターの被召喚者 (parent_m_idx で親にリンクされた子) を集める (Issue #353)
+ * @param floor 対象フロア
+ * @param leader_m_idx 敵対化した親モンスターの m_idx
+ * @return 連鎖敵対化の対象となる被召喚者の m_idx 一覧 (親→子→孫の順で重複なし)
+ * @details 親にリンクされた、まだ敵対していない (ペット or 友好的な) 個体を幅優先で辿り、
+ * その部分木全体を返す純粋関数 (副作用なし)。護衛 (escort) は生成時に parent_m_idx を
+ * 持たない (Issue #6699) ため本経路では集まらず、同アライアンスの個体は set_hostile() 内の
+ * アライアンス伝播で別途処理される。既に敵対している個体では辿りを止め、visited で既訪問を
+ * 管理するので親子リンクに循環があっても停止する。フラグを変える前に部分木を確定させるため、
+ * 呼出側が結果を敵対化していく順序に依存しない。
+ */
+std::vector<MONSTER_IDX> collect_summoned_followers(const FloorType &floor, MONSTER_IDX leader_m_idx)
+{
+    std::vector<MONSTER_IDX> followers;
+    if (leader_m_idx <= 0) {
+        return followers;
+    }
+
+    const auto monster_count = static_cast<int>(floor.m_list.size());
+    std::vector<MONSTER_IDX> frontier = { leader_m_idx };
+    std::unordered_set<MONSTER_IDX> visited = { leader_m_idx };
+    while (!frontier.empty()) {
+        const auto parent_m_idx = frontier.back();
+        frontier.pop_back();
+        for (auto m_idx = 1; m_idx < monster_count; ++m_idx) {
+            const auto &child = floor.m_list[m_idx];
+            if (child.get_parent_m_idx() != parent_m_idx) {
+                continue;
+            }
+            if (visited.contains(static_cast<MONSTER_IDX>(m_idx))) {
+                continue;
+            }
+            // 既に敵対している子では伝播を止める (その先の子も辿らない)。
+            if (!child.is_pet() && !child.is_friendly()) {
+                continue;
+            }
+            visited.insert(static_cast<MONSTER_IDX>(m_idx));
+            followers.push_back(static_cast<MONSTER_IDX>(m_idx));
+            frontier.push_back(static_cast<MONSTER_IDX>(m_idx));
+        }
+    }
+
+    return followers;
+}
+
+/*!
  * @brief モンスターを怒らせる
  * Anger the monster
  * @param m_ptr モンスター情報構造体の参照ポインタ
@@ -65,6 +113,19 @@ void anger_monster(CreatureEntity &creature, CreatureEntity &target)
     const auto m_name = monster_desc(creature, target, 0);
     msg_print(_("{}は怒った！", "{} gets angry!"), str_upcase_first(m_name));
     target.set_hostile();
+
+    // 友好的だった親が敵対化したので、その被召喚者も連鎖的に敵対化させる (Issue #353)。
+    // 部分木を先に確定させてから敵対化する (set_hostile がフラグを消すため)。
+    auto &floor = *target.get_floor();
+    for (const auto follower_m_idx : collect_summoned_followers(floor, target.get_self_m_idx())) {
+        auto &follower = floor.m_list[follower_m_idx];
+        if (follower.is_visible_on_map()) {
+            const auto follower_name = monster_desc(creature, follower, 0);
+            msg_print(_("{}も怒った！", "{} also gets angry!"), str_upcase_first(follower_name));
+        }
+        follower.set_hostile();
+    }
+
     chg_virtue(creature, Virtue::INDIVIDUALISM, 1);
     chg_virtue(creature, Virtue::HONOUR, -1);
     chg_virtue(creature, Virtue::JUSTICE, -1);
