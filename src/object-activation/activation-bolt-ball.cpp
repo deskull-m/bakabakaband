@@ -332,6 +332,24 @@ bool activate_ball_water(CreatureEntity &creature, std::string_view name)
     return true;
 }
 
+/*!
+ * @brief 巨大スター・ボールの発動。指定した方向へ閃光のボールを撃つ
+ * @param creature クリーチャーへの参照
+ * @param name 発動するアイテムの名前
+ * @return 発動したらtrue、方向の入力を取り消したらfalse
+ */
+bool activate_ball_star(CreatureEntity &creature, std::string_view name)
+{
+    msg_print(_("{}が眩しく輝いた...", "The {} glows brightly..."), name);
+    const auto dir = get_aim_dir(creature);
+    if (!dir) {
+        return false;
+    }
+
+    (void)fire_ball(creature, AttributeType::LITE, dir, 200, 3);
+    return true;
+}
+
 bool activate_ball_lite(CreatureEntity &creature, std::string_view name)
 {
     const auto num = Dice::roll(5, 3);

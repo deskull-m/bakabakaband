@@ -106,6 +106,8 @@ std::pair<bool, std::shared_ptr<ItemEntity>> switch_activation(CreatureEntity &c
         return { activate_bolt_mana(creature, name), nullptr };
     case RandomArtActType::BA_WATER:
         return { activate_ball_water(creature, name), nullptr };
+    case RandomArtActType::BA_STAR:
+        return { activate_ball_star(creature, name), nullptr };
     case RandomArtActType::BA_DARK:
         return { activate_ball_dark(creature, name), nullptr };
     case RandomArtActType::BA_MANA:
