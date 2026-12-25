@@ -162,7 +162,7 @@ static bool check_conflicting_armors(CreatureEntity &creature, const ItemEntity 
  * @brief 全身鎧と同時に着けられない装備を外す (Issue #568)
  * @param creature クリーチャーへの参照
  * @param slot 外す部位
- * @details 続けて外すので、ザックに入らない品は足元に落とす。
+ * @details 続けて外すので、ザックに入らない品は床に落とす。
  * inven_takeoff() は装備から消してからザックに入れるため、あふれた品を抱えたまま呼ぶと品が消えてしまう。
  */
 static void take_off_conflicting_armor(CreatureEntity &creature, int slot)
@@ -177,7 +177,7 @@ static void take_off_conflicting_armor(CreatureEntity &creature, int slot)
     const auto item_name = describe_flavor(creature, item, 0);
     inven_item_increase(creature, static_cast<INVENTORY_IDX>(slot), -item.number);
     inven_item_optimize(creature, static_cast<INVENTORY_IDX>(slot));
-    msg_print(_("ザックに入らないので、{}を足元に落とした。", "You have no room for {}, so you drop it."), item_name);
+    msg_print(_("ザックに入らないので、{}を落とした。", "You have no room for {}, so you drop it."), item_name);
     (void)drop_near(creature, item, creature.get_position());
 }
 
