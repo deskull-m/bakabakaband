@@ -36,6 +36,7 @@ public:
     bool is_valid() const;
     bool is_skeleton() const;
     bool has_belongings() const;
+    int count_belongings() const;
     Pos2D get_position() const;
     std::string describe() const;
     ItemEntity make_remains_item() const;

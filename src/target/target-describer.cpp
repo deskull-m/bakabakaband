@@ -14,6 +14,7 @@
 #include "inventory/inventory-slot-types.h"
 #include "io/cursor.h"
 #include "io/input-key-acceptor.h"
+#include "monster-floor/monster-corpse-leaver.h"
 #include "monster/monster-describer.h"
 #include "monster/monster-description-types.h"
 #include "object/item-tester-hooker.h"
@@ -28,6 +29,7 @@
 #include "system/enums/grid-flow.h"
 #include "system/enums/terrain/terrain-tag.h"
 #include "system/floor/floor-info.h"
+#include "system/floor/monster-corpse.h"
 #include "system/floor/town-list.h"
 #include "system/grid-type-definition.h"
 #include "system/item-entity.h"
@@ -44,6 +46,7 @@
 #include "view/display-messages.h"
 #include "window/display-sub-windows.h"
 #include "world/world.h"
+#include <algorithm>
 #include <fmt/format.h>
 #include <optional>
 #include <vector>
@@ -124,22 +127,20 @@ static std::string evaluate_monster_exp(CreatureEntity &creature, const Creature
         }
     }
 
-    int32_t exp_mon = monrace.mexp * monrace.level;
-    uint32_t exp_mon_frac = 0;
-    s64b_div(&exp_mon, &exp_mon_frac, 0, (creature.get_max_plv() + 2));
+    // 経験値は上位 32 ビットを整数部、下位 32 ビットを小数部とする固定小数点で扱う。
+    // 必要経験値の 100 倍は 32 ビットに収まらないことがあるので、整数部と小数部に分けてから桁を上げる (#9958)
+    const auto to_fixed_point = [](int64_t numerator, int64_t denominator) {
+        return ((numerator / denominator) << 32) + ((numerator % denominator) << 32) / denominator;
+    };
+    const auto exp_mon = to_fixed_point(static_cast<int64_t>(monrace.mexp) * monrace.level, creature.get_max_plv() + 2);
+    if (exp_mon <= 0) {
+        return "999";
+    }
 
-    int32_t exp_adv = calc_next_level_exp_x100(creature.get_level(), creature.expfact, false);
-    uint32_t exp_adv_frac = 0;
-    s64b_div(&exp_adv, &exp_adv_frac, 0, 100);
-
-    s64b_sub(&exp_adv, &exp_adv_frac, creature.get_exp(), creature.exp_frac);
-
-    s64b_add(&exp_adv, &exp_adv_frac, exp_mon, exp_mon_frac);
-    s64b_sub(&exp_adv, &exp_adv_frac, 0, 1);
-
-    s64b_div(&exp_adv, &exp_adv_frac, exp_mon, exp_mon_frac);
-
-    const auto num = std::min<uint32_t>(999, exp_adv_frac);
+    const auto exp_next = to_fixed_point(calc_next_level_exp_x100(creature.get_level(), creature.expfact, false), 100);
+    const auto exp_current = (static_cast<int64_t>(creature.get_exp()) << 32) + creature.exp_frac;
+    const auto exp_needed = std::max<int64_t>(0, exp_next - exp_current);
+    const auto num = std::min<int64_t>(999, (exp_needed + exp_mon - 1) / exp_mon);
     return fmt::format("{:03}", num);
 }
 
@@ -493,6 +494,39 @@ static int16_t sweep_footing_items(CreatureEntity &creature, GridExamination *ge
     return CONTINUOUS_DESCRIPTION;
 }
 
+/*!
+ * @brief グリッドに遺された死体を新しい順に説明する
+ * @return 続けて地形などを説明するなら CONTINUOUS_DESCRIPTION、打ち切るなら入力キー
+ */
+static short describe_corpses(CreatureEntity &creature, GridExamination *ge_ptr)
+{
+    const auto &floor = *creature.get_floor();
+    for (const auto corpse_idx : collect_corpses_at(floor, ge_ptr->get_position())) {
+        ge_ptr->boring = false;
+        const auto &corpse = floor.get_corpse(corpse_idx);
+        const auto loot_count = corpse.count_belongings();
+        const auto loot = (loot_count > 0) ? fmt::format(_("(戦利品{}つ)", " ({} pieces of loot)"), loot_count) : std::string();
+        const auto name = corpse.describe() + loot;
+#ifdef JP
+        const auto out_val = fmt::format("{}{}{}{}[{}]", ge_ptr->s1, name, ge_ptr->s2, ge_ptr->s3, ge_ptr->info);
+#else
+        const auto out_val = fmt::format("{}{}{}{} [{}]", ge_ptr->s1, ge_ptr->s2, ge_ptr->s3, name, ge_ptr->info);
+#endif
+        prt(out_val, 0, 0);
+        move_cursor_relative(ge_ptr->y, ge_ptr->x);
+        ge_ptr->query = inkey();
+        if ((ge_ptr->query != '\r') && (ge_ptr->query != '\n') && (ge_ptr->query != ' ') && (ge_ptr->query != 'x')) {
+            return ge_ptr->query;
+        }
+
+        if ((ge_ptr->query == ' ') && !(ge_ptr->mode & TARGET_LOOK)) {
+            return ge_ptr->query;
+        }
+    }
+
+    return CONTINUOUS_DESCRIPTION;
+}
+
 static std::string decide_target_floor(CreatureEntity &creature, GridExamination *ge_ptr)
 {
     auto &floor = *creature.get_floor();
@@ -595,6 +629,11 @@ char examine_grid(CreatureEntity &creature, const POSITION y, const POSITION x, 
     const auto footing_items_description = sweep_footing_items(creature, ge_ptr);
     if (within_char_util(footing_items_description)) {
         return (char)footing_items_description;
+    }
+
+    const auto corpses_description = describe_corpses(creature, ge_ptr);
+    if (within_char_util(corpses_description)) {
+        return (char)corpses_description;
     }
 
     ge_ptr->feat = ge_ptr->g_ptr->get_terrain_id(TerrainKind::MIMIC);

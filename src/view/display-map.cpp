@@ -315,27 +315,24 @@ DisplaySymbolPair map_info(CreatureEntity &creature, const MapVisibilityContext 
         symbol_pair.symbol_foreground = image_random(get_display_rng());
     }
 
-    for (const auto this_o_idx : grid.o_idx_list) {
-        const auto &item = *floor.o_list[this_o_idx];
-        if (item.marked.has_not(OmType::FOUND)) {
-            continue;
+    // 自動拾いの表示中 (全体マップの M コマンド) に、アイテムが表示の対象か調べる
+    const auto matches_display_autopick = [&creature](const ItemEntity &item) {
+        match_autopick = find_autopick_list(creature, &item);
+        if (match_autopick == -1) {
+            return false;
         }
 
-        if (display_autopick.any()) {
-            match_autopick = find_autopick_list(creature, &item);
-            if (match_autopick == -1) {
-                continue;
-            }
-
-            const auto &act = autopick_list[match_autopick].action;
-            if (act.has(AutopickMethod::DISPLAY) && (act.has_any_of(display_autopick))) {
-                autopick_obj = &item;
-            } else {
-                match_autopick = -1;
-                continue;
-            }
+        const auto &act = autopick_list[match_autopick].action;
+        if (act.has_not(AutopickMethod::DISPLAY) || act.has_none_of(display_autopick)) {
+            match_autopick = -1;
+            return false;
         }
 
+        autopick_obj = &item;
+        return true;
+    };
+
+    const auto draw_item = [&](const ItemEntity &item) {
         symbol_pair.symbol_foreground = item.get_symbol();
         feat_priority = 20;
         if (is_hallucinated) {
@@ -343,8 +340,38 @@ DisplaySymbolPair map_info(CreatureEntity &creature, const MapVisibilityContext 
         } else {
             symbol_pair.symbol_foreground = original_tiles::item_symbol(item, symbol_pair.symbol_foreground);
         }
+    };
 
+    auto is_item_drawn = false;
+    for (const auto this_o_idx : grid.o_idx_list) {
+        const auto &item = *floor.o_list[this_o_idx];
+        if (item.marked.has_not(OmType::FOUND)) {
+            continue;
+        }
+
+        if (display_autopick.any() && !matches_display_autopick(item)) {
+            continue;
+        }
+
+        draw_item(item);
+        is_item_drawn = true;
         break;
+    }
+
+    // 自動拾いの表示中は死体そのものを描かず、表示の対象になる持ち物があればその品を描く
+    if (display_autopick.any() && !is_item_drawn) {
+        for (auto corpse_idx = grid.corpse_idx; (corpse_idx > 0) && !is_item_drawn;) {
+            const auto &corpse = floor.get_corpse(corpse_idx);
+            for (const auto &item_ptr : corpse.body.inventory) {
+                if (item_ptr && item_ptr->is_valid() && matches_display_autopick(*item_ptr)) {
+                    draw_item(*item_ptr);
+                    is_item_drawn = true;
+                    break;
+                }
+            }
+
+            corpse_idx = corpse.next_corpse_idx;
+        }
     }
 
     // 死体はアイテムより手前・生きているモンスターより奥に描く。

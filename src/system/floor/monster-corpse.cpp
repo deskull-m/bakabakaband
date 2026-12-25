@@ -66,14 +66,23 @@ bool MonsterCorpse::is_skeleton() const
  */
 bool MonsterCorpse::has_belongings() const
 {
+    return this->count_belongings() > 0;
+}
+
+/*!
+ * @brief 死体に残っている持ち物の数 (スタック単位) を数える
+ */
+int MonsterCorpse::count_belongings() const
+{
+    auto count = 0;
     for (auto slot = 0; slot < INVEN_TOTAL; slot++) {
         const auto &item_ptr = this->body.inventory[slot];
         if (item_ptr && item_ptr->is_valid()) {
-            return true;
+            count++;
         }
     }
 
-    return false;
+    return count;
 }
 
 Pos2D MonsterCorpse::get_position() const
