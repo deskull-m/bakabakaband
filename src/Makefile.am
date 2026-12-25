@@ -1391,6 +1391,8 @@ hengband_test_SOURCES = \
 	test/monster-floor/test-monster-hostility-propagation.cpp \
 	test/object/test-magic-device-shatter.cpp \
 	\
+	test/room/test-vault-transformation.cpp \
+	\
 	test/definitions-reader/test-ego-reader.cpp \
 	test/definitions-reader/test-dungeon-grid.cpp \
 	test/definitions-reader/test-definitions-reader-util.cpp \

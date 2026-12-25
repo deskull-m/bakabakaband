@@ -6,4 +6,5 @@
 
 const std::unordered_map<std::string_view, VaultFeatureType> vault_flags = {
     { "NO_ROTATION", VaultFeatureType::NO_ROTATION },
+    { "NO_REFLECTION", VaultFeatureType::NO_REFLECTION },
 };
