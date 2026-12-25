@@ -28,6 +28,7 @@
 #include "view/display-messages.h"
 #include "view/display-symbol.h"
 #include "world/world.h"
+#include <algorithm>
 #include <fmt/format.h>
 #include <string>
 
@@ -439,9 +440,14 @@ void do_cmd_options(CreatureEntity &creature)
     const auto &world = AngbandWorld::get_instance();
     while (true) {
         auto n = std::ssize(option_fields);
-        if (!InnerGameData::get_instance().is_no_score() && !allow_debug_opts) {
+        // 詐欺(デバッグ)オプションは allow_debug_opts が有効なときだけ一覧に出す (#2629)。
+        // スコア放棄済み (is_no_score) でもデバッグフラグが無ければ解放しない。
+        if (!allow_debug_opts) {
             n--;
         }
+
+        // 詐欺オプションを選んだまま一覧から隠れたときに、見えない項目を選び続けないようにする。
+        y = std::min(y, static_cast<TERM_LEN>(n) - 1);
 
         term_clear();
         prt(_("[ オプションの設定 ]", "Game options"), 1, 0);
@@ -542,7 +548,9 @@ void do_cmd_options(CreatureEntity &creature)
         }
         case 'C':
         case 'c': {
-            if (!InnerGameData::get_instance().is_no_score() && !allow_debug_opts) {
+            // 詐欺(デバッグ)オプションの開放には allow_debug_opts を必須とする (#2629)。
+            // スコア放棄済み (is_no_score) でもデバッグフラグが無ければ開けない。
+            if (!allow_debug_opts) {
                 bell();
                 break;
             }
