@@ -62,6 +62,15 @@ func _initialize() -> void:
 	# 照準中は両方が収まるまで引く (寄っていても 10 マス先のカーソルが画面に入る)。近ければ利用者の距離のまま
 	cases.append([DungeonView.targeting_camera_distance(4.0, Vector3(0, 0, 0), Vector3(0, 0, 10), 0.0, 50.0, 1.6) > 10.0, true])
 	cases.append([DungeonView.targeting_camera_distance(22.0, Vector3(0, 0, 0), Vector3(1, 0, 0), 0.0, 50.0, 1.6), 22.0])
+	# FPS モード (#8805): 向きは 45 度単位に揃え、前方は北が 0・時計回り
+	cases.append([is_equal_approx(DungeonView.snap_yaw(0.5), PI / 4), true])
+	cases.append([is_equal_approx(DungeonView.snap_yaw(-0.1), 0.0), true])
+	cases.append([DungeonView.forward_vector(0.0).is_equal_approx(Vector3(0, 0, -1)), true])
+	cases.append([DungeonView.forward_vector(PI / 2).is_equal_approx(Vector3(1, 0, 0)), true])
+	cases.append([DungeonView.forward_vector(PI).is_equal_approx(Vector3(0, 0, 1)), true])
+	# 東を向いているとき、前 (8) は東 (6)、左 (4) は北 (8)
+	cases.append([I.rotate_direction(8, DungeonView.snap_yaw(PI / 2)), 6])
+	cases.append([I.rotate_direction(4, DungeonView.snap_yaw(PI / 2)), 8])
 	cases.append([is_equal_approx(DungeonView.disc_color(Color(1, 0, 0)).a, DungeonView.DISC_ALPHA), true])
 	cases.append([DungeonView.disc_color(Color(0, 0, 0)).r > 0.0, true])
 	# タイトル画面 (#9317): 画像は左下の左半分、ボタンは右下の右半分、news は画像の上で終わる

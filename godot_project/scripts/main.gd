@@ -133,6 +133,7 @@ func _ready() -> void:
 	_apply_map_view_setting(game)
 	_setup_status_sidebar()
 	_setup_map_view_button()
+	_setup_first_person_button()
 
 	# ワールドスナップショットのデバッグ表示 (Ctrl+Shift+M、#9292)
 	var debug_layer := CanvasLayer.new()
@@ -189,6 +190,13 @@ var world_minimap: Control = null
 func _input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo and event.ctrl_pressed and event.shift_pressed and event.keycode == KEY_D:
 		toggle_map_view()
+		get_viewport().set_input_as_handled()
+		return
+	if event is InputEventKey and event.pressed and not event.echo and event.ctrl_pressed and event.shift_pressed and event.keycode == KEY_F:
+		toggle_first_person()
+		get_viewport().set_input_as_handled()
+		return
+	if event is InputEventKey and _handle_first_person_key(event):
 		get_viewport().set_input_as_handled()
 		return
 	if not (event is InputEventMouseButton) or not event.pressed:
@@ -785,6 +793,7 @@ func toggle_map_view() -> void:
 	_apply_map_view_setting($HengbandGame)
 	if map_view_button:
 		map_view_button.set_pressed_no_signal(GameState.use_map_view)
+	_sync_first_person_button()
 
 ## 下のバーの M / I / E ボタンの左に「3D」の切り替えボタンを置く
 func _setup_map_view_button() -> void:
@@ -801,3 +810,80 @@ func _setup_map_view_button() -> void:
 	map_view_button.offset_right = status_button.offset_right - shift
 	$ConfigLayer/BottomBar.add_child(map_view_button)
 	map_view_button.toggled.connect(func(_on: bool) -> void: toggle_map_view())
+
+
+# ---- FPS モード (3D の地図ビューの一人称の視点、#8805) ----
+
+var first_person_button: Button = null
+
+## ScreenState (src/view/screen-state.h) と InputKind (src/io/input-context.h) の値
+const SCREEN_MAP := 1
+const SCREEN_MAP_WITH_PROMPT := 2
+const INPUT_KIND_COMMAND := 5
+const INPUT_KIND_DIRECTION := 7
+
+## 一人称の視点で、前を 8 とした画面上の方向 (テンキー配置) に直すキー。←→ は向きを変えるのに使う
+const FIRST_PERSON_KEYS := {
+	KEY_UP: 8, KEY_DOWN: 2,
+	KEY_KP_8: 8, KEY_KP_2: 2, KEY_KP_4: 4, KEY_KP_6: 6,
+	KEY_KP_7: 7, KEY_KP_9: 9, KEY_KP_1: 1, KEY_KP_3: 3,
+}
+
+
+## FPS モードを切り替える (Ctrl+Shift+F・下のバーの「FPS」ボタン)。3D の地図ビューを使っていなければ併せて使う
+func toggle_first_person() -> void:
+	GameState.use_first_person = not GameState.use_first_person
+	if GameState.use_first_person and not GameState.use_map_view:
+		toggle_map_view()
+	GameState.save_config()
+	_sync_first_person_button()
+
+
+## 3D の地図ビューに FPS モードの設定を反映し、ボタンの押下状態を揃える
+func _sync_first_person_button() -> void:
+	var on := GameState.use_first_person and GameState.use_map_view
+	if dungeon_view:
+		dungeon_view.set_first_person(on)
+	if first_person_button:
+		first_person_button.set_pressed_no_signal(on)
+
+
+## 「3D」ボタンのさらに左に「FPS」の切り替えボタンを置く
+func _setup_first_person_button() -> void:
+	first_person_button = map_view_button.duplicate() as Button
+	first_person_button.name = "FirstPersonButton"
+	first_person_button.text = "FPS"
+	first_person_button.tooltip_text = "3D の地図ビューを一人称の視点にする (Ctrl+Shift+F)\n↑↓: 前後に進む  ←→: 向きを変える  テンキー: 向きに合わせた方向"
+	first_person_button.toggle_mode = true
+	first_person_button.offset_left = map_view_button.offset_left - 50.0
+	first_person_button.offset_right = map_view_button.offset_right - 50.0
+	$ConfigLayer/BottomBar.add_child(first_person_button)
+	first_person_button.toggled.connect(func(_on: bool) -> void: toggle_first_person())
+	_sync_first_person_button()
+
+
+## FPS モードで地図を見ている間のキー: ←→ で向きを変え、↑↓・テンキーは向きに合わせたゲームの方向にして送る。
+## コマンド待ちなら移動、方向の入力待ちならその方向を答える。それ以外 (メニュー等) はそのまま通す
+func _handle_first_person_key(event: InputEventKey) -> bool:
+	if not event.pressed or dungeon_view == null or not dungeon_view.visible or not dungeon_view.is_first_person():
+		return false
+	if event.ctrl_pressed or event.alt_pressed or event.shift_pressed or event.meta_pressed:
+		return false
+	var game: Node = $HengbandGame
+	var state: Dictionary = game.get_screen_state()
+	var screen := int(state.get("state", 0))
+	var input_kind := int(state.get("input_kind", -1))
+	var commanding := screen == SCREEN_MAP and (input_kind == -1 or input_kind == INPUT_KIND_COMMAND)
+	var asking_direction := screen == SCREEN_MAP_WITH_PROMPT and input_kind == INPUT_KIND_DIRECTION
+	if not commanding and not asking_direction:
+		return false
+	if event.keycode == KEY_LEFT or event.keycode == KEY_RIGHT:
+		dungeon_view.turn(-1 if event.keycode == KEY_LEFT else 1)
+		return true
+	if not FIRST_PERSON_KEYS.has(event.keycode):
+		return false
+	var dir: int = dungeon_view.first_person_direction(FIRST_PERSON_KEYS[event.keycode])
+	if commanding:
+		return game.walk(dir)
+	$HengbandGame/InputHandler.inject_key(48 + dir)
+	return true
