@@ -29,6 +29,7 @@
 #include "melee/melee-postprocess.h"
 #include "melee/melee-spell.h"
 #include "monster-attack/monster-attack-player.h"
+#include "monster-floor/monster-death-recorder.h"
 #include "monster-floor/monster-direction.h"
 #include "monster-floor/monster-generator.h"
 #include "monster-floor/monster-move.h"
@@ -1292,6 +1293,7 @@ void process_special(CreatureEntity &creature, MONSTER_IDX m_idx)
 
         // モンスターを削除 (誘爆で既に倒れていることがある)
         if (monster.is_valid()) {
+            record_monster_death_by_others(creature, monster);
             delete_monster_idx(creature, m_idx);
         }
 

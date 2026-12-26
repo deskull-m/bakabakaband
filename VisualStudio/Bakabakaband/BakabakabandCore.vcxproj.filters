@@ -2176,6 +2176,9 @@
     <ClCompile Include="..\..\src\mind\mind-hobbit.cpp">
       <Filter>mind</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\src\monster-floor\monster-death-recorder.cpp">
+      <Filter>monster-floor</Filter>
+    </ClCompile>
     <ClCompile Include="..\..\src\monster-floor\monster-death-util.cpp">
       <Filter>monster-floor</Filter>
     </ClCompile>
@@ -5483,6 +5486,9 @@
     </ClInclude>
     <ClInclude Include="..\..\src\mind\mind-hobbit.h">
       <Filter>mind</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\monster-floor\monster-death-recorder.h">
+      <Filter>monster-floor</Filter>
     </ClInclude>
     <ClInclude Include="..\..\src\monster-floor\monster-death-util.h">
       <Filter>monster-floor</Filter>

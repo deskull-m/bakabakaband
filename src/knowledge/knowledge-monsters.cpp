@@ -15,6 +15,7 @@
 #include "io/temp-file.h"
 #include "knowledge/monster-group-table.h"
 #include "lore/lore-util.h"
+#include "monster-floor/monster-death-recorder.h"
 #include "monster/monster-describer.h"
 #include "monster/monster-description-types.h"
 #include "pet/pet-util.h"
@@ -192,6 +193,43 @@ void do_cmd_knowledge_pets(CreatureEntity &creature)
 }
 
 /*!
+ * @brief プレイヤー以外の手で死ぬのを見たモンスターを、倒した数とは別に並べる
+ * @param creature クリーチャーへの参照
+ * @param fff 出力先のストリーム
+ * @param monrace_ids 表示順に並べたモンスター種族ID
+ */
+static void display_deaths_by_others(const CreatureEntity &creature, std::ostream &fff, const std::vector<MonraceId> &monrace_ids)
+{
+    const auto total = get_witnessed_death_by_others_count(creature);
+    if (total <= 0) {
+        return;
+    }
+
+    const auto &monraces = MonraceList::get_instance();
+    fmt::println(fff, _("\nあなた以外の手で死ぬのを見たモンスター\n", "\nMonsters you have seen die by other hands than yours\n"));
+    for (const auto monrace_id : monrace_ids) {
+        const auto count = get_witnessed_death_by_others_count_of_monrace(creature, monrace_id);
+        if (count <= 0) {
+            continue;
+        }
+
+        const auto &monrace = monraces.get_monrace(monrace_id);
+#ifdef JP
+        fmt::println(fff, "     {:3} {}の {}", count, monrace.symbol_char_is_any_of("pt") ? "人" : "体", monrace.name);
+#else
+        fmt::println(fff, "     {:3} {}", count, monrace.name);
+#endif
+    }
+
+    fmt::println(fff, "----------------------------------------------");
+#ifdef JP
+    fmt::println(fff, "    合計: {} 体が死んだ。", total);
+#else
+    fmt::println(fff, "   Total: {} creature{} died.", total, (total == 1 ? "" : "s"));
+#endif
+}
+
+/*!
  * @brief 現在までに倒したモンスターを表示するコマンドのメインルーチン /
  * @param creature クリーチャーへの参照
  * Total kill count
@@ -259,6 +297,7 @@ void do_cmd_knowledge_kill_count(CreatureEntity &creature)
     fmt::println(fff, "   Total: {} creature{} killed.", total, (total == 1 ? "" : "s"));
 #endif
 
+    display_deaths_by_others(creature, fff, monrace_ids);
     show_temp_file(creature.name, fff, _("倒した敵の数", "Kill Count"));
 }
 

@@ -669,6 +669,7 @@ libhengband_a_SOURCES = \
 	monster-attack/monster-eating.cpp monster-attack/monster-eating.h \
 	\
 	monster-floor/monster-death.cpp monster-floor/monster-death.h \
+	monster-floor/monster-death-recorder.cpp monster-floor/monster-death-recorder.h \
 	monster-floor/monster-death-util.cpp monster-floor/monster-death-util.h \
 	monster-floor/monster-direction.cpp monster-floor/monster-direction.h \
 	monster-floor/monster-dist-offsets.cpp monster-floor/monster-dist-offsets.h \
@@ -1388,6 +1389,7 @@ hengband_test_SOURCES = \
 	test/game-option/test-runtime-arguments.cpp \
 	\
 	test/monster-floor/test-monster-corpse.cpp \
+	test/monster-floor/test-monster-death-recorder.cpp \
 	test/monster-floor/test-monster-hostility-propagation.cpp \
 	test/monster-floor/test-party-generator.cpp \
 	test/object/test-magic-device-shatter.cpp \

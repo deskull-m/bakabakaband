@@ -17,6 +17,7 @@
 #include "io/write-diary.h"
 #include "main/sound-definitions-table.h"
 #include "main/sound-of-music.h"
+#include "monster-floor/monster-death-recorder.h"
 #include "monster-floor/monster-death.h"
 #include "monster-floor/monster-move.h"
 #include "monster-floor/monster-remover.h"
@@ -191,6 +192,7 @@ static void effect_damage_killed_pet(CreatureEntity &creature, EffectMonster *em
         monster_gain_exp(creature, em_ptr->src_idx, em_ptr->m_ptr->get_r_idx());
     }
 
+    record_monster_death_by_others(creature, *em_ptr->m_ptr);
     monster_death(creature, em_ptr->g_ptr->m_idx, false, em_ptr->attribute);
     delete_monster_idx(creature, em_ptr->g_ptr->m_idx);
     if (sad) {
