@@ -1,3 +1,8 @@
+/*!
+ * @file racial-draconian.cpp
+ * @brief ドラコニアンのブレスの処理
+ */
+
 #include "racial/racial-draconian.h"
 #include "effect/attribute-types.h"
 #include "mind/mind-elementalist.h"
@@ -78,6 +83,7 @@ static tl::optional<std::pair<AttributeType, std::string>> decide_breath_kind(Cr
 
         return std::pair(AttributeType::POIS, _("毒", "poison"));
     case PlayerClassType::BARD:
+    case PlayerClassType::DANCER:
         if (one_in_(3)) {
             return std::pair(AttributeType::CONFUSION, _("混乱", "confusion"));
         }

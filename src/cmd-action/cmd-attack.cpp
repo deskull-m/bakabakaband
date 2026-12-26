@@ -1,4 +1,5 @@
 /*!
+ * @file cmd-attack.cpp
  * @brief 攻撃コマンド処理
  */
 
@@ -350,10 +351,34 @@ static void bodyslam_attack(CreatureEntity &creature, MONSTER_IDX m_idx, bool *f
  * @param y 攻撃目標のY座標
  * @param x 攻撃目標のX座標
  * @param mode 発動中の剣術ID
- * @return 実際に攻撃処理が行われた場合TRUEを返す。
+ * @return 攻撃できなかったとき (攻撃できない状態、友好的な相手への確認で断ったときなど) は tl::nullopt、攻撃したときは相手を倒したか
  * @details
  * If no "weapon" is available, then "punch" the monster one time.
  */
+/*!
+ * @brief 両手がふさがっているなど、どの手段でも近接攻撃ができないかを返す (踊り子の舞台判定用)
+ */
+bool cannot_attack_in_melee(CreatureEntity &creature)
+{
+    const auto mutation_attack_methods = {
+        PlayerMutationType::HORNS,
+        PlayerMutationType::BEAK,
+        PlayerMutationType::SCOR_TAIL,
+        PlayerMutationType::TRUNK,
+        PlayerMutationType::TENTACLES,
+    };
+    return !can_attack_with_main_hand(creature) && !can_attack_with_sub_hand(creature) && creature.get_mutations().has_none_of(mutation_attack_methods);
+}
+
+/*!
+ * @brief 『斬鉄剣』で、見えている女性のモンスターを攻撃できないかを返す
+ */
+bool is_attack_refused_by_zantetsu(CreatureEntity &creature, const CreatureEntity &monster)
+{
+    const auto is_unaware = creature.is_stunned() || creature.is_confused() || creature.is_hallucinated() || !monster.is_visible_on_map();
+    return monster.is_female() && !is_unaware && creature.is_wielding(FixedArtifactId::ZANTETSU);
+}
+
 bool do_cmd_attack(CreatureEntity &creature, POSITION y, POSITION x, combat_options mode)
 {
     auto &floor = *creature.get_floor();
@@ -475,7 +500,8 @@ bool do_cmd_attack(CreatureEntity &creature, POSITION y, POSITION x, combat_opti
         }
     }
 
-    if (!mdeath) {
+    // 影踏みは当たれば必ず会心の攻撃なので、会心にならない自然攻撃は加えない
+    if (!mdeath && (mode != DANCER_SHADOW_STEP)) {
         for (auto m : mutation_attack_methods) {
             if (creature.get_mutations().has(m) && !mdeath) {
                 natural_attack(creature, grid.m_idx, m, &fear, &mdeath);

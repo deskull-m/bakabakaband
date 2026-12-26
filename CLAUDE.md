@@ -6991,6 +6991,90 @@ godot --path godot_project
   床アイテムは寝かせたタイルで描く (スナップショットの `tiles` / `tile` / `player_tile`。
   詳細は `docs/godot-interface.md` の「3D ビューでのタイル」)。
 
+### 新職業「踊り子」(DANCER) — 変愚 #6314 マージ
+
+上流 hengband PR #6314 の新職業「踊り子」を bakaba へ移植した。MP を持たず、移動で
+「拍 (beat)」を溜め、その拍を消費して回避・各種技を発動する CHR 依存・盗賊系スキルの
+近接職。`m` の精神コマンド枠 (mindcrafter と同じ枠組み) で技を使う。
+
+**bakaba 固有の enum / id ずれ (重要):**
+
+| 項目 | 上流 | bakaba | 理由 |
+|---|---|---|---|
+| `PlayerClassType::DANCER` | 29 | **42** (`MAX=43`) | bakaba は 29〜41 に独自職業 (SOLDIER〜CLASSLESS) を既に持つため末尾に追加 |
+| 固定アーティファクト `AME_NO_UZUME` (踊り子の城報酬・ローブ) | 272 | **295** | bakaba の既存最大アーティファクト id が 294 のため |
+| `SAVEFILE_VERSION` | — | **68** | `dancer_data_type` 保存のため +1 |
+
+- **クラス番号で索引する全テーブルは enum 位置 (末尾) に踊り子を置く**こと。上流の 29 に
+  入れると SOLDIER と衝突する。`class-info.cpp` / `birth-explanations-table.cpp` /
+  `initial-equipments-table.cpp` / `avatar.cpp` (DANCER→HARMONY+COMPASSION) /
+  `random-art-generator.cpp` (DANCER→ROGUE バイアス) 等はいずれも末尾に追加済み。
+- `$CLASS` 条件 (`pref-file-expressor.cpp`) は `class_info.title.en_string()` = `"Dancer"`。
+  街報酬の `?:[AND [EQU $QUEST1 3] [EQU $CLASS Dancer] ]` はこれで一致する。
+
+**新規ファイル:** `src/player-base/player-dancer.{cpp,h}` (PlayerDancer クラス、メンバ
+`CreatureEntity &creature`)、`src/mind/mind-dancer.{cpp,h}` (`cast_dancer_spell` /
+`choose_dance`)、`src/player-info/dancer-beat-calculator.{cpp,h}` (純静的計算 `DancerBeat`)、
+`src/player-info/dancer-data-type.h` (`dancer_data_type` / `DancerDanceType`)、
+`src/test/player-info/test-dancer-beat-calculator.cpp`。`ClassSpecificData` variant に
+`std::shared_ptr<dancer_data_type>` を追加し writer/loader に dancer operator を足した。
+
+**ClassSkill のデータ分岐 (gameplay 相違点):** `skill-reader.cpp` はクラス `id` が 0 から
+**厳密連続**であることを要求し、`class_skills_info` は `enum2i(pclass)` で索引・未定義クラスは
+全ゼロで既定動作する (`info-initializer.cpp` のコメント参照。bakaba は id 0〜28 =
+ELEMENTALIST までしか定義せず、29〜41 の独自職業は意図的にスキル定義を持たない)。
+踊り子を 42 に置くと 29〜41 が欠番となり reader が「不連続レコード」で落ちるため、
+**上流が追加した踊り子の ClassSkill ブロックは削除**し、踊り子も bakaba の他の独自職業と
+同じく既定 (ゼロ) 武器スキルで動かす。結果として**踊り子の近接武器熟練度は UNSKILLED 固定**に
+なる (上流の盗賊ベース熟練度は再現していない)。忠実に再現するには bakaba の職業 29〜42 の
+スキルテーブルを定義する別作業が要る。なお `ClassMagic` は名前ベース (`"name": "DANCER"`,
+spell_type NONE) なのでそのまま読める。
+
+**街報酬の配線:** 上流は `.jsonc` 街ファイルだったが bakaba は `.txt` (`lib/edit/towns/`)。
+`01_Outpost_Full.txt` / `01_Outpost_Lite.txt` の両方に踊り子報酬を追加した
+(盗賊団クエスト 1 = シミター (baseitem 32)、古城クエスト 27 = AME_NO_UZUME (artifact 295))。
+Full/Lite で `F:` 書式が違う (Full は `F:a:BUILDING_0:3` + `F:@:FLOOR:3:0:0:0:<art>`、
+Lite は `F:b:BUILDING_1:...NONE:15` + `F:!:FLOOR:3:0:0:0:<art>`) ので各ファイルの既存書式に
+合わせること。
+
+**上流マージ時の適応 (この移植で踏んだ対応):**
+
+| 上流 | bakaba |
+|---|---|
+| `PlayerRace(creature)` | `CreatureRace(&creature)` (**ポインタ**を取る。`PlayerRace` は存在しない) |
+| `PlayerClass(creature)` | `CreatureClass(creature)` (参照を取る) |
+| `try_cmd_attack` 戻り値 `tl::optional` | `do_cmd_attack` 戻り値 `bool` (`return tl::nullopt;` → `return false;`) |
+| `#include "system/item/item-entity.h"` | `system/item-entity.h` |
+| `#include "system/monster-entity.h"` / `timed-effect/timed-effects.h` | 削除 (`MonsterEntity` 廃止・時限効果は virtual 化) |
+| `monster.ml` | `is_visible_on_map()` / `set_visible_on_map()` |
+| `monster.cdis` | `Grid::calc_distance(pos, monster.get_position())` |
+| `floor.set_monster_timed_effect(m, SLEEP/FAST, v)` | `set_monster_csleep()` / `set_monster_fast()` |
+
+ほかプレイヤーフィールドの getter/setter 化は本書「変愚蛮怒（上流）からのマージ指針」の
+変換表に従う。
+
+**CI コンパイラ固有で踏んだ 2 件 (g++ では出ず clang / MSVC でだけ落ちた):**
+
+- **clang-18 `-Wunused-const-variable`**: `cmd-attack.cpp` に移植された
+  file-scope の `constexpr std::array MUTATION_ATTACK_METHODS` が未使用
+  (`cannot_attack_in_melee` / `do_cmd_attack` が各自ローカルの初期化リストを持つ) で、
+  clang (libc++ / libstdc++ 両方) が `-Werror` で落ちた。g++ は名前空間スコープの
+  未使用 const を既定で警告しない。**不要な定数は残さず削除**した。
+- **MSVC `C4626` / `C5027` / `C4625` (`/Wall` + `-warnAsError`)**: `PlayerDancer` は
+  参照メンバ (`CreatureEntity &creature`) を持つため copy/move 代入演算子が暗黙 delete
+  され (`C4626` / `C5027`)、MSVC がそれを警告として昇格させて落ちた。さらに代入を
+  `= delete` と明示すると今度は copy コンストラクタが暗黙 delete され `C4625` が出る。
+  兄弟クラス `CreatureClass` (`player-class.h`) と同じく **rule-of-five を全て明示**して
+  解消: `PlayerDancer(const&) = default;` / `PlayerDancer(&&) = default;` /
+  `operator=(const&) = delete;` / `operator=(&&) = delete;`。**参照メンバを持つ
+  新規クラスは必ずこの 4 行を書くこと** (g++ / clang は出さないので CI でだけ露見し、
+  1 行ずつ足すと別の `C46xx` が芋づる式に出る)。
+
+**検証:** g++-14 フルビルド成功、`hengband-test` 957 ケース / 91089 アサーション 0 失敗、
+`--output-spoilers` の JSON ロードにエラーなし (以降の mon-info spoiler の segfault は
+本変更と無関係の既知問題)。clang-18 (libc++ / libstdc++) と MSVC は上記 2 件の修正で
+CI を通した。
+
 ---
 
 ## 変愚蛮怒（上流）からのマージ指針

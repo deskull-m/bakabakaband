@@ -25,6 +25,8 @@
 #include "main/sound-of-music.h"
 #include "mind/mind-ninja.h"
 #include "player-base/player-class.h"
+#include "player-base/player-dancer.h"
+#include "player-info/dancer-beat-calculator.h"
 #include "player-info/samurai-data-type.h"
 #include "player-status/player-energy.h"
 #include "player/attack-defense-types.h"
@@ -413,7 +415,13 @@ void do_cmd_walk(CreatureEntity &creature, bool pickup)
         energy.set_player_turn_energy(energy_use);
     }
 
+    // 軽い足取りは、実際に隣のマスへ歩けたときだけ行動力を減らす (扉を開けた・壁にぶつかった・罠で飛ばされたなどでは減らさない)
+    const auto has_light_step = !is_wild_mode && PlayerDancer(creature).has_light_step();
+    const auto pos_from = creature.get_position();
     exe_movement(creature, dir, pickup, false);
+    if (has_light_step && creature.is_located_at(pos_from + dir.vec()) && (creature.get_energy_use() == 100)) {
+        energy.set_player_turn_energy(DancerBeat::LIGHT_STEP_ENERGY);
+    }
 
     // 移動を拒否されると行動エネルギーの消費は 0 に戻る。広域マップを進んでいないので襲撃判定をしない。
     const auto &floor = *creature.get_floor();
@@ -546,6 +554,7 @@ void do_cmd_rest(CreatureEntity &creature)
     creature.plus_incident_tree("REST", 1);
     creature.set_resting(command_arg);
     creature.set_action(ACTION_REST);
+    PlayerDancer(creature).reset_beat();
     auto &dur = DeferredUpdateRequests::get_instance();
     dur.set_flag(StatusRecalculatingFlag::BONUS);
     dur.set_flag(MainWindowRedrawingFlag::ACTION);

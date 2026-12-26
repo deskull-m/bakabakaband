@@ -1,3 +1,8 @@
+/*!
+ * @file attack-criticality.cpp
+ * @brief 打撃のクリティカルの判定とダメージの計算
+ */
+
 #include "combat/attack-criticality.h"
 #include "combat/combat-options-type.h"
 #include "inventory/inventory-slot-types.h"
@@ -78,6 +83,7 @@ int critical_norm(CreatureEntity &creature, WEIGHT weight, int plus, int dam, in
     bool is_special_option = randint1(calc_critical_norm_denominator(creature, impact)) <= power;
     is_special_option |= mode == HISSATSU_MAJIN;
     is_special_option |= mode == HISSATSU_3DAN;
+    is_special_option |= mode == DANCER_SHADOW_STEP;
     if (!is_special_option) {
         return dam;
     }

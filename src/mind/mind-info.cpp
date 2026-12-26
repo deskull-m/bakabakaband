@@ -1,3 +1,8 @@
+/*!
+ * @file mind-info.cpp
+ * @brief 特殊能力の成功率と効果の欄の計算
+ */
+
 #include "mind/mind-info.h"
 #include "cmd-action/cmd-spell.h"
 #include "inventory/inventory-slot-types.h"
@@ -207,7 +212,7 @@ MindPowerChance calc_mind_power_chance(CreatureEntity &creature, MindKindType us
         }
     }
 
-    if ((use_mind != MindKindType::BERSERKER) && (use_mind != MindKindType::NINJUTSU) && (mana_cost > creature.get_current_mp())) {
+    if ((use_mind != MindKindType::BERSERKER) && (use_mind != MindKindType::NINJUTSU) && (use_mind != MindKindType::DANCER) && (mana_cost > creature.get_current_mp())) {
         chance += 5 * (mana_cost - creature.get_current_mp());
     }
 
@@ -224,4 +229,22 @@ MindPowerChance calc_mind_power_chance(CreatureEntity &creature, MindKindType us
     }
 
     return { chance, mana_cost };
+}
+
+/*!
+ * @brief 特殊技能の一覧の消費の欄の見出しを返す
+ * @param use_mind 特殊技能の種類
+ * @return 見出し (HP・MP・拍)
+ */
+std::string_view MindCostLabel::get(MindKindType use_mind)
+{
+    switch (use_mind) {
+    case MindKindType::BERSERKER:
+    case MindKindType::NINJUTSU:
+        return "HP";
+    case MindKindType::DANCER:
+        return _("拍", "Bt");
+    default:
+        return "MP";
+    }
 }

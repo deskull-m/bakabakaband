@@ -1,3 +1,8 @@
+/*!
+ * @file player-damage.cpp
+ * @brief プレイヤーへのダメージの処理
+ */
+
 #include "player/player-damage.h"
 #include "autopick/autopick-pref-processor.h"
 #include "avatar/avatar.h"
@@ -39,6 +44,7 @@
 #include "object/object-broken.h"
 #include "object/object-kind-hook.h"
 #include "player-base/player-class.h"
+#include "player-base/player-dancer.h"
 #include "player-base/player-race.h"
 #include "player-info/class-info.h"
 #include "player-info/race-types.h"
@@ -420,6 +426,10 @@ int take_hit(CreatureEntity &creature, int damage_type, int damage, std::string_
         msg_print(_("*** 警告:低ヒット・ポイント！ ***", "*** LOW HITPOINT WARNING! ***"));
         msg_erase();
         flush();
+    }
+
+    if ((damage_type != DAMAGE_USELIFE) && (damage_type != DAMAGE_LOSELIFE)) {
+        PlayerDancer(creature).on_damaged(damage);
     }
 
     if (world.is_wild_mode() && !creature.is_leaving() && (creature.hp < std::max(hp_warning_threshold, creature.maxhp / 5))) {

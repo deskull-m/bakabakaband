@@ -102,6 +102,11 @@ F:!:FLOOR:3:0:618
 F:b:BUILDING_1:3:0:0:0:0:NONE:2
 F:!:FLOOR:3:0:43
 
+# Scimitar
+?:[AND [EQU $QUEST1 3] [EQU $CLASS Dancer] ]
+F:b:BUILDING_1:3:0:0:0:0:NONE:2
+F:!:FLOOR:3:0:32
+
 # Quest 1 finished, continue with quest 14
 ?:[EQU $QUEST1 4]
 F:b:BUILDING_1:3:0:0:0:0:NONE:2
@@ -298,6 +303,11 @@ F:!:FLOOR:3:0:0:0:26
 ?:[AND [EQU $QUEST27 3] [EQU $CLASS Ninja] ]
 F:b:BUILDING_1:3:0:0:0:0:NONE:15
 F:!:FLOOR:3:0:0:0:215
+
+# Quest 27 rewarding (Dancer gets The Robe of Ame-no-Uzume)
+?:[AND [EQU $QUEST27 3] [EQU $CLASS Dancer] ]
+F:b:BUILDING_1:3:0:0:0:0:NONE:15
+F:!:FLOOR:3:0:0:0:295
 
 # Quest 27 rewarding (Mage, High-Mage, Sorcerer, Blue-Mage and Mindcrafter
 # get The Hard Leather Cap of Indra)

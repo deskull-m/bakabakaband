@@ -2167,6 +2167,9 @@
     <ClCompile Include="..\..\src\mind\mind-chaos-warrior.cpp">
       <Filter>mind</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\src\mind\mind-dancer.cpp">
+      <Filter>mind</Filter>
+    </ClCompile>
     <ClCompile Include="..\..\src\spell-realm\spells-nature.cpp">
       <Filter>spell-realm</Filter>
     </ClCompile>
@@ -2345,6 +2348,9 @@
     <ClCompile Include="..\..\src\player-info\alignment.cpp">
       <Filter>player-info</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\src\player-info\dancer-beat-calculator.cpp">
+      <Filter>player-info</Filter>
+    </ClCompile>
     <ClCompile Include="..\..\src\player-info\equipment-info.cpp">
       <Filter>player-info</Filter>
     </ClCompile>
@@ -2418,6 +2424,9 @@
       <Filter>player-base</Filter>
     </ClCompile>
     <ClCompile Include="..\..\src\player-base\player-class.cpp">
+      <Filter>player-base</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\player-base\player-dancer.cpp">
       <Filter>player-base</Filter>
     </ClCompile>
     <ClCompile Include="..\..\src\timed-effect\player-stun.cpp">
@@ -5514,6 +5523,9 @@
     <ClInclude Include="..\..\src\mind\mind-chaos-warrior.h">
       <Filter>mind</Filter>
     </ClInclude>
+    <ClInclude Include="..\..\src\mind\mind-dancer.h">
+      <Filter>mind</Filter>
+    </ClInclude>
     <ClInclude Include="..\..\src\spell-realm\spells-nature.h">
       <Filter>spell-realm</Filter>
     </ClInclude>
@@ -5809,6 +5821,9 @@
     <ClInclude Include="..\..\src\player-base\player-class.h">
       <Filter>player-base</Filter>
     </ClInclude>
+    <ClInclude Include="..\..\src\player-base\player-dancer.h">
+      <Filter>player-base</Filter>
+    </ClInclude>
     <ClInclude Include="..\..\src\timed-effect\player-stun.h">
       <Filter>timed-effect</Filter>
     </ClInclude>
@@ -5816,6 +5831,12 @@
       <Filter>timed-effect</Filter>
     </ClInclude>
     <ClInclude Include="..\..\src\player-info\bluemage-data-type.h">
+      <Filter>player-info</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\player-info\dancer-beat-calculator.h">
+      <Filter>player-info</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\player-info\dancer-data-type.h">
       <Filter>player-info</Filter>
     </ClInclude>
     <ClInclude Include="..\..\src\player-info\class-specific-data.h">

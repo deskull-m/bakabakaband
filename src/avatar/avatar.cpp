@@ -264,6 +264,7 @@ void initialize_virtues(CreatureEntity &creature)
         add_virtue(Virtue::KNOWLEDGE);
         break;
     case PlayerClassType::BARD:
+    case PlayerClassType::DANCER:
         add_virtue(Virtue::HARMONY);
         add_virtue(Virtue::COMPASSION);
         break;

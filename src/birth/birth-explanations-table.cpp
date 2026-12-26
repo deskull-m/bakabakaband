@@ -1,3 +1,8 @@
+/*!
+ * @file birth-explanations-table.cpp
+ * @brief キャラクター作成で表示する種族・職業などの説明の表
+ */
+
 #include "birth/birth-explanations-table.h"
 #include "system/angband.h"
 
@@ -438,7 +443,10 @@ const std::vector<std::string_view> class_explanations = {
     _("ババアは長い年月を生き抜いた老女です。衰えぬ生命力と豊富な人生経験、そして強かさを備えています。",
         "Grandmas are old women who have survived long years. They have undiminished vitality, rich life experience, and toughness."),
     _("職業を持たない者です。獣や竜のように職業という社会の仕組みと無縁で、職業による能力の補正も技能もありません。",
-        "Those without a class. Like beasts and dragons, they know nothing of the social order of classes, and get no class modifiers or class skills.")
+        "Those without a class. Like beasts and dragons, they know nothing of the social order of classes, and get no class modifiers or class skills."),
+
+    _("踊り子は、ひらりとかわしながら戦い、舞を見せて敵を惑わす軽装の戦士です。魔法は使えませんが、止まらずに動き続けるほど「拍」が溜まり、回避や技の威力が高まります。広い場所で多くの敵に見られているときに最も力を発揮し、狭い通路や足を止めた殴り合いは苦手です。自ら光を放つため隠密は苦手です。舞の効きには魅力が影響します。",
+        "A Dancer is a lightly armored fighter who dodges gracefully and bewilders enemies with dances.  Dancers cannot cast spells, but build up \"beat\" by moving without stopping, which improves their evasion and the power of their techniques.  They are at their best in wide open spaces with many enemies watching them, and are poor at fighting in narrow corridors or standing still.  Since they shine with their own light, they are poor at stealth.  Charisma affects the power of their dances.")
 };
 
 /*! 性格の解説メッセージテーブル */

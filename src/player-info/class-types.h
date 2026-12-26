@@ -1,3 +1,8 @@
+/*!
+ * @file class-types.h
+ * @brief 職業の種類の定義
+ */
+
 #pragma once
 
 enum class PlayerClassType : short {
@@ -43,6 +48,7 @@ enum class PlayerClassType : short {
     MAGICAL_GIRL = 39,
     GRANDMA = 40,
     CLASSLESS = 41, //!< 職業なし (社会性を持たないモンスター用、NPC 専用)
+    DANCER = 42, //!< 踊り子
     MAX,
     NONE = -1,
 };

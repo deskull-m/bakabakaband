@@ -25,6 +25,7 @@
 #include "monster/monster-update.h"
 #include "perception/object-perception.h"
 #include "player-base/player-class.h"
+#include "player-base/player-dancer.h"
 #include "player-base/player-race.h"
 #include "player-status/player-energy.h"
 #include "player/attack-defense-types.h"
@@ -305,9 +306,13 @@ bool move_player_effect(CreatureEntity &creature, POSITION ny, POSITION nx, BIT_
             disclose_grid(creature, creature.get_position());
         }
 
-        hit_trap(creature, any_bits(mpe_mode, MPE_BREAK_TRAP));
-        if (!creature.is_located_at(pos) || creature.is_dead() || creature.is_leaving()) {
-            return false;
+        if (PlayerDancer(creature).try_leap_over_trap()) {
+            msg_print(_("軽やかに罠を跳び越えた。", "You nimbly leap over the trap."));
+        } else {
+            hit_trap(creature, any_bits(mpe_mode, MPE_BREAK_TRAP));
+            if (!creature.is_located_at(pos) || creature.is_dead() || creature.is_leaving()) {
+                return false;
+            }
         }
     }
 

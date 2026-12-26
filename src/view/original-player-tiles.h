@@ -1,7 +1,13 @@
+/*!
+ * @file original-player-tiles.h
+ * @brief 元のタイルでのプレイヤーのタイルの選び方
+ */
+
 #pragma once
 
 #include "player-info/class-types.h"
 #include "player/player-sex.h"
+#include "util/enum-converter.h"
 #include "view/display-symbol.h"
 #include <tl/optional.hpp>
 

@@ -241,6 +241,7 @@
     <ClCompile Include="..\..\src\object-use\zaprod-execution.cpp" />
     <ClCompile Include="..\..\src\object-use\zapwand-execution.cpp" />
     <ClCompile Include="..\..\src\player-base\player-class.cpp" />
+    <ClCompile Include="..\..\src\player-base\player-dancer.cpp" />
     <ClCompile Include="..\..\src\player-base\player-race.cpp" />
     <ClCompile Include="..\..\src\player-info\magic-eater-data-type.cpp" />
     <ClCompile Include="..\..\src\save\player-class-specific-data-writer.cpp" />
@@ -278,6 +279,7 @@
     <ClCompile Include="..\..\src\object-enchant\protector\apply-magic-shield.cpp" />
     <ClCompile Include="..\..\src\object\object-index-list.cpp" />
     <ClCompile Include="..\..\src\player-info\alignment.cpp" />
+    <ClCompile Include="..\..\src\player-info\dancer-beat-calculator.cpp" />
     <ClCompile Include="..\..\src\player-info\equipment-info.cpp" />
     <ClCompile Include="..\..\src\player-status\player-energy.cpp" />
     <ClCompile Include="..\..\src\main-win\main-win-utils.cpp" />
@@ -409,6 +411,7 @@
     <ClCompile Include="..\..\src\mind\mind-blue-mage.cpp" />
     <ClCompile Include="..\..\src\mind\monster-ability-caster.cpp" />
     <ClCompile Include="..\..\src\mind\mind-chaos-warrior.cpp" />
+    <ClCompile Include="..\..\src\mind\mind-dancer.cpp" />
     <ClCompile Include="..\..\src\mind\mind-elementalist.cpp" />
     <ClCompile Include="..\..\src\mind\mind-explanations-table.cpp" />
     <ClCompile Include="..\..\src\mind\mind-hobbit.cpp" />
@@ -1227,10 +1230,13 @@
     <ClInclude Include="..\..\src\object-use\zapwand-execution.h" />
     <ClInclude Include="..\..\src\object\object-index-list.h" />
     <ClInclude Include="..\..\src\player-base\player-class.h" />
+    <ClInclude Include="..\..\src\player-base\player-dancer.h" />
     <ClInclude Include="..\..\src\player-base\player-race.h" />
     <ClInclude Include="..\..\src\player-info\alignment.h" />
+    <ClInclude Include="..\..\src\player-info\dancer-beat-calculator.h" />
     <ClInclude Include="..\..\src\player-info\bard-data-type.h" />
     <ClInclude Include="..\..\src\player-info\bluemage-data-type.h" />
+    <ClInclude Include="..\..\src\player-info\dancer-data-type.h" />
     <ClInclude Include="..\..\src\player-info\class-specific-data.h" />
     <ClInclude Include="..\..\src\player-info\equipment-info.h" />
     <ClInclude Include="..\..\src\player-info\force-trainer-data-type.h" />
@@ -1392,6 +1398,7 @@
     <ClInclude Include="..\..\src\mind\mind-blue-mage.h" />
     <ClInclude Include="..\..\src\mind\monster-ability-caster.h" />
     <ClInclude Include="..\..\src\mind\mind-chaos-warrior.h" />
+    <ClInclude Include="..\..\src\mind\mind-dancer.h" />
     <ClInclude Include="..\..\src\mind\mind-elementalist.h" />
     <ClInclude Include="..\..\src\mind\mind-explanations-table.h" />
     <ClInclude Include="..\..\src\mind\mind-hobbit.h" />
