@@ -1462,6 +1462,28 @@ std::string ItemEntity::build_timeout_description(const ActivationType &act) con
 }
 
 /*!
+ * @brief 発動に成功するたびに壊れて無くなる確率を返す
+ * @return 壊れる確率 [%]。壊れない品は 0
+ * @details 破損率は発動能力の持ち主 (エゴかベースアイテム) に付くので、
+ * 鍛冶師やアーティファクトなど他で上書きされた発動では壊れない。
+ */
+int ItemEntity::get_activation_broken_rate() const
+{
+    if (this->is_fixed_or_random_artifact() || Smith::object_activation(this)) {
+        return 0;
+    }
+
+    if (this->is_ego()) {
+        const auto &ego = this->get_ego();
+        if (ego.flags.has(TR_ACTIVATE)) {
+            return ego.broken_rate;
+        }
+    }
+
+    return this->get_baseitem().broken_rate;
+}
+
+/*!
  * @brief 発動効果の記述を生成する（サブルーチン/汎用）
  * @return 発動効果
  */
@@ -1476,6 +1498,10 @@ std::string ItemEntity::build_activation_description() const
     const auto timeout_description = this->build_timeout_description(*it);
     std::stringstream ss;
     ss << activation_description << _(" : ", " ") << timeout_description;
+    if (const auto broken_rate = this->get_activation_broken_rate(); broken_rate > 0) {
+        ss << fmt::format(_("、確率{}%で壊れる", " (destroyed {}%)"), broken_rate);
+    }
+
     return ss.str();
 }
 

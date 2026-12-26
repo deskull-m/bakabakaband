@@ -423,6 +423,17 @@ bool activate_create_ammo(CreatureEntity &creature)
     return create_ammo(creature);
 }
 
+/*!
+ * @brief 発動による*破壊*
+ * @param creature クリーチャーへの参照
+ * @return *破壊*が起きたら true。地上や固定クエストでかき消されたら false
+ */
+bool activate_destruction(CreatureEntity &creature)
+{
+    msg_print(_("禍々しい光を放った...", "It blazes with a baleful light..."));
+    return destroy_area(creature, creature.y, creature.x, 13 + randint0(5), false);
+}
+
 bool activate_dispel_magic(CreatureEntity &creature)
 {
     msg_print(_("鈍い色に光った...", "It glowed in a dull color..."));

@@ -187,6 +187,10 @@ ParseErrorType BaseitemReader::read() const
         msg_print(_("アイテムの発動能力読込失敗。ID: '{}'。", "Failed to load activation of item. ID: '{}'."), item_id);
         return err;
     }
+    if (const auto err = info_set_integer(get_json_value(this->baseitem_data, "broken_rate"), baseitem.broken_rate, false, Range(0, 100)); !err) {
+        msg_print(_("アイテムの発動破損率読込失敗。ID: '{}'。", "Failed to load broken rate of item. ID: '{}'."), item_id);
+        return err.error();
+    }
     if (const auto err = this->set_baseitem_flags(baseitem); err != ParseErrorType::NONE) {
         msg_print(_("アイテムのフラグ読込失敗。ID: '{}'。", "Failed to load flags of item. ID: '{}'."), item_id);
         return err;

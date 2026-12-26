@@ -111,6 +111,7 @@ TEST_CASE("BaseitemReader publishes complete records and preserves omitted optio
     auto previous_id = -1;
     auto data = make_baseitem(3);
     data["activate"] = "LIGHT";
+    data["broken_rate"] = 50;
     data["flags"] = { "STR" };
     data["allocations"] = { { { "depth", 4 }, { "rarity", 5 } } };
     REQUIRE(BaseitemReader(data, previous_id).read() == ParseErrorType::NONE);
@@ -150,6 +151,7 @@ TEST_CASE("BaseitemReader publishes complete records and preserves omitted optio
     CHECK(updated.damage_dice == Dice(2, 3));
     CHECK(updated.easy_know);
     CHECK(updated.act_idx == RandomArtActType::LIGHT);
+    CHECK(updated.broken_rate == 50);
     CHECK(updated.flags.has(TR_STR));
     CHECK(updated.flags.has(TR_ACTIVATE));
     CHECK(updated.alloc_tables[0].level == 4);

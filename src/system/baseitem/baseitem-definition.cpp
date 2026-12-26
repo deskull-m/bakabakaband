@@ -35,6 +35,7 @@ BaseitemDefinition BaseitemDefinition::clone_without_required_fields() const
     cloned.to_a = this->to_a;
     cloned.alloc_tables = this->alloc_tables;
     cloned.act_idx = this->act_idx;
+    cloned.broken_rate = this->broken_rate;
     cloned.flags = this->flags;
     cloned.gen_flags = this->gen_flags;
     cloned.easy_know = this->easy_know;
