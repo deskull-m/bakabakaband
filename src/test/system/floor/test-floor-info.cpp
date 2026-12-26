@@ -1,4 +1,7 @@
 #include "system/creature-entity.h"
+#include "system/dungeon/dungeon-definition.h"
+#include "system/dungeon/dungeon-list.h"
+#include "system/enums/dungeon/dungeon-id.h"
 #include "system/floor/floor-info.h"
 #include "system/grid-type-definition.h"
 #include "system/item-entity.h"
@@ -79,4 +82,35 @@ TEST_CASE("Walls between the old and new player rows and columns are redrawn")
         CHECK((floor.get_grid(floor_on_row).info & CAVE_NOTE) == 0);
         CHECK((floor.get_grid({ 7, 3 }).info & CAVE_NOTE) == 0);
     }
+}
+
+TEST_CASE("Melee is prevented only for a creature standing on anti-melee terrain")
+{
+    auto &terrains = TerrainList::get_instance();
+    const auto old_size = terrains.size();
+    const auto restore = util::make_finalizer([&terrains, old_size] { terrains.resize(old_size); });
+    terrains.resize(old_size + 3);
+    const auto plain_id = static_cast<short>(old_size);
+    const auto anti_melee_id = static_cast<short>(old_size + 1);
+    const auto anti_magic_id = static_cast<short>(old_size + 2);
+    terrains.get_terrain(plain_id).flags = { TerrainCharacteristics::FLOOR };
+    terrains.get_terrain(anti_melee_id).flags = { TerrainCharacteristics::FLOOR, TerrainCharacteristics::ANTI_MELEE };
+    terrains.get_terrain(anti_magic_id).flags = { TerrainCharacteristics::FLOOR, TerrainCharacteristics::ANTI_MAGIC };
+
+    // ダンジョン全体の反攻撃も見るため、フラグの無い地上の定義を用意する (既にあれば何もしない)
+    DungeonList::get_instance().emplace(DungeonId::WILDERNESS, DungeonDefinition{});
+
+    auto floor_ptr = std::make_unique<FloorType>();
+    auto &floor = *floor_ptr;
+    floor.width = 5;
+    floor.height = 3;
+    for (const auto &pos : floor.get_area()) {
+        floor.get_grid(pos).feat = plain_id;
+    }
+
+    floor.get_grid({ 1, 2 }).feat = anti_melee_id;
+    floor.get_grid({ 1, 3 }).feat = anti_magic_id;
+    CHECK_FALSE(floor.is_melee_prevented_at({ 1, 1 }));
+    CHECK(floor.is_melee_prevented_at({ 1, 2 }));
+    CHECK_FALSE(floor.is_melee_prevented_at({ 1, 3 }));
 }

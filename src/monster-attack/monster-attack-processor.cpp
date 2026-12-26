@@ -3,7 +3,6 @@
  */
 
 #include "monster-attack/monster-attack-processor.h"
-#include "dungeon/dungeon-flag-types.h"
 #include "melee/monster-attack-monster.h"
 #include "monster-attack/monster-attack-player.h"
 #include "monster/monster-info.h"
@@ -11,7 +10,6 @@
 #include "monster/monster-status-setter.h"
 #include "monster/monster-status.h"
 #include "system/creature-entity.h"
-#include "system/dungeon/dungeon-definition.h"
 #include "system/floor/floor-info.h"
 #include "system/grid-type-definition.h"
 #include "system/monrace/monrace-definition.h"
@@ -24,7 +22,7 @@
  * @param m_idx モンスターID
  * @param pos モンスターの移動先座標
  * @details
- * 反攻撃の洞窟など、直接攻撃ができない場所では処理をスキップする
+ * 反攻撃の洞窟や反攻撃地形など、直接攻撃ができない場所では処理をスキップする
  */
 void exe_monster_attack_to_player(CreatureEntity &creature, turn_flags *turn_flags_ptr, MONSTER_IDX m_idx, const Pos2D &pos)
 {
@@ -43,7 +41,7 @@ void exe_monster_attack_to_player(CreatureEntity &creature, turn_flags *turn_fla
         turn_flags_ptr->do_move = false;
     }
 
-    if (turn_flags_ptr->do_move && floor.get_dungeon_definition().flags.has(DungeonFeatureType::NO_MELEE) && !monster.is_confused()) {
+    if (turn_flags_ptr->do_move && floor.is_melee_prevented_at(monster.get_position()) && !monster.is_confused()) {
         if (monrace.behavior_flags.has_not(MonsterBehaviorType::STUPID)) {
             turn_flags_ptr->do_move = false;
         } else if (is_original_ap_and_seen(creature, monster)) {
@@ -88,7 +86,7 @@ static bool exe_monster_attack_to_monster(CreatureEntity &creature, MONSTER_IDX 
     if (monst_attack_monst(creature, m_idx, grid.m_idx)) {
         return true;
     }
-    if (floor.get_dungeon_definition().flags.has_not(DungeonFeatureType::NO_MELEE)) {
+    if (!floor.is_melee_prevented_at(monster.get_position())) {
         return false;
     }
     if (monster.is_confused()) {

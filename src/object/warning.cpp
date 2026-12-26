@@ -14,6 +14,7 @@
 #include "system/creature-entity.h"
 #include "system/dungeon/dungeon-definition.h"
 #include "system/enums/monrace/monrace-id.h"
+#include "system/enums/terrain/terrain-characteristics.h"
 #include "system/floor/floor-info.h"
 #include "system/grid-type-definition.h"
 #include "system/item-entity.h"
@@ -361,7 +362,7 @@ bool process_warning(CreatureEntity &creature, const Pos2D &pos)
             if (projectable(floor, pos_neighbor, pos)) {
                 const auto flags = monrace.ability_flags;
 
-                if (dungeon.flags.has_not(DungeonFeatureType::NO_MAGIC)) {
+                if (dungeon.flags.has_not(DungeonFeatureType::NO_MAGIC) && !grid.has(TerrainCharacteristics::ANTI_MAGIC)) {
                     if (flags.has(MonsterAbilityType::BA_CHAO)) {
                         spell_damcalc_by_spellnum(creature, MonsterAbilityType::BA_CHAO, AttributeType::CHAOS, grid.m_idx, &dam_max0);
                     }
@@ -468,7 +469,7 @@ bool process_warning(CreatureEntity &creature, const Pos2D &pos)
                 }
             }
             /* Monster melee attacks */
-            if (monrace.behavior_flags.has(MonsterBehaviorType::NEVER_BLOW) || dungeon.flags.has(DungeonFeatureType::NO_MELEE)) {
+            if (monrace.behavior_flags.has(MonsterBehaviorType::NEVER_BLOW) || floor.is_melee_prevented_at({ my, mx })) {
                 dam_max += dam_max0;
                 continue;
             }

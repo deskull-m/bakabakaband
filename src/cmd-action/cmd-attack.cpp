@@ -11,7 +11,6 @@
 #include "core/asking-player.h"
 #include "core/disturbance.h"
 #include "core/stuff-handler.h"
-#include "dungeon/dungeon-flag-types.h"
 #include "effect/effect-characteristics.h"
 #include "effect/effect-processor.h"
 #include "floor/floor-object.h"
@@ -43,7 +42,6 @@
 #include "sv-definition/sv-junk-types.h"
 #include "system/angband-exceptions.h"
 #include "system/creature-entity.h"
-#include "system/dungeon/dungeon-definition.h"
 #include "system/floor/floor-info.h"
 #include "system/grid-type-definition.h"
 #include "system/item-entity.h"
@@ -403,7 +401,7 @@ bool do_cmd_attack(CreatureEntity &creature, POSITION y, POSITION x, combat_opti
         }
     }
 
-    if (floor.get_dungeon_definition().flags.has(DungeonFeatureType::NO_MELEE)) {
+    if (floor.is_melee_prevented_at(creature.get_position())) {
         sound(SoundKind::ATTACK_FAILED);
         msg_print(_("なぜか攻撃することができない。", "Something prevents you from attacking."));
         return false;
@@ -540,8 +538,8 @@ bool do_cmd_headbutt(CreatureEntity &creature)
         return false;
     }
 
-    // ダンジョンが近接攻撃禁止の場合
-    if (floor.get_dungeon_definition().flags.has(DungeonFeatureType::NO_MELEE)) {
+    // ダンジョンか足元の地形が近接攻撃禁止の場合
+    if (floor.is_melee_prevented_at(creature.get_position())) {
         sound(SoundKind::ATTACK_FAILED);
         msg_print(_("なぜか頭突きすることができない。", "Something prevents you from headbutting."));
         return false;
@@ -627,8 +625,8 @@ void do_cmd_body_slam(CreatureEntity &creature)
         return;
     }
 
-    // ダンジョンが近接攻撃禁止の場合
-    if (floor.get_dungeon_definition().flags.has(DungeonFeatureType::NO_MELEE)) {
+    // ダンジョンか足元の地形が近接攻撃禁止の場合
+    if (floor.is_melee_prevented_at(creature.get_position())) {
         sound(SoundKind::ATTACK_FAILED);
         msg_print(_("なぜか体当たりすることができない。", "Something prevents you from body slamming."));
         return;
@@ -766,8 +764,8 @@ void do_cmd_enema(CreatureEntity &creature)
         return;
     }
 
-    // ダンジョンが近接攻撃禁止の場合
-    if (floor.get_dungeon_definition().flags.has(DungeonFeatureType::NO_MELEE)) {
+    // ダンジョンか足元の地形が近接攻撃禁止の場合
+    if (floor.is_melee_prevented_at(creature.get_position())) {
         sound(SoundKind::ATTACK_FAILED);
         msg_print(_("なぜか浣腸することができない。", "Something prevents you from enemaing."));
         return;

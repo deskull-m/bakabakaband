@@ -14,7 +14,6 @@
 #include "combat/monster-magical-brand.h"
 #include "combat/slaying.h"
 #include "core/disturbance.h"
-#include "dungeon/dungeon-flag-types.h"
 #include "flavor/flavor-describer.h"
 #include "flavor/object-flavor-types.h"
 #include "inventory/inventory-slot-types.h"
@@ -52,7 +51,6 @@
 #include "system/angband.h"
 #include "system/creature-entity.h"
 #include "system/deferred-update-requests.h"
-#include "system/dungeon/dungeon-definition.h"
 #include "system/floor/floor-info.h"
 #include "system/grid-type-definition.h"
 #include "system/item-entity.h"
@@ -97,7 +95,7 @@ void MonsterAttackPlayer::make_attack_normal()
     this->rlev = ((monrace.level >= 1) ? monrace.level : 1) + this->m_ptr->get_melee_proficiency_bonus();
     angband_strcpy(this->m_name, monster_desc(creature, *this->m_ptr, 0), sizeof(this->m_name));
     angband_strcpy(this->ddesc, monster_desc(creature, *this->m_ptr, MD_WRONGDOER_NAME), sizeof(this->ddesc));
-    if (CreatureClass(creature).samurai_stance_is(SamuraiStanceType::IAI)) {
+    if (CreatureClass(creature).samurai_stance_is(SamuraiStanceType::IAI) && !creature.get_floor()->is_melee_prevented_at(creature.get_position())) {
         msg_print(_("相手が襲いかかる前に素早く武器を振るった。", "You took sen, drew and cut in one motion before {} moved."), this->m_name);
         if (do_cmd_attack(creature, this->m_ptr->y, this->m_ptr->x, HISSATSU_IAI)) {
             return;
@@ -152,7 +150,7 @@ bool MonsterAttackPlayer::check_no_blow()
         return false;
     }
 
-    if (creature.get_floor()->get_dungeon_definition().flags.has(DungeonFeatureType::NO_MELEE)) {
+    if (creature.get_floor()->is_melee_prevented_at(this->m_ptr->get_position())) {
         return false;
     }
 
