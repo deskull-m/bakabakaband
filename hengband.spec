@@ -11,7 +11,7 @@ Group: Amusements/Games
 Url: https://hengband.github.io
 Source: hengband-%{version}.tar.gz
 Requires: ncurses-libs libstdc++ libcurl
-BuildRequires: autoconf automake gcc-c++ ncurses-devel libcurl-devel nkf
+BuildRequires: autoconf automake gcc-c++ ncurses-devel libcurl-devel
 
 %description
 Hengband is a variant of ZAngband.

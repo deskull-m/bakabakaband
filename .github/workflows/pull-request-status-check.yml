@@ -90,15 +90,15 @@ jobs:
       configure-opts: "--disable-pch"
       use-ccache: true
 
-  build_test_japanese_utf8_internal:
-    name: Build Japanese version with gcc (UTF-8 internal encoding)
+  build_test_japanese_euc_internal:
+    name: Build Japanese version with gcc (EUC-JP internal encoding)
     uses: ./.github/workflows/build-with-autotools.yml
     with:
       runner: ubuntu-24.04
       cxx: g++-14
       cxx-flags: "-pipe -O3 -Werror -Wall -Wextra"
-      # 内部の文字コードを UTF-8 にする移行のための仮の構成 (変愚 #6140 相当)。移行を終えたら撤去する
-      configure-opts: "--disable-pch --enable-utf8-internal"
+      # 内部の文字コードを UTF-8 にする移行のための仮の構成 (変愚 #6140 相当)。既定の UTF-8 の代わりに、これまでの EUC-JP でビルドする。移行を終えたら撤去する
+      configure-opts: "--disable-pch --disable-utf8-internal"
       use-ccache: true
 
   build_test_english:
