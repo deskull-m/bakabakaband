@@ -256,6 +256,30 @@ std::shared_ptr<const MonraceDefinition> CreatureEntity::get_apparent_monrace_sh
     return MonraceList::get_instance().get_monrace_shared(this->ap_r_idx);
 }
 
+/*!
+ * @brief 実種族のプレイ中の記録を返す
+ */
+MonraceRecord &CreatureEntity::get_record()
+{
+    return *MonraceRecords::get_instance().get_record(this->r_idx);
+}
+
+/*!
+ * @brief 実種族のプレイ中の記録を返す
+ */
+const MonraceRecord &CreatureEntity::get_record() const
+{
+    return *MonraceRecords::get_instance().get_record(this->r_idx);
+}
+
+/*!
+ * @brief 外見上の種族のプレイ中の記録を返す
+ */
+const MonraceRecord &CreatureEntity::get_apparent_record() const
+{
+    return *MonraceRecords::get_instance().get_record(this->ap_r_idx);
+}
+
 MonraceId CreatureEntity::get_real_monrace_id() const
 {
     if (!this->is_chameleon()) {

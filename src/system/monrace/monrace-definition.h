@@ -33,6 +33,7 @@
 #include "system/monrace/body-structure-types.h"
 #include "system/monrace/extended-slot.h"
 #include "system/monrace/monrace-message.h"
+#include "system/monrace/monrace-record.h"
 #include "util/dice.h"
 #include "util/flag-group.h"
 #include "view/display-symbol.h"
@@ -42,9 +43,6 @@
 #include <string_view>
 #include <tl/optional.hpp>
 #include <vector>
-
-/*! モンスターが1ターンに攻撃する最大回数 (射撃を含む) / The maximum number of times a monster can attack in a turn (including SHOOT) */
-constexpr int MAX_NUM_BLOWS = 4;
 
 enum class AttributeType : int;
 enum class FixedArtifactId : short;

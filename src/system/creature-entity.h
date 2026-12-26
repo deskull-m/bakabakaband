@@ -41,6 +41,7 @@ constexpr int MONSTER_MAXHP = 10000000; //!< モンスターの最大HP
 class Direction;
 class FloorType;
 class MonraceDefinition;
+class MonraceRecord;
 struct player_race_info;
 struct player_personality;
 struct player_class_info;
@@ -456,6 +457,13 @@ public:
     MonraceDefinition &get_apparent_monrace() const;
     std::shared_ptr<MonraceDefinition> get_apparent_monrace_shared();
     std::shared_ptr<const MonraceDefinition> get_apparent_monrace_shared() const;
+
+    /*!
+     * @brief クリーチャーの実種族・外見種族のプレイ中の記録 (MonraceRecord) を取得する
+     */
+    MonraceRecord &get_record();
+    const MonraceRecord &get_record() const;
+    const MonraceRecord &get_apparent_record() const;
 
     /*!
      * @brief クリーチャーの真の種族IDを取得する（カメレオン変身考慮）
