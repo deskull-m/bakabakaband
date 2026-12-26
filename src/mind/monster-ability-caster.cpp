@@ -15,6 +15,7 @@
 #include "main/sound-of-music.h"
 #include "monster-race/race-ability-mask.h"
 #include "mspell/monster-power-table.h"
+#include "mspell/mspell-checker.h"
 #include "player-status/player-energy.h"
 #include "racial/racial-util.h"
 #include "realm/realm-types.h"
@@ -83,6 +84,10 @@ tl::optional<MonsterAbilityType> parse_monster_ability_racial_number(int number)
 bool use_monster_ability(CreatureEntity &creature, MonsterAbilityType ability)
 {
     if (cmd_limit_confused(creature)) {
+        return false;
+    }
+
+    if (!spell_is_inate(ability) && cmd_limit_anti_magic_terrain(creature)) {
         return false;
     }
 

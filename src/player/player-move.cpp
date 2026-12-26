@@ -38,6 +38,7 @@
 #include "system/deferred-update-requests.h"
 #include "system/dungeon/dungeon-definition.h"
 #include "system/dungeon/quest-definition.h"
+#include "system/enums/terrain/terrain-characteristics.h"
 #include "system/floor/floor-info.h"
 #include "system/grid-type-definition.h"
 #include "system/item-entity.h"
@@ -223,6 +224,14 @@ bool move_player_effect(CreatureEntity &creature, POSITION ny, POSITION nx, BIT_
         if (terrain_new.flags.has(TerrainCharacteristics::SLOW) ^ terrain_old.flags.has(TerrainCharacteristics::SLOW)) {
             dur.set_flag(StatusRecalculatingFlag::BONUS);
             update_creature(creature);
+        }
+
+        if (terrain_new.flags.has(Tc::ANTI_MAGIC) && terrain_old.flags.has_not(Tc::ANTI_MAGIC)) {
+            msg_print(_("足元に魔力が吸い取られていく。ここでは魔法を使えそうにない。", "The ground drains the magic around you. You cannot cast spells here."));
+        }
+
+        if (terrain_new.flags.has(Tc::ANTI_MELEE) && terrain_old.flags.has_not(Tc::ANTI_MELEE)) {
+            msg_print(_("手足から力が抜けていく。ここでは直接攻撃できそうにない。", "The strength drains from your limbs. You cannot attack in melee here."));
         }
     }
 

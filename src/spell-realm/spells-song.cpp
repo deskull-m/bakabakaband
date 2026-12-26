@@ -21,6 +21,7 @@
 #include "system/creature-entity.h"
 #include "system/creature-timed-effect-types.h"
 #include "system/deferred-update-requests.h"
+#include "system/enums/terrain/terrain-characteristics.h"
 #include "system/floor/floor-info.h"
 #include "util/bit-flags-calculator.h"
 #include "view/display-messages.h"
@@ -39,7 +40,7 @@ void check_music(CreatureEntity &creature)
         return;
     }
 
-    if (creature.has_anti_magic()) {
+    if (creature.has_anti_magic() || creature.get_floor()->has_terrain_characteristics(creature.get_position(), TerrainCharacteristics::ANTI_MAGIC)) {
         stop_singing(creature);
         return;
     }

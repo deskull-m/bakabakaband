@@ -20,6 +20,7 @@
 #include "system/angband-exceptions.h"
 #include "system/creature-entity.h"
 #include "system/deferred-update-requests.h"
+#include "system/enums/terrain/terrain-characteristics.h"
 #include "system/floor/floor-info.h"
 #include "system/monrace/monrace-definition.h"
 #include "term/screen-processor.h"
@@ -204,7 +205,7 @@ void SpellHex::decrease_mana()
     }
 
     auto need_restart = this->check_restart();
-    if (this->creature.has_anti_magic()) {
+    if (this->creature.has_anti_magic() || this->creature.get_floor()->has_terrain_characteristics(this->creature.get_position(), TerrainCharacteristics::ANTI_MAGIC)) {
         this->stop_all_spells();
         return;
     }

@@ -14,7 +14,6 @@
 #include "combat/monster-magical-brand.h"
 #include "combat/slaying.h"
 #include "core/disturbance.h"
-#include "dungeon/dungeon-flag-types.h"
 #include "flavor/flavor-describer.h"
 #include "flavor/object-flavor-types.h"
 #include "inventory/inventory-slot-types.h"
@@ -52,7 +51,6 @@
 #include "system/angband.h"
 #include "system/creature-entity.h"
 #include "system/deferred-update-requests.h"
-#include "system/dungeon/dungeon-definition.h"
 #include "system/floor/floor-info.h"
 #include "system/grid-type-definition.h"
 #include "system/item-entity.h"
@@ -152,7 +150,7 @@ bool MonsterAttackPlayer::check_no_blow()
         return false;
     }
 
-    if (creature.get_floor()->get_dungeon_definition().flags.has(DungeonFeatureType::NO_MELEE)) {
+    if (creature.get_floor()->is_melee_prevented_at(this->m_ptr->get_position())) {
         return false;
     }
 

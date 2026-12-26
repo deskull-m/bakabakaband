@@ -26,7 +26,7 @@
 
 static bool try_melee_spell(CreatureEntity &creature, melee_spell_type *ms_ptr)
 {
-    if (spell_is_inate(ms_ptr->thrown_spell) || (!ms_ptr->in_no_magic_dungeon && (!ms_ptr->m_ptr->get_remaining_stun() || one_in_(2)))) {
+    if (spell_is_inate(ms_ptr->thrown_spell) || (!ms_ptr->is_magic_prevented && (!ms_ptr->m_ptr->get_remaining_stun() || one_in_(2)))) {
         return false;
     }
 

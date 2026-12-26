@@ -212,6 +212,20 @@ bool FloorType::has_terrain_characteristics(const Pos2D &pos, TerrainCharacteris
 }
 
 /*!
+ * @brief 指定した座標に立つクリーチャーが白兵攻撃を封じられるかを判定する
+ * @param pos 攻撃する側の座標
+ * @return ダンジョン全体が反攻撃であるか、足元が反攻撃地形ならばtrue
+ */
+bool FloorType::is_melee_prevented_at(const Pos2D &pos) const
+{
+    if (this->get_dungeon_definition().flags.has(DungeonFeatureType::NO_MELEE)) {
+        return true;
+    }
+
+    return this->has_terrain_characteristics(pos, TerrainCharacteristics::ANTI_MELEE);
+}
+
+/*!
  * @brief 特別なフロアにいるかを判定する
  * @return 固定クエスト、アリーナ、モンスター闘技場のいずれかならばtrue
  */

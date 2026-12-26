@@ -10,7 +10,6 @@
 #include "combat/monster-magical-brand.h"
 #include "combat/slaying.h"
 #include "core/disturbance.h"
-#include "dungeon/dungeon-flag-types.h"
 #include "effect/attribute-types.h"
 #include "effect/effect-characteristics.h"
 #include "effect/effect-processor.h"
@@ -26,6 +25,7 @@
 #include "monster-attack/monster-attack-table.h"
 #include "monster-race/monster-race-hook.h"
 #include "monster-race/race-flags-resistance.h"
+#include "monster-race/race-resistance-mask.h"
 #include "monster/monster-describer.h"
 #include "monster/monster-info.h"
 #include "monster/monster-status-setter.h"
@@ -37,7 +37,6 @@
 #include "spell-realm/spells-hex.h"
 #include "system/creature-entity.h"
 #include "system/deferred-update-requests.h"
-#include "system/dungeon/dungeon-definition.h"
 #include "system/floor/floor-info.h"
 #include "system/item-entity.h"
 #include "system/monrace/monrace-definition.h"
@@ -139,7 +138,7 @@ static bool check_same_monster(CreatureEntity &creature, mam_type *mam_ptr)
         return false;
     }
 
-    if (creature.get_floor()->get_dungeon_definition().flags.has(DungeonFeatureType::NO_MELEE)) {
+    if (creature.get_floor()->is_melee_prevented_at(mam_ptr->m_ptr->get_position())) {
         return false;
     }
 

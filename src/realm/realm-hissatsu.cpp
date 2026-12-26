@@ -6,7 +6,6 @@
 #include "combat/combat-options-type.h"
 #include "core/asking-player.h"
 #include "core/stuff-handler.h"
-#include "dungeon/dungeon-flag-types.h"
 #include "effect/attribute-types.h"
 #include "effect/effect-characteristics.h"
 #include "effect/effect-processor.h"
@@ -37,7 +36,6 @@
 #include "status/bad-status-setter.h"
 #include "system/creature-entity.h"
 #include "system/deferred-update-requests.h"
-#include "system/dungeon/dungeon-definition.h"
 #include "system/enums/terrain/terrain-characteristics.h"
 #include "system/floor/floor-info.h"
 #include "system/grid-type-definition.h"
@@ -246,7 +244,7 @@ tl::optional<std::string> do_hissatsu_spell(CreatureEntity &creature, SPELL_IDX 
                 msg_print(_("その方向にはモンスターはいません。", "There is no monster."));
                 return tl::nullopt;
             }
-            if (floor.get_dungeon_definition().flags.has(DungeonFeatureType::NO_MELEE)) {
+            if (floor.is_melee_prevented_at(creature.get_position())) {
                 return "";
             }
             if (grid.has_monster()) {
@@ -520,7 +518,7 @@ tl::optional<std::string> do_hissatsu_spell(CreatureEntity &creature, SPELL_IDX 
                     return tl::nullopt;
                 }
 
-                if (floor.get_dungeon_definition().flags.has(DungeonFeatureType::NO_MELEE)) {
+                if (floor.is_melee_prevented_at(creature.get_position())) {
                     return "";
                 }
 
@@ -688,7 +686,7 @@ tl::optional<std::string> do_hissatsu_spell(CreatureEntity &creature, SPELL_IDX 
 
             const auto pos = creature.get_neighbor(dir);
             const auto &floor = *creature.get_floor();
-            if (floor.get_dungeon_definition().flags.has(DungeonFeatureType::NO_MELEE)) {
+            if (floor.is_melee_prevented_at(creature.get_position())) {
                 msg_print(_("なぜか攻撃することができない。", "Something prevents you from attacking."));
                 return "";
             }

@@ -80,5 +80,7 @@ enum class TerrainCharacteristics {
     SPIDER_SILK_NET = 120, /*!< 蜘蛛糸地形である */
     PORTAL = 121, /*!< 他ダンジョンへのポータル地形である */
     RAILWAY = 122, /*!< 線路地形である */
+    ANTI_MAGIC = 123, /*!< 反魔法地形である (上に立つクリーチャーは魔法を使えない) */
+    ANTI_MELEE = 124, /*!< 反攻撃地形である (上に立つクリーチャーは白兵攻撃ができない) */
     MAX,
 };

@@ -12,6 +12,7 @@
 #include "player-base/player-class.h"
 #include "system/creature-entity.h"
 #include "system/dungeon/dungeon-definition.h"
+#include "system/enums/terrain/terrain-characteristics.h"
 #include "system/floor/floor-info.h"
 #include "term/screen-processor.h"
 #include "view/display-messages.h"
@@ -29,6 +30,10 @@ bool cmd_limit_cast(CreatureEntity &creature)
         return true;
     }
 
+    if (cmd_limit_anti_magic_terrain(creature)) {
+        return true;
+    }
+
     if (creature.has_anti_magic()) {
         msg_print(_("反魔法バリアが魔法を邪魔した！", "An anti-magic shell disrupts your magic!"));
         return true;
@@ -40,6 +45,21 @@ bool cmd_limit_cast(CreatureEntity &creature)
     }
 
     return false;
+}
+
+/*!
+ * @brief 反魔法地形の上に立っていて魔法を使えないかを返す。
+ * @return 使えないならば理由をメッセージ表示してTRUEを返す。
+ */
+bool cmd_limit_anti_magic_terrain(const CreatureEntity &creature)
+{
+    if (!creature.get_floor()->has_terrain_characteristics(creature.get_position(), TerrainCharacteristics::ANTI_MAGIC)) {
+        return false;
+    }
+
+    msg_print(_("足元の地形が魔法を吸収した！", "The ground beneath you absorbs all attempted magic!"));
+    msg_erase();
+    return true;
 }
 
 bool cmd_limit_confused(const CreatureEntity &creature)

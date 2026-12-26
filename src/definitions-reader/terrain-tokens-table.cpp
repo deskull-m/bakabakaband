@@ -142,6 +142,8 @@ const std::unordered_map<std::string_view, TerrainCharacteristics> terrain_flags
     { "SPIDER_SILK_NET", TerrainCharacteristics::SPIDER_SILK_NET },
     { "PORTAL", TerrainCharacteristics::PORTAL },
     { "RAILWAY", TerrainCharacteristics::RAILWAY },
+    { "ANTI_MAGIC", TerrainCharacteristics::ANTI_MAGIC },
+    { "ANTI_MELEE", TerrainCharacteristics::ANTI_MELEE },
 };
 
 const std::unordered_map<std::string_view, TerrainTag> terrain_tags = {
