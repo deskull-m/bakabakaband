@@ -412,7 +412,7 @@ bool detect_monsters_evil(CreatureEntity &creature, POSITION range, DetectionNot
         }
 
         if (monster.is_original_ap()) {
-            monrace.r_kind_flags.set(MonsterKindType::EVIL);
+            monrace.get_known_creature_kinds().set(MonsterKindType::EVIL);
         }
 
         return true;

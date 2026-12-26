@@ -34,7 +34,7 @@ static bool resisted_psi_because_empty_mind(CreatureEntity &creature, EffectMons
     em_ptr->dam = 0;
     em_ptr->note = _("には完全な耐性がある！", " is immune.");
     if (is_original_ap_and_seen(creature, *em_ptr->m_ptr)) {
-        em_ptr->monrace->r_misc_flags.set(MonsterMiscType::EMPTY_MIND);
+        em_ptr->monrace->get_known_other_traits().set(MonsterMiscType::EMPTY_MIND);
     }
 
     return true;

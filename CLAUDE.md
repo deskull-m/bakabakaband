@@ -6502,6 +6502,74 @@ if (lore_ptr->monrace->kind_flags.has(MonsterKindType::ORC)) {
 - 通常のプレイヤー種族は食性と種族が 1 対 1 に対応するので従来と同じ。
 - 実測: 大白ヘビ (蛇) で開始 → 動物の死体 3 体、凍った球体 (エレメンタル) → 杖、汚いイタズラ小僧 (人間) → 食料。
 
+### プレイ中のモンスター種族記録の MonraceRecord 分離 (hengband#6344 その1 / #6345 その2)
+
+種族定義 `MonraceDefinition` に混在していた「プレイ中に増える記録 (思い出)」を、
+専用クラス `MonraceRecord` (`src/system/monrace/monrace-record.{h,cpp}`、
+知ったフラグの実装は `monrace-record-knowledge.cpp`) へ分離した。記録は
+`MonraceRecords` シングルトン (`get_record(MonraceId)` が `shared_ptr` を返す) が
+種族 ID で引く。**その2 (#6345) で以下の記録フィールドを MonraceDefinition から
+削除し MonraceRecord へ移した:**
+
+| 旧 MonraceDefinition フィールド | MonraceRecord | 意味 |
+|---|---|---|
+| `r_deaths` | `killed_player_count` | このモンスターに殺されたプレイヤー数 |
+| `r_pkills` | `witnessed_kills_this_game` | このゲームで倒すのを見た数 |
+| `r_akills` | `kills_this_game` | このゲームで倒した数 (見ていない分含む) |
+| `r_tkills` | `kills_all_games` | 全ゲームで倒した数 |
+| `r_wake` | `woken_count` | @に気づいて起きた回数 |
+| `r_ignore` | `unnoticed_count` | @に気づかなかった回数 |
+| `r_can_evolve` | `evolution_known` | 進化を知っているか |
+| `r_drop_gold` / `r_drop_item` | `most_gold_dropped` / `most_items_dropped` | 一度に落とした財宝/アイテムの最大数 |
+| `r_cast_spell` | `seen_spell_kinds_count` | 見た魔法/ブレスの種類数 |
+| `r_blows` | `seen_blows_count` (`std::vector<uint8_t>`) | 打撃ごとに見た回数 (可変長) |
+| `r_ability_flags` 他 10 群 | `known_abilities` 他 | 知った能力/オーラ/習性/種族/文明/耐性/ドロップ/地形/特殊/その他フラグ |
+| `defeat_level` / `defeat_time` | `defeat_level` / `defeat_time` | 倒したプレイヤーレベル/実時刻 |
+
+**bakaba 適応の要 — facade 方式:** 呼び出し箇所 (約 90 ファイル、alliance 勢力指数・
+思い出表示・知識画面・セーブ/ロード等) の改変量とリスクを抑えるため、
+**`MonraceDefinition` に `this->idx` で `MonraceRecord` へ委譲する薄い facade メソッド**
+(`get_kills_this_game()` / `get_known_creature_kinds()` 等) を置いた。call site は
+`monrace.r_akills` → `monrace.get_kills_this_game()`、`monrace.r_kind_flags` →
+`monrace.get_known_creature_kinds()` のような単純リネームで済み、フラグ群の facade は
+const/可変参照を返すので `.has()/.set()/= /&= /.clear()` がそのまま動く。
+ストレージは MonraceRecord へ単一化されており、リファクタの核 (種族定義とプレイ中記録の
+分離) は達成している。facade の mutator/reader は `idx == PLAYER` をガードする
+(ロード時の dummy monrace 対策。フラグ群・blows は static の空/スクラッチを返す)。
+
+- **`CreatureEntity::get_record()` / `get_apparent_record()`** でモンスター個体から
+  実/外見種族の記録を直接引ける (上流 `MonsterEntity::get_record()` 相当)。消滅しうる
+  個体の記録を使う処理は、**実行前に `get_record()` の参照を捕まえてから**使う
+  (`monster-attack-player.cpp` の postprocess。消滅後に `get_r_idx()` から引き直すと
+  PLAYER にフォールして記録が失われるため。hengband#6345 の fix 相当)。
+- **`MAX_NUM_BLOWS` は `system/gamevalue.h`** へ移動 (`inline constexpr`)。
+- **セーブデータのバイト列レイアウトは不変**。`lore-writer` / `lore-loader` は facade
+  経由で従来と同じ順序・幅・FlagGroup で読み書きするため、**セーブデータバージョンの
+  更新は不要**。古いセーブの移行 (`migrate_old_*`) も facade の可変参照へ書き込む。
+- **上流 #6345 の "get_record を参照返却にする" (ec976377b4) は bakaba では適応スキップ**。
+  bakaba の `get_record` は意図的に `shared_ptr` 返却で、call site は
+  `get_record(id)->method()` で統一されており、ストレージを値+参照へ変える必要が無い。
+- **`r_blows` は bakaba では可変長 vector** (打撃が 4 を超えうる) のため、
+  MonraceRecord の `seen_blows_count` も `std::vector<uint8_t>` とし、facade
+  `get_seen_blows()` が vector 参照を返す (`resize`/`size`/`[]` がそのまま動く)。
+- **上流マージ時の対応表** (`PlayerType *` 系とは別に、本移行で生じた置換):
+
+  | 上流 (hengband) | bakabakaband |
+  |---|---|
+  | `monrace.r_akills` / `r_pkills` / `r_tkills` / `r_deaths` 読取り | `monrace.get_kills_this_game()` / `get_witnessed_kills_this_game()` / `get_kills_all_games()` / `get_killed_player_count()` |
+  | `monrace.increment_akills()` 等 | `monrace.increment_kills_this_game()` 等 (facade) |
+  | `monrace.r_wake` / `r_ignore` / `r_cast_spell` 読取り | `monrace.get_woken_count()` / `get_unnoticed_count()` / `get_seen_spell_kinds_count()` |
+  | `monrace.r_can_evolve` | `monrace.knows_evolution()` (書込は `notice_evolution()` / `set_knows_evolution()`) |
+  | `monrace.r_drop_gold` / `r_drop_item` | `monrace.get_most_gold_dropped()` / `get_most_items_dropped()` (書込は `set_` / `raise_`) |
+  | `monrace.r_blows` | `monrace.get_seen_blows()` (vector 参照) |
+  | `monrace.r_kind_flags` 等 10 群 | `monrace.get_known_creature_kinds()` 等 (const/可変参照) |
+  | `monrace.defeat_level` / `defeat_time` | `monrace.get_defeat_level()` / `get_defeat_time()` (書込は `set_`) |
+  | `monster.get_record()` (MonsterEntity) | `creature.get_record()` (CreatureEntity) |
+  | `MonraceRecord::get_known_X()` の可変参照 | bakaba では facade 都合で const/非 const の 2 オーバーロードを持つ |
+
+  上流がフィールド直読み/直書きしている差分は、対応する facade メソッドへ読み替える。
+  上流が `get_record(id)->method()` 形で書いていればそのまま取り込める (bakaba も同形)。
+
 ### セーブ/ロードの統合 (CreatureEntity 共通シリアライズ) — フェーズ 1〜4
 
 旧 PlayerType / 旧 MonsterEntity に分かれていたセーブ/ロード処理を、

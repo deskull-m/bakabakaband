@@ -22,13 +22,13 @@ int AllianceEagleClan::calcImpressionPoint(const CreatureEntity &creature) const
 
     // 一族の大鷲を殺害した場合の減点
     const auto &monrace_list = MonraceList::get_instance();
-    if (monrace_list.get_monrace(MonraceId::THORONDOR).r_pkills > 0) {
+    if (monrace_list.get_monrace(MonraceId::THORONDOR).get_witnessed_kills_this_game() > 0) {
         impression -= 3000; // 大鷲王『ソロンドール』を殺害
     }
-    if (monrace_list.get_monrace(MonraceId::GWAIHIR).r_pkills > 0) {
+    if (monrace_list.get_monrace(MonraceId::GWAIHIR).get_witnessed_kills_this_game() > 0) {
         impression -= 1500; // 風の支配者『グワイヒア』を殺害
     }
-    if (monrace_list.get_monrace(MonraceId::MENELDOR).r_pkills > 0) {
+    if (monrace_list.get_monrace(MonraceId::MENELDOR).get_witnessed_kills_this_game() > 0) {
         impression -= 1000; // 疾翼『メネルドール』を殺害
     }
 

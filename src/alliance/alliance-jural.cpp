@@ -21,7 +21,7 @@ int AllianceJural::calcImpressionPoint(const CreatureEntity &creature) const
     impression += Alliance::calcPlayerPower(creature, 2, 40);
     impression += calcIronmanHostilityPenalty();
 
-    impression -= MonraceList::get_instance().get_monrace(MonraceId::ALIEN_JURAL).r_akills * 10;
+    impression -= MonraceList::get_instance().get_monrace(MonraceId::ALIEN_JURAL).get_kills_this_game() * 10;
     if (MonraceList::get_instance().get_monrace(MonraceId::JURAL_MONS).mob_num == 0) {
         impression -= 300;
     }

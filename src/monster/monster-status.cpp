@@ -85,7 +85,7 @@ int mon_damage_mod(CreatureEntity &creature, const CreatureEntity &target, int d
     auto &race_info = target.get_monrace();
 
     if (race_info.special_flags.has(MonsterSpecialType::DIMINISH_MAX_DAMAGE)) {
-        race_info.r_special_flags.set(MonsterSpecialType::DIMINISH_MAX_DAMAGE);
+        race_info.get_known_special_traits().set(MonsterSpecialType::DIMINISH_MAX_DAMAGE);
         if (dam > target.hp / 10) {
             dam = std::max(target.hp / 10, target.maxhp * 7 / 500);
             msg_print(_("{}は致命的なダメージを抑えた！", "{} resisted a critical damage!"), str_upcase_first(monster_desc(creature, target, 0)));
@@ -179,8 +179,8 @@ static bool process_monsters_timed_effect_aux(CreatureEntity &creature, MONSTER_
             /* Notice the "not waking up" */
             if (is_original_ap_and_seen(creature, monster)) {
                 /* Hack -- Count the ignores */
-                if (monrace.r_ignore < MAX_UCHAR) {
-                    monrace.r_ignore++;
+                if (monrace.get_unnoticed_count() < MAX_UCHAR) {
+                    monrace.increment_unnoticed_count();
                 }
             }
 
@@ -195,8 +195,8 @@ static bool process_monsters_timed_effect_aux(CreatureEntity &creature, MONSTER_
 
         if (is_original_ap_and_seen(creature, monster)) {
             /* Hack -- Count the wakings */
-            if (monrace.r_wake < MAX_UCHAR) {
-                monrace.r_wake++;
+            if (monrace.get_woken_count() < MAX_UCHAR) {
+                monrace.increment_woken_count();
             }
         }
 
@@ -571,7 +571,7 @@ void monster_gain_exp(CreatureEntity &creature, MONSTER_IDX m_idx, MonraceId mon
         }
 
         if (!is_hallucinated) {
-            old_monrace.r_can_evolve = true;
+            old_monrace.notice_evolution();
         }
 
         /* Now you feel very close to this pet. */

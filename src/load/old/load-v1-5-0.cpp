@@ -76,7 +76,7 @@ static void move_RF4_BR_to_RFR(MonraceDefinition &monrace, BIT_FLAGS f4, const B
  */
 void set_old_lore(MonraceDefinition &monrace, BIT_FLAGS f3, BIT_FLAGS f4, const MonraceId r_idx)
 {
-    monrace.r_resistance_flags.clear();
+    monrace.get_known_resistances().clear();
     move_RF3_to_RFR(monrace, f3, RF3_IM_ACID, MonsterResistanceType::IMMUNE_ACID);
     move_RF3_to_RFR(monrace, f3, RF3_IM_ELEC, MonsterResistanceType::IMMUNE_ELEC);
     move_RF3_to_RFR(monrace, f3, RF3_IM_FIRE, MonsterResistanceType::IMMUNE_FIRE);
@@ -101,14 +101,14 @@ void set_old_lore(MonraceDefinition &monrace, BIT_FLAGS f3, BIT_FLAGS f4, const 
     move_RF4_BR_to_RFR(monrace, f4, RF4_BR_WALL, MonsterResistanceType::RESIST_FORCE);
 
     if (f4 & RF4_BR_CONF) {
-        monrace.r_resistance_flags.set(MonsterResistanceType::NO_CONF);
+        monrace.get_known_resistances().set(MonsterResistanceType::NO_CONF);
     }
 
     if (r_idx == MonraceId::STORMBRINGER) {
-        monrace.r_resistance_flags.set(MonsterResistanceType::RESIST_CHAOS);
+        monrace.get_known_resistances().set(MonsterResistanceType::RESIST_CHAOS);
     }
 
-    if (monrace.r_kind_flags.has(MonsterKindType::ORC)) {
-        monrace.r_resistance_flags.set(MonsterResistanceType::RESIST_DARK);
+    if (monrace.get_known_creature_kinds().has(MonsterKindType::ORC)) {
+        monrace.get_known_resistances().set(MonsterResistanceType::RESIST_DARK);
     }
 }

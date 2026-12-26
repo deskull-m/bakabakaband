@@ -65,7 +65,7 @@ bool teleport_swap(CreatureEntity &creature, const Direction &dir)
     if (monrace.resistance_flags.has(MonsterResistanceType::RESIST_TELEPORT)) {
         msg_print(_("テレポートを邪魔された！", "Your teleportation is blocked!"));
         if (is_original_ap_and_seen(creature, monster)) {
-            monrace.r_resistance_flags.set(MonsterResistanceType::RESIST_TELEPORT);
+            monrace.get_known_resistances().set(MonsterResistanceType::RESIST_TELEPORT);
         }
         return false;
     }

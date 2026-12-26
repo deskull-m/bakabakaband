@@ -31,6 +31,11 @@ public:
     short get_seen_count(MonraceId monrace_id) const; //!< セーブ用.
     void set_seen_count(MonraceId monrace_id, short count); //!< ロード用.
 
+    int get_killed_player_count(MonraceId monrace_id) const;
+    int get_witnessed_kills_this_game(MonraceId monrace_id) const;
+    int get_kills_this_game(MonraceId monrace_id) const;
+    int get_kills_all_games(MonraceId monrace_id) const;
+
 private:
     MonraceRecords() = default;
 

@@ -47,7 +47,7 @@ static bool is_immune_to_aura(CreatureEntity &creature, MonsterAttackPlayer *mon
     }
 
     if (is_original_ap_and_seen(creature, *monap_ptr->m_ptr)) {
-        monrace.r_resistance_flags.set(monrace.resistance_flags & immune_mask);
+        monrace.get_known_resistances().set(monrace.resistance_flags & immune_mask);
     }
 
     return true;
@@ -134,7 +134,7 @@ static void aura_holy_by_monster_attack(CreatureEntity &creature, MonsterAttackP
     }
 
     if (is_original_ap_and_seen(creature, *monap_ptr->m_ptr)) {
-        monrace.r_kind_flags.set(MonsterKindType::EVIL);
+        monrace.get_known_creature_kinds().set(MonsterKindType::EVIL);
     }
 }
 

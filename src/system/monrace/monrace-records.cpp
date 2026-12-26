@@ -79,6 +79,42 @@ void MonraceRecords::set_seen_count(MonraceId monrace_id, short count)
     this->get_record_ref(monrace_id)->set_seen_count(count);
 }
 
+int MonraceRecords::get_killed_player_count(MonraceId monrace_id) const
+{
+    if (monrace_id == MonraceId::PLAYER) {
+        return 0;
+    }
+
+    return this->get_record_ref(monrace_id)->get_killed_player_count();
+}
+
+int MonraceRecords::get_witnessed_kills_this_game(MonraceId monrace_id) const
+{
+    if (monrace_id == MonraceId::PLAYER) {
+        return 0;
+    }
+
+    return this->get_record_ref(monrace_id)->get_witnessed_kills_this_game();
+}
+
+int MonraceRecords::get_kills_this_game(MonraceId monrace_id) const
+{
+    if (monrace_id == MonraceId::PLAYER) {
+        return 0;
+    }
+
+    return this->get_record_ref(monrace_id)->get_kills_this_game();
+}
+
+int MonraceRecords::get_kills_all_games(MonraceId monrace_id) const
+{
+    if (monrace_id == MonraceId::PLAYER) {
+        return 0;
+    }
+
+    return this->get_record_ref(monrace_id)->get_kills_all_games();
+}
+
 std::shared_ptr<MonraceRecord> &MonraceRecords::get_record_ref(MonraceId monrace_id)
 {
     this->validate_monrace_id(monrace_id);

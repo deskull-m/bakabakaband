@@ -381,7 +381,7 @@ void display_monster_resistances(lore_type *lore_ptr)
 
 void display_monster_evolution_summary(lore_type *lore_ptr)
 {
-    if (!lore_ptr->monrace->r_can_evolve && !lore_ptr->know_everything) {
+    if (!lore_ptr->monrace->knows_evolution() && !lore_ptr->know_everything) {
         return;
     }
 
@@ -395,7 +395,7 @@ void display_monster_evolution_summary(lore_type *lore_ptr)
 
 void display_monster_evolution(lore_type *lore_ptr)
 {
-    if (!lore_ptr->monrace->r_can_evolve && !lore_ptr->know_everything) {
+    if (!lore_ptr->monrace->knows_evolution() && !lore_ptr->know_everything) {
         return;
     }
 
@@ -466,9 +466,9 @@ void display_monster_immunities(lore_type *lore_ptr)
 
 void display_monster_alert_summary(lore_type *lore_ptr)
 {
-    auto alert = ((int)lore_ptr->monrace->r_wake * (int)lore_ptr->monrace->r_wake) > lore_ptr->monrace->sleep;
-    alert |= lore_ptr->monrace->r_ignore == MAX_UCHAR;
-    alert |= (lore_ptr->monrace->sleep == 0) && (lore_ptr->monrace->r_tkills >= 10);
+    auto alert = ((int)lore_ptr->monrace->get_woken_count() * (int)lore_ptr->monrace->get_woken_count()) > lore_ptr->monrace->sleep;
+    alert |= lore_ptr->monrace->get_unnoticed_count() == MAX_UCHAR;
+    alert |= (lore_ptr->monrace->sleep == 0) && (lore_ptr->monrace->get_kills_all_games() >= 10);
     alert |= lore_ptr->know_everything;
     if (!alert) {
         return;
@@ -478,9 +478,9 @@ void display_monster_alert_summary(lore_type *lore_ptr)
 
 void display_monster_alert(lore_type *lore_ptr)
 {
-    auto alert = ((int)lore_ptr->monrace->r_wake * (int)lore_ptr->monrace->r_wake) > lore_ptr->monrace->sleep;
-    alert |= lore_ptr->monrace->r_ignore == MAX_UCHAR;
-    alert |= (lore_ptr->monrace->sleep == 0) && (lore_ptr->monrace->r_tkills >= 10);
+    auto alert = ((int)lore_ptr->monrace->get_woken_count() * (int)lore_ptr->monrace->get_woken_count()) > lore_ptr->monrace->sleep;
+    alert |= lore_ptr->monrace->get_unnoticed_count() == MAX_UCHAR;
+    alert |= (lore_ptr->monrace->sleep == 0) && (lore_ptr->monrace->get_kills_all_games() >= 10);
     alert |= lore_ptr->know_everything;
     if (!alert) {
         return;
@@ -688,7 +688,7 @@ struct GroupState {
 static GroupState get_group_state(const lore_type *lore_ptr, const ResistGroupDef &d)
 {
     const bool fully_known = lore_ptr->know_everything || lore_ptr->is_details_known();
-    const auto &flags = fully_known ? lore_ptr->monrace->resistance_flags : lore_ptr->monrace->r_resistance_flags;
+    const auto &flags = fully_known ? lore_ptr->monrace->resistance_flags : lore_ptr->monrace->get_known_resistances();
 
     if (d.immune) {
         const auto no_teleport = d.immune.value() == MonsterResistanceType::RESIST_TELEPORT && lore_ptr->monrace->is_teleport_immune(flags);
@@ -879,10 +879,10 @@ static const std::vector<ResistGroupDef> &resist_group_defs()
 
 void display_monster_resistance_table(lore_type *lore_ptr)
 {
-    const auto see_reflecting = lore_ptr->monrace->r_misc_flags.has(MonsterMiscType::REFLECTING);
+    const auto see_reflecting = lore_ptr->monrace->get_known_other_traits().has(MonsterMiscType::REFLECTING);
     const bool fully_known = lore_ptr->know_everything || lore_ptr->is_details_known();
 
-    if (!fully_known && lore_ptr->monrace->r_resistance_flags.none() && !see_reflecting) {
+    if (!fully_known && lore_ptr->monrace->get_known_resistances().none() && !see_reflecting) {
         return;
     }
 

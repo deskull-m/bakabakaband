@@ -108,7 +108,7 @@ static void aura_by_melee(CreatureEntity &creature, mam_type *mam_ptr, MonsterAu
 
     if (monrace.resistance_flags.has_any_of(immune_mask)) {
         if (is_original_ap_and_seen(creature, monster)) {
-            monrace.r_resistance_flags.set(monrace.resistance_flags & immune_mask);
+            monrace.get_known_resistances().set(monrace.resistance_flags & immune_mask);
         }
 
         return;
@@ -120,7 +120,7 @@ static void aura_by_melee(CreatureEntity &creature, mam_type *mam_ptr, MonsterAu
 
     // 種族由来 (native) オーラのみ思い出フラグを記録する (mutation 由来は monrace 固有でないため記録しない)
     if (has_native_aura && monster.is_visible_on_map() && is_original_ap_and_seen(creature, *mam_ptr->t_ptr)) {
-        monrace_target.r_aura_flags.set(aura);
+        monrace_target.get_known_auras().set(aura);
     }
 
     const auto dam = Dice::roll(1 + ((monrace_target.level) / 26), 1 + ((monrace_target.level) / 17));
@@ -384,16 +384,16 @@ static void repeat_melee(CreatureEntity &creature, mam_type *mam_ptr)
             continue;
         }
 
-        if (ap_cnt >= static_cast<int>(monrace.r_blows.size())) {
-            monrace.r_blows.resize(ap_cnt + 1, 0);
+        if (ap_cnt >= static_cast<int>(monrace.get_seen_blows().size())) {
+            monrace.get_seen_blows().resize(ap_cnt + 1, 0);
         }
 
-        if (!mam_ptr->obvious && !mam_ptr->damage && (monrace.r_blows[ap_cnt] <= 10)) {
+        if (!mam_ptr->obvious && !mam_ptr->damage && (monrace.get_seen_blows()[ap_cnt] <= 10)) {
             continue;
         }
 
-        if (monrace.r_blows[ap_cnt] < MAX_UCHAR) {
-            monrace.r_blows[ap_cnt]++;
+        if (monrace.get_seen_blows()[ap_cnt] < MAX_UCHAR) {
+            monrace.get_seen_blows()[ap_cnt]++;
         }
     }
 }

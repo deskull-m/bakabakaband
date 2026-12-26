@@ -103,7 +103,7 @@ void sanity_blast(CreatureEntity &creature, tl::optional<short> m_idx, bool necr
         }
 
         msg_print(monrace.build_eldritch_horror_message(m_name));
-        monrace.r_misc_flags.set(MonsterMiscType::ELDRITCH_HORROR);
+        monrace.get_known_other_traits().set(MonsterMiscType::ELDRITCH_HORROR);
         switch (CreatureRace(&creature).life()) {
         case PlayerRaceLifeType::DEMON:
             return;
@@ -150,7 +150,7 @@ void sanity_blast(CreatureEntity &creature, tl::optional<short> m_idx, bool necr
         }
 
         msg_print(monrace.build_eldritch_horror_message(desc));
-        monrace.r_misc_flags.set(MonsterMiscType::ELDRITCH_HORROR);
+        monrace.get_known_other_traits().set(MonsterMiscType::ELDRITCH_HORROR);
         switch (CreatureRace(&creature).life()) {
         case PlayerRaceLifeType::DEMON:
             if (evaluate_percent(20 + creature.get_level())) {

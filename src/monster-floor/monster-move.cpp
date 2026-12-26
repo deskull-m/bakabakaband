@@ -213,7 +213,7 @@ static bool process_door(CreatureEntity &creature, turn_flags *turn_flags_ptr, c
             };
             dur.set_flags(flags);
             if (is_original_ap_and_seen(creature, monster)) {
-                monrace.r_behavior_flags.set(MonsterBehaviorType::BASH_DOOR);
+                monrace.get_known_habits().set(MonsterBehaviorType::BASH_DOOR);
             }
 
             return false;
@@ -334,7 +334,7 @@ static bool process_post_dig_wall(CreatureEntity &creature, turn_flags *turn_fla
         };
         dur.set_flags(flags);
         if (is_original_ap_and_seen(creature, monster)) {
-            monrace.r_feature_flags.set(MonsterFeatureType::KILL_WALL);
+            monrace.get_known_movements().set(MonsterFeatureType::KILL_WALL);
         }
 
         return false;
@@ -442,7 +442,7 @@ bool process_monster_movement(CreatureEntity &creature, turn_flags *turn_flags_p
 
         if (turn_flags_ptr->do_move && monrace.behavior_flags.has(MonsterBehaviorType::NEVER_MOVE)) {
             if (is_original_ap_and_seen(creature, monster)) {
-                monrace.r_behavior_flags.set(MonsterBehaviorType::NEVER_MOVE);
+                monrace.get_known_habits().set(MonsterBehaviorType::NEVER_MOVE);
             }
 
             turn_flags_ptr->do_move = false;
@@ -481,8 +481,8 @@ bool process_monster_movement(CreatureEntity &creature, turn_flags *turn_flags_p
         const auto m_pos = monster.get_position();
         const auto is_projectable = projectable(floor, p_pos, m_pos);
         const auto can_see = disturb_near && monster.has_temporary_flag(MonsterTemporaryFlagType::VIEW) && is_projectable;
-        const auto is_high_level = disturb_high && (apparent_monrace.r_tkills > 0) && (apparent_monrace.level >= creature.get_level());
-        const auto is_unknown_level = disturb_unknown && (apparent_monrace.r_tkills == 0);
+        const auto is_high_level = disturb_high && (apparent_monrace.get_kills_all_games() > 0) && (apparent_monrace.level >= creature.get_level());
+        const auto is_unknown_level = disturb_unknown && (apparent_monrace.get_kills_all_games() == 0);
         if (monster.is_visible_on_map() && (disturb_move || can_see || is_high_level || is_unknown_level)) {
             if (monster.is_hostile()) {
                 disturb(creature, false, true);
@@ -618,7 +618,7 @@ void process_speak(CreatureEntity &creature, MONSTER_IDX m_idx, POSITION oy, POS
     const auto &monster = floor.get_monster(m_idx);
     const auto &monrace = monster.get_monrace();
     constexpr auto chance_speak = 8;
-    auto vociferous = monrace.r_misc_flags.has(MonsterMiscType::VOCIFEROUS) && (Grid::calc_distance(creature.get_position(), monster.get_position()) <= MAX_PLAYER_SIGHT * 2) && one_in_(chance_speak / 3 + 1);
+    auto vociferous = monrace.get_known_other_traits().has(MonsterMiscType::VOCIFEROUS) && (Grid::calc_distance(creature.get_position(), monster.get_position()) <= MAX_PLAYER_SIGHT * 2) && one_in_(chance_speak / 3 + 1);
     const auto p_pos = creature.get_position();
     const auto can_speak = monster.get_apparent_monrace().speak_flags.any();
     if ((!vociferous) && (!can_speak || !aware || !floor.has_los_at({ oy, ox }) || !projectable(floor, pos, p_pos))) {

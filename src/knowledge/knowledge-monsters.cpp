@@ -258,8 +258,8 @@ void do_cmd_knowledge_kill_count(CreatureEntity &creature)
         if (monrace.kind_flags.has(MonsterKindType::UNIQUE)) {
             if (monrace.is_dead_unique()) {
                 std::string details;
-                if (monrace.defeat_level && monrace.defeat_time) {
-                    details = fmt::format(_(" - レベル{:2} - {}:{:02}:{:02}", " - level {:2} - {}:{:02}:{:02}"), monrace.defeat_level, monrace.defeat_time / (60 * 60), (monrace.defeat_time / 60) % 60, monrace.defeat_time % 60);
+                if (monrace.get_defeat_level() && monrace.get_defeat_time()) {
+                    details = fmt::format(_(" - レベル{:2} - {}:{:02}:{:02}", " - level {:2} - {}:{:02}:{:02}"), monrace.get_defeat_level(), monrace.get_defeat_time() / (60 * 60), (monrace.get_defeat_time() / 60) % 60, monrace.get_defeat_time() % 60);
                 }
 
                 fmt::println(fff, "     {}{}", monrace.name, details);
@@ -268,7 +268,7 @@ void do_cmd_knowledge_kill_count(CreatureEntity &creature)
             continue;
         }
 
-        auto this_monster = monrace.r_pkills;
+        auto this_monster = monrace.get_witnessed_kills_this_game();
         if (this_monster <= 0) {
             continue;
         }
@@ -327,13 +327,13 @@ static void display_monster_list(int col, int row, int per_page, const std::vect
         term_queue_bigchar(use_bigtile ? 69 : 70, row + i, { symbol_config, {} });
         if (!visual_only) {
             if (monrace.kind_flags.has(MonsterKindType::UNIQUE)) {
-                c_put_str((monrace.mob_num == 0 ? TERM_L_DARK : TERM_WHITE), (monrace.mob_num == 0 ? _("死亡", "  dead") : monrace.r_pkills > 0 ? _("復活", "revive")
-                                                                                                                                                : _("生存", " alive")),
+                c_put_str((monrace.mob_num == 0 ? TERM_L_DARK : TERM_WHITE), (monrace.mob_num == 0 ? _("死亡", "  dead") : monrace.get_witnessed_kills_this_game() > 0 ? _("復活", "revive")
+                                                                                                                                                                       : _("生存", " alive")),
                     row + i, 74);
                 c_put_str(TERM_WHITE, _("撃破回数:", "Kill Count:"), row + i, 80);
-                c_put_str(TERM_WHITE, fmt::format("{:4}", monrace.r_pkills), row + i, 90);
+                c_put_str(TERM_WHITE, fmt::format("{:4}", monrace.get_witnessed_kills_this_game()), row + i, 90);
             } else {
-                put_str(fmt::format("{:4}({:4})", monrace.r_pkills, monrace.mob_num), row + i, 73);
+                put_str(fmt::format("{:4}({:4})", monrace.get_witnessed_kills_this_game(), monrace.mob_num), row + i, 73);
             }
         }
     }

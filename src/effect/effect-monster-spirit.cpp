@@ -69,7 +69,7 @@ ProcessResult effect_monster_mind_blast(CreatureEntity &creature, EffectMonster 
     if (has_immute) {
         if (em_ptr->monrace->resistance_flags.has(MonsterResistanceType::NO_CONF)) {
             if (is_original_ap_and_seen(creature, *em_ptr->m_ptr)) {
-                em_ptr->monrace->r_resistance_flags.set(MonsterResistanceType::NO_CONF);
+                em_ptr->monrace->get_known_resistances().set(MonsterResistanceType::NO_CONF);
             }
         }
 
@@ -77,13 +77,13 @@ ProcessResult effect_monster_mind_blast(CreatureEntity &creature, EffectMonster 
         em_ptr->dam = 0;
     } else if (em_ptr->monrace->misc_flags.has(MonsterMiscType::EMPTY_MIND)) {
         if (is_original_ap_and_seen(creature, *em_ptr->m_ptr)) {
-            em_ptr->monrace->r_misc_flags.set(MonsterMiscType::EMPTY_MIND);
+            em_ptr->monrace->get_known_other_traits().set(MonsterMiscType::EMPTY_MIND);
         }
         em_ptr->note = _("には完全な耐性がある！", " is immune.");
         em_ptr->dam = 0;
     } else if (em_ptr->monrace->misc_flags.has(MonsterMiscType::WEIRD_MIND)) {
         if (is_original_ap_and_seen(creature, *em_ptr->m_ptr)) {
-            em_ptr->monrace->r_misc_flags.set(MonsterMiscType::WEIRD_MIND);
+            em_ptr->monrace->get_known_other_traits().set(MonsterMiscType::WEIRD_MIND);
         }
         em_ptr->note = _("には耐性がある。", " resists.");
         em_ptr->dam /= 3;
@@ -117,7 +117,7 @@ ProcessResult effect_monster_brain_smash(CreatureEntity &creature, EffectMonster
     if (has_immute) {
         if (em_ptr->monrace->resistance_flags.has(MonsterResistanceType::NO_CONF)) {
             if (is_original_ap_and_seen(creature, *em_ptr->m_ptr)) {
-                em_ptr->monrace->r_resistance_flags.set(MonsterResistanceType::NO_CONF);
+                em_ptr->monrace->get_known_resistances().set(MonsterResistanceType::NO_CONF);
             }
         }
 
@@ -125,14 +125,14 @@ ProcessResult effect_monster_brain_smash(CreatureEntity &creature, EffectMonster
         em_ptr->dam = 0;
     } else if (em_ptr->monrace->misc_flags.has(MonsterMiscType::EMPTY_MIND)) {
         if (is_original_ap_and_seen(creature, *em_ptr->m_ptr)) {
-            em_ptr->monrace->r_misc_flags.set(MonsterMiscType::EMPTY_MIND);
+            em_ptr->monrace->get_known_other_traits().set(MonsterMiscType::EMPTY_MIND);
         }
 
         em_ptr->note = _("には完全な耐性がある！", " is immune.");
         em_ptr->dam = 0;
     } else if (em_ptr->monrace->misc_flags.has(MonsterMiscType::WEIRD_MIND)) {
         if (is_original_ap_and_seen(creature, *em_ptr->m_ptr)) {
-            em_ptr->monrace->r_misc_flags.set(MonsterMiscType::WEIRD_MIND);
+            em_ptr->monrace->get_known_other_traits().set(MonsterMiscType::WEIRD_MIND);
         }
 
         em_ptr->note = _("には耐性がある！", " resists!");

@@ -37,7 +37,7 @@ void exe_monster_attack_to_player(CreatureEntity &creature, turn_flags *turn_fla
 
     if (monrace.behavior_flags.has(MonsterBehaviorType::NEVER_BLOW)) {
         if (is_original_ap_and_seen(creature, monster)) {
-            monrace.r_behavior_flags.set(MonsterBehaviorType::NEVER_BLOW);
+            monrace.get_known_habits().set(MonsterBehaviorType::NEVER_BLOW);
         }
 
         turn_flags_ptr->do_move = false;
@@ -47,7 +47,7 @@ void exe_monster_attack_to_player(CreatureEntity &creature, turn_flags *turn_fla
         if (monrace.behavior_flags.has_not(MonsterBehaviorType::STUPID)) {
             turn_flags_ptr->do_move = false;
         } else if (is_original_ap_and_seen(creature, monster)) {
-            monrace.r_behavior_flags.set(MonsterBehaviorType::STUPID);
+            monrace.get_known_habits().set(MonsterBehaviorType::STUPID);
         }
     }
 
@@ -79,7 +79,7 @@ static bool exe_monster_attack_to_monster(CreatureEntity &creature, MONSTER_IDX 
     }
 
     if (monrace.behavior_flags.has(MonsterBehaviorType::KILL_BODY) && is_original_ap_and_seen(creature, monster)) {
-        monrace.r_behavior_flags.set(MonsterBehaviorType::KILL_BODY);
+        monrace.get_known_habits().set(MonsterBehaviorType::KILL_BODY);
     }
 
     if (!monster_target.is_valid() || (monster_target.hp < 0)) {
@@ -99,7 +99,7 @@ static bool exe_monster_attack_to_monster(CreatureEntity &creature, MONSTER_IDX 
     }
 
     if (is_original_ap_and_seen(creature, monster)) {
-        monrace.r_behavior_flags.set(MonsterBehaviorType::STUPID);
+        monrace.get_known_habits().set(MonsterBehaviorType::STUPID);
     }
 
     return true;

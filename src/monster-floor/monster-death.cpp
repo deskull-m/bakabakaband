@@ -411,8 +411,8 @@ void monster_death(CreatureEntity &creature, MONSTER_IDX m_idx, bool drop_item, 
     // プレイヤーしかユニークを倒せないのでここで時間を記録
     if (md.monrace->kind_flags.has(MonsterKindType::UNIQUE) && !md.m_ptr->has_constant_flag(MonsterConstantFlagType::CLONED)) {
         world.play_time.update();
-        md.monrace->defeat_time = world.play_time.elapsed_sec();
-        md.monrace->defeat_level = creature.get_level();
+        md.monrace->set_defeat_time(world.play_time.elapsed_sec());
+        md.monrace->set_defeat_level(creature.get_level());
     }
 
     if (md.monrace->brightness_flags.has_any_of(ld_mask)) {

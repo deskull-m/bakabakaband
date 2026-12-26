@@ -33,6 +33,7 @@
 #include "system/monrace/body-structure-types.h"
 #include "system/monrace/extended-slot.h"
 #include "system/monrace/monrace-message.h"
+#include "system/monrace/monrace-record.h"
 #include "util/dice.h"
 #include "util/flag-group.h"
 #include "view/display-symbol.h"
@@ -42,9 +43,6 @@
 #include <string_view>
 #include <tl/optional.hpp>
 #include <vector>
-
-/*! モンスターが1ターンに攻撃する最大回数 (射撃を含む) / The maximum number of times a monster can attack in a turn (including SHOOT) */
-constexpr int MAX_NUM_BLOWS = 4;
 
 enum class AttributeType : int;
 enum class FixedArtifactId : short;
@@ -349,29 +347,6 @@ public:
     int32_t collapse_over = 0; //!< 生成条件：時空崩壊度加減
     int32_t plus_collapse{}; //!< 死亡時の時空崩壊度進行値
     FLOOR_IDX floor_id{}; //!< 存在している保存階ID /  Location of unique monster
-    MONSTER_NUMBER r_deaths{}; //!< このモンスターに殺された人数 / Count deaths from this monster
-    MONSTER_NUMBER r_pkills{}; //!< このゲームで倒すのを見た数 / Count visible monsters killed in this life
-    MONSTER_NUMBER r_akills{}; //!< このゲームで倒した数 / Count all monsters killed in this life
-    MONSTER_NUMBER r_tkills{}; //!< 全ゲームで倒した数 / Count monsters killed in all lives
-    byte r_wake{}; //!< @に気づいて起きた数 / Number of times woken up (?)
-    byte r_ignore{}; //!< @に気づいていない数 / Number of times ignored (?)
-    bool r_can_evolve{}; //!< 進化するか否か / Flag being able to evolve
-    ITEM_NUMBER r_drop_gold{}; //!< これまでに撃破時に落とした財宝の数 / Max number of gold dropped at once
-    ITEM_NUMBER r_drop_item{}; //!< これまでに撃破時に落としたアイテムの数 / Max number of item dropped at once
-    byte r_cast_spell{}; //!< 使った魔法/ブレスの種類数 /  Max unique number of spells seen
-    std::vector<byte> r_blows; //!< 受けた打撃（可変長） /  Number of times each blow type was seen
-    EnumClassFlagGroup<MonsterAbilityType> r_ability_flags; //!< 見た能力フラグ(魔法/ブレス) / Observed racial ability flags
-    EnumClassFlagGroup<MonsterAuraType> r_aura_flags; //!< 見た能力フラグ(オーラ) / Observed aura flags
-    EnumClassFlagGroup<MonsterBehaviorType> r_behavior_flags; //!< 見た能力フラグ（習性） / Observed racial attr flags
-    EnumClassFlagGroup<MonsterKindType> r_kind_flags; //!< 見た能力フラグ（種族・徳） / Observed racial attr flags
-    EnumClassFlagGroup<MonsterEraType> r_era_flags; //!< 見た能力フラグ（文明ランク） / Observed era flags
-    EnumClassFlagGroup<MonsterResistanceType> r_resistance_flags; //!< 見た耐性フラグ / Observed racial resistances flags
-    EnumClassFlagGroup<MonsterDropType> r_drop_flags; //!< 見た能力フラグ（ドロップ） / Observed drop flags
-    EnumClassFlagGroup<MonsterFeatureType> r_feature_flags; //!< 見た能力フラグ(地形関連) / Observed feature flags
-    EnumClassFlagGroup<MonsterSpecialType> r_special_flags; //!< 見た能力フラグ(特殊) / Observed special flags
-    EnumClassFlagGroup<MonsterMiscType> r_misc_flags; //!< 見た能力フラグ(その他) / Observed feature flags
-    PLAYER_LEVEL defeat_level{}; //!< 倒したレベル(ユニーク用) / player level at which defeated this race
-    REAL_TIME defeat_time{}; //!< 倒した時間(ユニーク用) / time at which defeated this race
     PERCENTAGE cur_hp_per{}; //!< 生成時現在HP率(%)
     AllianceType alliance_idx = AllianceType::NONE;
     //! 6 能力値 (STR/INT/WIS/DEX/CON/CHR) の生成時補正値 (内部 10 単位 = 表示 1.0 単位)。
@@ -506,6 +481,7 @@ public:
     bool is_details_known() const;
     bool is_blow_damage_known(int num_blow) const;
     void kill_unique();
+    void clear_defeat();
     bool is_dead_unique() const;
 
     void reset_current_numbers();
@@ -513,9 +489,73 @@ public:
     void decrement_current_numbers();
     void reset_max_number();
 
-    void increment_akills();
-    void increment_pkills();
-    void increment_tkills();
+    // 撃破数・被殺害数の記録 (MonraceRecord へ this->idx で委譲する facade)
+    int get_killed_player_count() const;
+    int get_witnessed_kills_this_game() const;
+    int get_kills_this_game() const;
+    int get_kills_all_games() const;
+    bool has_been_killed() const;
+    void increment_killed_player_count();
+    void increment_witnessed_kills_this_game();
+    void increment_kills_this_game();
+    void increment_kills_all_games();
+    void set_killed_player_count(int count);
+    void set_witnessed_kills_this_game(int count);
+    void set_kills_this_game(int count);
+    void set_kills_all_games(int count);
+    void clear_this_game_kills();
+
+    // 観測回数の記録 (MonraceRecord へ this->idx で委譲する facade)
+    uint8_t get_woken_count() const;
+    void increment_woken_count();
+    void set_woken_count(int count);
+    uint8_t get_unnoticed_count() const;
+    void increment_unnoticed_count();
+    void set_unnoticed_count(int count);
+    bool knows_evolution() const;
+    void notice_evolution();
+    void set_knows_evolution(bool known);
+    int get_most_gold_dropped() const;
+    int get_most_items_dropped() const;
+    void raise_most_gold_dropped(int amount);
+    void raise_most_items_dropped(int amount);
+    void set_most_gold_dropped(int amount);
+    void set_most_items_dropped(int amount);
+    uint8_t get_seen_spell_kinds_count() const;
+    bool has_seen_spell() const;
+    void increment_seen_spell_kinds_count();
+    void set_seen_spell_kinds_count(int count);
+    const std::vector<uint8_t> &get_seen_blows() const;
+    std::vector<uint8_t> &get_seen_blows();
+
+    // 撃破レベル・撃破時刻の記録 (MonraceRecord へ this->idx で委譲する facade)
+    short get_defeat_level() const;
+    void set_defeat_level(int player_level);
+    uint32_t get_defeat_time() const;
+    void set_defeat_time(uint32_t time);
+    bool has_defeat() const;
+
+    // 知ったフラグ群の記録 (MonraceRecord へ this->idx で委譲する facade)
+    const EnumClassFlagGroup<MonsterAbilityType> &get_known_abilities() const;
+    EnumClassFlagGroup<MonsterAbilityType> &get_known_abilities();
+    const EnumClassFlagGroup<MonsterAuraType> &get_known_auras() const;
+    EnumClassFlagGroup<MonsterAuraType> &get_known_auras();
+    const EnumClassFlagGroup<MonsterBehaviorType> &get_known_habits() const;
+    EnumClassFlagGroup<MonsterBehaviorType> &get_known_habits();
+    const EnumClassFlagGroup<MonsterKindType> &get_known_creature_kinds() const;
+    EnumClassFlagGroup<MonsterKindType> &get_known_creature_kinds();
+    const EnumClassFlagGroup<MonsterEraType> &get_known_eras() const;
+    EnumClassFlagGroup<MonsterEraType> &get_known_eras();
+    const EnumClassFlagGroup<MonsterResistanceType> &get_known_resistances() const;
+    EnumClassFlagGroup<MonsterResistanceType> &get_known_resistances();
+    const EnumClassFlagGroup<MonsterDropType> &get_known_drops() const;
+    EnumClassFlagGroup<MonsterDropType> &get_known_drops();
+    const EnumClassFlagGroup<MonsterFeatureType> &get_known_movements() const;
+    EnumClassFlagGroup<MonsterFeatureType> &get_known_movements();
+    const EnumClassFlagGroup<MonsterSpecialType> &get_known_special_traits() const;
+    EnumClassFlagGroup<MonsterSpecialType> &get_known_special_traits();
+    const EnumClassFlagGroup<MonsterMiscType> &get_known_other_traits() const;
+    EnumClassFlagGroup<MonsterMiscType> &get_known_other_traits();
 
     void decrement_mob_numbers();
     void emplace_final_summon(MonraceId id, int probability, int min_summon_num, int max_summon_num, int radius);

@@ -47,15 +47,15 @@ TEST_CASE("Deaths by other hands are counted apart from the kills of the player"
 
     SUBCASE("The total, the alliance and the race are counted, and the kills are left alone")
     {
-        const auto akills = soldier.r_akills;
-        const auto pkills = soldier.r_pkills;
+        const auto akills = soldier.get_kills_this_game();
+        const auto pkills = soldier.get_witnessed_kills_this_game();
         record_monster_death_by_others(player, *make_monster(SOLDIER_ID, true));
         record_monster_death_by_others(player, *make_monster(SOLDIER_ID, false));
         CHECK(get_death_by_others_count(player) == 2);
         CHECK(get_death_by_others_count_of_alliance(player, AllianceType::GOLAN) == 2);
         CHECK(get_death_by_others_count_of_monrace(player, SOLDIER_ID) == 2);
-        CHECK(soldier.r_akills == akills);
-        CHECK(soldier.r_pkills == pkills);
+        CHECK(soldier.get_kills_this_game() == akills);
+        CHECK(soldier.get_witnessed_kills_this_game() == pkills);
         CHECK(player.incident_tree.count("KILL") == 0);
 
         // 見えていない死は「見た数」に入らない

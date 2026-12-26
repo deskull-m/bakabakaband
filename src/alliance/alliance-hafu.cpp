@@ -30,10 +30,10 @@ int AllianceHafu::calcImpressionPoint(const CreatureEntity &creature) const
     impression += creature.get_level() * 2;
     /*
     // 覇府関連のモンスター討伐による減点
-    impression -= MonraceList::get_instance().get_monrace(MonraceId::HAFU_SHOGUN).r_akills * 100;
-    impression -= MonraceList::get_instance().get_monrace(MonraceId::HAFU_DAIMYO).r_akills * 50;
-    impression -= MonraceList::get_instance().get_monrace(MonraceId::HAFU_SAMURAI).r_akills * 25;
-    impression -= MonraceList::get_instance().get_monrace(MonraceId::HAFU_ASHIGARU).r_akills * 10;
+    impression -= MonraceList::get_instance().get_monrace(MonraceId::HAFU_SHOGUN).get_kills_this_game() * 100;
+    impression -= MonraceList::get_instance().get_monrace(MonraceId::HAFU_DAIMYO).get_kills_this_game() * 50;
+    impression -= MonraceList::get_instance().get_monrace(MonraceId::HAFU_SAMURAI).get_kills_this_game() * 25;
+    impression -= MonraceList::get_instance().get_monrace(MonraceId::HAFU_ASHIGARU).get_kills_this_game() * 10;
 
     // 将軍が倒されている場合の大幅減点
     if (MonraceList::get_instance().get_monrace(MonraceId::HAFU_SHOGUN).mob_num == 0) {

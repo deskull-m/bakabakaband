@@ -11,14 +11,14 @@ int AllianceKING::calcImpressionPoint([[maybe_unused]] const CreatureEntity &cre
     impression += Alliance::calcPlayerPower(creature, 15, 15);
 
     // KINGアライアンスのモンスター撃破による印象値低下
-    impression -= MonraceList::get_instance().get_monrace(MonraceId::KING_SOLDIER).r_akills * 5;
-    impression -= MonraceList::get_instance().get_monrace(MonraceId::KING_SPADE).r_akills * 50;
-    impression -= MonraceList::get_instance().get_monrace(MonraceId::KING_DIA).r_akills * 50;
-    impression -= MonraceList::get_instance().get_monrace(MonraceId::KING_CLUB).r_akills * 50;
-    impression -= MonraceList::get_instance().get_monrace(MonraceId::MR_HEART).r_akills * 100;
+    impression -= MonraceList::get_instance().get_monrace(MonraceId::KING_SOLDIER).get_kills_this_game() * 5;
+    impression -= MonraceList::get_instance().get_monrace(MonraceId::KING_SPADE).get_kills_this_game() * 50;
+    impression -= MonraceList::get_instance().get_monrace(MonraceId::KING_DIA).get_kills_this_game() * 50;
+    impression -= MonraceList::get_instance().get_monrace(MonraceId::KING_CLUB).get_kills_this_game() * 50;
+    impression -= MonraceList::get_instance().get_monrace(MonraceId::MR_HEART).get_kills_this_game() * 100;
 
     // KING『シン』が撃破されている場合の大幅減点
-    if (MonraceList::get_instance().get_monrace(MonraceId::KING_SHIN).r_akills > 0) {
+    if (MonraceList::get_instance().get_monrace(MonraceId::KING_SHIN).get_kills_this_game() > 0) {
         impression -= 300;
     }
 

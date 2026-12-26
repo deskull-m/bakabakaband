@@ -15,10 +15,10 @@ int AllianceSilvanElf::calcImpressionPoint(const CreatureEntity &creature) const
 
     // シルヴァンエルフの指導者を殺害した場合の大幅減点
     const auto &monrace_list = MonraceList::get_instance();
-    if (monrace_list.get_monrace(MonraceId::THRANDUIL).r_pkills > 0) {
+    if (monrace_list.get_monrace(MonraceId::THRANDUIL).get_witnessed_kills_this_game() > 0) {
         impression -= 2000; // 森エルフの王『スランドゥイル』を殺害
     }
-    if (monrace_list.get_monrace(MonraceId::LEGOLAS).r_pkills > 0) {
+    if (monrace_list.get_monrace(MonraceId::LEGOLAS).get_witnessed_kills_this_game() > 0) {
         impression -= 1500; // 緑葉の『レゴラス』を殺害
     }
 

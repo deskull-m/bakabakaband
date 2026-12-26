@@ -48,13 +48,13 @@ ProcessResult effect_monster_hypodynamia(CreatureEntity &creature, EffectMonster
 
     if (is_original_ap_and_seen(creature, *em_ptr->m_ptr)) {
         if (em_ptr->monrace->kind_flags.has(MonsterKindType::DEMON)) {
-            em_ptr->monrace->r_kind_flags.set(MonsterKindType::DEMON);
+            em_ptr->monrace->get_known_creature_kinds().set(MonsterKindType::DEMON);
         }
         if (em_ptr->monrace->kind_flags.has(MonsterKindType::UNDEAD)) {
-            em_ptr->monrace->r_kind_flags.set(MonsterKindType::UNDEAD);
+            em_ptr->monrace->get_known_creature_kinds().set(MonsterKindType::UNDEAD);
         }
         if (em_ptr->monrace->kind_flags.has(MonsterKindType::NONLIVING)) {
-            em_ptr->monrace->r_kind_flags.set(MonsterKindType::NONLIVING);
+            em_ptr->monrace->get_known_creature_kinds().set(MonsterKindType::NONLIVING);
         }
     }
 
@@ -76,13 +76,13 @@ ProcessResult effect_monster_death_ray(CreatureEntity &creature, EffectMonster *
     if (!em_ptr->m_ptr->has_living_flag()) {
         if (is_original_ap_and_seen(creature, *em_ptr->m_ptr)) {
             if (em_ptr->monrace->kind_flags.has(MonsterKindType::DEMON)) {
-                em_ptr->monrace->r_kind_flags.set(MonsterKindType::DEMON);
+                em_ptr->monrace->get_known_creature_kinds().set(MonsterKindType::DEMON);
             }
             if (em_ptr->monrace->kind_flags.has(MonsterKindType::UNDEAD)) {
-                em_ptr->monrace->r_kind_flags.set(MonsterKindType::UNDEAD);
+                em_ptr->monrace->get_known_creature_kinds().set(MonsterKindType::UNDEAD);
             }
             if (em_ptr->monrace->kind_flags.has(MonsterKindType::NONLIVING)) {
-                em_ptr->monrace->r_kind_flags.set(MonsterKindType::NONLIVING);
+                em_ptr->monrace->get_known_creature_kinds().set(MonsterKindType::NONLIVING);
             }
         }
 
@@ -118,7 +118,7 @@ ProcessResult effect_monster_kill_wall(CreatureEntity &creature, EffectMonster *
     }
 
     if (is_original_ap_and_seen(creature, *em_ptr->m_ptr)) {
-        em_ptr->monrace->r_resistance_flags.set(MonsterResistanceType::HURT_ROCK);
+        em_ptr->monrace->get_known_resistances().set(MonsterResistanceType::HURT_ROCK);
     }
 
     em_ptr->note = _("の皮膚がただれた！", " loses some skin!");
@@ -175,7 +175,7 @@ ProcessResult effect_monster_engetsu(CreatureEntity &creature, EffectMonster *em
         em_ptr->dam = 0;
         em_ptr->skipped = true;
         if (is_original_ap_and_seen(creature, *em_ptr->m_ptr)) {
-            em_ptr->monrace->r_misc_flags.set(MonsterMiscType::EMPTY_MIND);
+            em_ptr->monrace->get_known_other_traits().set(MonsterMiscType::EMPTY_MIND);
         }
         return ProcessResult::PROCESS_CONTINUE;
     }
@@ -219,7 +219,7 @@ ProcessResult effect_monster_engetsu(CreatureEntity &creature, EffectMonster *em
             if (em_ptr->monrace->kind_flags.has(MonsterKindType::UNIQUE) || em_ptr->monrace->resistance_flags.has(MonsterResistanceType::NO_CONF)) {
                 if (em_ptr->monrace->resistance_flags.has(MonsterResistanceType::NO_CONF)) {
                     if (is_original_ap_and_seen(creature, *em_ptr->m_ptr)) {
-                        em_ptr->monrace->r_resistance_flags.set(MonsterResistanceType::NO_CONF);
+                        em_ptr->monrace->get_known_resistances().set(MonsterResistanceType::NO_CONF);
                     }
                 }
                 em_ptr->do_conf = 0;
@@ -234,7 +234,7 @@ ProcessResult effect_monster_engetsu(CreatureEntity &creature, EffectMonster *em
             if (em_ptr->monrace->kind_flags.has(MonsterKindType::UNIQUE) || em_ptr->monrace->resistance_flags.has(MonsterResistanceType::NO_SLEEP)) {
                 if (em_ptr->monrace->resistance_flags.has(MonsterResistanceType::NO_SLEEP)) {
                     if (is_original_ap_and_seen(creature, *em_ptr->m_ptr)) {
-                        em_ptr->monrace->r_resistance_flags.set(MonsterResistanceType::NO_SLEEP);
+                        em_ptr->monrace->get_known_resistances().set(MonsterResistanceType::NO_SLEEP);
                     }
                 }
                 em_ptr->do_sleep = 0;
@@ -332,7 +332,7 @@ ProcessResult effect_monster_photo(CreatureEntity &creature, EffectMonster *em_p
         }
 
         if (is_original_ap_and_seen(creature, *em_ptr->m_ptr)) {
-            em_ptr->monrace->r_resistance_flags.set(MonsterResistanceType::HURT_LITE);
+            em_ptr->monrace->get_known_resistances().set(MonsterResistanceType::HURT_LITE);
         }
 
         em_ptr->note = _("は光に身をすくめた！", " cringes from the light!");

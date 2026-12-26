@@ -292,9 +292,9 @@ static void remember_mspell(msa_type *msa_ptr)
         return;
     }
 
-    msa_ptr->monrace->r_ability_flags.set(msa_ptr->thrown_spell);
-    if (msa_ptr->monrace->r_cast_spell < MAX_UCHAR) {
-        msa_ptr->monrace->r_cast_spell++;
+    msa_ptr->monrace->get_known_abilities().set(msa_ptr->thrown_spell);
+    if (msa_ptr->monrace->get_seen_spell_kinds_count() < MAX_UCHAR) {
+        msa_ptr->monrace->increment_seen_spell_kinds_count();
     }
 }
 
@@ -373,8 +373,8 @@ bool make_attack_spell(CreatureEntity &creature, MONSTER_IDX m_idx)
     msa_ptr->dam = monspell_res.dam;
     check_mspell_imitation(creature, msa_ptr);
     remember_mspell(msa_ptr);
-    if (creature.is_dead() && (msa_ptr->monrace->r_deaths < MAX_SHORT) && !creature.get_floor()->inside_arena) {
-        msa_ptr->monrace->r_deaths++;
+    if (creature.is_dead() && (msa_ptr->monrace->get_killed_player_count() < MAX_SHORT) && !creature.get_floor()->inside_arena) {
+        msa_ptr->monrace->increment_killed_player_count();
     }
 
     return true;

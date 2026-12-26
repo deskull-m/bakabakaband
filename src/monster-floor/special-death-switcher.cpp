@@ -89,7 +89,7 @@ static void drop_fixed_items_on_death(CreatureEntity &killer, MonsterDeath *md_p
     std::set<int> fired_groups;
     const auto dun_level = killer.get_floor()->dun_level;
     for (const auto &entry : entries) {
-        if ((entry.kill_interval > 1) && ((md_ptr->monrace->r_akills % entry.kill_interval) != 0)) {
+        if ((entry.kill_interval > 1) && ((md_ptr->monrace->get_kills_this_game() % entry.kill_interval) != 0)) {
             continue;
         }
 

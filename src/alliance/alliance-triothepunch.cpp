@@ -16,16 +16,16 @@ int AllianceTrioThePunch::calcImpressionPoint(const CreatureEntity &creature) co
 
     // トリオ・ザ・パンチのメンバーを殺害した場合の減点
     const auto &monrace_list = MonraceList::get_instance();
-    if (monrace_list.get_monrace(MonraceId::KAMAKURAKUN).r_pkills > 0) {
+    if (monrace_list.get_monrace(MonraceId::KAMAKURAKUN).get_witnessed_kills_this_game() > 0) {
         impression -= 390; // 忍者『カマクラくん』を殺害 (レベル39 × 10)
     }
-    if (monrace_list.get_monrace(MonraceId::SANTOS).r_pkills > 0) {
+    if (monrace_list.get_monrace(MonraceId::SANTOS).get_witnessed_kills_this_game() > 0) {
         impression -= 380; // タフガイ『サントス』を殺害 (レベル38 × 10)
     }
-    if (monrace_list.get_monrace(MonraceId::ROSESABU).r_pkills > 0) {
+    if (monrace_list.get_monrace(MonraceId::ROSESABU).get_witnessed_kills_this_game() > 0) {
         impression -= 390; // 剣士『ロースサブ』を殺害 (レベル39 × 10)
     }
-    if (monrace_list.get_monrace(MonraceId::MASTER_CHEN).r_pkills > 0) {
+    if (monrace_list.get_monrace(MonraceId::MASTER_CHEN).get_witnessed_kills_this_game() > 0) {
         impression -= 490; // 師匠『チンさん』を殺害 (レベル49 × 10)
     }
 

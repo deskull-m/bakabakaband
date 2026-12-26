@@ -128,7 +128,7 @@ static void ninja_critical(CreatureEntity &creature, player_attack_type *pa_ptr)
 
     if (is_unique || !is_weaken) {
         if (no_instantly_death) {
-            monrace.r_resistance_flags.set(MonsterResistanceType::NO_INSTANTLY_DEATH);
+            monrace.get_known_resistances().set(MonsterResistanceType::NO_INSTANTLY_DEATH);
         }
         pa_ptr->attack_damage = std::max(pa_ptr->attack_damage * 5, pa_ptr->m_ptr->hp / 2);
         pa_ptr->drain_result *= 2;
@@ -158,7 +158,7 @@ void critical_attack(CreatureEntity &creature, player_attack_type *pa_ptr)
             sound(SoundKind::FATAL_SPOT);
         } else {
             if (no_instantly_death) {
-                monrace.r_resistance_flags.set(MonsterResistanceType::NO_INSTANTLY_DEATH);
+                monrace.get_known_resistances().set(MonsterResistanceType::NO_INSTANTLY_DEATH);
             }
             pa_ptr->attack_damage = 1;
         }

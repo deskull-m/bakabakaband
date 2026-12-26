@@ -780,7 +780,7 @@ static void process_aura_damage(const CreatureEntity &source, CreatureEntity &cr
     (*dam_func)(creature, aura_damage, monster_desc(creature, source, MD_WRONGDOER_NAME).data(), true);
     // 種族由来 (native) オーラのみ思い出フラグを記録する (mutation 由来は monrace 固有でないため記録しない)
     if (has_native_aura && is_original_ap_and_seen(creature, source)) {
-        monrace.r_aura_flags.set(aura_flag);
+        monrace.get_known_auras().set(aura_flag);
     }
 
     handle_stuff(creature);

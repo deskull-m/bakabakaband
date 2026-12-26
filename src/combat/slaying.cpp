@@ -143,7 +143,7 @@ MULTIPLY mult_slaying(CreatureEntity &creature, MULTIPLY mult, const TrFlags &fl
         }
 
         if (is_original_ap_and_seen(creature, target)) {
-            monrace.r_kind_flags.set(slay.affect_race_flag);
+            monrace.get_known_creature_kinds().set(slay.affect_race_flag);
         }
 
         mult = std::max(mult, slay.get(attack_type));
@@ -242,7 +242,7 @@ MULTIPLY mult_brand(CreatureEntity &creature, MULTIPLY mult, const TrFlags &flag
         /* Notice immunity */
         if (monrace.resistance_flags.has_any_of(p->resist_mask)) {
             if (is_original_ap_and_seen(creature, target)) {
-                monrace.r_resistance_flags.set(monrace.resistance_flags & p->resist_mask);
+                monrace.get_known_resistances().set(monrace.resistance_flags & p->resist_mask);
             }
 
             continue;
@@ -251,7 +251,7 @@ MULTIPLY mult_brand(CreatureEntity &creature, MULTIPLY mult, const TrFlags &flag
         /* Otherwise, take the damage */
         if (monrace.resistance_flags.has(p->hurt_flag)) {
             if (is_original_ap_and_seen(creature, target)) {
-                monrace.r_resistance_flags.set(p->hurt_flag);
+                monrace.get_known_resistances().set(p->hurt_flag);
             }
 
             mult = std::max(mult, hurt_mult);

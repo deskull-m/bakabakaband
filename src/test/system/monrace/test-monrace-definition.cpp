@@ -8,21 +8,26 @@
 
 #include "system/creature-entity.h"
 #include "system/monrace/monrace-definition.h"
+#include "test/system/monrace-records-test-access.h"
 
 #include <doctest/doctest.h>
 
 TEST_CASE("MonraceDefinition::probe_lore() records auras")
 {
+    test::MonraceRecordsTestAccess records;
     MonraceDefinition monrace;
+    monrace.idx = static_cast<MonraceId>(1);
     monrace.aura_flags.set(MonsterAuraType::FIRE).set(MonsterAuraType::ELEC);
 
     CHECK(monrace.probe_lore().has_value());
-    CHECK(monrace.r_aura_flags == monrace.aura_flags);
+    CHECK(monrace.get_known_auras() == monrace.aura_flags);
 }
 
 TEST_CASE("MonraceDefinition::probe_lore() reports unknown auras as new information")
 {
+    test::MonraceRecordsTestAccess records;
     MonraceDefinition monrace;
+    monrace.idx = static_cast<MonraceId>(1);
     monrace.aura_flags.set(MonsterAuraType::COLD);
     (void)monrace.probe_lore();
 
@@ -33,9 +38,9 @@ TEST_CASE("MonraceDefinition::probe_lore() reports unknown auras as new informat
 
     SUBCASE("an aura unknown to the lore is new")
     {
-        monrace.r_aura_flags.clear();
+        monrace.get_known_auras().clear();
         CHECK(monrace.probe_lore().has_value());
-        CHECK(monrace.r_aura_flags.has(MonsterAuraType::COLD));
+        CHECK(monrace.get_known_auras().has(MonsterAuraType::COLD));
     }
 }
 
@@ -134,4 +139,18 @@ TEST_CASE("CreatureEntity::apply_monrace_stat_modifiers は fixed_stats を優�
     CHECK(creature.get_stat_use(A_STR) == 120);
     CHECK(creature.get_stat_max(A_INT) == 200);
     CHECK(creature.get_stat_max(A_CON) == 210);
+}
+
+TEST_CASE("MonraceDefinition::clear_defeat() clears the recorded level and time")
+{
+    test::MonraceRecordsTestAccess records;
+    MonraceDefinition monrace;
+    monrace.idx = static_cast<MonraceId>(1);
+    monrace.set_defeat_level(25);
+    monrace.set_defeat_time(3661);
+
+    monrace.clear_defeat();
+
+    CHECK_EQ(monrace.get_defeat_level(), 0);
+    CHECK_EQ(monrace.get_defeat_time(), 0);
 }

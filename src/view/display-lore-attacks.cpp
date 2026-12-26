@@ -167,7 +167,7 @@ void display_monster_melee_summary_line(lore_type *lore_ptr)
     // blows / r_blows は可変長 vector のため、固定回数ではなく実サイズで走査する。
     const auto max_attack_numbers = static_cast<int>(lore_ptr->monrace->blows.size());
     const auto blow_seen_at = [lore_ptr](int m) {
-        const auto &r_blows = lore_ptr->monrace->r_blows;
+        const auto &r_blows = lore_ptr->monrace->get_seen_blows();
         return (static_cast<size_t>(m) < r_blows.size()) && (r_blows[m] != 0);
     };
     bool any = false;
@@ -335,7 +335,7 @@ void display_monster_blows(lore_type *lore_ptr)
     // blows / r_blows は可変長 vector のため、固定回数ではなく実サイズで走査する。
     const auto blow_count = static_cast<int>(lore_ptr->monrace->blows.size());
     const auto seen_blow = [lore_ptr](int m) {
-        const auto &r_blows = lore_ptr->monrace->r_blows;
+        const auto &r_blows = lore_ptr->monrace->get_seen_blows();
         return (static_cast<size_t>(m) < r_blows.size()) && (r_blows[m] != 0);
     };
 

@@ -98,7 +98,7 @@ void display_mosnter_magic_possibility(lore_type *lore_ptr)
         return;
     }
 
-    int m = lore_ptr->monrace->r_cast_spell;
+    int m = lore_ptr->monrace->get_seen_spell_kinds_count();
     int n = lore_ptr->monrace->freq_spell;
     if (m > 100 || lore_ptr->know_everything) {
         lore_ptr->output.write(fmt::format(_("(確率:1/{})", "; 1 time in {}"), 100 / n));
@@ -123,13 +123,13 @@ static FlagState get_ability_state(lore_type *lore_ptr, MonsterAbilityType flag)
     if (fully_known) {
         return lore_ptr->monrace->ability_flags.has(flag) ? FlagState::HAVE : FlagState::ABSENT;
     }
-    return lore_ptr->monrace->r_ability_flags.has(flag) ? FlagState::HAVE : FlagState::UNKNOWN;
+    return lore_ptr->monrace->get_known_abilities().has(flag) ? FlagState::HAVE : FlagState::UNKNOWN;
 }
 
 static std::string mind_tag(const lore_type *lore_ptr)
 {
     const bool fully_known = lore_ptr->know_everything || lore_ptr->is_details_known();
-    const auto &flags = fully_known ? lore_ptr->monrace->behavior_flags : lore_ptr->monrace->r_behavior_flags;
+    const auto &flags = fully_known ? lore_ptr->monrace->behavior_flags : lore_ptr->monrace->get_known_habits();
 
     const bool has_smart = flags.has(MonsterBehaviorType::SMART);
     const bool has_stupid = flags.has(MonsterBehaviorType::STUPID);
@@ -149,7 +149,7 @@ static std::string mind_tag(const lore_type *lore_ptr)
 
 static std::string rate_tag(const lore_type *lore_ptr)
 {
-    const int m = lore_ptr->monrace->r_cast_spell;
+    const int m = lore_ptr->monrace->get_seen_spell_kinds_count();
     int n = lore_ptr->monrace->freq_spell;
     if (n <= 0) {
         const bool fully_known = lore_ptr->know_everything || lore_ptr->is_details_known();
@@ -318,7 +318,7 @@ static std::span<const MonsterAbilityLabel> support_magic_defs()
 void display_monster_magic_rate(lore_type *lore_ptr)
 {
     const bool fully_known = lore_ptr->know_everything || lore_ptr->is_details_known();
-    if (!fully_known && lore_ptr->monrace->r_ability_flags.none()) {
+    if (!fully_known && lore_ptr->monrace->get_known_abilities().none()) {
         return;
     }
 
@@ -330,7 +330,7 @@ void display_monster_magic_rate(lore_type *lore_ptr)
 void display_monster_magic_tables(CreatureEntity &creature, lore_type *lore_ptr)
 {
     const bool fully_known = lore_ptr->know_everything || lore_ptr->is_details_known();
-    if (!fully_known && lore_ptr->monrace->r_ability_flags.none()) {
+    if (!fully_known && lore_ptr->monrace->get_known_abilities().none()) {
         return;
     }
 

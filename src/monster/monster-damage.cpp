@@ -220,7 +220,7 @@ void MonsterDamageProcessor::increase_kill_numbers()
 {
     auto &monster = creature.get_floor()->get_monster(this->m_idx);
     auto &monrace = monster.get_real_monrace();
-    monrace.increment_akills();
+    monrace.increment_kills_this_game();
     creature.plus_incident_tree("KILL", 1);
 
     // Record kills by MonsterKindType
@@ -248,12 +248,12 @@ void MonsterDamageProcessor::increase_kill_numbers()
     auto &monraces = MonraceList::get_instance();
     if (monster.is_kage()) {
         auto &shadower = monraces.get_monrace(MonraceId::KAGE);
-        shadower.increment_pkills();
-        shadower.increment_tkills();
+        shadower.increment_witnessed_kills_this_game();
+        shadower.increment_kills_all_games();
         shadower.decrement_mob_numbers();
     } else {
-        monrace.increment_pkills();
-        monrace.increment_tkills();
+        monrace.increment_witnessed_kills_this_game();
+        monrace.increment_kills_all_games();
         monrace.decrement_mob_numbers();
     }
 
@@ -454,7 +454,7 @@ void MonsterDamageProcessor::get_exp_from_mon(const CreatureEntity &target, int 
 
     /* Special penalty for mutiply-monster */
     if (monrace.misc_flags.has(MonsterMiscType::MULTIPLY) || (target.get_r_idx() == MonraceId::DAWN)) {
-        int monnum_penarty = monrace.r_akills / 400;
+        int monnum_penarty = monrace.get_kills_this_game() / 400;
         if (monnum_penarty > 8) {
             monnum_penarty = 8;
         }

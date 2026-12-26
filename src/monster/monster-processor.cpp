@@ -1190,8 +1190,8 @@ bool awake_monster(CreatureEntity &creature, MONSTER_IDX m_idx)
         msg_print(_("{}が目を覚ました。", "{} wakes up."), str_upcase_first(m_name));
     }
 
-    if (is_original_ap_and_seen(creature, monster) && (monrace.r_wake < MAX_UCHAR)) {
-        monrace.r_wake++;
+    if (is_original_ap_and_seen(creature, monster) && (monrace.get_woken_count() < MAX_UCHAR)) {
+        monrace.increment_woken_count();
     }
 
     return true;
@@ -1317,7 +1317,7 @@ void process_special(CreatureEntity &creature, MONSTER_IDX m_idx)
     }
 
     if (count && is_original_ap_and_seen(creature, monster)) {
-        monrace.r_ability_flags.set(MonsterAbilityType::SPECIAL);
+        monrace.get_known_abilities().set(MonsterAbilityType::SPECIAL);
     }
 }
 
@@ -1361,10 +1361,10 @@ bool decide_monster_multiplication(CreatureEntity &creature, MONSTER_IDX m_idx, 
     if ((k < 4) && (!k || !randint0(k * chance_reproduction))) {
         if (auto multiplied_m_idx = multiply_monster(creature, m_idx, monrace.idx, false, (monster.is_pet() ? PM_FORCE_PET : 0))) {
             if (creature.get_floor()->get_monster(*multiplied_m_idx).is_visible_on_map() && is_original_ap_and_seen(creature, monster)) {
-                monrace.r_misc_flags.set(MonsterMiscType::MULTIPLY);
+                monrace.get_known_other_traits().set(MonsterMiscType::MULTIPLY);
             }
             if (floor.get_monster(*multiplied_m_idx).is_visible_on_map() && is_original_ap_and_seen(creature, monster)) {
-                monrace.r_misc_flags.set(MonsterMiscType::MULTIPLY);
+                monrace.get_known_other_traits().set(MonsterMiscType::MULTIPLY);
             }
             return true;
         }
@@ -1400,7 +1400,7 @@ void process_monster_spawn_zanki(CreatureEntity &creature, MONSTER_IDX m_idx)
 {
     CreatureEntity *m_ptr = &creature.get_floor()->get_monster(m_idx);
     MonraceDefinition *r_ptr = &MonraceList::get_instance().get_monrace(m_ptr->get_r_idx());
-    if (r_ptr->level < 30 || !r_ptr->kind_flags.has(MonsterKindType::UNIQUE) || r_ptr->r_misc_flags.has(MonsterMiscType::EMPTY_MIND)) {
+    if (r_ptr->level < 30 || !r_ptr->kind_flags.has(MonsterKindType::UNIQUE) || r_ptr->get_known_other_traits().has(MonsterMiscType::EMPTY_MIND)) {
         return;
     }
 

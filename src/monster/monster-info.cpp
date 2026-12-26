@@ -270,7 +270,7 @@ TeleportResistance judge_teleport_resistance(CreatureEntity &subject, const Crea
     }
 
     if (is_original_ap_and_seen(subject, monster)) {
-        monrace.r_resistance_flags.set(MonsterResistanceType::RESIST_TELEPORT);
+        monrace.get_known_resistances().set(MonsterResistanceType::RESIST_TELEPORT);
     }
 
     return is_immune ? TeleportResistance::IMMUNE : TeleportResistance::RESISTED;
