@@ -21,6 +21,7 @@
 #include "sv-definition/sv-bow-types.h"
 #include "sv-definition/sv-weapon-types.h"
 #include "system/angband-system.h"
+#include "system/artifact-type-definition.h"
 #include "system/artifact/artifact-record.h"
 #include "system/baseitem/baseitem-definition.h"
 #include "system/baseitem/baseitem-key.h"
@@ -709,6 +710,8 @@ bool is_restricted_by_role_slots(const MonraceDefinition &monrace, int slot, Ite
  * @details 役割装備 (SOLDIER / WARRIOR の近接武器、ARCHER / RANGER の弓、
  *          MAGE の軽装) で既に埋まっているスロットの分を武装度予算から差し引き、
  *          二重取りにならないようにする。
+ *          種族定義の fixed_artifact 等で得た固定アーティファクトは数えない。ベースアイテムが
+ *          高価な品 (指輪 150000G 等) を 1 つ着けただけで、ほかの部位が空になるのを防ぐ。
  */
 int calc_equipped_armament_cost(const CreatureEntity &monster)
 {
@@ -717,6 +720,11 @@ int calc_equipped_armament_cost(const CreatureEntity &monster)
     for (auto slot = static_cast<int>(INVEN_MAIN_HAND); slot < static_cast<int>(INVEN_TOTAL); slot++) {
         const auto &item = *monster.inventory[slot];
         if (!item.is_valid()) {
+            continue;
+        }
+
+        // 固定アーティファクトは武装度で買った品ではないので数えない
+        if (item.is_fixed_artifact()) {
             continue;
         }
 
@@ -1135,6 +1143,13 @@ tl::optional<ItemEntity> generate_fixed_item(CreatureEntity &creature, const Mon
             auto item = make_named_art_item(creature, entry.fixed_artifact);
             records.mark_newly_generated(entry.fixed_artifact);
             return item;
+        }
+
+        // 固定アーティファクト専用のベースアイテム (INSTA_ART) には素の品が無いので、代わりを作らない。
+        const auto &artifact = ArtifactList::get_instance().get_artifact(entry.fixed_artifact);
+        const auto &baseitems = BaseitemList::get_instance();
+        if (baseitems.lookup_baseitem(artifact.bi_key).gen_flags.has(ItemGenerationTraitType::INSTA_ART)) {
+            return tl::nullopt;
         }
     }
 

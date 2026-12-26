@@ -8,6 +8,7 @@
 #include "core/window-redrawer.h"
 #include "flavor/flavor-describer.h"
 #include "flavor/object-flavor-types.h"
+#include "floor/floor-util.h"
 #include "game-option/special-options.h"
 #include "inventory/inventory-slot-types.h"
 #include "io-dump/dump-util.h"
@@ -60,7 +61,7 @@ auto collect_known_fixed_artifacts(CreatureEntity &creature)
         fa_ids.insert(fa_id);
     }
 
-    const auto &floor = *creature.get_floor();
+    auto &floor = *creature.get_floor();
     for (const auto &pos : floor.get_area()) {
         const auto &grid = floor.get_grid(pos);
         for (const auto this_o_idx : grid.o_idx_list) {
@@ -72,6 +73,13 @@ auto collect_known_fixed_artifacts(CreatureEntity &creature)
             fa_ids.erase(item.fa_id);
         }
     }
+
+    // モンスターや死体が持っている未鑑定の品も伏せる (一覧から持ち主の居場所が分かってしまうため)
+    for_each_item_held_by_monsters(floor, [&fa_ids](const ItemEntity &item) {
+        if (item.is_fixed_artifact() && !item.is_known()) {
+            fa_ids.erase(item.fa_id);
+        }
+    });
 
     for (const auto i_idx : INVEN_ALL_SLOTS) {
         const auto &item = *creature.inventory[i_idx];

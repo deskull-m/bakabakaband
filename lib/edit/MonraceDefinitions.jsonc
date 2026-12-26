@@ -7077,6 +7077,15 @@
         "EAT_GIVE_DEX",
         "EAT_LOSE_WIS",
       ],
+      "equip_kind": [
+        {
+          "id": 73,
+          "probability": "1_IN_1",
+          "grade": 0,
+          "dice": "1d1",
+          "fixed_artifact": 221,
+        },
+      ],
     },
     {
       "id": 139,
@@ -20303,6 +20312,15 @@
         "list": ["HEAL", "HASTE", "BO_FIRE"],
         "probability": "1_IN_8",
       },
+      "equip_kind": [
+        {
+          "id": 64,
+          "probability": "1_IN_1",
+          "grade": 0,
+          "dice": "1d1",
+          "fixed_artifact": 99,
+        },
+      ],
     },
     {
       "id": 384,
@@ -27858,6 +27876,15 @@
         "SAMURAI",
         "IM_COLD",
         "IM_POIS",
+      ],
+      "equip_kind": [
+        {
+          "id": 41,
+          "probability": "1_IN_1",
+          "grade": 0,
+          "dice": "1d1",
+          "fixed_artifact": 150,
+        },
       ],
     },
     {
@@ -45850,6 +45877,15 @@
         ],
         "probability": "1_IN_4",
       },
+      "equip_kind": [
+        {
+          "id": 48,
+          "probability": "1_IN_1",
+          "grade": 0,
+          "dice": "1d1",
+          "fixed_artifact": 214,
+        },
+      ],
     },
     {
       "id": 763,
@@ -46683,6 +46719,15 @@
         ],
         "probability": "1_IN_2",
       },
+      "equip_kind": [
+        {
+          "id": 581,
+          "probability": "1_IN_1",
+          "grade": 0,
+          "dice": "1d1",
+          "fixed_artifact": 279,
+        },
+      ],
     },
     {
       "id": 772,
@@ -46789,6 +46834,29 @@
         ],
         "probability": "1_IN_2",
       },
+      "equip_kind": [
+        {
+          "id": 581,
+          "probability": "1_IN_1",
+          "grade": 0,
+          "dice": "1d1",
+          "fixed_artifact": 120,
+        },
+        {
+          "id": 34,
+          "probability": "1_IN_1",
+          "grade": 0,
+          "dice": "1d1",
+          "fixed_artifact": 73,
+        },
+        {
+          "id": 101,
+          "probability": "1_IN_1",
+          "grade": 0,
+          "dice": "1d1",
+          "fixed_artifact": 131,
+        },
+      ],
     },
     {
       "id": 773,
@@ -46895,6 +46963,22 @@
         ],
         "probability": "1_IN_2",
       },
+      "equip_kind": [
+        {
+          "id": 75,
+          "probability": "1_IN_1",
+          "grade": 0,
+          "dice": "1d1",
+          "fixed_artifact": 126,
+        },
+        {
+          "id": 42,
+          "probability": "1_IN_1",
+          "grade": 0,
+          "dice": "1d1",
+          "fixed_artifact": 84,
+        },
+      ],
     },
     {
       "id": 774,
@@ -48380,6 +48464,15 @@
         ],
         "probability": "1_IN_3",
       },
+      "equip_kind": [
+        {
+          "id": 43,
+          "probability": "1_IN_1",
+          "grade": 0,
+          "dice": "1d1",
+          "fixed_artifact": 70,
+        },
+      ],
     },
     {
       "id": 792,
@@ -49123,6 +49216,7 @@
           "probability": "1_IN_1",
           "grade": 0,
           "dice": "1d1",
+          "fixed_artifact": 65,
         },
       ],
       "skill": {
@@ -50860,10 +50954,18 @@
       ],
       "equip_kind": [
         {
-          "id": 42,
+          "id": 45,
           "probability": "1_IN_1",
           "grade": 0,
           "dice": "1d1",
+          "fixed_artifact": 72,
+        },
+        {
+          "id": 126,
+          "probability": "1_IN_1",
+          "grade": 0,
+          "dice": "1d1",
+          "fixed_artifact": 55,
         },
         {
           "id": 123,
@@ -52351,6 +52453,7 @@
         ],
         "probability": "1_IN_5",
       },
+      "artifacts": [{ "drop_artifact_id": 78, "drop_probability": 100 }],
     },
     {
       "id": 838,
@@ -52498,6 +52601,15 @@
         "list": ["BLIND", "CONF", "SCARE", "BR_FIRE", "S_DEMON", "S_HI_UNDEAD"],
         "probability": "1_IN_4",
       },
+      "equip_kind": [
+        {
+          "id": 31,
+          "probability": "1_IN_1",
+          "grade": 0,
+          "dice": "1d1",
+          "fixed_artifact": 71,
+        },
+      ],
     },
     {
       "id": 840,
@@ -54000,6 +54112,7 @@
           "probability": "1_IN_1",
           "grade": 0,
           "dice": "1d1",
+          "fixed_artifact": 212,
         },
       ],
       "skill": {
@@ -54236,6 +54349,15 @@
         ],
         "probability": "1_IN_2",
       },
+      "equip_kind": [
+        {
+          "id": 715,
+          "probability": "1_IN_1",
+          "grade": 0,
+          "dice": "1d1",
+          "fixed_artifact": 270,
+        },
+      ],
     },
     {
       "id": 859,
@@ -55431,6 +55553,15 @@
         ],
         "probability": "1_IN_2",
       },
+      "equip_kind": [
+        {
+          "id": 41,
+          "probability": "1_IN_1",
+          "grade": 0,
+          "dice": "1d1",
+          "fixed_artifact": 128,
+        },
+      ],
     },
     {
       "id": 873,
@@ -55524,6 +55655,15 @@
         "list": ["ROCKET", "HEAL", "BLINK", "INVULNER"],
         "probability": "1_IN_2",
       },
+      "equip_kind": [
+        {
+          "id": 588,
+          "probability": "1_IN_1",
+          "grade": 0,
+          "dice": "1d1",
+          "fixed_artifact": 16,
+        },
+      ],
     },
     {
       "id": 874,
@@ -55850,6 +55990,15 @@
         "list": ["SCARE", "S_KIN", "WORLD", "TELE_TO"],
         "probability": "1_IN_4",
       },
+      "equip_kind": [
+        {
+          "id": 96,
+          "probability": "1_IN_1",
+          "grade": 0,
+          "dice": "1d1",
+          "fixed_artifact": 146,
+        },
+      ],
     },
     {
       "id": 879,
@@ -62387,6 +62536,15 @@
         "HAS_LITE_2",
         "WARRIOR",
       ],
+      "equip_kind": [
+        {
+          "id": 36,
+          "probability": "1_IN_1",
+          "grade": 0,
+          "dice": "1d1",
+          "fixed_artifact": 154,
+        },
+      ],
     },
     {
       "id": 975,
@@ -62757,6 +62915,15 @@
         "IM_POIS",
         "IM_FIRE",
         "IM_ELEC",
+      ],
+      "equip_kind": [
+        {
+          "id": 538,
+          "probability": "1_IN_1",
+          "grade": 0,
+          "dice": "1d1",
+          "fixed_artifact": 194,
+        },
       ],
     },
     {
@@ -64315,6 +64482,15 @@
         "list": ["BA_FIRE", "HOLD", "BO_FIRE", "HEAL"],
         "probability": "1_IN_5",
       },
+      "equip_kind": [
+        {
+          "id": 46,
+          "probability": "1_IN_1",
+          "grade": 0,
+          "dice": "1d1",
+          "fixed_artifact": 179,
+        },
+      ],
     },
     {
       "id": 1005,
@@ -70264,6 +70440,15 @@
         "NO_CONF",
         "NO_FEAR",
         "SAMURAI",
+      ],
+      "equip_kind": [
+        {
+          "id": 41,
+          "probability": "1_IN_1",
+          "grade": 0,
+          "dice": "1d1",
+          "fixed_artifact": 248,
+        },
       ],
     },
     {
@@ -86909,6 +87094,15 @@
         "list": ["TRAPS"],
         "probability": "1_IN_5",
       },
+      "equip_kind": [
+        {
+          "id": 653,
+          "probability": "1_IN_1",
+          "grade": 0,
+          "dice": "1d1",
+          "fixed_artifact": 272,
+        },
+      ],
     },
     {
       "id": 1359,
@@ -88039,6 +88233,15 @@
         "HAS_LITE_1",
         "NO_STUN",
         "SPEAK_ALL",
+      ],
+      "equip_kind": [
+        {
+          "id": 787,
+          "probability": "1_IN_1",
+          "grade": 0,
+          "dice": "1d1",
+          "fixed_artifact": 288,
+        },
       ],
     },
     {
@@ -89548,6 +89751,15 @@
         ],
         "probability": "1_IN_3",
       },
+      "equip_kind": [
+        {
+          "id": 538,
+          "probability": "1_IN_1",
+          "grade": 0,
+          "dice": "1d1",
+          "fixed_artifact": 157,
+        },
+      ],
     },
     {
       "id": 1399,
@@ -98489,6 +98701,13 @@
           "id": 803,
           "probability": "1_IN_1",
           "grade": 0,
+          "dice": "1d1",
+          "fixed_artifact": 289,
+        },
+        {
+          "id": 803,
+          "probability": "1_IN_1",
+          "grade": 0,
           "dice": "2d10",
         },
       ],
@@ -102601,6 +102820,15 @@
         "NO_SLEEP",
         "NO_FEAR",
         "NO_STUN",
+      ],
+      "equip_kind": [
+        {
+          "id": 399,
+          "probability": "1_IN_1",
+          "grade": 0,
+          "dice": "1d1",
+          "fixed_artifact": 273,
+        },
       ],
     },
     {
@@ -109141,6 +109369,13 @@
       ],
       "equip_kind": [
         {
+          "id": 31,
+          "probability": "1_IN_1",
+          "grade": 0,
+          "dice": "1d1",
+          "fixed_artifact": 281,
+        },
+        {
           "id": 627,
           "probability": "1_IN_1",
           "grade": 0,
@@ -109603,6 +109838,15 @@
         "CAN_FLY",
         "BASH_DOOR",
         "POWERFUL",
+      ],
+      "equip_kind": [
+        {
+          "id": 507,
+          "probability": "1_IN_1",
+          "grade": 0,
+          "dice": "1d1",
+          "fixed_artifact": 9,
+        },
       ],
     },
     {
@@ -115708,6 +115952,15 @@
         ],
         "probability": "1_IN_3",
       },
+      "equip_kind": [
+        {
+          "id": 92,
+          "probability": "1_IN_1",
+          "grade": 0,
+          "dice": "1d1",
+          "fixed_artifact": 60,
+        },
+      ],
     },
     {
       "id": 1812,
@@ -116700,6 +116953,22 @@
         ],
         "probability": "1_IN_3",
       },
+      "equip_kind": [
+        {
+          "id": 42,
+          "probability": "1_IN_1",
+          "grade": 0,
+          "dice": "1d1",
+          "fixed_artifact": 82,
+        },
+        {
+          "id": 127,
+          "probability": "1_IN_1",
+          "grade": 0,
+          "dice": "1d1",
+          "fixed_artifact": 59,
+        },
+      ],
     },
     {
       "id": 1826,
@@ -123614,6 +123883,15 @@
         "NO_SLEEP",
         "ESCORT",
       ],
+      "equip_kind": [
+        {
+          "id": 59,
+          "probability": "1_IN_1",
+          "grade": 0,
+          "dice": "1d1",
+          "fixed_artifact": 93,
+        },
+      ],
     },
     {
       "id": 1936,
@@ -124275,6 +124553,15 @@
         "ELF",
         "PALADIN",
         "FORCE_MAXHP",
+      ],
+      "equip_kind": [
+        {
+          "id": 94,
+          "probability": "1_IN_1",
+          "grade": 0,
+          "dice": "1d1",
+          "fixed_artifact": 36,
+        },
       ],
     },
     {
@@ -124978,6 +125265,7 @@
           "probability": "1_IN_1",
           "grade": 0,
           "dice": "1d1",
+          "fixed_artifact": 144,
         },
       ],
       "skill": {
@@ -127435,6 +127723,15 @@
         ],
         "probability": "1_IN_4",
       },
+      "equip_kind": [
+        {
+          "id": 129,
+          "probability": "1_IN_1",
+          "grade": 0,
+          "dice": "1d1",
+          "fixed_artifact": 31,
+        },
+      ],
     },
     {
       "id": 1997,
@@ -145356,6 +145653,15 @@
         ],
         "probability": "1_IN_1",
       },
+      "equip_kind": [
+        {
+          "id": 98,
+          "probability": "1_IN_1",
+          "grade": 0,
+          "dice": "1d1",
+          "fixed_artifact": 35,
+        },
+      ],
     },
     {
       "id": 2289,
