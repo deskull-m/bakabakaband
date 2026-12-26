@@ -35,6 +35,7 @@
 #include "system/floor/floor-info.h"
 #include "system/grid-type-definition.h"
 #include "system/item-entity.h"
+#include "system/monrace/monrace-configs.h"
 #include "system/monrace/monrace-definition.h"
 #include "system/terrain/terrain-definition.h"
 #include "system/terrain/terrain-list.h"
@@ -164,7 +165,7 @@ static void print_monster_line(TERM_LEN x, TERM_LEN y, const CreatureEntity &mon
 
     term_addstr(-1, TERM_WHITE, buf);
     term_addstr(-1, TERM_WHITE, " ");
-    term_add_bigch(monrace.symbol_config);
+    term_add_bigch(MonraceConfigs::get_instance().get_symbol(monrace.idx));
 
     if (monrace.get_kills_all_games() && !monster.is_kage()) {
         buf = fmt::format(" {:2}", monrace.level);
@@ -250,7 +251,7 @@ static void print_pet_list_oneline(CreatureEntity &creature, const CreatureEntit
     }
 
     term_gotoxy(x + 13, y);
-    term_add_bigch(monrace.symbol_config);
+    term_add_bigch(MonraceConfigs::get_instance().get_symbol(monrace.idx));
     term_addstr(-1, TERM_WHITE, " ");
     term_addstr(-1, TERM_WHITE, name);
 

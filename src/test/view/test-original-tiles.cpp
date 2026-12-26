@@ -4,6 +4,7 @@
 #include "system/floor/floor-info.h"
 #include "system/grid-type-definition.h"
 #include "system/item-entity.h"
+#include "system/monrace/monrace-configs.h"
 #include "system/monrace/monrace-definition.h"
 #include "system/monrace/monrace-list.h"
 #include "system/player-type-definition.h"
@@ -1177,6 +1178,7 @@ TEST_CASE("Original tiles keep unseen pit neighbors private and preserve glyphs"
 
     {
         test::MonraceListTestAccess monrace_restore;
+        auto &configs = MonraceConfigs::get_instance();
         auto &monraces = MonraceList::get_instance();
         const auto real_id = static_cast<MonraceId>(1);
         const auto appearance_id = static_cast<MonraceId>(2);
@@ -1184,8 +1186,9 @@ TEST_CASE("Original tiles keep unseen pit neighbors private and preserve glyphs"
         auto &apparent = monraces.emplace(appearance_id);
         real.idx = real_id;
         apparent.idx = appearance_id;
-        real.symbol_config = { 12, 'D' };
-        apparent.symbol_config = { 5, 'p' };
+        configs.get_config(real.idx).set_symbol({ 12, 'D' });
+        configs.get_config(apparent.idx).set_symbol({ 5, 'p' });
+        const auto apparent_symbol = configs.get_symbol(apparent.idx);
         floor->m_list.resize(2);
         auto &monster = floor->m_list[1];
         monster.init_monster_profile();
@@ -1197,17 +1200,17 @@ TEST_CASE("Original tiles keep unseen pit neighbors private and preserve glyphs"
         const auto underlying = map_info(*player, pos);
         floor->get_grid(pos).m_idx = 1;
         const auto visible = map_info(*player, pos);
-        CHECK(visible.symbol_foreground == original_tiles::monster_symbol(apparent.symbol_config));
+        CHECK(visible.symbol_foreground == original_tiles::monster_symbol(apparent_symbol));
         CHECK(visible.symbol_background == underlying.symbol_background);
-        real.symbol_config = { 11, 'U' };
+        configs.get_config(real.idx).set_symbol({ 11, 'U' });
         CHECK(map_info(*player, pos) == visible);
         {
             const auto catalog_restore = test::scoped_restore(original_tiles::monster_catalog_available);
             original_tiles::monster_catalog_available = true;
             const auto catalog_visible = map_info(*player, pos);
-            CHECK(catalog_visible.symbol_foreground == original_tiles::monster_catalog_symbol(static_cast<int>(appearance_id), apparent.symbol_config));
+            CHECK(catalog_visible.symbol_foreground == original_tiles::monster_catalog_symbol(static_cast<int>(appearance_id), apparent_symbol));
             CHECK(catalog_visible.symbol_background == underlying.symbol_background);
-            real.symbol_config = { 4, 'D' };
+            configs.get_config(real.idx).set_symbol({ 4, 'D' });
             CHECK(map_info(*player, pos) == catalog_visible);
         }
         monster.set_visible_on_map(false);
@@ -1240,7 +1243,8 @@ TEST_CASE("Original tiles keep unseen pit neighbors private and preserve glyphs"
         CHECK(transparent.symbol_foreground == transparent.symbol_background);
         floor->get_grid(pos).m_idx = 0;
         auto &avatar = monraces.emplace(static_cast<MonraceId>(0));
-        avatar.symbol_config = { 1, '@' };
+        configs.get_config(avatar.idx).set_symbol({ 1, '@' });
+        const auto avatar_symbol = configs.get_symbol(avatar.idx);
         const auto location_restore = test::scoped_restore(player->y, player->x);
         player->y = pos.y;
         player->x = pos.x;
@@ -1270,7 +1274,7 @@ TEST_CASE("Original tiles keep unseen pit neighbors private and preserve glyphs"
                 player->pclass = static_cast<PlayerClassType>(job);
                 player->psex = static_cast<player_sex>(sex);
                 const auto actual = map_info(*player, pos);
-                fallback_errors += actual.symbol_foreground != avatar.symbol_config;
+                fallback_errors += actual.symbol_foreground != avatar_symbol;
                 fallback_errors += actual.symbol_background != underlying.symbol_background;
             }
         }

@@ -19,6 +19,7 @@
 #include "system/baseitem/baseitem-list.h"
 #include "system/creature-entity.h"
 #include "system/deferred-update-requests.h"
+#include "system/monrace/monrace-configs.h"
 #include "system/monrace/monrace-definition.h"
 #include "system/monrace/monrace-list.h"
 #include "system/terrain/terrain-definition.h"
@@ -68,13 +69,14 @@ static bool interpret_r_token(std::string_view buf)
     }
 
     auto &monrace = monraces.get_monrace(i2enum<MonraceId>(i));
+    auto &config = MonraceConfigs::get_instance().get_config(monrace.idx);
     /* Allow TERM_DARK text */
     if (n1 || (!(n2 & 0x80) && n2)) {
-        monrace.symbol_config.color = n1;
+        config.update_color(n1);
     }
 
     if (n2) {
-        monrace.symbol_config.character = n2;
+        config.update_character(n2);
     }
 
     return true;

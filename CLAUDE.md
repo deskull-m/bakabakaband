@@ -6570,6 +6570,49 @@ const/可変参照を返すので `.has()/.set()/= /&= /.clear()` がそのま�
   上流がフィールド直読み/直書きしている差分は、対応する facade メソッドへ読み替える。
   上流が `get_record(id)->method()` 形で書いていればそのまま取り込める (bakaba も同形)。
 
+### プレイヤーが変えた表示シンボルの MonraceConfigs 分離 (hengband#6346 その3)
+
+モンスター種族の「プレイヤーが変えた表示シンボル」(旧 `MonraceDefinition::symbol_config`)
+を定義から切り出し、種族 ID をキーにした別オブジェクト `MonraceConfigs` に移した。
+JSON 由来の定義シンボル `symbol_definition` は定義側に残り、プレイヤーの表示変更だけが
+`MonraceConfigs` に入る (定義と設定の混在を解消)。
+
+- データモデル: `MonraceConfig` (`src/system/monrace/monrace-config.{h,cpp}`、
+  1 種族ぶんの `DisplaySymbol`) と、それを種族 ID で持つシングルトン `MonraceConfigs`
+  (`monrace-configs.{h,cpp}`)。アイテムの表示シンボルを `bi_id` で持つ既存の
+  `BaseitemConfigs` と対になる構成。
+- アクセス: 読取は `MonraceConfigs::get_instance().get_symbol(monrace.idx)`
+  (`DisplaySymbol` を**値で返す**)、書込は
+  `MonraceConfigs::get_instance().get_config(monrace.idx).update_color()` /
+  `update_character()` / `set_symbol()`。`symbol_config` フィールドは廃止したので、
+  旧 `monrace.symbol_config` の読み書きは全てこの API 経由に移行済 (11 ファイル)。
+- ライフサイクル: 起動時に `initialize()` が定義シンボルを全種族ぶん写し
+  (`angband-initializer.cpp`、monrace 定義ロード後)、種族の追加 (`MonraceList::emplace`)
+  で `ensure()`、表示の初期化 (`MonraceList::reset_all_visuals`) で
+  `reset_from_definitions()`。
+- **flat_map ではなく `util::AbstractMapWrapper` (std::map) を使う**。上流は
+  `std::flat_map` をラップする新規抽象クラス (`abstract-flat-map-wrapper.h`) を足すが、
+  **`std::flat_map` は bakaba の CI コンパイラ全 4 種 (g++-14 / clang++-18 libc++ /
+  clang++-18 libstdc++ / MSVC) で未提供** (libstdc++ は GCC 15、libc++ はそれ以降で収録)。
+  bakaba には既に `std::map` ベースの `util::AbstractMapWrapper` があり
+  (`MonraceList` 自身がこれを継承)、`MonraceConfigs` もこれを継承する。bakaba の wrapper は
+  `get_inner_container()` が private なので、`BaseitemConfigs` と同じく `using` 宣言はせず
+  (上流は protected 前提で `using` + const トリックを書くが、それは使わない)、メソッド内では
+  メンバ `this->configs` を直接触る。`MonraceConfig` の move 代入は std::map が要素を
+  動かさないので `= delete` (上流は flat_map の都合で defaulted)。
+- セーブデータへの影響なし (表示シンボルは savefile 非保存。monrace 定義由来)。
+- **この PR の savefile 系 2 コミット (`ffb59c8090` 旧セーブの思い出フラグ読込のビット番号化・
+  `2c46c1be0b` バージョン21 分離) は適用しない**。bakaba の lore-loader はセーブバージョン
+  管理が上流と乖離しており (bakaba 独自の version 20 ガード・`SavedataLoreOlderThan20FlagType`
+  を保持。上流は savedata-old-flag-types.h を撤去)、上流の「バージョン21」分割に対応物が
+  無いため。std::flat_map 抽象クラス追加コミット (`4e2199e4ef`) も bakaba に同等の
+  `AbstractMapWrapper` が既にあるため不要。
+- **上流マージ時**: `monrace.symbol_config` (読取) →
+  `MonraceConfigs::get_instance().get_symbol(monrace.idx)`、(書込) →
+  `MonraceConfigs::get_instance().get_config(monrace.idx).update_color()` 等。上流の
+  `util::AbstractFlatMapWrapper` / `std::flat_map` 参照は `util::AbstractMapWrapper` /
+  `std::map` に読み替える (flat_map 固有 API は使っていないのでそのまま置換できる)。
+
 ### セーブ/ロードの統合 (CreatureEntity 共通シリアライズ) — フェーズ 1〜4
 
 旧 PlayerType / 旧 MonsterEntity に分かれていたセーブ/ロード処理を、
