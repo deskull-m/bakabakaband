@@ -1,5 +1,6 @@
 #include "grid/trap.h"
 #include "cmd-io/cmd-save.h"
+#include "combat/ac-damage-reduction.h"
 #include "core/disturbance.h"
 #include "effect/effect-characteristics.h"
 #include "effect/effect-processor.h"
@@ -185,6 +186,7 @@ static int check_hit_from_monster_to_player(CreatureEntity &creature, int power)
 /*!
  * @brief 落とし穴系トラップの判定とプレイヤーの被害処理
  * @param trap_feat_type トラップの種別ID
+ * @details ダメージは AC で軽減し、出血と毒の量も軽減後のダメージから決める
  */
 static void hit_trap_pit(CreatureEntity &creature, TrapType trap_feat_type)
 {
@@ -214,16 +216,21 @@ static void hit_trap_pit(CreatureEntity &creature, TrapType trap_feat_type)
     }
 
     msg_print(_("{}に落ちてしまった！", "You have fallen into {}!"), trap_name);
-    dam = Dice::roll(2, 6);
+    const auto ac = creature.get_ac();
+    const auto base_dam = Dice::roll(2, 6);
+    dam = reduce_damage_by_ac(base_dam, ac);
     if (((trap_feat_type != TrapType::SPIKED_PIT) && (trap_feat_type != TrapType::POISON_PIT)) || one_in_(2)) {
         take_hit(creature, DAMAGE_NOESCAPE, dam, trap_name);
         return;
     }
 
     msg_print(_("{}が刺さった！", "You are impaled on {}!"), spike_name);
-    dam = dam * 2;
+    dam = reduce_damage_by_ac(base_dam * 2, ac);
     BadStatusSetter bss(creature);
-    (void)bss.mod_cut(randnum1<short>(dam));
+    if (dam > 0) {
+        (void)bss.mod_cut(randnum1<short>(dam));
+    }
+
     if (trap_feat_type != TrapType::POISON_PIT) {
         take_hit(creature, DAMAGE_NOESCAPE, dam, trap_name);
         return;
@@ -235,8 +242,11 @@ static void hit_trap_pit(CreatureEntity &creature, TrapType trap_feat_type)
         return;
     }
 
-    dam = dam * 2;
-    (void)bss.mod_poison(randnum1<short>(dam));
+    dam = reduce_damage_by_ac(base_dam * 4, ac);
+    if (dam > 0) {
+        (void)bss.mod_poison(randnum1<short>(dam));
+    }
+
     take_hit(creature, DAMAGE_NOESCAPE, dam, trap_name);
 }
 
@@ -250,7 +260,7 @@ static bool hit_trap_dart(CreatureEntity &creature)
 
     if (check_hit_from_monster_to_player(creature, 125)) {
         msg_print(_("小さなダーツが飛んできて刺さった！", "A small dart hits you!"));
-        take_hit(creature, DAMAGE_ATTACK, Dice::roll(1, 4), _("ダーツの罠", "a dart trap"));
+        take_hit(creature, DAMAGE_ATTACK, reduce_damage_by_ac(Dice::roll(1, 4), creature.get_ac()), _("ダーツの罠", "a dart trap"));
         if (!check_multishadow(creature)) {
             hit = true;
         }
@@ -318,7 +328,7 @@ void hit_trap(CreatureEntity &creature, bool break_trap)
         }
 
         sound(SoundKind::FALL);
-        const auto dam = Dice::roll(2, 8);
+        const auto dam = reduce_damage_by_ac(Dice::roll(2, 8), creature.get_ac());
         constexpr auto name = _("落とし戸", "a trap door");
 
         take_hit(creature, DAMAGE_NOESCAPE, dam, name);
@@ -525,7 +535,7 @@ void hit_trap(CreatureEntity &creature, bool break_trap)
     case TrapType::MINE: {
         msg_print(_("地雷を踏んだ！", "You stepped on a land mine!"));
         fire_ball(creature, AttributeType::MANA, Direction::self(), 200, 4);
-        take_hit(creature, DAMAGE_NOESCAPE, (200 + randint1(50)), _("地雷", "a Land Mine"));
+        take_hit(creature, DAMAGE_NOESCAPE, reduce_damage_by_ac(200 + randint1(50), creature.get_ac()), _("地雷", "a Land Mine"));
         break;
     }
 
