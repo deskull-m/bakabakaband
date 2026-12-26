@@ -1327,6 +1327,16 @@ EXTRA_libhengband_a_SOURCES = \
 	main-win/main-win-define.h \
 	main-win/main-win-exception.cpp main-win/main-win-exception.h \
 	main-win/main-win-initialization.cpp main-win/main-win-initialization.h \
+	main-win/main-win-display-startup-plan.h \
+	main-win/main-win-game-start-plan.cpp main-win/main-win-game-start-plan.h \
+	main-win/main-win-keyboard.cpp main-win/main-win-keyboard.h \
+	main-win/main-win-lib-directory.cpp main-win/main-win-lib-directory.h \
+	main-win/main-win-module-path.cpp main-win/main-win-module-path.h \
+	main-win/main-win-plog-quit-plan.cpp main-win/main-win-plog-quit-plan.h \
+	main-win/main-win-startup-plan.cpp main-win/main-win-startup-plan.h \
+	main-win/main-win-startup-schedule.h \
+	main-win/main-win-window-creation.cpp main-win/main-win-window-creation.h \
+	main-win/main-win-window-defaults.cpp main-win/main-win-window-defaults.h \
 	main-win/main-win-mci.cpp main-win/main-win-mci.h \
 	main-win/main-win-menu.cpp main-win/main-win-menu.h \
 	main-win/main-win-menuitem.h \
@@ -1434,7 +1444,17 @@ hengband_test_SOURCES = \
 	test/main-unix/test-x11-settings-menu.cpp \
 	test/main-unix/test-x11-settings.cpp \
 	\
+	test/main-win/test-main-win-display-startup-plan.cpp \
+	test/main-win/test-main-win-game-start-plan.cpp \
+	test/main-win/test-main-win-keyboard.cpp \
+	test/main-win/test-main-win-lib-directory.cpp \
+	test/main-win/test-main-win-module-path.cpp \
+	test/main-win/test-main-win-plog-quit-plan.cpp \
 	test/main-win/test-main-win-preference.cpp \
+	test/main-win/test-main-win-startup-plan.cpp \
+	test/main-win/test-main-win-startup-schedule.cpp \
+	test/main-win/test-main-win-window-creation.cpp \
+	test/main-win/test-main-win-window-defaults.cpp \
 	\
 	test/main/test-cfg-reader.cpp \
 	test/main/test-music-config.cpp \
