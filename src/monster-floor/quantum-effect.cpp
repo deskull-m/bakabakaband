@@ -1,6 +1,7 @@
 #include "monster-floor/quantum-effect.h"
 #include "effect/attribute-types.h"
 #include "floor/line-of-sight.h"
+#include "monster-floor/monster-death-recorder.h"
 #include "monster-floor/monster-death.h"
 #include "monster-floor/monster-remover.h"
 #include "monster/monster-describer.h"
@@ -33,6 +34,7 @@ static void vanish_nonunique(CreatureEntity &creature, MONSTER_IDX m_idx, bool s
     }
 
     const auto sad = monster.is_pet() && !monster.is_visible_on_map();
+    record_monster_death_by_others(creature, monster);
     monster_death(creature, m_idx, false, AttributeType::QUANTUM_VANISH);
     delete_monster_idx(creature, m_idx);
     if (sad) {

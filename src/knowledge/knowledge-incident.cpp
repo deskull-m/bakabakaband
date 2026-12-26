@@ -9,6 +9,7 @@
 #include "io/temp-file.h"
 #include "market/loot-notoriety.h"
 #include "monster-attack/monster-attack-table.h"
+#include "monster-floor/monster-death-recorder.h"
 #include "monster-race/monster-kind-type-name.h"
 #include "monster-race/race-kind-flags.h"
 #include "object/tval-types.h"
@@ -217,6 +218,25 @@ void write_incident_report(CreatureEntity &creature, std::ostream &fff)
             }
         }
     }
+
+    // プレイヤー以外の手 (モンスター同士の争い・自滅等) で死んだモンスターの記録
+    if (const auto deaths = get_death_by_others_count(creature); deaths > 0) {
+        fff << fmt::sprintf(_("\nあなた以外の手で%d体のモンスターが死んだ (うち%d体が死ぬのを見た)。\n", "\n%d monsters have died by other hands than yours (%d of them before your eyes).\n"),
+            deaths, get_witnessed_death_by_others_count(creature));
+        for (const auto &[alliance_type, alliance_ptr] : alliance_list) {
+            if (alliance_type == AllianceType::NONE) {
+                continue;
+            }
+
+            const auto count = get_death_by_others_count_of_alliance(creature, alliance_type);
+            if (count <= 0) {
+                continue;
+            }
+
+            fff << fmt::sprintf(_("    %sに属する者が%d体死んだ\n", "    %s lost %d members\n"), alliance_ptr->name.c_str(), count);
+        }
+    }
+
     if (creature.incident_tree.count("EAT")) {
         fff << fmt::sprintf(_("あなたはこれまで%d回食事を摂った。\n", "You have eaten %d times.\n"), creature.incident_tree["EAT"]);
         if (creature.incident_tree.count("EAT_FECES")) {

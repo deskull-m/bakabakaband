@@ -413,6 +413,7 @@
     <ClCompile Include="..\..\src\mind\mind-priest.cpp" />
     <ClCompile Include="..\..\src\mind\mind-weaponsmith.cpp" />
     <ClCompile Include="..\..\src\monster-attack\monster-attack-lose.cpp" />
+    <ClCompile Include="..\..\src\monster-floor\monster-death-recorder.cpp" />
     <ClCompile Include="..\..\src\monster-floor\monster-death-util.cpp" />
     <ClCompile Include="..\..\src\monster-floor\monster-lite-util.cpp" />
     <ClCompile Include="..\..\src\monster-floor\monster-lite.cpp" />
@@ -1383,6 +1384,7 @@
     <ClInclude Include="..\..\src\mind\mind-types.h" />
     <ClInclude Include="..\..\src\mind\mind-weaponsmith.h" />
     <ClInclude Include="..\..\src\monster-attack\monster-attack-lose.h" />
+    <ClInclude Include="..\..\src\monster-floor\monster-death-recorder.h" />
     <ClInclude Include="..\..\src\monster-floor\monster-death-util.h" />
     <ClInclude Include="..\..\src\monster-floor\monster-lite-util.h" />
     <ClInclude Include="..\..\src\monster-floor\monster-lite.h" />
