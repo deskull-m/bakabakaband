@@ -475,6 +475,12 @@ void monster_death(CreatureEntity &creature, MONSTER_IDX m_idx, bool drop_item, 
         md.m_ptr->drop_all_inventory(creature);
     }
 
+    // 死体へ移した所持品はモンスター側から消す。残したままだと、この後 delete_monster_idx() が
+    // 失われた品とみなし、死体の中にある固定アーティファクトを未生成に戻してしまう。
+    if (drop_item && keeps_inventory_in_corpse) {
+        md.m_ptr->discard_all_inventory();
+    }
+
     // drop_item が false の経路では従来どおり所持品は失われる。死体へ残すと
     // モンスター同士の戦闘やクローンで装備を無限に得られてしまうため、
     // 死体の中身を空にする (遺物アイテムはこの後で入れる)。

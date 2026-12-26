@@ -1701,6 +1701,12 @@ public:
      */
     void init_extended_inventory();
 
+    /*!
+     * @brief 拡張スロットを空の状態に作り直す
+     * @details コピー元と共有しているアイテムの実体には触らない。
+     */
+    void reset_extended_inventory();
+
     /*! @brief 拡張インベントリのスロット数を返す */
     size_t get_extended_inventory_size() const;
 

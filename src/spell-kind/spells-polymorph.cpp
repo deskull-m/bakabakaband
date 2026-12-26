@@ -127,7 +127,8 @@ bool polymorph_monster(CreatureEntity &creature, POSITION y, POSITION x)
         mode |= PM_NO_PET;
     }
 
-    delete_monster_idx(creature, grid.m_idx);
+    // 所持品は変身後のモンスターへ引き継ぐ。引き継げなかった品は下で個別に未生成へ戻す
+    delete_monster_idx(creature, grid.m_idx, MonsterBelongings::KEPT);
     bool polymorphed = false;
     auto m_idx = place_specific_monster(creature, y, x, new_r_idx, mode);
     if (m_idx) {
@@ -138,16 +139,28 @@ bool polymorph_monster(CreatureEntity &creature, POSITION y, POSITION x)
         if (preserve_hold_objects) {
             for (size_t i = 0; i < back_m.inventory.size(); i++) {
                 if (back_m.inventory[i]->is_valid()) {
+                    release_lost_fixed_artifact(*monster_polymorphed.inventory[i]);
                     *monster_polymorphed.inventory[i] = back_m.inventory[i]->clone();
                 }
             }
         }
+
+        // 拡張スロットの品は引き継がれずに失われる
+        for (const auto &item_ptr : back_m.get_extended_inventory()) {
+            if (item_ptr) {
+                release_lost_fixed_artifact(*item_ptr);
+            }
+        }
+
         polymorphed = true;
     } else {
         m_idx = place_specific_monster(creature, y, x, old_r_idx, (mode | PM_NO_KAGE | PM_IGNORE_TERRAIN));
         if (m_idx) {
+            release_held_fixed_artifacts(floor.m_list[*m_idx]);
             floor.m_list[*m_idx] = back_m; // inventory[] を含めて丸ごと復元
             floor.reset_mproc();
+        } else {
+            release_held_fixed_artifacts(back_m);
         }
     }
 

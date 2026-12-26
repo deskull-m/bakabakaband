@@ -168,6 +168,10 @@ static void place_pet(CreatureEntity &creature)
                 exe_write_diary(floor, DiaryKind::NAMED_PET, RECORD_NAMED_PET_LOST_SIGHT, monster_desc(creature, monster, MD_INDEF_VISIBLE));
             }
 
+            if (preserve_mode) {
+                release_held_fixed_artifacts(monster);
+            }
+
             if (monrace.has_entity()) {
                 monrace.decrement_current_numbers();
             }
@@ -272,7 +276,9 @@ static void reset_unique_by_floor_change(CreatureEntity &creature)
         }
 
         if (monrace.floor_id != new_floor_id) {
-            delete_monster_idx(creature, i);
+            // 所持品の生成済みフラグはこの階を離れたときに処理済み。
+            // 離れている間に別の場所で生成し直された品を未生成に戻さないよう、ここでは触らない
+            delete_monster_idx(creature, i, MonsterBelongings::KEPT);
         }
     }
 }

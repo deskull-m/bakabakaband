@@ -43,6 +43,9 @@ MonsterCorpse::MonsterCorpse(const CreatureEntity &monster)
             item_ptr = std::make_shared<ItemEntity>(item_ptr->clone());
         }
     }
+
+    // 拡張スロットの品は死体から剥ぎ取れないので、死体には持たせない (モンスターと共に失われる)。
+    this->body.reset_extended_inventory();
 }
 
 /*!
