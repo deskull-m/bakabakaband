@@ -8,10 +8,13 @@
 #include "term/screen-processor.h"
 #include "term/term-color-types.h"
 #include "util/enum-converter.h"
-#include "util/int-char-converter.h"
 #include <fmt/format.h>
 #include <sstream>
+#include <string_view>
 #include <vector>
+
+//!< 種族の選択に使う文字。'Q' (終了) と 'S' (やり直す) は種族の選択に使えないので飛ばす。
+static constexpr std::string_view RACE_SYMBOLS = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPRTUVWXYZ";
 
 //!< 選択可能 (playable) な種族の生 (raw) インデックス一覧。
 //!< メニューはこの一覧上の「表示インデックス」で操作し、生インデックスとは
@@ -46,7 +49,7 @@ static void enumerate_race_list(CreatureEntity &creature, char *sym, const std::
     for (int display_index = 0; display_index < static_cast<int>(playables.size()); display_index++) {
         const auto raw = playables[display_index];
         creature.race = &race_info[raw];
-        sym[display_index] = I2AU(display_index);
+        sym[display_index] = RACE_SYMBOLS.at(display_index);
 
         put_str(birth_race_label(display_index, sym, playables), 12 + (display_index / 5), 1 + 16 * (display_index % 5));
     }
@@ -177,9 +180,9 @@ static bool select_race(CreatureEntity &creature, char *sym, int *k, const std::
         }
 
         interpret_race_select_key_move(c, &cs, count);
-        const auto disp = AU2I(c);
-        if (disp && (*disp < count)) {
-            cs = *disp;
+        const auto disp = RACE_SYMBOLS.find(c);
+        if (disp < playables.size()) {
+            cs = static_cast<int>(disp);
             continue;
         }
 

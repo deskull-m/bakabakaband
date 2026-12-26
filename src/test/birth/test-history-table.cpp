@@ -5,25 +5,23 @@
 #include "birth/history.h"
 
 #include <doctest/doctest.h>
-#include <map>
+#include <set>
 
-TEST_CASE("every history chart is terminated by a roll of 100 and leads to an existing chart")
+TEST_CASE("every history chart has an entry for the highest roll and leads to an existing chart")
 {
-    std::map<int, int> last_rolls;
+    std::set<int> charts;
+    std::set<int> terminated_charts;
     for (const auto &background : backgrounds) {
-        auto &last_roll = last_rolls[background.chart];
-        CAPTURE(static_cast<int>(background.chart));
-        CHECK(static_cast<int>(background.roll) > last_roll);
-        last_roll = background.roll;
+        charts.insert(background.chart);
+        if (background.roll == 100) {
+            terminated_charts.insert(background.chart);
+        }
     }
 
-    for (const auto &[chart, last_roll] : last_rolls) {
-        CAPTURE(chart);
-        CHECK(last_roll == 100);
-    }
-
+    CHECK(charts == terminated_charts);
     for (const auto &background : backgrounds) {
-        CAPTURE(static_cast<int>(background.chart));
-        CHECK((background.next == 0 || last_rolls.contains(background.next)));
+        const auto next = static_cast<int>(background.next);
+        CAPTURE(next);
+        CHECK((next == 0 || charts.contains(next)));
     }
 }

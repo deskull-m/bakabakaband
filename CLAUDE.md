@@ -964,6 +964,7 @@ void teleport_creature_to(CreatureEntity &target, const Pos2D &pos, teleport_fla
   - レイシャルパワーは Lv30 のシャドウ・シフト (アンバライトと同じく時空崩壊が進まない) と Lv40 の純ログルス (レベル × 6 のカオスのボール)。
   - 生い立ちは専用のチャート 176 → 177 から、アンバライトと同じ 50 以降へ続く。
   - 店の価格表 (`rgold_adj`) の買い手側はアンバライトの値 + 5 (アンバライトの店主は 120)。
+  - 種族の選択に使う文字は `RACE_SYMBOLS` (`birth-select-race.cpp`) で、`Q` (終了) と `S` (やり直す) を飛ばす。選べる種族は 50 個まで。
 
 #### 職業なし (`CLASSLESS`)
 
