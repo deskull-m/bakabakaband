@@ -143,12 +143,14 @@ TEST_CASE("CreatureEntity::apply_monrace_stat_modifiers は fixed_stats を優�
 
 TEST_CASE("MonraceDefinition::clear_defeat() clears the recorded level and time")
 {
+    test::MonraceRecordsTestAccess records;
     MonraceDefinition monrace;
-    monrace.defeat_level = PLAYER_LEVEL{ 25 };
-    monrace.defeat_time = REAL_TIME{ 3661 };
+    monrace.idx = static_cast<MonraceId>(1);
+    monrace.set_defeat_level(25);
+    monrace.set_defeat_time(3661);
 
     monrace.clear_defeat();
 
-    CHECK_EQ(monrace.defeat_level, 0);
-    CHECK_EQ(monrace.defeat_time, 0);
+    CHECK_EQ(monrace.get_defeat_level(), 0);
+    CHECK_EQ(monrace.get_defeat_time(), 0);
 }

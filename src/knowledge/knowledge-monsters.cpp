@@ -258,8 +258,8 @@ void do_cmd_knowledge_kill_count(CreatureEntity &creature)
         if (monrace.kind_flags.has(MonsterKindType::UNIQUE)) {
             if (monrace.is_dead_unique()) {
                 std::string details;
-                if (monrace.defeat_level && monrace.defeat_time) {
-                    details = fmt::format(_(" - レベル{:2} - {}:{:02}:{:02}", " - level {:2} - {}:{:02}:{:02}"), monrace.defeat_level, monrace.defeat_time / (60 * 60), (monrace.defeat_time / 60) % 60, monrace.defeat_time % 60);
+                if (monrace.get_defeat_level() && monrace.get_defeat_time()) {
+                    details = fmt::format(_(" - レベル{:2} - {}:{:02}:{:02}", " - level {:2} - {}:{:02}:{:02}"), monrace.get_defeat_level(), monrace.get_defeat_time() / (60 * 60), (monrace.get_defeat_time() / 60) % 60, monrace.get_defeat_time() % 60);
                 }
 
                 fmt::println(fff, "     {}{}", monrace.name, details);

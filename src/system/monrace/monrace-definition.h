@@ -357,8 +357,6 @@ public:
     EnumClassFlagGroup<MonsterFeatureType> r_feature_flags; //!< 見た能力フラグ(地形関連) / Observed feature flags
     EnumClassFlagGroup<MonsterSpecialType> r_special_flags; //!< 見た能力フラグ(特殊) / Observed special flags
     EnumClassFlagGroup<MonsterMiscType> r_misc_flags; //!< 見た能力フラグ(その他) / Observed feature flags
-    PLAYER_LEVEL defeat_level{}; //!< 倒したレベル(ユニーク用) / player level at which defeated this race
-    REAL_TIME defeat_time{}; //!< 倒した時間(ユニーク用) / time at which defeated this race
     PERCENTAGE cur_hp_per{}; //!< 生成時現在HP率(%)
     AllianceType alliance_idx = AllianceType::NONE;
     //! 6 能力値 (STR/INT/WIS/DEX/CON/CHR) の生成時補正値 (内部 10 単位 = 表示 1.0 単位)。
@@ -539,6 +537,13 @@ public:
     void set_seen_spell_kinds_count(int count);
     const std::vector<uint8_t> &get_seen_blows() const;
     std::vector<uint8_t> &get_seen_blows();
+
+    // 撃破レベル・撃破時刻の記録 (MonraceRecord へ this->idx で委譲する facade)
+    short get_defeat_level() const;
+    void set_defeat_level(int level);
+    uint32_t get_defeat_time() const;
+    void set_defeat_time(uint32_t time);
+    bool has_defeat() const;
 
     void decrement_mob_numbers();
     void emplace_final_summon(MonraceId id, int probability, int min_summon_num, int max_summon_num, int radius);

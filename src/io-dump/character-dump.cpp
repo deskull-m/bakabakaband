@@ -365,7 +365,7 @@ static void dump_aux_monsters(std::ostream &fff)
     const auto id_to_monrace = [&monraces](auto id) -> const MonraceDefinition & { return monraces.get_monrace(id); };
     const auto top_display_num = std::min(uniq_total, 10);
     const auto top_monraces = monrace_ids | std::ranges::views::take(top_display_num) | std::ranges::views::transform(id_to_monrace);
-    const auto max_defeat_time = std::ranges::max(top_monraces | std::ranges::views::transform(&MonraceDefinition::defeat_time));
+    const auto max_defeat_time = std::ranges::max(top_monraces | std::ranges::views::transform(&MonraceDefinition::get_defeat_time));
     const auto max_hour_digits = count_digits(max_defeat_time / (60 * 60));
 
     fmt::println(fff, _("\n《上位{}体のユニーク・モンスター》", "\n< Unique monsters top {} >"), top_display_num);

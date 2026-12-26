@@ -401,8 +401,8 @@ static void rd_lore(MonraceDefinition &monrace)
     monrace.floor_id = rd_s16b();
 
     if (!loading_savefile_version_is_older_than(4)) {
-        monrace.defeat_level = rd_s16b();
-        monrace.defeat_time = rd_u32b();
+        monrace.set_defeat_level(rd_s16b());
+        monrace.set_defeat_time(rd_u32b());
     }
 
     strip_bytes(1);

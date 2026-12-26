@@ -1078,8 +1078,56 @@ void MonraceDefinition::kill_unique()
  */
 void MonraceDefinition::clear_defeat()
 {
-    this->defeat_level = 0;
-    this->defeat_time = 0;
+    if (this->idx == MonraceId::PLAYER) {
+        return;
+    }
+
+    MonraceRecords::get_instance().get_record(this->idx)->clear_defeat();
+}
+
+short MonraceDefinition::get_defeat_level() const
+{
+    if (this->idx == MonraceId::PLAYER) {
+        return 0;
+    }
+
+    return MonraceRecords::get_instance().get_record(this->idx)->get_defeat_level();
+}
+
+void MonraceDefinition::set_defeat_level(int level)
+{
+    if (this->idx == MonraceId::PLAYER) {
+        return;
+    }
+
+    MonraceRecords::get_instance().get_record(this->idx)->set_defeat_level(level);
+}
+
+uint32_t MonraceDefinition::get_defeat_time() const
+{
+    if (this->idx == MonraceId::PLAYER) {
+        return 0;
+    }
+
+    return MonraceRecords::get_instance().get_record(this->idx)->get_defeat_time();
+}
+
+void MonraceDefinition::set_defeat_time(uint32_t time)
+{
+    if (this->idx == MonraceId::PLAYER) {
+        return;
+    }
+
+    MonraceRecords::get_instance().get_record(this->idx)->set_defeat_time(time);
+}
+
+bool MonraceDefinition::has_defeat() const
+{
+    if (this->idx == MonraceId::PLAYER) {
+        return false;
+    }
+
+    return MonraceRecords::get_instance().get_record(this->idx)->has_defeat();
 }
 
 bool MonraceDefinition::is_dead_unique() const

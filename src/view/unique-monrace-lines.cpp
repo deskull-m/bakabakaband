@@ -29,12 +29,12 @@ UniqueMonraceLines::UniqueMonraceLines(std::string_view indent, bool show_defeat
  */
 std::string UniqueMonraceLines::defeat_text(const MonraceDefinition &monrace) const
 {
-    if (!this->show_defeat_time || (monrace.defeat_level <= 0) || (monrace.defeat_time == 0)) {
+    if (!this->show_defeat_time || (monrace.get_defeat_level() <= 0) || (monrace.get_defeat_time() == 0)) {
         return {};
     }
 
-    const auto defeat_level = monrace.defeat_level;
-    const auto defeat_time = monrace.defeat_time;
+    const auto defeat_level = monrace.get_defeat_level();
+    const auto defeat_time = monrace.get_defeat_time();
     const auto hour = defeat_time / (60 * 60);
     const auto minute = (defeat_time / 60) % 60;
     const auto second = defeat_time % 60;
