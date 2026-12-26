@@ -1094,13 +1094,13 @@ short MonraceDefinition::get_defeat_level() const
     return MonraceRecords::get_instance().get_record(this->idx)->get_defeat_level();
 }
 
-void MonraceDefinition::set_defeat_level(int level)
+void MonraceDefinition::set_defeat_level(int player_level)
 {
     if (this->idx == MonraceId::PLAYER) {
         return;
     }
 
-    MonraceRecords::get_instance().get_record(this->idx)->set_defeat_level(level);
+    MonraceRecords::get_instance().get_record(this->idx)->set_defeat_level(player_level);
 }
 
 uint32_t MonraceDefinition::get_defeat_time() const

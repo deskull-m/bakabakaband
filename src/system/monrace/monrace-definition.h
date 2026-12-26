@@ -530,7 +530,7 @@ public:
 
     // 撃破レベル・撃破時刻の記録 (MonraceRecord へ this->idx で委譲する facade)
     short get_defeat_level() const;
-    void set_defeat_level(int level);
+    void set_defeat_level(int player_level);
     uint32_t get_defeat_time() const;
     void set_defeat_time(uint32_t time);
     bool has_defeat() const;
