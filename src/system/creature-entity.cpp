@@ -1981,7 +1981,7 @@ std::string CreatureEntity::build_looking_description(bool needs_attitude) const
     const bool show_alliance = this->has_monster_profile() && !this->is_pet() && this->get_alliance_idx() != AllianceType::NONE;
     const std::string alliance_part = show_alliance ? fmt::format("({})", alliance_list.at(this->get_alliance_idx())->name) : "";
 
-    if ((apparent_monrace.r_tkills > 0) && !this->is_kage()) {
+    if ((apparent_monrace.get_kills_all_games() > 0) && !this->is_kage()) {
         constexpr auto format_str = _("レベル{}, {}{}{}{}", "Level {}, {}{}{}{}");
         return fmt::format(format_str, apparent_monrace.level, description, attitude, clone, alliance_part);
     }

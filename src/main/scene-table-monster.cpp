@@ -88,12 +88,12 @@ static bool is_high_rate(CreatureEntity &creature, MONSTER_IDX m_idx1, MONSTER_I
     }
 
     /* Unknown monsters first */
-    if ((apparent_monrace1.r_tkills == 0) != (apparent_monrace2.r_tkills == 0)) {
-        return apparent_monrace1.r_tkills == 0;
+    if ((apparent_monrace1.get_kills_all_games() == 0) != (apparent_monrace2.get_kills_all_games() == 0)) {
+        return apparent_monrace1.get_kills_all_games() == 0;
     }
 
     /* Higher level monsters first (if known) */
-    if (apparent_monrace1.r_tkills && apparent_monrace2.r_tkills && apparent_monrace1.level != apparent_monrace2.level) {
+    if (apparent_monrace1.get_kills_all_games() && apparent_monrace2.get_kills_all_games() && apparent_monrace1.level != apparent_monrace2.level) {
         return apparent_monrace1.level > apparent_monrace2.level;
     }
 
@@ -166,7 +166,7 @@ static bool scene_unique(CreatureEntity &creature, scene_type *value)
 static bool scene_unknown(CreatureEntity &creature, scene_type *value)
 {
     (void)creature;
-    if (scene_target_monster.apparent_monrace->r_tkills == 0) {
+    if (scene_target_monster.apparent_monrace->get_kills_all_games() == 0) {
         value->type = TERM_XTRA_MUSIC_BASIC;
         value->val = MUSIC_BASIC_UNKNOWN_MONSTER;
         return true;
@@ -177,7 +177,7 @@ static bool scene_unknown(CreatureEntity &creature, scene_type *value)
 
 static bool scene_high_level(CreatureEntity &creature, scene_type *value)
 {
-    if (scene_target_monster.apparent_monrace->r_tkills > 0 && (scene_target_monster.apparent_monrace->level >= creature.get_level())) {
+    if (scene_target_monster.apparent_monrace->get_kills_all_games() > 0 && (scene_target_monster.apparent_monrace->level >= creature.get_level())) {
         value->type = TERM_XTRA_MUSIC_BASIC;
         value->val = MUSIC_BASIC_HIGHER_LEVEL_MONSTER;
         return true;

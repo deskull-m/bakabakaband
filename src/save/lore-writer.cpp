@@ -15,10 +15,10 @@ void wr_lore(MonraceId monrace_id)
     const auto &monrace = MonraceList::get_instance().get_monrace(monrace_id);
     const auto &monrace_records = MonraceRecords::get_instance();
     wr_s16b(monrace_records.get_seen_count(monrace_id));
-    wr_s16b(static_cast<short>(monrace.r_deaths));
-    wr_s16b(static_cast<short>(monrace.r_pkills));
-    wr_s16b(static_cast<short>(monrace.r_akills));
-    wr_s16b(static_cast<short>(monrace.r_tkills));
+    wr_s16b(static_cast<short>(monrace.get_killed_player_count()));
+    wr_s16b(static_cast<short>(monrace.get_witnessed_kills_this_game()));
+    wr_s16b(static_cast<short>(monrace.get_kills_this_game()));
+    wr_s16b(static_cast<short>(monrace.get_kills_all_games()));
 
     wr_byte(monrace.r_wake);
     wr_byte(monrace.r_ignore);

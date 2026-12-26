@@ -347,10 +347,6 @@ public:
     int32_t collapse_over = 0; //!< 生成条件：時空崩壊度加減
     int32_t plus_collapse{}; //!< 死亡時の時空崩壊度進行値
     FLOOR_IDX floor_id{}; //!< 存在している保存階ID /  Location of unique monster
-    MONSTER_NUMBER r_deaths{}; //!< このモンスターに殺された人数 / Count deaths from this monster
-    MONSTER_NUMBER r_pkills{}; //!< このゲームで倒すのを見た数 / Count visible monsters killed in this life
-    MONSTER_NUMBER r_akills{}; //!< このゲームで倒した数 / Count all monsters killed in this life
-    MONSTER_NUMBER r_tkills{}; //!< 全ゲームで倒した数 / Count monsters killed in all lives
     byte r_wake{}; //!< @に気づいて起きた数 / Number of times woken up (?)
     byte r_ignore{}; //!< @に気づいていない数 / Number of times ignored (?)
     bool r_can_evolve{}; //!< 進化するか否か / Flag being able to evolve
@@ -512,9 +508,21 @@ public:
     void decrement_current_numbers();
     void reset_max_number();
 
-    void increment_akills();
-    void increment_pkills();
-    void increment_tkills();
+    // 撃破数・被殺害数の記録 (MonraceRecord へ this->idx で委譲する facade)
+    int get_killed_player_count() const;
+    int get_witnessed_kills_this_game() const;
+    int get_kills_this_game() const;
+    int get_kills_all_games() const;
+    bool has_been_killed() const;
+    void increment_killed_player_count();
+    void increment_witnessed_kills_this_game();
+    void increment_kills_this_game();
+    void increment_kills_all_games();
+    void set_killed_player_count(int count);
+    void set_witnessed_kills_this_game(int count);
+    void set_kills_this_game(int count);
+    void set_kills_all_games(int count);
+    void clear_this_game_kills();
 
     void decrement_mob_numbers();
     void emplace_final_summon(MonraceId id, int probability, int min_summon_num, int max_summon_num, int radius);

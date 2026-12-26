@@ -41,7 +41,7 @@ void AvatarChanger::change_virtue()
     }
 
     this->change_virtue_revenge();
-    if (r_ref.misc_flags.has(MonsterMiscType::MULTIPLY) && (r_ref.r_akills > 1000) && one_in_(10)) {
+    if (r_ref.misc_flags.has(MonsterMiscType::MULTIPLY) && (r_ref.get_kills_this_game() > 1000) && one_in_(10)) {
         chg_virtue(this->creature, Virtue::VALOUR, -1);
     }
 
@@ -140,7 +140,7 @@ void AvatarChanger::change_virtue_revenge()
 {
     const auto &floor = *this->creature.get_floor();
     const auto &monrace = this->target.get_monrace();
-    if (monrace.r_deaths == 0) {
+    if (monrace.get_killed_player_count() == 0) {
         return;
     }
 

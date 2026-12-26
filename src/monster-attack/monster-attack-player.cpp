@@ -661,8 +661,8 @@ void MonsterAttackPlayer::postprocess_monster_blows()
     musou_counterattack(creature, this);
     this->process_thief_teleport(spell_hex);
     auto &monrace = this->m_ptr->get_monrace();
-    if (creature.is_dead() && (monrace.r_deaths < MAX_SHORT) && !creature.get_floor()->inside_arena) {
-        monrace.r_deaths++;
+    if (creature.is_dead() && (monrace.get_killed_player_count() < MAX_SHORT) && !creature.get_floor()->inside_arena) {
+        monrace.increment_killed_player_count();
     }
 
     if (this->m_ptr->is_visible_on_map() && this->fear && this->alive && !creature.is_dead()) {

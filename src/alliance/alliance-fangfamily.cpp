@@ -20,7 +20,7 @@ int AllianceFangFamily::calcImpressionPoint(const CreatureEntity &creature) cons
     int impression = 0;
     impression += Alliance::calcPlayerPower(creature, 17, 25);
     impression += calcIronmanHostilityPenalty();
-    impression -= MonraceList::get_instance().get_monrace(MonraceId::FANG_FAMILY).r_akills * 5;
+    impression -= MonraceList::get_instance().get_monrace(MonraceId::FANG_FAMILY).get_kills_this_game() * 5;
     if (MonraceList::get_instance().get_monrace(MonraceId::KING_FANG_FAMILY).mob_num == 0) {
         impression -= 300;
     }

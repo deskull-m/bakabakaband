@@ -35,10 +35,10 @@ TEST_CASE("MonsterLoreSnapshot compares the values shown in the monster recall")
     {
         // 初期化子の写し間違いに気づけるよう、値を 1 つずつ変えて比べる
         const std::vector<std::pair<std::string_view, std::function<void(MonraceDefinition &)>>> changes{
-            { "r_deaths", [](auto &r) { r.r_deaths++; } },
-            { "r_pkills", [](auto &r) { r.r_pkills++; } },
-            { "r_akills", [](auto &r) { r.r_akills++; } },
-            { "r_tkills", [](auto &r) { r.r_tkills++; } },
+            { "r_deaths", [](auto &r) { r.increment_killed_player_count(); } },
+            { "r_pkills", [](auto &r) { r.increment_witnessed_kills_this_game(); } },
+            { "r_akills", [](auto &r) { r.increment_kills_this_game(); } },
+            { "r_tkills", [](auto &r) { r.increment_kills_all_games(); } },
             { "r_wake", [](auto &r) { r.r_wake++; } },
             { "r_ignore", [](auto &r) { r.r_ignore++; } },
             { "r_can_evolve", [](auto &r) { r.r_can_evolve = true; } },

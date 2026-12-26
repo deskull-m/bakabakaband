@@ -8,6 +8,8 @@
 #include "system/enums/monrace/monrace-id.h"
 #include "system/monrace/monrace-list.h"
 #include "system/monrace/monrace-message.h"
+#include "system/monrace/monrace-record.h"
+#include "system/monrace/monrace-records.h"
 #include "system/system-variables.h"
 #include "util/enum-converter.h"
 #include "world/world.h"
@@ -1027,7 +1029,8 @@ bool MonraceDefinition::should_display(bool is_alive) const
  */
 bool MonraceDefinition::is_details_known() const
 {
-    if ((this->r_cast_spell == MAX_UCHAR) || (this->r_tkills > 304 / (4 + this->level))) {
+    const auto kills_all_games = this->get_kills_all_games();
+    if ((this->r_cast_spell == MAX_UCHAR) || (kills_all_games > 304 / (4 + this->level))) {
         return true;
     }
 
@@ -1035,7 +1038,7 @@ bool MonraceDefinition::is_details_known() const
         return false;
     }
 
-    return this->r_tkills > 304 / (38 + (5 * this->level) / 4);
+    return kills_all_games > 304 / (38 + (5 * this->level) / 4);
 }
 
 /*!
@@ -1127,25 +1130,110 @@ void MonraceDefinition::reset_max_number()
     this->max_num = this->mob_num;
 }
 
-void MonraceDefinition::increment_akills()
+int MonraceDefinition::get_killed_player_count() const
 {
-    if (this->r_akills < MAX_SHORT) {
-        this->r_akills++;
-    }
+    return MonraceRecords::get_instance().get_killed_player_count(this->idx);
 }
 
-void MonraceDefinition::increment_pkills()
+int MonraceDefinition::get_witnessed_kills_this_game() const
 {
-    if (this->r_pkills < MAX_SHORT) {
-        this->r_pkills++;
-    }
+    return MonraceRecords::get_instance().get_witnessed_kills_this_game(this->idx);
 }
 
-void MonraceDefinition::increment_tkills()
+int MonraceDefinition::get_kills_this_game() const
 {
-    if (this->r_tkills < MAX_SHORT) {
-        this->r_tkills++;
+    return MonraceRecords::get_instance().get_kills_this_game(this->idx);
+}
+
+int MonraceDefinition::get_kills_all_games() const
+{
+    return MonraceRecords::get_instance().get_kills_all_games(this->idx);
+}
+
+bool MonraceDefinition::has_been_killed() const
+{
+    return this->get_kills_all_games() > 0;
+}
+
+void MonraceDefinition::increment_killed_player_count()
+{
+    if (this->idx == MonraceId::PLAYER) {
+        return;
     }
+
+    MonraceRecords::get_instance().get_record(this->idx)->increment_killed_player_count();
+}
+
+void MonraceDefinition::increment_witnessed_kills_this_game()
+{
+    if (this->idx == MonraceId::PLAYER) {
+        return;
+    }
+
+    MonraceRecords::get_instance().get_record(this->idx)->increment_witnessed_kills_this_game();
+}
+
+void MonraceDefinition::increment_kills_this_game()
+{
+    if (this->idx == MonraceId::PLAYER) {
+        return;
+    }
+
+    MonraceRecords::get_instance().get_record(this->idx)->increment_kills_this_game();
+}
+
+void MonraceDefinition::increment_kills_all_games()
+{
+    if (this->idx == MonraceId::PLAYER) {
+        return;
+    }
+
+    MonraceRecords::get_instance().get_record(this->idx)->increment_kills_all_games();
+}
+
+void MonraceDefinition::set_killed_player_count(int count)
+{
+    if (this->idx == MonraceId::PLAYER) {
+        return;
+    }
+
+    MonraceRecords::get_instance().get_record(this->idx)->set_killed_player_count(count);
+}
+
+void MonraceDefinition::set_witnessed_kills_this_game(int count)
+{
+    if (this->idx == MonraceId::PLAYER) {
+        return;
+    }
+
+    MonraceRecords::get_instance().get_record(this->idx)->set_witnessed_kills_this_game(count);
+}
+
+void MonraceDefinition::set_kills_this_game(int count)
+{
+    if (this->idx == MonraceId::PLAYER) {
+        return;
+    }
+
+    MonraceRecords::get_instance().get_record(this->idx)->set_kills_this_game(count);
+}
+
+void MonraceDefinition::set_kills_all_games(int count)
+{
+    if (this->idx == MonraceId::PLAYER) {
+        return;
+    }
+
+    MonraceRecords::get_instance().get_record(this->idx)->set_kills_all_games(count);
+}
+
+void MonraceDefinition::clear_this_game_kills()
+{
+    if (this->idx == MonraceId::PLAYER) {
+        return;
+    }
+
+    MonraceRecords::get_instance().get_record(this->idx)->clear_this_game_kills();
 }
 
 void MonraceDefinition::decrement_mob_numbers()

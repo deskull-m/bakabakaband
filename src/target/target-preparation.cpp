@@ -212,12 +212,12 @@ void target_sensing_monsters_prepare(CreatureEntity &creature, std::vector<MONST
         }
 
         /* Unknown monsters first */
-        if ((monrace1.r_tkills == 0) != (monrace2.r_tkills == 0)) {
-            return monrace1.r_tkills == 0;
+        if ((monrace1.get_kills_all_games() == 0) != (monrace2.get_kills_all_games() == 0)) {
+            return monrace1.get_kills_all_games() == 0;
         }
 
         /* Higher level monsters first (if known) */
-        if (monrace1.r_tkills && monrace2.r_tkills && monrace1.level != monrace2.level) {
+        if (monrace1.get_kills_all_games() && monrace2.get_kills_all_games() && monrace1.level != monrace2.level) {
             return monrace1.order_level_strictly(monrace2);
         }
 
@@ -273,7 +273,7 @@ std::vector<MONSTER_IDX> target_pets_prepare(CreatureEntity &creature)
             return ap_monrace1.kind_flags.has(MonsterKindType::UNIQUE);
         }
 
-        if (ap_monrace1.r_tkills && ap_monrace2.r_tkills && (ap_monrace1.level != ap_monrace2.level)) {
+        if (ap_monrace1.get_kills_all_games() && ap_monrace2.get_kills_all_games() && (ap_monrace1.level != ap_monrace2.level)) {
             return ap_monrace1.order_level_strictly(ap_monrace2);
         }
 

@@ -49,7 +49,7 @@ static void set_flags1(lore_type *lore_ptr)
 
 static void set_race_flags(lore_type *lore_ptr)
 {
-    if (!lore_ptr->monrace->r_tkills && !lore_ptr->know_everything) {
+    if (!lore_ptr->monrace->get_kills_all_games() && !lore_ptr->know_everything) {
         return;
     }
 

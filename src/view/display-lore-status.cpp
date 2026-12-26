@@ -468,7 +468,7 @@ void display_monster_alert_summary(lore_type *lore_ptr)
 {
     auto alert = ((int)lore_ptr->monrace->r_wake * (int)lore_ptr->monrace->r_wake) > lore_ptr->monrace->sleep;
     alert |= lore_ptr->monrace->r_ignore == MAX_UCHAR;
-    alert |= (lore_ptr->monrace->sleep == 0) && (lore_ptr->monrace->r_tkills >= 10);
+    alert |= (lore_ptr->monrace->sleep == 0) && (lore_ptr->monrace->get_kills_all_games() >= 10);
     alert |= lore_ptr->know_everything;
     if (!alert) {
         return;
@@ -480,7 +480,7 @@ void display_monster_alert(lore_type *lore_ptr)
 {
     auto alert = ((int)lore_ptr->monrace->r_wake * (int)lore_ptr->monrace->r_wake) > lore_ptr->monrace->sleep;
     alert |= lore_ptr->monrace->r_ignore == MAX_UCHAR;
-    alert |= (lore_ptr->monrace->sleep == 0) && (lore_ptr->monrace->r_tkills >= 10);
+    alert |= (lore_ptr->monrace->sleep == 0) && (lore_ptr->monrace->get_kills_all_games() >= 10);
     alert |= lore_ptr->know_everything;
     if (!alert) {
         return;

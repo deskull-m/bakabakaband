@@ -581,7 +581,7 @@ void update_monster(CreatureEntity &creature, MONSTER_IDX m_idx, bool full)
     um_type *um_ptr = initialize_um_type(creature, &tmp_um, m_idx, full);
     if (disturb_high) {
         const auto &apparent_monrace = um_ptr->m_ptr->get_apparent_monrace();
-        if (apparent_monrace.r_tkills && apparent_monrace.level >= creature.get_level()) {
+        if (apparent_monrace.get_kills_all_games() && apparent_monrace.level >= creature.get_level()) {
             um_ptr->do_disturb = true;
         }
     }

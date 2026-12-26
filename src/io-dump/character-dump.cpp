@@ -330,8 +330,8 @@ static void dump_aux_monsters(std::ostream &fff)
             continue;
         }
 
-        if (monrace->r_pkills > 0) {
-            norm_total += monrace->r_pkills;
+        if (monrace->get_witnessed_kills_this_game() > 0) {
+            norm_total += monrace->get_witnessed_kills_this_game();
         }
     }
 

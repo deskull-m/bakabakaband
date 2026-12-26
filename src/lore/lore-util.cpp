@@ -187,9 +187,9 @@ tl::optional<std::vector<lore_msg>> lore_type::build_kill_unique_description() c
 
     std::vector<lore_msg> texts;
     const auto is_dead = this->monrace->is_dead_unique();
-    if (this->monrace->r_deaths > 0) {
+    if (this->monrace->get_killed_player_count() > 0) {
         constexpr auto fmt = _("{}はあなたの先祖を {} 人葬っている", "{} has slain {} of your ancestors");
-        texts.emplace_back(fmt::format(fmt, str_upcase_first(Who::who(this->msex)), this->monrace->r_deaths));
+        texts.emplace_back(fmt::format(fmt, str_upcase_first(Who::who(this->msex)), this->monrace->get_killed_player_count()));
         texts.emplace_back(this->build_revenge_description(is_dead));
         texts.emplace_back("\n");
     } else {
@@ -211,11 +211,11 @@ std::string lore_type::build_revenge_description(bool has_defeated) const
     return has_defeated ? "が、すでに仇討ちは果たしている！" : "のに、まだ仇討ちを果たしていない。";
 #else
     if (has_defeated) {
-        return fmt::format(", but you have avenged {}!  ", Who::whom(this->msex, this->monrace->r_deaths == 1));
+        return fmt::format(", but you have avenged {}!  ", Who::whom(this->msex, this->monrace->get_killed_player_count() == 1));
     }
 
     std::stringstream ss;
-    ss << ", who remain" << (this->monrace->r_deaths != 1 ? "" : "s") << " unavenged.  ";
+    ss << ", who remain" << (this->monrace->get_killed_player_count() != 1 ? "" : "s") << " unavenged.  ";
     return ss.str();
 #endif
 }

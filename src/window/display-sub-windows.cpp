@@ -166,7 +166,7 @@ static void print_monster_line(TERM_LEN x, TERM_LEN y, const CreatureEntity &mon
     term_addstr(-1, TERM_WHITE, " ");
     term_add_bigch(monrace.symbol_config);
 
-    if (monrace.r_tkills && !monster.is_kage()) {
+    if (monrace.get_kills_all_games() && !monster.is_kage()) {
         buf = fmt::format(" {:2}", monrace.level);
     } else {
         buf = "???";

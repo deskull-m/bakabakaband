@@ -14,10 +14,10 @@ int AllianceNumenor::calcImpressionPoint([[maybe_unused]] const CreatureEntity &
     const auto &monrace_list = MonraceList::get_instance();
 
     // 黄金王『アル=ファラゾン』の撃破による大幅減点
-    impression -= monrace_list.get_monrace(MonraceId::AR_PHARAZON).r_akills * 700;
+    impression -= monrace_list.get_monrace(MonraceId::AR_PHARAZON).get_kills_this_game() * 700;
 
     // ヌメノール装甲歩兵の撃破による減点
-    impression -= monrace_list.get_monrace(MonraceId::NUMENOR_INFANTRY).r_akills * 10;
+    impression -= monrace_list.get_monrace(MonraceId::NUMENOR_INFANTRY).get_kills_this_game() * 10;
 
     return impression;
 }

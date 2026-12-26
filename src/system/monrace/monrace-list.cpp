@@ -307,8 +307,8 @@ bool MonraceList::order(MonraceId id1, MonraceId id2, bool is_detailed) const
     const auto &monrace1 = this->monraces.at(id1);
     const auto &monrace2 = this->monraces.at(id2);
     if (is_detailed) {
-        const auto pkills1 = monrace1->r_pkills;
-        const auto pkills2 = monrace2->r_pkills;
+        const auto pkills1 = monrace1->get_witnessed_kills_this_game();
+        const auto pkills2 = monrace2->get_witnessed_kills_this_game();
         if (pkills1 < pkills2) {
             return true;
         }
@@ -317,8 +317,8 @@ bool MonraceList::order(MonraceId id1, MonraceId id2, bool is_detailed) const
             return false;
         }
 
-        const auto tkills1 = monrace1->r_tkills;
-        const auto tkills2 = monrace2->r_tkills;
+        const auto tkills1 = monrace1->get_kills_all_games();
+        const auto tkills2 = monrace2->get_kills_all_games();
         if (tkills1 < tkills2) {
             return true;
         }
@@ -430,8 +430,8 @@ int MonraceList::calc_defeat_count() const
             continue;
         }
 
-        if (monrace->r_pkills > 0) {
-            total += monrace->r_pkills;
+        if (monrace->get_witnessed_kills_this_game() > 0) {
+            total += monrace->get_witnessed_kills_this_game();
         }
     }
 

@@ -121,7 +121,7 @@ static std::string evaluate_monster_exp(CreatureEntity &creature, const Creature
         return "**";
     }
 
-    if (!monrace.r_tkills || monster.is_kage()) {
+    if (!monrace.get_kills_all_games() || monster.is_kage()) {
         if (!AngbandWorld::get_instance().wizard) {
             return "??";
         }

@@ -69,8 +69,7 @@ void player_wipe_without_name(CreatureEntity &creature)
         monrace->reset_current_numbers();
         monrace->reset_max_number();
         monrace->clear_defeat();
-        monrace->r_pkills = 0;
-        monrace->r_akills = 0;
+        monrace->clear_this_game_kills();
     }
 
     creature.set_food(PY_FOOD_FULL - 1);

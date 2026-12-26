@@ -330,10 +330,10 @@ static void rd_lore(MonraceDefinition &monrace)
 {
     auto &records = MonraceRecords::get_instance();
     records.set_seen_count(monrace.idx, rd_s16b());
-    monrace.r_deaths = rd_s16b();
-    monrace.r_pkills = rd_s16b();
-    monrace.r_akills = rd_s16b();
-    monrace.r_tkills = rd_s16b();
+    monrace.set_killed_player_count(rd_s16b());
+    monrace.set_witnessed_kills_this_game(rd_s16b());
+    monrace.set_kills_this_game(rd_s16b());
+    monrace.set_kills_all_games(rd_s16b());
 
     monrace.r_wake = rd_byte();
     monrace.r_ignore = rd_byte();

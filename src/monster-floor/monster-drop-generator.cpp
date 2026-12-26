@@ -95,7 +95,7 @@ int decide_drop_numbers(const CreatureEntity &monster, const MonraceDefinition &
     if (monster.is_pet() || AngbandSystem::get_instance().is_phase_out() || inside_arena) {
         drop_numbers = 0;
     }
-    if (monrace.misc_flags.has(MonsterMiscType::MULTIPLY) && (monrace.r_akills > 1024)) {
+    if (monrace.misc_flags.has(MonsterMiscType::MULTIPLY) && (monrace.get_kills_this_game() > 1024)) {
         drop_numbers = 0;
     }
     return drop_numbers;
