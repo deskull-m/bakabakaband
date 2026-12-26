@@ -1672,9 +1672,9 @@ const std::vector<uint8_t> &MonraceDefinition::get_seen_blows() const
 
 std::vector<uint8_t> &MonraceDefinition::get_seen_blows()
 {
+    // 「resize() してから添字で書く」を呼び直しながら行えるよう、ここでは中身を消さない
     static std::vector<uint8_t> scratch;
     if (this->idx == MonraceId::PLAYER) {
-        scratch.clear();
         return scratch;
     }
 

@@ -1,6 +1,7 @@
 #include "load/load-util.h"
 #include "load/old/monster-flag-types-savefile50.h"
 #include "save/save-util.h"
+#include "system/gamevalue.h"
 #include "system/monrace/monrace-definition.h"
 #include "system/monrace/monrace-list.h"
 #include "system/monrace/monrace-records.h"
@@ -32,15 +33,10 @@ void wr_lore(MonraceId monrace_id)
     wr_byte(0); /* unused now */
     wr_byte(monrace.get_seen_spell_kinds_count());
 
-    // r_blowsのサイズと内容を保存（下位互換性のため最低4個は保存）
-    for (size_t i = 0; i < 4; i++) {
-        wr_byte(i < monrace.get_seen_blows().size() ? monrace.get_seen_blows()[i] : 0);
-    }
-    // 4個を超える部分は拡張データとして保存（将来の互換性のため）
-    if (monrace.get_seen_blows().size() > 4) {
-        for (size_t i = 4; i < monrace.get_seen_blows().size(); i++) {
-            wr_byte(monrace.get_seen_blows()[i]);
-        }
+    // 打撃を見た回数は常に MAX_NUM_BLOWS 個。個数を保存しないので、超えた分を書くと rd_lore() の読む位置がずれる
+    const auto &seen_blows = monrace.get_seen_blows();
+    for (size_t i = 0; i < MAX_NUM_BLOWS; i++) {
+        wr_byte(i < seen_blows.size() ? seen_blows[i] : 0);
     }
 
     wr_FlagGroup(monrace.get_known_resistances(), wr_byte);

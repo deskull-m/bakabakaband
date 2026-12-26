@@ -4,6 +4,7 @@
 #include "load/old/load-v1-5-0.h"
 #include "load/savedata-old-flag-types.h"
 #include "system/angband.h"
+#include "system/gamevalue.h"
 #include "system/monrace/monrace-definition.h"
 #include "system/monrace/monrace-list.h"
 #include "system/monrace/monrace-record.h"
@@ -350,12 +351,12 @@ static void rd_lore(MonraceDefinition &monrace)
     strip_bytes(1);
     monrace.set_seen_spell_kinds_count(rd_byte());
 
-    // r_blowsを読み込み（最低4個は読み込む）
-    monrace.get_seen_blows().resize(4);
-    monrace.get_seen_blows()[0] = rd_byte();
-    monrace.get_seen_blows()[1] = rd_byte();
-    monrace.get_seen_blows()[2] = rd_byte();
-    monrace.get_seen_blows()[3] = rd_byte();
+    // 打撃を見た回数は常に MAX_NUM_BLOWS 個 (wr_lore() と対)
+    auto &seen_blows = monrace.get_seen_blows();
+    seen_blows.resize(MAX_NUM_BLOWS);
+    for (auto &count : seen_blows) {
+        count = rd_byte();
+    }
 
     if (loading_savefile_version_is_older_than(21)) {
         auto r_flags1 = rd_u32b();
