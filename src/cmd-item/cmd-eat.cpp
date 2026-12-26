@@ -1,4 +1,5 @@
 /*!
+ * @file cmd-eat.cpp
  * @brief プレイヤーの食べるコマンド実装
  */
 
@@ -21,6 +22,7 @@
 #include "object/object-info.h"
 #include "perception/object-perception.h"
 #include "player-base/player-class.h"
+#include "player-base/player-dancer.h"
 #include "player-base/player-race.h"
 #include "player-info/class-info.h"
 #include "player-info/mimic-info-table.h"
@@ -580,6 +582,8 @@ static void record_eating_incident(CreatureEntity &creature, const ItemEntity &i
  */
 void exe_eat_food(CreatureEntity &creature, INVENTORY_IDX i_idx)
 {
+    PlayerDancer(creature).reset_beat();
+
     if (music_singing_any(creature)) {
         stop_singing(creature);
     }

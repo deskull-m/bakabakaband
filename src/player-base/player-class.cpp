@@ -1,7 +1,9 @@
 /*!
+ * @file player-class.cpp
  * @brief プレイヤーの職業クラスに基づく耐性・能力の判定処理等を行うクラス
  * @details PlayerRaceからPlayerClassへの依存はあるが、逆は依存させないこと.
  */
+
 #include "player-base/player-class.h"
 #include "cmd-io/diary-subtitle-table.h"
 #include "core/stuff-handler.h"
@@ -9,6 +11,7 @@
 #include "mind/mind-elementalist.h"
 #include "player-info/bard-data-type.h"
 #include "player-info/bluemage-data-type.h"
+#include "player-info/dancer-data-type.h"
 #include "player-info/equipment-info.h"
 #include "player-info/force-trainer-data-type.h"
 #include "player-info/magic-eater-data-type.h"
@@ -344,6 +347,7 @@ bool CreatureClass::can_browse() const
     can_browse |= this->equals(PlayerClassType::BERSERKER);
     can_browse |= this->equals(PlayerClassType::NINJA);
     can_browse |= this->equals(PlayerClassType::MIRROR_MASTER);
+    can_browse |= this->equals(PlayerClassType::DANCER);
     return can_browse;
 }
 
@@ -561,6 +565,9 @@ void CreatureClass::init_specific_data()
         break;
     case PlayerClassType::NINJA:
         creature.class_specific_data = std::make_shared<ninja_data_type>();
+        break;
+    case PlayerClassType::DANCER:
+        creature.class_specific_data = std::make_shared<dancer_data_type>();
         break;
     case PlayerClassType::HIGH_MAGE:
         if (PlayerRealm(creature).is_realm_hex()) {

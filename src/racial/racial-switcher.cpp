@@ -26,6 +26,7 @@
 #include "melee/melee-postprocess.h"
 #include "mind/mind-archer.h"
 #include "mind/mind-cavalry.h"
+#include "mind/mind-dancer.h"
 #include "mind/mind-elementalist.h"
 #include "mind/mind-force-trainer.h"
 #include "mind/mind-hobbit.h"
@@ -242,6 +243,8 @@ bool switch_class_racial_execution(CreatureEntity &creature, const int32_t comma
 
         DeferredUpdateRequests::get_instance().set_flag(StatusRecalculatingFlag::BONUS);
         return true;
+    case PlayerClassType::DANCER:
+        return choose_dance(creature);
     case PlayerClassType::BLUE_MAGE:
         set_action(creature, creature.get_action() == ACTION_LEARN ? ACTION_NONE : ACTION_LEARN);
         PlayerEnergy(creature).reset_player_turn();

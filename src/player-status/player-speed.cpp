@@ -1,3 +1,8 @@
+/*!
+ * @file player-speed.cpp
+ * @brief プレイヤーの速度の計算
+ */
+
 #include "player-status/player-speed.h"
 #include "artifact/fixed-art-types.h"
 #include "inventory/inventory-slot-types.h"
@@ -5,6 +10,7 @@
 #include "mutation/mutation-flag-types.h"
 #include "object-enchant/tr-types.h"
 #include "player-base/player-class.h"
+#include "player-base/player-dancer.h"
 #include "player-base/player-race.h"
 #include "player-info/equipment-info.h"
 #include "player-info/monk-data-type.h"
@@ -137,6 +143,7 @@ int16_t PlayerSpeed::class_bonus()
         }
     }
 
+    bonus += static_cast<int16_t>(PlayerDancer(this->creature).calc_speed_bonus());
     return bonus;
 }
 

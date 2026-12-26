@@ -1,3 +1,8 @@
+/*!
+ * @file torch.cpp
+ * @brief 光源の燃料と照らす半径の処理
+ */
+
 #include "specific-object/torch.h"
 #include "dungeon/dungeon-flag-types.h"
 #include "inventory/inventory-slot-types.h"
@@ -5,6 +10,7 @@
 #include "object-enchant/object-ego.h"
 #include "object-enchant/tr-types.h"
 #include "object/tval-types.h"
+#include "player-base/player-dancer.h"
 #include "player-info/race-info.h"
 #include "player/special-defense-types.h"
 #include "sv-definition/sv-lite-types.h"
@@ -108,6 +114,8 @@ void update_lite_radius(CreatureEntity &creature)
     if (creature.get_timed_effect(CreatureTimedEffect::TIM_EMISSION) > 0) {
         cur_lite += creature.get_level() / 5;
     }
+
+    cur_lite += PlayerDancer(creature).calc_light_bonus();
 
     if (creature.get_floor()->get_dungeon_definition().flags.has(DungeonFeatureType::DARKNESS) && cur_lite > 1) {
         cur_lite = 1;

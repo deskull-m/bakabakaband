@@ -1,3 +1,8 @@
+/*!
+ * @file floor-changer.cpp
+ * @brief 階の移動と新しいフロアへの切り替えの処理
+ */
+
 #include "floor/floor-changer.h"
 #include "action/travel-execution.h"
 #include "dungeon/dungeon-flag-types.h"
@@ -31,6 +36,7 @@
 #include "monster/monster-status.h"
 #include "monster/monster-update.h"
 #include "player-base/player-class.h"
+#include "player-base/player-dancer.h"
 #include "spell-kind/spells-floor.h"
 #include "system/artifact-type-definition.h"
 #include "system/artifact/artifact-record.h"
@@ -451,6 +457,7 @@ void change_floor(CreatureEntity &creature)
     // 読み込んで再開したときは、階を作り直さない限りここを通らず、セーブした値を使う。
     Target::clear_last_target();
     creature.reset_pet_riding_targets();
+    PlayerDancer(creature).reset_beat();
     update_floor(creature);
 
     // 襲撃の予約は荒野を作るときにだけ使うので、作った階によらずここで消し、後の階に持ち越さない

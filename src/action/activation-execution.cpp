@@ -29,6 +29,7 @@
 #include "object-use/magic-device-chance.h"
 #include "object/object-info.h"
 #include "player-base/player-class.h"
+#include "player-base/player-dancer.h"
 #include "player-status/player-energy.h"
 #include "racial/racial-android.h"
 #include "specific-object/monster-ball.h"
@@ -290,10 +291,16 @@ void exe_activate(CreatureEntity &creature, INVENTORY_IDX i_idx)
     PlayerEnergy(creature).set_player_turn_energy(100);
     ae_ptr->decide_activation_level();
     if (cmd_limit_time_walk(creature)) {
+        PlayerDancer(creature).reset_beat();
         return;
     }
 
     ae_ptr->success = try_zap_rod_or_activate(creature, ae_ptr->lev);
+    // 燃料が無いときなど、手番を使わずに抜けたときは拍を失わない
+    if (creature.get_energy_use() > 0) {
+        PlayerDancer(creature).reset_beat();
+    }
+
     if (!check_activation_conditions(creature, ae_ptr)) {
         return;
     }

@@ -1,4 +1,5 @@
 /*!
+ * @file monster-update.cpp
  * @brief モンスター情報のアップデート処理
  */
 
@@ -19,6 +20,7 @@
 #include "monster/monster-status.h"
 #include "monster/smart-learn-types.h"
 #include "player-base/player-class.h"
+#include "player-base/player-dancer.h"
 #include "player-info/samurai-data-type.h"
 #include "player-info/sniper-data-type.h"
 #include "player/player-move.h"
@@ -468,7 +470,16 @@ static void decide_sight_invisible_monster(CreatureEntity &creature, um_type *um
         update_specific_race_telepathy(creature, um_ptr);
     }
 
-    if (!creature.get_floor()->has_los_at({ um_ptr->fy, um_ptr->fx }) || creature.is_blind()) {
+    if (!creature.get_floor()->has_los_at({ um_ptr->fy, um_ptr->fx })) {
+        return;
+    }
+
+    // 見切りの舞は目で見るのではなく気配で感じ取るので、盲目でも効く
+    if (PlayerDancer(creature).can_discern(distance)) {
+        um_ptr->flag = true;
+    }
+
+    if (creature.is_blind()) {
         return;
     }
 

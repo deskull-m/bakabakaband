@@ -1,3 +1,8 @@
+/*!
+ * @file angband-version.h
+ * @brief ゲームとセーブファイルの版の定義
+ */
+
 #pragma once
 
 #include <cstdint>
@@ -94,7 +99,7 @@ constexpr std::string_view VARIANT_NAME("Bakabaka");
  * **バージョンを上げる前に必ず develop の最新を取り込み、この一覧の末尾に
  * 追記すること。**
  */
-constexpr uint32_t SAVEFILE_VERSION = 67;
+constexpr uint32_t SAVEFILE_VERSION = 68;
 
 /*!
  * @brief バージョンが開発版が安定版かを返す(廃止予定)

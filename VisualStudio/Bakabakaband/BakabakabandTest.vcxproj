@@ -63,6 +63,7 @@
       <PrecompiledHeader>Create</PrecompiledHeader>
     </ClCompile>
     <ClCompile Include="..\..\src\test\test-main.cpp" />
+    <ClCompile Include="..\..\src\test\player-info\test-dancer-beat-calculator.cpp" />
     <ClCompile Include="..\..\src\test\util\test-angband-files.cpp" />
     <ClCompile Include="..\..\src\test\view\test-display-lore.cpp" />
     <ClCompile Include="..\..\src\test\view\test-display-util.cpp" />

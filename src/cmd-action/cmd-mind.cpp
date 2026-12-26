@@ -24,6 +24,7 @@
 #include "main/sound-definitions-table.h"
 #include "main/sound-of-music.h"
 #include "mind/mind-berserker.h"
+#include "mind/mind-dancer.h"
 #include "mind/mind-explanations-table.h"
 #include "mind/mind-force-trainer.h"
 #include "mind/mind-info.h"
@@ -34,6 +35,7 @@
 #include "mind/mind-power-getter.h"
 #include "mind/mind-types.h"
 #include "player-base/player-class.h"
+#include "player-base/player-dancer.h"
 #include "player-info/class-info.h"
 #include "player-info/equipment-info.h"
 #include "player-status/player-energy.h"
@@ -79,6 +81,7 @@ static cm_type *initialize_cm_type(CreatureEntity &creature, cm_type *cm_ptr)
     cm_ptr->b = 0;
     cm_ptr->plev = creature.get_level();
     cm_ptr->old_current_mp = creature.get_current_mp();
+    cm_ptr->cast = false;
     cm_ptr->on_mirror = false;
     return cm_ptr;
 }
@@ -109,6 +112,10 @@ static void switch_mind_kind(CreatureEntity &creature, cm_type *cm_ptr)
         cm_ptr->use_mind = MindKindType::NINJUTSU;
         cm_ptr->mind_explanation = _("精神", "skill");
         break;
+    case PlayerClassType::DANCER:
+        cm_ptr->use_mind = MindKindType::DANCER;
+        cm_ptr->mind_explanation = _("技", "technique");
+        break;
     default:
         cm_ptr->use_mind = (MindKindType)0;
         cm_ptr->mind_explanation = _("超能力", "skill");
@@ -118,6 +125,15 @@ static void switch_mind_kind(CreatureEntity &creature, cm_type *cm_ptr)
 
 static bool check_mind_hp_mp_sufficiency(CreatureEntity &creature, cm_type *cm_ptr)
 {
+    if (cm_ptr->use_mind == MindKindType::DANCER) {
+        if (cm_ptr->mana_cost > PlayerDancer(creature).get_beat()) {
+            msg_print(_("拍が足りません。", "You do not have enough beat to use this technique."));
+            return false;
+        }
+
+        return true;
+    }
+
     if ((cm_ptr->use_mind == MindKindType::BERSERKER) || (cm_ptr->use_mind == MindKindType::NINJUTSU)) {
         if (cm_ptr->mana_cost > creature.hp) {
             msg_print(_("ＨＰが足りません。", "You do not have enough hp to use this power."));
@@ -205,7 +221,7 @@ static void check_mind_mirror_master(CreatureEntity &creature, cm_type *cm_ptr)
 
 static void check_mind_class(CreatureEntity &creature, cm_type *cm_ptr)
 {
-    if ((cm_ptr->use_mind == MindKindType::BERSERKER) || (cm_ptr->use_mind == MindKindType::NINJUTSU)) {
+    if ((cm_ptr->use_mind == MindKindType::BERSERKER) || (cm_ptr->use_mind == MindKindType::NINJUTSU) || (cm_ptr->use_mind == MindKindType::DANCER)) {
         return;
     }
 
@@ -245,6 +261,9 @@ static bool switch_mind_class(CreatureEntity &creature, cm_type *cm_ptr)
     case MindKindType::NINJUTSU:
         cm_ptr->cast = cast_ninja_spell(creature, i2enum<MindNinjaType>(cm_ptr->n));
         return true;
+    case MindKindType::DANCER:
+        cm_ptr->cast = cast_dancer_spell(creature, i2enum<MindDancerType>(cm_ptr->n));
+        return true;
     default:
         msg_print(_("謎の能力:{}, {}", "Mystery power:{}, {}"), enum2i(cm_ptr->use_mind), cm_ptr->n);
         return false;
@@ -254,6 +273,13 @@ static bool switch_mind_class(CreatureEntity &creature, cm_type *cm_ptr)
 static void mind_turn_passing(CreatureEntity &creature, cm_type *cm_ptr)
 {
     PlayerEnergy energy(creature);
+    if ((cm_ptr->use_mind == MindKindType::DANCER) && cm_ptr->cast) {
+        if (const auto dancer_energy = MindDancer::get_spell_energy(i2enum<MindDancerType>(cm_ptr->n))) {
+            energy.set_player_turn_energy(static_cast<ENERGY>(*dancer_energy));
+            return;
+        }
+    }
+
     if (cm_ptr->on_mirror && CreatureClass(creature).equals(PlayerClassType::MIRROR_MASTER)) {
         if (cm_ptr->n == 3 || cm_ptr->n == 5 || cm_ptr->n == 7 || cm_ptr->n == 16) {
             energy.set_player_turn_energy(50);
@@ -302,6 +328,11 @@ static void mind_reflection(CreatureEntity &creature, cm_type *cm_ptr)
 
 static void process_hard_concentration(CreatureEntity &creature, cm_type *cm_ptr)
 {
+    // 踊り子は MP を使わない (拍は技ごとに使う)
+    if (cm_ptr->use_mind == MindKindType::DANCER) {
+        return;
+    }
+
     if ((cm_ptr->use_mind == MindKindType::BERSERKER) || (cm_ptr->use_mind == MindKindType::NINJUTSU)) {
         take_hit(creature, DAMAGE_USELIFE, cm_ptr->mana_cost, _("過度の集中", "concentrating too hard"));
         DeferredUpdateRequests::get_instance().set_flag(MainWindowRedrawingFlag::HP);
@@ -376,6 +407,8 @@ static MindKindType decide_use_mind_browse(CreatureEntity &creature)
         return MindKindType::NINJUTSU;
     case PlayerClassType::MIRROR_MASTER:
         return MindKindType::MIRROR_MASTER;
+    case PlayerClassType::DANCER:
+        return MindKindType::DANCER;
     default:
         return (MindKindType)0; // 実質PlayerClassType::MINDCRAFTERと同じ.
     }
@@ -408,7 +441,8 @@ void do_cmd_mind_browse(CreatureEntity &creature)
 
         switch (use_mind) {
         case MindKindType::MIRROR_MASTER:
-        case MindKindType::NINJUTSU: {
+        case MindKindType::NINJUTSU:
+        case MindKindType::DANCER: {
             constexpr auto prompt = _("何かキーを押して下さい。", "Hit any key.");
             prt(prompt, 0, 0);
             (void)input_key_with_context(InputKind::ANY_KEY, prompt);

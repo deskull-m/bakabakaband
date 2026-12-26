@@ -18,6 +18,7 @@
 #include "mspell/mspell-selector.h"
 #include "mspell/mspell-util.h"
 #include "player-base/player-class.h"
+#include "player-base/player-dancer.h"
 #include "player-info/mane-data-type.h"
 #include "player/attack-defense-types.h"
 #include "spell-kind/spells-world.h"
@@ -323,6 +324,11 @@ bool make_attack_spell(CreatureEntity &creature, MONSTER_IDX m_idx)
         return false;
     }
 
+    // 踊り子の誘いの舞に乗せられると、呪文・射撃・ブレスをやめて近づいてくる
+    if (PlayerDancer(creature).is_lured(m_ref)) {
+        return false;
+    }
+
     decide_lite_range(creature, msa_ptr);
     if (!decide_lite_projection(creature, msa_ptr)) {
         return false;
@@ -360,6 +366,15 @@ bool make_attack_spell(CreatureEntity &creature, MONSTER_IDX m_idx)
         }
     }
 
+    // 踊り子の残像や幻惑の舞に惑わされると、ボルト・ビームを逸れたマスへ放つ。射線上にプレイヤーがいれば当たる。
+    auto is_deflected = false;
+    if (creature.is_located_at(msa_ptr->get_position())) {
+        if (const auto redirection = PlayerDancer(creature).redirect_spell(msa_ptr->thrown_spell, *msa_ptr->m_ptr)) {
+            msa_ptr->set_position(redirection->first);
+            is_deflected = redirection->second;
+        }
+    }
+
     // 特技を使う。
     const auto monspell_res = monspell_to_player(creature, msa_ptr->thrown_spell, msa_ptr->y, msa_ptr->x, m_idx);
     if (!monspell_res.valid) {
@@ -372,6 +387,10 @@ bool make_attack_spell(CreatureEntity &creature, MONSTER_IDX m_idx)
     }
 
     msa_ptr->dam = monspell_res.dam;
+    if (is_deflected && !creature.is_dead()) {
+        msg_print(_("舞に幻惑され、狙いが逸れた。", "Dazzled by your dance, the shot goes astray."));
+    }
+
     check_mspell_imitation(creature, msa_ptr);
     remember_mspell(msa_ptr);
     if (creature.is_dead() && (msa_ptr->monrace->get_killed_player_count() < MAX_SHORT) && !creature.get_floor()->inside_arena) {

@@ -92,6 +92,7 @@ static void set_artifact_bias(CreatureEntity &creature, ItemEntity *o_ptr, int *
         { PlayerClassType::PRIEST, { RandomArtifactBias::PRIESTLY, 0 } },
         { PlayerClassType::ROGUE, { RandomArtifactBias::ROGUE, 25 } },
         { PlayerClassType::NINJA, { RandomArtifactBias::ROGUE, 25 } },
+        { PlayerClassType::DANCER, { RandomArtifactBias::ROGUE, 25 } },
         { PlayerClassType::RANGER, { RandomArtifactBias::RANGER, 30 } },
         { PlayerClassType::SNIPER, { RandomArtifactBias::RANGER, 30 } },
         { PlayerClassType::PALADIN, { RandomArtifactBias::PRIESTLY, 40 } },
