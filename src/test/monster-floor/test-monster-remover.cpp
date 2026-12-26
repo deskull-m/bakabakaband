@@ -15,14 +15,20 @@
 #include "system/baseitem/baseitem-record.h"
 #include "system/baseitem/baseitem-records.h"
 #include "system/creature-entity.h"
+#include "system/enums/monrace/monrace-id.h"
 #include "system/floor/monster-corpse.h"
 #include "system/item-entity.h"
+#include "system/monrace/monrace-definition.h"
+#include "system/monrace/monrace-list.h"
 #include "test/scoped-vector-wrapper.h"
+#include "test/system/monrace-list-test-access.h"
+#include "test/system/monrace-records-test-access.h"
 #include "world/world.h"
 #include <doctest/doctest.h>
 
 namespace {
 constexpr auto TEST_FA_ID = static_cast<FixedArtifactId>(1);
+constexpr auto TEST_MONRACE_ID = static_cast<MonraceId>(1);
 
 /*!
  * @brief オプションとダンジョン生成済みフラグをテスト後に戻す
@@ -54,6 +60,10 @@ private:
 
 TEST_CASE("Fixed artifacts lost with a monster")
 {
+    test::MonraceRecordsTestAccess monrace_records_guard;
+    test::MonraceListTestAccess monraces_guard;
+    MonraceList::get_instance().emplace(TEST_MONRACE_ID);
+
     test::ScopedVectorWrapper<BaseitemList> baseitems_guard{ BaseitemList::get_instance() };
     test::ScopedVectorWrapper<BaseitemRecords> records_guard{ BaseitemRecords::get_instance() };
     auto &baseitems = BaseitemList::get_instance();
@@ -72,6 +82,8 @@ TEST_CASE("Fixed artifacts lost with a monster")
 
     CreatureEntity monster;
     monster.init_monster_profile();
+    monster.set_r_idx(TEST_MONRACE_ID);
+    monster.set_ap_r_idx(TEST_MONRACE_ID);
     auto &held = *monster.inventory[INVEN_MAIN_HAND];
     held.bi_id = 1;
     held.bi_key = baseitem.bi_key;
