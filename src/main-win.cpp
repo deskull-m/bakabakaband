@@ -149,12 +149,14 @@
 #include <commdlg.h>
 #include <cstdio>
 #include <cstdlib>
+#include <cstring>
 #include <direct.h>
 #include <fmt/format.h>
 #include <locale>
 #include <map>
 #include <string>
 #include <string_view>
+#include <utility>
 #include <vector>
 
 #pragma comment(lib, "Msimg32.lib")
@@ -943,6 +945,46 @@ static bool handle_window_resize(term_data *td, UINT uMsg, WPARAM wParam, LPARAM
 }
 
 /*!
+ * @brief WM_CHAR で受け取った文字を、内部の文字コードにしてキー入力に積む
+ * @param wc 受け取った文字 (UTF-16 の 1 単位)
+ * @details 内部の文字コードが UTF-8 の構成では、サロゲートペアの文字 (絵文字など) が上位と下位の 2 回の WM_CHAR に分かれて届く。
+ * 上位サロゲートを覚えておき、続く下位サロゲートと合わせて変換する (片方だけでは UTF-8 にできない)。
+ * Shift_JIS の構成では、サロゲートペアの文字はどのみち変換できないので、これまでどおり 1 単位ずつ変換する。
+ * キーダウンで処理したキーの WM_CHAR (term_no_press) は捨てる。
+ */
+static void keypress_wm_char(WCHAR wc)
+{
+#ifdef UTF8
+    // 覚えていた上位サロゲートは、この文字が対になる下位サロゲートでなければ捨てる
+    static WCHAR high_surrogate = L'\0';
+    const auto prev_high_surrogate = std::exchange(high_surrogate, L'\0');
+#endif
+    if (term_no_press) {
+        term_no_press = false;
+        return;
+    }
+
+#ifdef UTF8
+    if (IS_HIGH_SURROGATE(wc)) {
+        high_surrogate = wc;
+        return;
+    }
+
+    if (IS_LOW_SURROGATE(wc)) {
+        // 対になる上位サロゲートの無い下位サロゲートは UTF-8 にできない (U+FFFD になる) ので捨てる
+        if (prev_high_surrogate != L'\0') {
+            const WCHAR pair[] = { prev_high_surrogate, wc, L'\0' };
+            term_keypress(to_multibyte(pair).c_str());
+        }
+
+        return;
+    }
+#endif
+    const WCHAR str[] = { wc, L'\0' };
+    term_keypress(to_multibyte(str).c_str());
+}
+
+/*!
  * @brief メインウインドウ用ウインドウプロシージャ
  */
 static LRESULT PASCAL angband_window_procedure(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
@@ -993,12 +1035,7 @@ static LRESULT PASCAL angband_window_procedure(HWND hWnd, UINT uMsg, WPARAM wPar
     }
     case WM_CHAR: {
         // wParam is WCHAR because using RegisterClassW
-        if (term_no_press) {
-            term_no_press = false;
-        } else {
-            WCHAR wc[2] = { (WCHAR)wParam, '\0' };
-            term_keypress(to_multibyte(wc).c_str());
-        }
+        keypress_wm_char(static_cast<WCHAR>(wParam));
         return 0;
     }
     case WM_LBUTTONDOWN: {
@@ -1024,19 +1061,9 @@ static LRESULT PASCAL angband_window_procedure(HWND hWnd, UINT uMsg, WPARAM wPar
         mouse_down = false;
         paint_rect = false;
 
-#ifdef JP
-        int sz = (dx + 3) * dy;
-#else
-        int sz = (dx + 2) * dy;
-#endif
-        const auto window_size = GlobalAlloc(GHND, sz + 1);
-        if (window_size == NULL) {
-            return 0;
-        }
-
-        auto global_lock = static_cast<LPSTR>(GlobalLock(window_size));
-        for (auto i = 0; (i < dy) && (global_lock != NULL); i++) {
-            // 選択範囲の端で分断された全角文字は空白になるので、dx バイトになる
+        std::string text;
+        for (auto i = 0; i < dy; i++) {
+            // 選択範囲の端で分断された全角文字は空白になる
             std::string s;
             data[0].t.scr->append_text(ox, oy + i, dx, s);
 
@@ -1047,22 +1074,50 @@ static LRESULT PASCAL angband_window_procedure(HWND hWnd, UINT uMsg, WPARAM wPar
             }
 #endif
             for (const auto c : s) {
-                *global_lock++ = _((c == 127) ? '#' : c, c);
+                text.push_back(_((c == 127) ? '#' : c, c));
             }
             if (dy > 1) {
-                *global_lock++ = '\r';
-                *global_lock++ = '\n';
+                text.append("\r\n");
             }
         }
 
+#ifdef UTF8
+        // CF_TEXT はシステムのロケールのコードページ (日本語の Windows では CP932) で読まれるので、UTF-16 にして CF_UNICODETEXT で渡す
+        constexpr auto clipboard_format = CF_UNICODETEXT;
+        to_wchar wide_text(text);
+        if (wide_text.wc_str() == nullptr) {
+            // 変換できなければ、クリップボードの今の中身を消さずに残す
+            return 0;
+        }
+
+        const std::wstring_view clipboard_text(wide_text.wc_str());
+#else
+        constexpr auto clipboard_format = CF_TEXT;
+        const std::string_view clipboard_text(text);
+#endif
+        const auto clipboard_size = (clipboard_text.length() + 1) * sizeof(clipboard_text[0]);
+        const auto window_size = GlobalAlloc(GHND, clipboard_size);
+        if (window_size == NULL) {
+            return 0;
+        }
+
+        // 終端の NUL も写す。写せなければ、クリップボードの今の中身を消さずに残す
+        auto *global_lock = GlobalLock(window_size);
+        if (global_lock == NULL) {
+            GlobalFree(window_size);
+            return 0;
+        }
+
+        std::memcpy(global_lock, clipboard_text.data(), clipboard_size);
         GlobalUnlock(window_size);
+
         if (!OpenClipboard(hWnd)) {
             GlobalFree(window_size);
             return 0;
         }
 
         EmptyClipboard();
-        if (SetClipboardData(CF_TEXT, window_size) == NULL) {
+        if (SetClipboardData(clipboard_format, window_size) == NULL) {
             CloseClipboard();
             GlobalFree(window_size);
             return 0;
@@ -1239,12 +1294,7 @@ static LRESULT PASCAL AngbandListProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARA
     }
     case WM_CHAR: {
         // wParam is WCHAR because using RegisterClassW
-        if (term_no_press) {
-            term_no_press = false;
-        } else {
-            WCHAR wc[2] = { (WCHAR)wParam, '\0' };
-            term_keypress(to_multibyte(wc).c_str());
-        }
+        keypress_wm_char(static_cast<WCHAR>(wParam));
         return 0;
     }
     case WM_NCLBUTTONDOWN: {
@@ -1528,11 +1578,32 @@ static int run_headless_game()
 int WINAPI WinMain(
     _In_ HINSTANCE hInst, [[maybe_unused]] _In_opt_ HINSTANCE hPrevInst, [[maybe_unused]] _In_ LPSTR lpCmdLine, [[maybe_unused]] _In_ int nCmdShow)
 {
+#ifdef UTF8
+    // C ランタイムのナローの文字列 (ctype・mbstowcs など) も内部の文字コードの UTF-8 にする (言語と地域は Shift_JIS の構成と同じく日本)
+    if (setlocale(LC_ALL, "ja_JP.UTF-8") == nullptr) {
+        setlocale(LC_ALL, ".UTF-8");
+    }
+#else
     setlocale(LC_ALL, "ja_JP");
+#endif
     hInstance = hInst;
     // コマンドライン引数の解釈中に出力し得る診断メッセージに名前を付けるため、
     // plog()/quit()を呼び得る処理より先に設定する
     program_name = VARIANT_NAME;
+#ifdef UTF8
+    // ANSI のコードページを UTF-8 にするマニフェストは Windows 10 1903 より前では効かず、
+    // ファイル名や A 版の API の文字列を取り違えるので、起動しない
+    if (GetACP() != CP_UTF8) {
+        if (is_headless_launch_requested()) {
+            attach_console();
+            quit("This version of Bakabakaband requires Windows 10 version 1903 or later.");
+        }
+
+        constexpr auto mes = L"このバージョンの馬鹿馬鹿蛮怒は Windows 10 バージョン 1903 以降で動きます。";
+        MessageBoxW(NULL, mes, L"エラー！", MB_ICONEXCLAMATION | MB_OK | MB_ICONSTOP);
+        return 1;
+    }
+#endif
     if (is_already_running()) {
         if (is_headless_launch_requested()) {
             // モーダルダイアログは非対話環境で応答不能のままハングするため、

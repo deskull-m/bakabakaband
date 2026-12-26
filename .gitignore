@@ -36,9 +36,13 @@ Bakabakaband.exe.lastcodeanalysissucceeded
 [Ee]nglish-[Dd]ebug/
 [Ee]nglish-[Rr]elease/
 
-# UTF-8 internal encoding build result by Visual Studio (/p:HengbandUtf8Internal=true)
+# UTF-8 internal encoding build result by Visual Studio (/p:BakabakabandUtf8Internal=true)
 [Dd]ebug-UTF8/
 [Rr]elease-UTF8/
+Bakabakaband-UTF8.exe
+Bakabakaband-UTF8.exe.lastcodeanalysissucceeded
+Bakabakaband-UTF8.INI
+Bakabakaband-UTF8.INI.tmp
 
 # game data files auto generated
 Hengband.INI
