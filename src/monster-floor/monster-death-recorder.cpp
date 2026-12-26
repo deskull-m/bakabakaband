@@ -29,6 +29,7 @@ std::string make_monrace_incident_id(const std::string &prefix, MonraceId monrac
  * モンスター闘技場の試合も数えない。クローンはプレイヤーが倒した時と同じく数える。
  *
  * 「見た数」の条件はプレイヤーの撃破数 (r_pkills) と同じで、影武者は影武者として数える。
+ * 化け狸とカメレオンは、プレイヤーが倒した時と同じく正体の種族で数える。
  */
 void record_monster_death_by_others(CreatureEntity &player, const CreatureEntity &monster)
 {

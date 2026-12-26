@@ -13,6 +13,7 @@
 #include "system/monrace/monrace-definition.h"
 #include "system/monrace/monrace-list.h"
 #include "system/player-type-definition.h"
+#include "test/system/monrace-list-test-access.h"
 #include "test/system/monrace-records-test-access.h"
 #include <doctest/doctest.h>
 #include <memory>
@@ -34,7 +35,8 @@ std::unique_ptr<CreatureEntity> make_monster(MonraceId monrace_id, bool visible)
 
 TEST_CASE("Deaths by other hands are counted apart from the kills of the player")
 {
-    test::MonraceRecordsTestAccess monraces_guard;
+    test::MonraceRecordsTestAccess records_guard;
+    test::MonraceListTestAccess monraces_guard;
     auto &monraces = MonraceList::get_instance();
     auto &soldier = monraces.emplace(SOLDIER_ID);
     soldier.alliance_idx = AllianceType::GOLAN;
