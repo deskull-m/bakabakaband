@@ -125,11 +125,14 @@ clang++-18 (libstdc++) / g++-14 / MSVC** の 4 系統を回す。いずれも **
 (`-std=c++23` / MSVC `stdcpp23`) + `-Werror` 相当なので、手元のコンパイラで通っても
 CI だけで落ちるパターンがある。以下は実際に踏んだもの。
 
-**内部の文字コードを UTF-8 にする移行中は、日本語版を `--enable-utf8-internal` で
-ビルド・テストする 5 つ目のジョブ `build_test_japanese_utf8_internal` (g++-14) も回る**
-(変愚 #6140 相当)。既定の EUC では通っても UTF-8 でだけ落ちることがあるため、文字コードに
-関わるコード (`#ifdef EUC` / `#ifdef SJIS`・多バイト文字処理・テストが期待するバイト列) を
-変えたら、この構成でも確かめること。移行を終えたらジョブごと撤去する。
+**内部の文字コードを UTF-8 にする移行中で、Unix 系の日本語版の既定の内部文字コードは
+既に UTF-8** (変愚 #6140 相当)。これまでの EUC-JP は `--disable-utf8-internal` で選ぶ
+(段階 7 で撤去するまでの仮の構成)。CI は既定の UTF-8 でビルド・テストする一方、EUC-JP の
+構成を `--disable-utf8-internal` で確かめる 5 つ目のジョブ `build_test_japanese_euc_internal`
+(g++-14) も回る。UTF-8 では通っても EUC-JP でだけ落ちることがあるため、文字コードに
+関わるコード (`#ifdef EUC` / `#ifdef SJIS` / `#ifdef UTF8`・多バイト文字処理・テストが期待する
+バイト列) を変えたら、この構成でも確かめること。**Windows 版の既定は Shift_JIS のまま**。
+移行を終えたらジョブごと撤去する。
 
 #### `std::ranges` の全面採用と range-v3 の撤去 (hengband#6217 相当)
 
@@ -6770,7 +6773,9 @@ sh .github/scripts/ci-build-test.sh --cxx clang++-18 --cxxflags "-pipe -O3 -Werr
 sh .github/scripts/ci-build-test.sh --configure-opts "--disable-pch --disable-japanese"
 ```
 
-- 依存パッケージ: `sudo apt-get install libncursesw5-dev libcurl4-openssl-dev nkf libc++-18-dev libc++abi-18-dev`
+- 依存パッケージ: `sudo apt-get install libncursesw5-dev libcurl4-openssl-dev libc++-18-dev libc++abi-18-dev`
+  (`nkf` は既定の UTF-8 ビルドでは不要。`--disable-utf8-internal` の EUC-JP 構成を
+  `-fexec-charset` の無いコンパイラでビルドするときだけ要る)
 - 内部で `./bootstrap` → `./configure` → `make -j$(nproc)` を順に実行する
 
 #### Windows (MSVC) ビルド確認
