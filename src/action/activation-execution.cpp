@@ -14,6 +14,7 @@
 #include "floor/geometry.h"
 #include "game-option/disturbance-options.h"
 #include "game-option/input-options.h"
+#include "inventory/inventory-object.h"
 #include "inventory/inventory-slot-types.h"
 #include "main/sound-definitions-table.h"
 #include "main/sound-of-music.h"
@@ -36,7 +37,6 @@
 #include "spell-kind/spells-teleport.h"
 #include "spell-realm/spells-hex.h"
 #include "spell-realm/spells-song.h"
-#include "spell/spells-object.h"
 #include "sv-definition/sv-bow-types.h"
 #include "sv-definition/sv-junk-types.h"
 #include "sv-definition/sv-lite-types.h"
@@ -94,19 +94,20 @@ static bool check_activation_conditions(CreatureEntity &creature, ae_type *ae_pt
  * @brief アイテムの発動効果を処理する。
  * @param creature プレイヤーへの参照ポインタ
  * @param item 対象アイテムへの参照
+ * @return 発動の効果が現れたら true
  */
-static void activate_artifact(CreatureEntity &creature, std::shared_ptr<ItemEntity> &item)
+static bool activate_artifact(CreatureEntity &creature, std::shared_ptr<ItemEntity> &item)
 {
     const auto it_activation = item->find_activation_info();
     if (it_activation == activation_info.end()) {
         msg_print("Activation information is not found.");
-        return;
+        return false;
     }
 
     const auto item_name = describe_flavor(creature, *item, OD_NAME_ONLY | OD_OMIT_PREFIX | OD_BASE_NAME);
     const auto &[has_activated, item_activated] = switch_activation(creature, *item, it_activation->index, item_name);
     if (!has_activated) {
-        return;
+        return false;
     }
 
     if (item_activated) {
@@ -119,25 +120,43 @@ static void activate_artifact(CreatureEntity &creature, std::shared_ptr<ItemEnti
             item->timeout += static_cast<short>(randint1(it_activation->dice));
         }
 
-        return;
+        return true;
     }
 
     switch (it_activation->index) {
     case RandomArtActType::BR_FIRE:
         item->timeout = item->bi_key == BaseitemKey(ItemKindType::RING, SV_RING_FLAMES) ? 200 : 250;
-        return;
+        return true;
     case RandomArtActType::BR_COLD:
         item->timeout = item->bi_key == BaseitemKey(ItemKindType::RING, SV_RING_ICE) ? 200 : 250;
-        return;
+        return true;
     case RandomArtActType::TERROR:
         item->timeout = 3 * (creature.get_level() + 10);
-        return;
+        return true;
     case RandomArtActType::MURAMASA:
-        return;
+        return true;
     default:
         msg_print("Special timeout is not implemented: {}.", enum2i(it_activation->index));
+        return true;
+    }
+}
+
+/*!
+ * @brief 発動に成功した品が壊れるかを抽選し、壊れたら 1 個取り除く
+ * @param creature クリーチャーへの参照
+ * @param i_idx 発動した品の所持品ID
+ * @param broken_rate 壊れる確率 [%]
+ */
+static void try_break_activated_item(CreatureEntity &creature, INVENTORY_IDX i_idx, int broken_rate)
+{
+    if (!evaluate_percent(broken_rate)) {
         return;
     }
+
+    const auto item_name = describe_flavor(creature, *creature.inventory[i_idx], OD_OMIT_PREFIX | OD_NAME_ONLY);
+    msg_print(_("{}は砕け散った！", "Your {} shatters!"), item_name);
+    vary_item(creature, i_idx, -1);
+    calc_android_exp(creature);
 }
 
 static bool activate_whistle(CreatureEntity &user, ae_type *ae_ptr)
@@ -279,10 +298,14 @@ void exe_activate(CreatureEntity &creature, INVENTORY_IDX i_idx)
         return;
     }
 
+    const auto broken_rate = ae_ptr->item->get_activation_broken_rate();
     msg_print(_("始動させた...", "You activate it..."));
     sound(SoundKind::ZAP);
     if (ae.item->has_activation()) {
-        activate_artifact(creature, ae.item);
+        if (activate_artifact(creature, ae.item)) {
+            try_break_activated_item(creature, i_idx, broken_rate);
+        }
+
         DeferredUpdateRequests::get_instance().request_carried_item_lists_redrawing();
         return;
     }
@@ -308,9 +331,5 @@ void exe_activate(CreatureEntity &creature, INVENTORY_IDX i_idx)
         return;
     }
 
-    if (randint1(100) <= ae_ptr->broken) {
-        std::string o_name = describe_flavor(creature, *ae_ptr->item, OD_OMIT_PREFIX);
-        msg_print(_("{}は壊れた！", "{} is destroyed!"), o_name);
-        curse_weapon_object(creature, true, *ae_ptr->item);
-    }
+    try_break_activated_item(creature, i_idx, broken_rate);
 }

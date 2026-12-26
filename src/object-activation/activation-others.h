@@ -46,5 +46,6 @@ bool activate_animate_dead(CreatureEntity &creature, const ItemEntity &item);
 bool activate_detect_treasure(CreatureEntity &creature);
 bool activate_create_ammo(CreatureEntity &creature);
 bool activate_dispel_magic(CreatureEntity &creature);
+bool activate_destruction(CreatureEntity &creature);
 bool activate_huge_stinking_storm(CreatureEntity &creature);
 bool activate_whistle(CreatureEntity &creature, const ItemEntity &item);

@@ -387,6 +387,8 @@ std::pair<bool, std::shared_ptr<ItemEntity>> switch_activation(CreatureEntity &c
         return { activate_create_ammo(creature), nullptr };
     case RandomArtActType::DISPEL_MAGIC:
         return { activate_dispel_magic(creature), nullptr };
+    case RandomArtActType::DESTRUCTION:
+        return { activate_destruction(creature), nullptr };
     case RandomArtActType::WHISTLE:
         return { activate_whistle(creature, item), nullptr };
     case RandomArtActType::CAPTURE_MONSTER:

@@ -2546,6 +2546,16 @@ true は**人型系 3 種と `DRACONIC` のみ**で、武装度 (`armament_level
   **耐性が効くのは着たプレイヤーだけ**。敵が受ける属性ダメージは種族定義の耐性 (`resistance_flags`) で決まり、装備の耐性は見ない。
   文明水準は原子力時代 (`ATOMIC`)。支給品は個体の水準以下にする決まりなので、歩兵の `civilization` も `IRON` → `ATOMIC` にした。
 
+### 発動すると壊れる品 (`broken_rate`) — Issue #1765
+
+ベースアイテムの JSON に `"broken_rate"` (0〜100 [%]、省略時 0) を書くと、**発動に成功するたびにその確率で砕けて 1 個無くなる**
+(`try_break_activated_item()`、`src/action/activation-execution.cpp`)。
+
+- 効果が現れなかったとき (始動の失敗・方向の取り消し・*破壊*がかき消された等) は壊れない。呪われていても無くなる。
+- 判定は `ItemEntity::get_activation_broken_rate()`。アーティファクトと、鍛冶師・エゴの発動で上書きされた品には効かない。
+  確率は `*鑑定*` の発動の説明にも出る。
+- 適用済み: 破壊のアミュレット (172、発動 `DESTRUCTION` = *破壊*、50%)。能力値を下げる重い呪いの品だが、砕ければ外れる。
+
 ### モンスターの武装度 (`armament_level`)
 
 `MonraceDefinition` に `tl::optional<int> armament_level`
