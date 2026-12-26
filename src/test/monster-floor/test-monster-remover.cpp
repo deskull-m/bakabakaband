@@ -12,6 +12,8 @@
 #include "system/artifact/artifact-record.h"
 #include "system/baseitem/baseitem-definition.h"
 #include "system/baseitem/baseitem-list.h"
+#include "system/baseitem/baseitem-record.h"
+#include "system/baseitem/baseitem-records.h"
 #include "system/creature-entity.h"
 #include "system/floor/monster-corpse.h"
 #include "system/item-entity.h"
@@ -53,8 +55,10 @@ private:
 TEST_CASE("Fixed artifacts lost with a monster")
 {
     test::ScopedVectorWrapper<BaseitemList> baseitems_guard{ BaseitemList::get_instance() };
+    test::ScopedVectorWrapper<BaseitemRecords> records_guard{ BaseitemRecords::get_instance() };
     auto &baseitems = BaseitemList::get_instance();
     baseitems.resize(2);
+    BaseitemRecords::get_instance().initialize(2);
     auto &baseitem = baseitems.get_baseitem(1);
     baseitem.bi_key = BaseitemKey(ItemKindType::SWORD, 4);
 
