@@ -228,6 +228,8 @@ bool move_player_effect(CreatureEntity &creature, POSITION ny, POSITION nx, BIT_
 
         if (terrain_new.flags.has(Tc::ANTI_MAGIC) && terrain_old.flags.has_not(Tc::ANTI_MAGIC)) {
             msg_print(_("足元に魔力が吸い取られていく。ここでは魔法を使えそうにない。", "The ground drains the magic around you. You cannot cast spells here."));
+            // 踏み込んだ手番の歌の効果 (壁を壊す歌等) が出る前に止める
+            stop_singing(creature);
         }
 
         if (terrain_new.flags.has(Tc::ANTI_MELEE) && terrain_old.flags.has_not(Tc::ANTI_MELEE)) {

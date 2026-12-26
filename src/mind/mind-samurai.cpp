@@ -27,6 +27,7 @@
 #include "status/action-setter.h"
 #include "system/creature-entity.h"
 #include "system/deferred-update-requests.h"
+#include "system/floor/floor-info.h"
 #include "system/grid-type-definition.h"
 #include "system/item-entity.h"
 #include "system/monrace/monrace-definition.h"
@@ -523,6 +524,11 @@ void musou_counterattack(CreatureEntity &creature, MonsterAttackPlayer *monap_pt
 {
     const auto is_musou = CreatureClass(creature).samurai_stance_is(SamuraiStanceType::MUSOU);
     if ((!creature.is_counter() && !is_musou) || !monap_ptr->alive || creature.is_dead() || !monap_ptr->m_ptr->is_visible_on_map() || (creature.get_current_mp() <= 7)) {
+        return;
+    }
+
+    // 反攻撃の場所では打撃できないので、MPも消費しない
+    if (creature.get_floor()->is_melee_prevented_at(creature.get_position())) {
         return;
     }
 

@@ -95,7 +95,7 @@ void MonsterAttackPlayer::make_attack_normal()
     this->rlev = ((monrace.level >= 1) ? monrace.level : 1) + this->m_ptr->get_melee_proficiency_bonus();
     angband_strcpy(this->m_name, monster_desc(creature, *this->m_ptr, 0), sizeof(this->m_name));
     angband_strcpy(this->ddesc, monster_desc(creature, *this->m_ptr, MD_WRONGDOER_NAME), sizeof(this->ddesc));
-    if (CreatureClass(creature).samurai_stance_is(SamuraiStanceType::IAI)) {
+    if (CreatureClass(creature).samurai_stance_is(SamuraiStanceType::IAI) && !creature.get_floor()->is_melee_prevented_at(creature.get_position())) {
         msg_print(_("相手が襲いかかる前に素早く武器を振るった。", "You took sen, drew and cut in one motion before {} moved."), this->m_name);
         if (do_cmd_attack(creature, this->m_ptr->y, this->m_ptr->x, HISSATSU_IAI)) {
             return;
