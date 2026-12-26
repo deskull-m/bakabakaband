@@ -60,6 +60,18 @@ void set_race_ability_info(CreatureEntity &creature, self_info_type *self_ptr)
         }
 
         break;
+    case PlayerRaceType::CHOASIAN:
+        if (creature.get_level() >= 30) {
+            self_ptr->info_list.emplace_back(_("あなたはシャドウシフトすることができる。(50 MP)", "You can Shift Shadows (cost 50)."));
+        }
+
+        if (creature.get_level() >= 40) {
+            constexpr auto fmt = _("あなたは {} ダメージの純ログルスを呼び出すことができる。(75 MP)", "You can summon the raw Logrus, dam. {} (cost 75).");
+            const auto dam = 6 * creature.get_level();
+            self_ptr->info_list.push_back(fmt::format(fmt, dam));
+        }
+
+        break;
     case PlayerRaceType::BARBARIAN:
         if (creature.get_level() >= 8) {
             self_ptr->info_list.emplace_back(_("あなたは狂暴化することができる。(10 MP) ", "You can enter a berserk fury (cost 10)."));

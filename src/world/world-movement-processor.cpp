@@ -176,7 +176,7 @@ void execute_floor_reset(CreatureEntity &creature)
         msg_print(_("世界が変わった！", "The world changes!"));
 
         /* 時空崩壊度進行 */
-        if (creature.prace != PlayerRaceType::AMBERITE) {
+        if (creature.prace != PlayerRaceType::AMBERITE && creature.prace != PlayerRaceType::CHOASIAN) {
             msg_print(_("乱暴な現実の変容で時空崩壊が進んだ！", "World collapsion has progressed due to the violent transformation of reality!"));
             wc_ptr->plus_perm_collapsion(20 + creature.get_floor()->dun_level / 2);
         }

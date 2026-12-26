@@ -1376,6 +1376,7 @@ hengband_test_SOURCES = \
 	test/autopick/test-autopick-editor-util.cpp \
 	\
 	test/birth/test-history-editor.cpp \
+	test/birth/test-history-table.cpp \
 	\
 	test/bot/test-bot-json-output.cpp \
 	\

@@ -349,6 +349,26 @@ bool switch_race_racial_execution(CreatureEntity &creature, const int32_t comman
         (void)restore_all_status(creature);
         (void)restore_level(creature);
         return true;
+    case PlayerRaceType::CHOASIAN: {
+        if (command == -1) {
+            msg_print(_("あなたは歩き周り始めた。", "You start walking around. "));
+            reserve_alter_reality(creature, randint0(21) + 15);
+            return true;
+        }
+
+        if (command != -2) {
+            return true;
+        }
+
+        const auto dir = get_aim_dir(creature);
+        if (!dir) {
+            return false;
+        }
+
+        msg_print(_("あなたは「ログルス」を呼び出して解き放った！", "You summon the Logrus and unleash it!"));
+        (void)fire_ball(creature, AttributeType::CHAOS, dir, creature.get_level() * 6, 4);
+        return true;
+    }
     case PlayerRaceType::BARBARIAN:
         msg_print(_("うぉぉおお！", "Raaagh!"));
         (void)berserk(creature, 10 + randint1(creature.get_level()));

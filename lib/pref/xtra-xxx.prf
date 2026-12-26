@@ -27,6 +27,8 @@ R:0:0/0x86
 R:0:0/0x87
 ?:[EQU $RACE Amberite]
 R:0:0/0x88
+?:[EQU $RACE Chaosian]
+R:0:0/0x88
 ?:[EQU $RACE High-Elf]
 R:0:0/0x89
 ?:[EQU $RACE Barbarian]
