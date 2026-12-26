@@ -6,6 +6,7 @@
 enum class RaceBlowEffectType;
 enum class RaceBlowMethodType;
 class CreatureEntity;
+class MonraceRecord;
 class SpellHex;
 class ItemEntity;
 class MonsterAttackPlayer {
@@ -61,7 +62,7 @@ private:
     void gain_armor_exp();
     void gain_evasion_exp();
     void increase_blow_type_seen(const int ap_cnt);
-    void postprocess_monster_blows();
+    void postprocess_monster_blows(MonraceRecord &record);
     void process_thief_teleport(const SpellHex &spell_hex);
     void process_sadist_reaction();
 };

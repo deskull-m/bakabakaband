@@ -328,7 +328,7 @@ static void display_monster_list(int col, int row, int per_page, const std::vect
         if (!visual_only) {
             if (monrace.kind_flags.has(MonsterKindType::UNIQUE)) {
                 c_put_str((monrace.mob_num == 0 ? TERM_L_DARK : TERM_WHITE), (monrace.mob_num == 0 ? _("死亡", "  dead") : monrace.get_witnessed_kills_this_game() > 0 ? _("復活", "revive")
-                                                                                                                                                : _("生存", " alive")),
+                                                                                                                                                                       : _("生存", " alive")),
                     row + i, 74);
                 c_put_str(TERM_WHITE, _("撃破回数:", "Kill Count:"), row + i, 80);
                 c_put_str(TERM_WHITE, fmt::format("{:4}", monrace.get_witnessed_kills_this_game()), row + i, 90);

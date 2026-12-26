@@ -57,6 +57,7 @@
 #include "system/grid-type-definition.h"
 #include "system/item-entity.h"
 #include "system/monrace/monrace-definition.h"
+#include "system/monrace/monrace-record.h"
 #include "timed-effect/player-cut.h"
 #include "timed-effect/player-stun.h"
 #include "tracking/health-bar-tracker.h"
@@ -90,6 +91,8 @@ void MonsterAttackPlayer::make_attack_normal()
         return;
     }
 
+    // 自爆で攻撃者が消えても、開始前の種族の記録へ死亡数を残す。
+    auto &record = this->m_ptr->get_record();
     const auto &monrace = this->m_ptr->get_monrace();
     this->rlev = ((monrace.level >= 1) ? monrace.level : 1) + this->m_ptr->get_melee_proficiency_bonus();
     angband_strcpy(this->m_name, monster_desc(creature, *this->m_ptr, 0), sizeof(this->m_name));
@@ -122,7 +125,7 @@ void MonsterAttackPlayer::make_attack_normal()
         return;
     }
 
-    this->postprocess_monster_blows();
+    this->postprocess_monster_blows(record);
     execute_pending_earthquake();
 }
 
@@ -652,7 +655,7 @@ void MonsterAttackPlayer::increase_blow_type_seen(const int ap_cnt)
     }
 }
 
-void MonsterAttackPlayer::postprocess_monster_blows()
+void MonsterAttackPlayer::postprocess_monster_blows(MonraceRecord &record)
 {
     auto &creature = *this->creature_ptr;
     SpellHex spell_hex(*this->creature_ptr);
@@ -660,9 +663,8 @@ void MonsterAttackPlayer::postprocess_monster_blows()
     spell_hex.eyes_on_eyes(this->m_idx, this->get_damage);
     musou_counterattack(creature, this);
     this->process_thief_teleport(spell_hex);
-    auto &monrace = this->m_ptr->get_monrace();
-    if (creature.is_dead() && (monrace.get_killed_player_count() < MAX_SHORT) && !creature.get_floor()->inside_arena) {
-        monrace.increment_killed_player_count();
+    if (creature.is_dead() && (record.get_killed_player_count() < MAX_SHORT) && !creature.get_floor()->inside_arena) {
+        record.increment_killed_player_count();
     }
 
     if (this->m_ptr->is_visible_on_map() && this->fear && this->alive && !creature.is_dead()) {
