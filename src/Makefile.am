@@ -1406,6 +1406,7 @@ hengband_test_SOURCES = \
 	test/monster-floor/test-monster-corpse.cpp \
 	test/monster-floor/test-monster-death-recorder.cpp \
 	test/monster-floor/test-monster-hostility-propagation.cpp \
+	test/monster-floor/test-monster-remover.cpp \
 	test/monster-floor/test-party-generator.cpp \
 	test/object/test-magic-device-shatter.cpp \
 	\

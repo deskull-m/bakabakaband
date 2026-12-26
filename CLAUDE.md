@@ -3705,9 +3705,11 @@ JSON の `flags` 配列に書く (`lib/edit/BaseitemDefinitions.jsonc`)。
   `fixed_artifact` 指定の生成は `ArtifactRecords::mark_newly_generated()` で生成済みにし、旧い所在を消す**
   (床に置けば `drop_near()` が、フロアを保存すれば `exe_leave_floor()` が新しい所在を記録する)。
   これが無いと、作り直した品を床に置かず装備したまま離れた場合に旧い所在が残り、旧所持者の分も復元されてしまう。
-  **死亡以外の経路で 1 体だけ消える場合 (`delete_monster_idx()`、
-  抹殺等) は差し戻さない**。死亡時は所持品を死体へ複製してから `delete_monster_idx()` を呼ぶので、
-  ここで戻すと死体の分と重複するため (床の品を `delete_object_idx()` で消す場合と同じ扱い)。
+  **1 体だけ消える場合 (`delete_monster_idx()`。テレポート・レベル、逃走、捕獲、抹殺、モンスター同士の
+  戦闘での死等) も、同じ条件で差し戻す** (`release_held_fixed_artifacts()`)。倒したときの所持品は
+  `monster_death()` が死体か床へ移してモンスター側から消すので対象にならない。拡張スロットの品は死体に残らず
+  失われるので、死亡時にも差し戻す。**所持品ごと別の場所へ移してからモンスターを消す処理 (ペットの階移動・変身等) では
+  `MonsterBelongings::KEPT` を渡すこと** (渡さないと、まだ存在する品が未生成に戻り重複する)。
 
 **浅階ガード (`min_dun_level`, 4 キー共通)**: 生成階 (`dun_level`) がこの値未満なら
 発火しない。

@@ -982,6 +982,12 @@ void CreatureEntity::init_extended_inventory()
     }
 }
 
+void CreatureEntity::reset_extended_inventory()
+{
+    this->extended_inventory.clear();
+    this->init_extended_inventory();
+}
+
 size_t CreatureEntity::get_extended_inventory_size() const
 {
     return this->extended_inventory.size();
