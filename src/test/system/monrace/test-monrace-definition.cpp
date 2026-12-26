@@ -135,3 +135,15 @@ TEST_CASE("CreatureEntity::apply_monrace_stat_modifiers は fixed_stats を優�
     CHECK(creature.get_stat_max(A_INT) == 200);
     CHECK(creature.get_stat_max(A_CON) == 210);
 }
+
+TEST_CASE("MonraceDefinition::clear_defeat() clears the recorded level and time")
+{
+    MonraceDefinition monrace;
+    monrace.defeat_level = PLAYER_LEVEL{ 25 };
+    monrace.defeat_time = REAL_TIME{ 3661 };
+
+    monrace.clear_defeat();
+
+    CHECK_EQ(monrace.defeat_level, 0);
+    CHECK_EQ(monrace.defeat_time, 0);
+}
