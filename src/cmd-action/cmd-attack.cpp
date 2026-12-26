@@ -698,7 +698,7 @@ static void enema_attack(CreatureEntity &creature, MONSTER_IDX m_idx, bool *fear
         k = 0;
     }
 
-    if (monster.maxhp / 100 > k && !monrace.r_kind_flags.has(MonsterKindType::NONLIVING)) {
+    if (monster.maxhp / 100 > k && !monrace.get_known_creature_kinds().has(MonsterKindType::NONLIVING)) {
         auto &baseitems = BaseitemList::get_instance();
         ItemEntity item;
         msg_print(_("ブッチッパ！", "BRUUUUP! Oops."));

@@ -52,15 +52,15 @@ lore_type::lore_type(MonraceId monrace_id, monster_lore_mode mode, LoreOutputBas
     this->speed = this->nightmare ? this->monrace->speed + 5 : this->monrace->speed;
     this->drop_gold = this->monrace->get_most_gold_dropped();
     this->drop_item = this->monrace->get_most_items_dropped();
-    this->ability_flags = (this->monrace->ability_flags & this->monrace->r_ability_flags);
-    this->aura_flags = (this->monrace->aura_flags & this->monrace->r_aura_flags);
-    this->behavior_flags = (this->monrace->behavior_flags & this->monrace->r_behavior_flags);
-    this->drop_flags = (this->monrace->drop_flags & this->monrace->r_drop_flags);
-    this->resistance_flags = (this->monrace->resistance_flags & this->monrace->r_resistance_flags);
-    this->feature_flags = (this->monrace->feature_flags & this->monrace->r_feature_flags);
+    this->ability_flags = (this->monrace->ability_flags & this->monrace->get_known_abilities());
+    this->aura_flags = (this->monrace->aura_flags & this->monrace->get_known_auras());
+    this->behavior_flags = (this->monrace->behavior_flags & this->monrace->get_known_habits());
+    this->drop_flags = (this->monrace->drop_flags & this->monrace->get_known_drops());
+    this->resistance_flags = (this->monrace->resistance_flags & this->monrace->get_known_resistances());
+    this->feature_flags = (this->monrace->feature_flags & this->monrace->get_known_movements());
     this->brightness_flags = this->monrace->brightness_flags;
-    this->special_flags = (this->monrace->special_flags & this->monrace->r_special_flags);
-    this->misc_flags = (this->monrace->misc_flags & this->monrace->r_misc_flags);
+    this->special_flags = (this->monrace->special_flags & this->monrace->get_known_special_traits());
+    this->misc_flags = (this->monrace->misc_flags & this->monrace->get_known_other_traits());
 }
 
 bool lore_type::has_reinforce() const

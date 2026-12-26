@@ -347,16 +347,6 @@ public:
     int32_t collapse_over = 0; //!< 生成条件：時空崩壊度加減
     int32_t plus_collapse{}; //!< 死亡時の時空崩壊度進行値
     FLOOR_IDX floor_id{}; //!< 存在している保存階ID /  Location of unique monster
-    EnumClassFlagGroup<MonsterAbilityType> r_ability_flags; //!< 見た能力フラグ(魔法/ブレス) / Observed racial ability flags
-    EnumClassFlagGroup<MonsterAuraType> r_aura_flags; //!< 見た能力フラグ(オーラ) / Observed aura flags
-    EnumClassFlagGroup<MonsterBehaviorType> r_behavior_flags; //!< 見た能力フラグ（習性） / Observed racial attr flags
-    EnumClassFlagGroup<MonsterKindType> r_kind_flags; //!< 見た能力フラグ（種族・徳） / Observed racial attr flags
-    EnumClassFlagGroup<MonsterEraType> r_era_flags; //!< 見た能力フラグ（文明ランク） / Observed era flags
-    EnumClassFlagGroup<MonsterResistanceType> r_resistance_flags; //!< 見た耐性フラグ / Observed racial resistances flags
-    EnumClassFlagGroup<MonsterDropType> r_drop_flags; //!< 見た能力フラグ（ドロップ） / Observed drop flags
-    EnumClassFlagGroup<MonsterFeatureType> r_feature_flags; //!< 見た能力フラグ(地形関連) / Observed feature flags
-    EnumClassFlagGroup<MonsterSpecialType> r_special_flags; //!< 見た能力フラグ(特殊) / Observed special flags
-    EnumClassFlagGroup<MonsterMiscType> r_misc_flags; //!< 見た能力フラグ(その他) / Observed feature flags
     PERCENTAGE cur_hp_per{}; //!< 生成時現在HP率(%)
     AllianceType alliance_idx = AllianceType::NONE;
     //! 6 能力値 (STR/INT/WIS/DEX/CON/CHR) の生成時補正値 (内部 10 単位 = 表示 1.0 単位)。
@@ -544,6 +534,28 @@ public:
     uint32_t get_defeat_time() const;
     void set_defeat_time(uint32_t time);
     bool has_defeat() const;
+
+    // 知ったフラグ群の記録 (MonraceRecord へ this->idx で委譲する facade)
+    const EnumClassFlagGroup<MonsterAbilityType> &get_known_abilities() const;
+    EnumClassFlagGroup<MonsterAbilityType> &get_known_abilities();
+    const EnumClassFlagGroup<MonsterAuraType> &get_known_auras() const;
+    EnumClassFlagGroup<MonsterAuraType> &get_known_auras();
+    const EnumClassFlagGroup<MonsterBehaviorType> &get_known_habits() const;
+    EnumClassFlagGroup<MonsterBehaviorType> &get_known_habits();
+    const EnumClassFlagGroup<MonsterKindType> &get_known_creature_kinds() const;
+    EnumClassFlagGroup<MonsterKindType> &get_known_creature_kinds();
+    const EnumClassFlagGroup<MonsterEraType> &get_known_eras() const;
+    EnumClassFlagGroup<MonsterEraType> &get_known_eras();
+    const EnumClassFlagGroup<MonsterResistanceType> &get_known_resistances() const;
+    EnumClassFlagGroup<MonsterResistanceType> &get_known_resistances();
+    const EnumClassFlagGroup<MonsterDropType> &get_known_drops() const;
+    EnumClassFlagGroup<MonsterDropType> &get_known_drops();
+    const EnumClassFlagGroup<MonsterFeatureType> &get_known_movements() const;
+    EnumClassFlagGroup<MonsterFeatureType> &get_known_movements();
+    const EnumClassFlagGroup<MonsterSpecialType> &get_known_special_traits() const;
+    EnumClassFlagGroup<MonsterSpecialType> &get_known_special_traits();
+    const EnumClassFlagGroup<MonsterMiscType> &get_known_other_traits() const;
+    EnumClassFlagGroup<MonsterMiscType> &get_known_other_traits();
 
     void decrement_mob_numbers();
     void emplace_final_summon(MonraceId id, int probability, int min_summon_num, int max_summon_num, int radius);

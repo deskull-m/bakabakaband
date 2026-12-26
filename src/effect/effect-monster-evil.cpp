@@ -35,7 +35,7 @@ ProcessResult effect_monster_away_undead(CreatureEntity &creature, EffectMonster
             em_ptr->obvious = true;
         }
         if (is_original_ap_and_seen(creature, *em_ptr->m_ptr)) {
-            em_ptr->monrace->r_kind_flags.set(MonsterKindType::UNDEAD);
+            em_ptr->monrace->get_known_creature_kinds().set(MonsterKindType::UNDEAD);
         }
 
         em_ptr->do_dist = em_ptr->dam;
@@ -59,7 +59,7 @@ ProcessResult effect_monster_away_evil(CreatureEntity &creature, EffectMonster *
             em_ptr->obvious = true;
         }
         if (is_original_ap_and_seen(creature, *em_ptr->m_ptr)) {
-            em_ptr->monrace->r_kind_flags.set(MonsterKindType::EVIL);
+            em_ptr->monrace->get_known_creature_kinds().set(MonsterKindType::EVIL);
         }
 
         em_ptr->do_dist = em_ptr->dam;
@@ -97,7 +97,7 @@ ProcessResult effect_monster_turn_undead(CreatureEntity &creature, EffectMonster
     }
 
     if (is_original_ap_and_seen(creature, *em_ptr->m_ptr)) {
-        em_ptr->monrace->r_kind_flags.set(MonsterKindType::UNDEAD);
+        em_ptr->monrace->get_known_creature_kinds().set(MonsterKindType::UNDEAD);
     }
 
     em_ptr->do_fear = Dice::roll(3, (em_ptr->dam / 2)) + 1;
@@ -124,7 +124,7 @@ ProcessResult effect_monster_turn_evil(CreatureEntity &creature, EffectMonster *
     }
 
     if (is_original_ap_and_seen(creature, *em_ptr->m_ptr)) {
-        em_ptr->monrace->r_kind_flags.set(MonsterKindType::EVIL);
+        em_ptr->monrace->get_known_creature_kinds().set(MonsterKindType::EVIL);
     }
 
     em_ptr->do_fear = Dice::roll(3, (em_ptr->dam / 2)) + 1;
@@ -170,7 +170,7 @@ ProcessResult effect_monster_disp_undead(CreatureEntity &creature, EffectMonster
     }
 
     if (is_original_ap_and_seen(creature, *em_ptr->m_ptr)) {
-        em_ptr->monrace->r_kind_flags.set(MonsterKindType::UNDEAD);
+        em_ptr->monrace->get_known_creature_kinds().set(MonsterKindType::UNDEAD);
     }
 
     em_ptr->note = _("は身震いした。", " shudders.");
@@ -191,7 +191,7 @@ ProcessResult effect_monster_disp_evil(CreatureEntity &creature, EffectMonster *
     }
 
     if (is_original_ap_and_seen(creature, *em_ptr->m_ptr)) {
-        em_ptr->monrace->r_kind_flags.set(MonsterKindType::EVIL);
+        em_ptr->monrace->get_known_creature_kinds().set(MonsterKindType::EVIL);
     }
 
     em_ptr->note = _("は身震いした。", " shudders.");
@@ -212,7 +212,7 @@ ProcessResult effect_monster_disp_good(CreatureEntity &creature, EffectMonster *
     }
 
     if (is_original_ap_and_seen(creature, *em_ptr->m_ptr)) {
-        em_ptr->monrace->r_kind_flags.set(MonsterKindType::GOOD);
+        em_ptr->monrace->get_known_creature_kinds().set(MonsterKindType::GOOD);
     }
 
     em_ptr->note = _("は身震いした。", " shudders.");
@@ -250,7 +250,7 @@ ProcessResult effect_monster_disp_demon(CreatureEntity &creature, EffectMonster 
     }
 
     if (is_original_ap_and_seen(creature, *em_ptr->m_ptr)) {
-        em_ptr->monrace->r_kind_flags.set(MonsterKindType::DEMON);
+        em_ptr->monrace->get_known_creature_kinds().set(MonsterKindType::DEMON);
     }
 
     em_ptr->note = _("は身震いした。", " shudders.");

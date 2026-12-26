@@ -81,7 +81,7 @@ static void process_rememberance(melee_spell_type *ms_ptr)
         return;
     }
 
-    ms_ptr->monrace->r_ability_flags.set(ms_ptr->thrown_spell);
+    ms_ptr->monrace->get_known_abilities().set(ms_ptr->thrown_spell);
 
     if (ms_ptr->monrace->get_seen_spell_kinds_count() < MAX_UCHAR) {
         ms_ptr->monrace->increment_seen_spell_kinds_count();

@@ -71,7 +71,7 @@ static void hissatsu_burning_strike(CreatureEntity &creature, samurai_slaying_ty
     /* Notice immunity */
     if (samurai_slaying_ptr->monrace->resistance_flags.has_any_of(RFR_EFF_IM_FIRE_MASK)) {
         if (is_original_ap_and_seen(creature, *samurai_slaying_ptr->m_ptr)) {
-            samurai_slaying_ptr->monrace->r_resistance_flags.set(samurai_slaying_ptr->monrace->resistance_flags & RFR_EFF_IM_FIRE_MASK);
+            samurai_slaying_ptr->monrace->get_known_resistances().set(samurai_slaying_ptr->monrace->resistance_flags & RFR_EFF_IM_FIRE_MASK);
         }
 
         return;
@@ -85,7 +85,7 @@ static void hissatsu_burning_strike(CreatureEntity &creature, samurai_slaying_ty
             }
 
             if (is_original_ap_and_seen(creature, *samurai_slaying_ptr->m_ptr)) {
-                samurai_slaying_ptr->monrace->r_resistance_flags.set(MonsterResistanceType::HURT_FIRE);
+                samurai_slaying_ptr->monrace->get_known_resistances().set(MonsterResistanceType::HURT_FIRE);
             }
 
         } else if (samurai_slaying_ptr->mult < 35) {
@@ -101,7 +101,7 @@ static void hissatsu_burning_strike(CreatureEntity &creature, samurai_slaying_ty
         }
 
         if (is_original_ap_and_seen(creature, *samurai_slaying_ptr->m_ptr)) {
-            samurai_slaying_ptr->monrace->r_resistance_flags.set(MonsterResistanceType::HURT_FIRE);
+            samurai_slaying_ptr->monrace->get_known_resistances().set(MonsterResistanceType::HURT_FIRE);
         }
     } else if (samurai_slaying_ptr->mult < 25) {
         samurai_slaying_ptr->mult = 25;
@@ -126,7 +126,7 @@ static void hissatsu_serpent_tongue(CreatureEntity &creature, samurai_slaying_ty
     /* Notice immunity */
     if (samurai_slaying_ptr->monrace->resistance_flags.has_any_of(RFR_EFF_IM_POISON_MASK)) {
         if (is_original_ap_and_seen(creature, *samurai_slaying_ptr->m_ptr)) {
-            samurai_slaying_ptr->monrace->r_resistance_flags.set(samurai_slaying_ptr->monrace->resistance_flags & RFR_EFF_IM_POISON_MASK);
+            samurai_slaying_ptr->monrace->get_known_resistances().set(samurai_slaying_ptr->monrace->resistance_flags & RFR_EFF_IM_POISON_MASK);
         }
 
         return;
@@ -174,7 +174,7 @@ static void hissatsu_rock_smash(CreatureEntity &creature, samurai_slaying_type *
 
     if (samurai_slaying_ptr->monrace->resistance_flags.has(MonsterResistanceType::HURT_ROCK)) {
         if (is_original_ap_and_seen(creature, *samurai_slaying_ptr->m_ptr)) {
-            samurai_slaying_ptr->monrace->r_resistance_flags.set(MonsterResistanceType::HURT_ROCK);
+            samurai_slaying_ptr->monrace->get_known_resistances().set(MonsterResistanceType::HURT_ROCK);
         }
 
         if (samurai_slaying_ptr->mult == 10) {
@@ -199,7 +199,7 @@ static void hissatsu_midare_setsugetsuka(CreatureEntity &creature, samurai_slayi
     /* Notice immunity */
     if (samurai_slaying_ptr->monrace->resistance_flags.has_any_of(RFR_EFF_IM_COLD_MASK)) {
         if (is_original_ap_and_seen(creature, *samurai_slaying_ptr->m_ptr)) {
-            samurai_slaying_ptr->monrace->r_resistance_flags.set(samurai_slaying_ptr->monrace->resistance_flags & RFR_EFF_IM_COLD_MASK);
+            samurai_slaying_ptr->monrace->get_known_resistances().set(samurai_slaying_ptr->monrace->resistance_flags & RFR_EFF_IM_COLD_MASK);
         }
 
         return;
@@ -213,7 +213,7 @@ static void hissatsu_midare_setsugetsuka(CreatureEntity &creature, samurai_slayi
             }
 
             if (is_original_ap_and_seen(creature, *samurai_slaying_ptr->m_ptr)) {
-                samurai_slaying_ptr->monrace->r_resistance_flags.set(MonsterResistanceType::HURT_COLD);
+                samurai_slaying_ptr->monrace->get_known_resistances().set(MonsterResistanceType::HURT_COLD);
             }
         } else if (samurai_slaying_ptr->mult < 35) {
             samurai_slaying_ptr->mult = 35;
@@ -228,7 +228,7 @@ static void hissatsu_midare_setsugetsuka(CreatureEntity &creature, samurai_slayi
         }
 
         if (is_original_ap_and_seen(creature, *samurai_slaying_ptr->m_ptr)) {
-            samurai_slaying_ptr->monrace->r_resistance_flags.set(MonsterResistanceType::HURT_COLD);
+            samurai_slaying_ptr->monrace->get_known_resistances().set(MonsterResistanceType::HURT_COLD);
         }
     } else if (samurai_slaying_ptr->mult < 25) {
         samurai_slaying_ptr->mult = 25;
@@ -249,7 +249,7 @@ static void hissatsu_lightning_eagle(CreatureEntity &creature, samurai_slaying_t
     /* Notice immunity */
     if (samurai_slaying_ptr->monrace->resistance_flags.has_any_of(RFR_EFF_IM_ELEC_MASK)) {
         if (is_original_ap_and_seen(creature, *samurai_slaying_ptr->m_ptr)) {
-            samurai_slaying_ptr->monrace->r_resistance_flags.set(samurai_slaying_ptr->monrace->resistance_flags & RFR_EFF_IM_ELEC_MASK);
+            samurai_slaying_ptr->monrace->get_known_resistances().set(samurai_slaying_ptr->monrace->resistance_flags & RFR_EFF_IM_ELEC_MASK);
         }
 
         return;
@@ -293,7 +293,7 @@ static void hissatsu_keiun_kininken(CreatureEntity &creature, samurai_slaying_ty
 
     if (samurai_slaying_ptr->monrace->kind_flags.has(MonsterKindType::UNDEAD)) {
         if (is_original_ap_and_seen(creature, *samurai_slaying_ptr->m_ptr)) {
-            samurai_slaying_ptr->monrace->r_kind_flags.set(MonsterKindType::UNDEAD);
+            samurai_slaying_ptr->monrace->get_known_creature_kinds().set(MonsterKindType::UNDEAD);
 
             if (samurai_slaying_ptr->mult == 10) {
                 samurai_slaying_ptr->mult = 70;

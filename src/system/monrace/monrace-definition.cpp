@@ -922,23 +922,23 @@ tl::optional<std::string> MonraceDefinition::probe_lore()
     }
 
     this->set_seen_spell_kinds_count(MAX_UCHAR);
-    n |= count_lore_mflag_group(this->resistance_flags, this->r_resistance_flags) > 0;
-    n |= count_lore_mflag_group(this->ability_flags, this->r_ability_flags) > 0;
-    n |= count_lore_mflag_group(this->aura_flags, this->r_aura_flags) > 0;
-    n |= count_lore_mflag_group(this->behavior_flags, this->r_behavior_flags) > 0;
-    n |= count_lore_mflag_group(this->drop_flags, this->r_drop_flags) > 0;
-    n |= count_lore_mflag_group(this->feature_flags, this->r_feature_flags) > 0;
-    n |= count_lore_mflag_group(this->special_flags, this->r_special_flags) > 0;
-    n |= count_lore_mflag_group(this->misc_flags, this->r_misc_flags) > 0;
+    n |= count_lore_mflag_group(this->resistance_flags, this->get_known_resistances()) > 0;
+    n |= count_lore_mflag_group(this->ability_flags, this->get_known_abilities()) > 0;
+    n |= count_lore_mflag_group(this->aura_flags, this->get_known_auras()) > 0;
+    n |= count_lore_mflag_group(this->behavior_flags, this->get_known_habits()) > 0;
+    n |= count_lore_mflag_group(this->drop_flags, this->get_known_drops()) > 0;
+    n |= count_lore_mflag_group(this->feature_flags, this->get_known_movements()) > 0;
+    n |= count_lore_mflag_group(this->special_flags, this->get_known_special_traits()) > 0;
+    n |= count_lore_mflag_group(this->misc_flags, this->get_known_other_traits()) > 0;
 
-    this->r_resistance_flags = this->resistance_flags;
-    this->r_ability_flags = this->ability_flags;
-    this->r_aura_flags = this->aura_flags;
-    this->r_behavior_flags = this->behavior_flags;
-    this->r_drop_flags = this->drop_flags;
-    this->r_feature_flags = this->feature_flags;
-    this->r_special_flags = this->special_flags;
-    this->r_misc_flags = this->misc_flags;
+    this->get_known_resistances() = this->resistance_flags;
+    this->get_known_abilities() = this->ability_flags;
+    this->get_known_auras() = this->aura_flags;
+    this->get_known_habits() = this->behavior_flags;
+    this->get_known_drops() = this->drop_flags;
+    this->get_known_movements() = this->feature_flags;
+    this->get_known_special_traits() = this->special_flags;
+    this->get_known_other_traits() = this->misc_flags;
     if (!this->knows_evolution()) {
         n = true;
     }
@@ -966,11 +966,11 @@ void MonraceDefinition::make_lore_treasure(int num_item, int num_gold)
     this->raise_most_gold_dropped(num_gold);
 
     if (this->drop_flags.has(MonsterDropType::DROP_GOOD)) {
-        this->r_drop_flags.set(MonsterDropType::DROP_GOOD);
+        this->get_known_drops().set(MonsterDropType::DROP_GOOD);
     }
 
     if (this->drop_flags.has(MonsterDropType::DROP_GREAT)) {
-        this->r_drop_flags.set(MonsterDropType::DROP_GREAT);
+        this->get_known_drops().set(MonsterDropType::DROP_GREAT);
     }
 }
 
@@ -1128,6 +1128,216 @@ bool MonraceDefinition::has_defeat() const
     }
 
     return MonraceRecords::get_instance().get_record(this->idx)->has_defeat();
+}
+
+const EnumClassFlagGroup<MonsterAbilityType> &MonraceDefinition::get_known_abilities() const
+{
+    static const EnumClassFlagGroup<MonsterAbilityType> empty;
+    if (this->idx == MonraceId::PLAYER) {
+        return empty;
+    }
+
+    return MonraceRecords::get_instance().get_record(this->idx)->get_known_abilities();
+}
+
+EnumClassFlagGroup<MonsterAbilityType> &MonraceDefinition::get_known_abilities()
+{
+    static EnumClassFlagGroup<MonsterAbilityType> scratch;
+    if (this->idx == MonraceId::PLAYER) {
+        scratch.clear();
+        return scratch;
+    }
+
+    return MonraceRecords::get_instance().get_record(this->idx)->get_known_abilities();
+}
+
+const EnumClassFlagGroup<MonsterAuraType> &MonraceDefinition::get_known_auras() const
+{
+    static const EnumClassFlagGroup<MonsterAuraType> empty;
+    if (this->idx == MonraceId::PLAYER) {
+        return empty;
+    }
+
+    return MonraceRecords::get_instance().get_record(this->idx)->get_known_auras();
+}
+
+EnumClassFlagGroup<MonsterAuraType> &MonraceDefinition::get_known_auras()
+{
+    static EnumClassFlagGroup<MonsterAuraType> scratch;
+    if (this->idx == MonraceId::PLAYER) {
+        scratch.clear();
+        return scratch;
+    }
+
+    return MonraceRecords::get_instance().get_record(this->idx)->get_known_auras();
+}
+
+const EnumClassFlagGroup<MonsterBehaviorType> &MonraceDefinition::get_known_habits() const
+{
+    static const EnumClassFlagGroup<MonsterBehaviorType> empty;
+    if (this->idx == MonraceId::PLAYER) {
+        return empty;
+    }
+
+    return MonraceRecords::get_instance().get_record(this->idx)->get_known_habits();
+}
+
+EnumClassFlagGroup<MonsterBehaviorType> &MonraceDefinition::get_known_habits()
+{
+    static EnumClassFlagGroup<MonsterBehaviorType> scratch;
+    if (this->idx == MonraceId::PLAYER) {
+        scratch.clear();
+        return scratch;
+    }
+
+    return MonraceRecords::get_instance().get_record(this->idx)->get_known_habits();
+}
+
+const EnumClassFlagGroup<MonsterKindType> &MonraceDefinition::get_known_creature_kinds() const
+{
+    static const EnumClassFlagGroup<MonsterKindType> empty;
+    if (this->idx == MonraceId::PLAYER) {
+        return empty;
+    }
+
+    return MonraceRecords::get_instance().get_record(this->idx)->get_known_creature_kinds();
+}
+
+EnumClassFlagGroup<MonsterKindType> &MonraceDefinition::get_known_creature_kinds()
+{
+    static EnumClassFlagGroup<MonsterKindType> scratch;
+    if (this->idx == MonraceId::PLAYER) {
+        scratch.clear();
+        return scratch;
+    }
+
+    return MonraceRecords::get_instance().get_record(this->idx)->get_known_creature_kinds();
+}
+
+const EnumClassFlagGroup<MonsterEraType> &MonraceDefinition::get_known_eras() const
+{
+    static const EnumClassFlagGroup<MonsterEraType> empty;
+    if (this->idx == MonraceId::PLAYER) {
+        return empty;
+    }
+
+    return MonraceRecords::get_instance().get_record(this->idx)->get_known_eras();
+}
+
+EnumClassFlagGroup<MonsterEraType> &MonraceDefinition::get_known_eras()
+{
+    static EnumClassFlagGroup<MonsterEraType> scratch;
+    if (this->idx == MonraceId::PLAYER) {
+        scratch.clear();
+        return scratch;
+    }
+
+    return MonraceRecords::get_instance().get_record(this->idx)->get_known_eras();
+}
+
+const EnumClassFlagGroup<MonsterResistanceType> &MonraceDefinition::get_known_resistances() const
+{
+    static const EnumClassFlagGroup<MonsterResistanceType> empty;
+    if (this->idx == MonraceId::PLAYER) {
+        return empty;
+    }
+
+    return MonraceRecords::get_instance().get_record(this->idx)->get_known_resistances();
+}
+
+EnumClassFlagGroup<MonsterResistanceType> &MonraceDefinition::get_known_resistances()
+{
+    static EnumClassFlagGroup<MonsterResistanceType> scratch;
+    if (this->idx == MonraceId::PLAYER) {
+        scratch.clear();
+        return scratch;
+    }
+
+    return MonraceRecords::get_instance().get_record(this->idx)->get_known_resistances();
+}
+
+const EnumClassFlagGroup<MonsterDropType> &MonraceDefinition::get_known_drops() const
+{
+    static const EnumClassFlagGroup<MonsterDropType> empty;
+    if (this->idx == MonraceId::PLAYER) {
+        return empty;
+    }
+
+    return MonraceRecords::get_instance().get_record(this->idx)->get_known_drops();
+}
+
+EnumClassFlagGroup<MonsterDropType> &MonraceDefinition::get_known_drops()
+{
+    static EnumClassFlagGroup<MonsterDropType> scratch;
+    if (this->idx == MonraceId::PLAYER) {
+        scratch.clear();
+        return scratch;
+    }
+
+    return MonraceRecords::get_instance().get_record(this->idx)->get_known_drops();
+}
+
+const EnumClassFlagGroup<MonsterFeatureType> &MonraceDefinition::get_known_movements() const
+{
+    static const EnumClassFlagGroup<MonsterFeatureType> empty;
+    if (this->idx == MonraceId::PLAYER) {
+        return empty;
+    }
+
+    return MonraceRecords::get_instance().get_record(this->idx)->get_known_movements();
+}
+
+EnumClassFlagGroup<MonsterFeatureType> &MonraceDefinition::get_known_movements()
+{
+    static EnumClassFlagGroup<MonsterFeatureType> scratch;
+    if (this->idx == MonraceId::PLAYER) {
+        scratch.clear();
+        return scratch;
+    }
+
+    return MonraceRecords::get_instance().get_record(this->idx)->get_known_movements();
+}
+
+const EnumClassFlagGroup<MonsterSpecialType> &MonraceDefinition::get_known_special_traits() const
+{
+    static const EnumClassFlagGroup<MonsterSpecialType> empty;
+    if (this->idx == MonraceId::PLAYER) {
+        return empty;
+    }
+
+    return MonraceRecords::get_instance().get_record(this->idx)->get_known_special_traits();
+}
+
+EnumClassFlagGroup<MonsterSpecialType> &MonraceDefinition::get_known_special_traits()
+{
+    static EnumClassFlagGroup<MonsterSpecialType> scratch;
+    if (this->idx == MonraceId::PLAYER) {
+        scratch.clear();
+        return scratch;
+    }
+
+    return MonraceRecords::get_instance().get_record(this->idx)->get_known_special_traits();
+}
+
+const EnumClassFlagGroup<MonsterMiscType> &MonraceDefinition::get_known_other_traits() const
+{
+    static const EnumClassFlagGroup<MonsterMiscType> empty;
+    if (this->idx == MonraceId::PLAYER) {
+        return empty;
+    }
+
+    return MonraceRecords::get_instance().get_record(this->idx)->get_known_other_traits();
+}
+
+EnumClassFlagGroup<MonsterMiscType> &MonraceDefinition::get_known_other_traits()
+{
+    static EnumClassFlagGroup<MonsterMiscType> scratch;
+    if (this->idx == MonraceId::PLAYER) {
+        scratch.clear();
+        return scratch;
+    }
+
+    return MonraceRecords::get_instance().get_record(this->idx)->get_known_other_traits();
 }
 
 bool MonraceDefinition::is_dead_unique() const

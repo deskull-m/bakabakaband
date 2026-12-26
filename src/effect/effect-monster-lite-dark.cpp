@@ -22,7 +22,7 @@ void apply_monster_lite_dark_resist(CreatureEntity &creature, EffectMonster *em_
     em_ptr->dam *= 2;
     em_ptr->dam /= (randint1(6) + 6);
     if (native_resist && is_original_ap_and_seen(creature, *em_ptr->m_ptr)) {
-        em_ptr->monrace->r_resistance_flags.set(resist_flag);
+        em_ptr->monrace->get_known_resistances().set(resist_flag);
     }
 }
 }
@@ -44,7 +44,7 @@ ProcessResult effect_monster_lite_weak(CreatureEntity &creature, EffectMonster *
     }
 
     if (is_original_ap_and_seen(creature, *em_ptr->m_ptr)) {
-        em_ptr->monrace->r_resistance_flags.set(MonsterResistanceType::HURT_LITE);
+        em_ptr->monrace->get_known_resistances().set(MonsterResistanceType::HURT_LITE);
     }
 
     em_ptr->note = _("は光に身をすくめた！", " cringes from the light!");
@@ -65,7 +65,7 @@ ProcessResult effect_monster_lite(CreatureEntity &creature, EffectMonster *em_pt
         apply_monster_lite_dark_resist(creature, em_ptr, MonsterResistanceType::RESIST_LITE, native_lite_resist);
     } else if (em_ptr->monrace->resistance_flags.has(MonsterResistanceType::HURT_LITE)) {
         if (is_original_ap_and_seen(creature, *em_ptr->m_ptr)) {
-            em_ptr->monrace->r_resistance_flags.set(MonsterResistanceType::HURT_LITE);
+            em_ptr->monrace->get_known_resistances().set(MonsterResistanceType::HURT_LITE);
         }
 
         em_ptr->note = _("は光に身をすくめた！", " cringes from the light!");

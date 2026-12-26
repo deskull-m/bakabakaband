@@ -94,6 +94,11 @@ const EnumClassFlagGroup<MonsterAbilityType> &MonraceRecord::get_known_abilities
     return this->known_abilities;
 }
 
+EnumClassFlagGroup<MonsterAbilityType> &MonraceRecord::get_known_abilities()
+{
+    return this->known_abilities;
+}
+
 /*!
  * @brief 知っている魔法とブレスをロード結果で上書きする
  * @param flags 読み込んだフラグ
@@ -159,6 +164,11 @@ bool MonraceRecord::has_any_known_auras() const
  * @brief 知っているオーラを返す
  */
 const EnumClassFlagGroup<MonsterAuraType> &MonraceRecord::get_known_auras() const
+{
+    return this->known_auras;
+}
+
+EnumClassFlagGroup<MonsterAuraType> &MonraceRecord::get_known_auras()
 {
     return this->known_auras;
 }
@@ -232,6 +242,11 @@ const EnumClassFlagGroup<MonsterBehaviorType> &MonraceRecord::get_known_habits()
     return this->known_habits;
 }
 
+EnumClassFlagGroup<MonsterBehaviorType> &MonraceRecord::get_known_habits()
+{
+    return this->known_habits;
+}
+
 /*!
  * @brief 知っている習性をロード結果で上書きする
  * @param flags 読み込んだフラグ
@@ -297,6 +312,11 @@ bool MonraceRecord::has_any_known_creature_kinds() const
  * @brief 知っている種族や性質を返す
  */
 const EnumClassFlagGroup<MonsterKindType> &MonraceRecord::get_known_creature_kinds() const
+{
+    return this->known_creature_kinds;
+}
+
+EnumClassFlagGroup<MonsterKindType> &MonraceRecord::get_known_creature_kinds()
 {
     return this->known_creature_kinds;
 }
@@ -370,6 +390,11 @@ const EnumClassFlagGroup<MonsterResistanceType> &MonraceRecord::get_known_resist
     return this->known_resistances;
 }
 
+EnumClassFlagGroup<MonsterResistanceType> &MonraceRecord::get_known_resistances()
+{
+    return this->known_resistances;
+}
+
 /*!
  * @brief 知っている耐性をロード結果で上書きする
  * @param flags 読み込んだフラグ
@@ -435,6 +460,11 @@ bool MonraceRecord::has_any_known_drops() const
  * @brief 知っているドロップの中身を返す
  */
 const EnumClassFlagGroup<MonsterDropType> &MonraceRecord::get_known_drops() const
+{
+    return this->known_drops;
+}
+
+EnumClassFlagGroup<MonsterDropType> &MonraceRecord::get_known_drops()
 {
     return this->known_drops;
 }
@@ -508,6 +538,11 @@ const EnumClassFlagGroup<MonsterFeatureType> &MonraceRecord::get_known_movements
     return this->known_movements;
 }
 
+EnumClassFlagGroup<MonsterFeatureType> &MonraceRecord::get_known_movements()
+{
+    return this->known_movements;
+}
+
 /*!
  * @brief 知っている地形の通り方をロード結果で上書きする
  * @param flags 読み込んだフラグ
@@ -573,6 +608,11 @@ bool MonraceRecord::has_any_known_special_traits() const
  * @brief 知っている特殊な性質を返す
  */
 const EnumClassFlagGroup<MonsterSpecialType> &MonraceRecord::get_known_special_traits() const
+{
+    return this->known_special_traits;
+}
+
+EnumClassFlagGroup<MonsterSpecialType> &MonraceRecord::get_known_special_traits()
 {
     return this->known_special_traits;
 }
@@ -646,6 +686,11 @@ const EnumClassFlagGroup<MonsterMiscType> &MonraceRecord::get_known_other_traits
     return this->known_other_traits;
 }
 
+EnumClassFlagGroup<MonsterMiscType> &MonraceRecord::get_known_other_traits()
+{
+    return this->known_other_traits;
+}
+
 /*!
  * @brief 知っているその他の性質をロード結果で上書きする
  * @param flags 読み込んだフラグ
@@ -712,6 +757,11 @@ bool MonraceRecord::has_any_known_eras() const
  * @brief 知っている文明ランクを返す
  */
 const EnumClassFlagGroup<MonsterEraType> &MonraceRecord::get_known_eras() const
+{
+    return this->known_eras;
+}
+
+EnumClassFlagGroup<MonsterEraType> &MonraceRecord::get_known_eras()
 {
     return this->known_eras;
 }

@@ -79,21 +79,21 @@ int lore_do_probe(CreatureEntity &creature, MonraceId r_idx)
     }
     monrace.set_seen_spell_kinds_count(MAX_UCHAR);
 
-    n += count_lore_mflag_group(monrace.resistance_flags, monrace.r_resistance_flags);
-    n += count_lore_mflag_group(monrace.ability_flags, monrace.r_ability_flags);
-    n += count_lore_mflag_group(monrace.behavior_flags, monrace.r_behavior_flags);
-    n += count_lore_mflag_group(monrace.drop_flags, monrace.r_drop_flags);
-    n += count_lore_mflag_group(monrace.feature_flags, monrace.r_feature_flags);
-    n += count_lore_mflag_group(monrace.special_flags, monrace.r_special_flags);
-    n += count_lore_mflag_group(monrace.misc_flags, monrace.r_misc_flags);
+    n += count_lore_mflag_group(monrace.resistance_flags, monrace.get_known_resistances());
+    n += count_lore_mflag_group(monrace.ability_flags, monrace.get_known_abilities());
+    n += count_lore_mflag_group(monrace.behavior_flags, monrace.get_known_habits());
+    n += count_lore_mflag_group(monrace.drop_flags, monrace.get_known_drops());
+    n += count_lore_mflag_group(monrace.feature_flags, monrace.get_known_movements());
+    n += count_lore_mflag_group(monrace.special_flags, monrace.get_known_special_traits());
+    n += count_lore_mflag_group(monrace.misc_flags, monrace.get_known_other_traits());
 
-    monrace.r_resistance_flags = monrace.resistance_flags;
-    monrace.r_ability_flags = monrace.ability_flags;
-    monrace.r_behavior_flags = monrace.behavior_flags;
-    monrace.r_drop_flags = monrace.drop_flags;
-    monrace.r_feature_flags = monrace.feature_flags;
-    monrace.r_special_flags = monrace.special_flags;
-    monrace.r_misc_flags = monrace.misc_flags;
+    monrace.get_known_resistances() = monrace.resistance_flags;
+    monrace.get_known_abilities() = monrace.ability_flags;
+    monrace.get_known_habits() = monrace.behavior_flags;
+    monrace.get_known_drops() = monrace.drop_flags;
+    monrace.get_known_movements() = monrace.feature_flags;
+    monrace.get_known_special_traits() = monrace.special_flags;
+    monrace.get_known_other_traits() = monrace.misc_flags;
 
     if (!monrace.knows_evolution()) {
         n++;
@@ -126,15 +126,15 @@ void lore_treasure(CreatureEntity &creature, MONSTER_IDX m_idx, ITEM_NUMBER num_
     monrace.raise_most_gold_dropped(num_gold);
 
     if (monrace.drop_flags.has(MonsterDropType::DROP_GOOD)) {
-        monrace.r_drop_flags.set(MonsterDropType::DROP_GOOD);
+        monrace.get_known_drops().set(MonsterDropType::DROP_GOOD);
     }
 
     if (monrace.drop_flags.has(MonsterDropType::DROP_GREAT)) {
-        monrace.r_drop_flags.set(MonsterDropType::DROP_GREAT);
+        monrace.get_known_drops().set(MonsterDropType::DROP_GREAT);
     }
 
     if (monrace.drop_flags.has(MonsterDropType::DROP_NASTY)) {
-        monrace.r_drop_flags.set(MonsterDropType::DROP_NASTY);
+        monrace.get_known_drops().set(MonsterDropType::DROP_NASTY);
     }
 
     if (LoreTracker::get_instance().is_tracking(monster.get_r_idx())) {

@@ -20,7 +20,7 @@ TEST_CASE("MonraceDefinition::probe_lore() records auras")
     monrace.aura_flags.set(MonsterAuraType::FIRE).set(MonsterAuraType::ELEC);
 
     CHECK(monrace.probe_lore().has_value());
-    CHECK(monrace.r_aura_flags == monrace.aura_flags);
+    CHECK(monrace.get_known_auras() == monrace.aura_flags);
 }
 
 TEST_CASE("MonraceDefinition::probe_lore() reports unknown auras as new information")
@@ -38,9 +38,9 @@ TEST_CASE("MonraceDefinition::probe_lore() reports unknown auras as new informat
 
     SUBCASE("an aura unknown to the lore is new")
     {
-        monrace.r_aura_flags.clear();
+        monrace.get_known_auras().clear();
         CHECK(monrace.probe_lore().has_value());
-        CHECK(monrace.r_aura_flags.has(MonsterAuraType::COLD));
+        CHECK(monrace.get_known_auras().has(MonsterAuraType::COLD));
     }
 }
 

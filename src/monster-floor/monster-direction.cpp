@@ -157,7 +157,7 @@ static bool random_walk(CreatureEntity &creature, const CreatureEntity &monster)
     auto &monrace = monster.get_monrace();
     if (monrace.behavior_flags.has_all_of({ MonsterBehaviorType::RAND_MOVE_50, MonsterBehaviorType::RAND_MOVE_25 }) && evaluate_percent(75)) {
         if (is_original_ap_and_seen(creature, monster)) {
-            monrace.r_behavior_flags.set({ MonsterBehaviorType::RAND_MOVE_50, MonsterBehaviorType::RAND_MOVE_25 });
+            monrace.get_known_habits().set({ MonsterBehaviorType::RAND_MOVE_50, MonsterBehaviorType::RAND_MOVE_25 });
         }
 
         return true;
@@ -165,7 +165,7 @@ static bool random_walk(CreatureEntity &creature, const CreatureEntity &monster)
 
     if (monrace.behavior_flags.has(MonsterBehaviorType::RAND_MOVE_50) && one_in_(2)) {
         if (is_original_ap_and_seen(creature, monster)) {
-            monrace.r_behavior_flags.set(MonsterBehaviorType::RAND_MOVE_50);
+            monrace.get_known_habits().set(MonsterBehaviorType::RAND_MOVE_50);
         }
 
         return true;
@@ -173,7 +173,7 @@ static bool random_walk(CreatureEntity &creature, const CreatureEntity &monster)
 
     if (monrace.behavior_flags.has(MonsterBehaviorType::RAND_MOVE_25) && one_in_(4)) {
         if (is_original_ap_and_seen(creature, monster)) {
-            monrace.r_behavior_flags.set(MonsterBehaviorType::RAND_MOVE_25);
+            monrace.get_known_habits().set(MonsterBehaviorType::RAND_MOVE_25);
         }
 
         return true;

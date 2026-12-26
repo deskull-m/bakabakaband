@@ -43,16 +43,16 @@ void wr_lore(MonraceId monrace_id)
         }
     }
 
-    wr_FlagGroup(monrace.r_resistance_flags, wr_byte);
-    wr_FlagGroup(monrace.r_ability_flags, wr_byte);
-    wr_FlagGroup(monrace.r_aura_flags, wr_byte);
-    wr_FlagGroup(monrace.r_behavior_flags, wr_byte);
-    wr_FlagGroup(monrace.r_kind_flags, wr_byte);
-    wr_FlagGroup(monrace.r_era_flags, wr_byte);
-    wr_FlagGroup(monrace.r_drop_flags, wr_byte);
-    wr_FlagGroup(monrace.r_feature_flags, wr_byte);
-    wr_FlagGroup(monrace.r_special_flags, wr_byte);
-    wr_FlagGroup(monrace.r_misc_flags, wr_byte);
+    wr_FlagGroup(monrace.get_known_resistances(), wr_byte);
+    wr_FlagGroup(monrace.get_known_abilities(), wr_byte);
+    wr_FlagGroup(monrace.get_known_auras(), wr_byte);
+    wr_FlagGroup(monrace.get_known_habits(), wr_byte);
+    wr_FlagGroup(monrace.get_known_creature_kinds(), wr_byte);
+    wr_FlagGroup(monrace.get_known_eras(), wr_byte);
+    wr_FlagGroup(monrace.get_known_drops(), wr_byte);
+    wr_FlagGroup(monrace.get_known_movements(), wr_byte);
+    wr_FlagGroup(monrace.get_known_special_traits(), wr_byte);
+    wr_FlagGroup(monrace.get_known_other_traits(), wr_byte);
 
     wr_s16b(static_cast<int16_t>(monrace.mob_num));
     wr_s16b(monrace.floor_id);

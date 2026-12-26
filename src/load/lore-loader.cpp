@@ -15,7 +15,7 @@
 static void migrate_old_misc_flags(MonraceDefinition &monrace, BIT_FLAGS old_flags1, BIT_FLAGS old_flags2)
 {
     if (!loading_savefile_version_is_older_than(20)) {
-        rd_FlagGroup(monrace.r_misc_flags, rd_byte);
+        rd_FlagGroup(monrace.get_known_other_traits(), rd_byte);
         return;
     }
 
@@ -50,11 +50,11 @@ static void migrate_old_misc_flags(MonraceDefinition &monrace, BIT_FLAGS old_fla
         const auto &f = flag_list[i];
         if (i < SIZE_OF_RF1) {
             if (any_bits(old_flags1, f.old_flag)) {
-                monrace.r_misc_flags.set(f.flag);
+                monrace.get_known_other_traits().set(f.flag);
             }
         } else {
             if (any_bits(old_flags2, f.old_flag)) {
-                monrace.r_misc_flags.set(f.flag);
+                monrace.get_known_other_traits().set(f.flag);
             }
         }
     }
@@ -63,35 +63,35 @@ static void migrate_old_misc_flags(MonraceDefinition &monrace, BIT_FLAGS old_fla
 static void migrate_old_feature_flags(MonraceDefinition &monrace, BIT_FLAGS old_flags)
 {
     if (!loading_savefile_version_is_older_than(19)) {
-        rd_FlagGroup(monrace.r_feature_flags, rd_byte);
+        rd_FlagGroup(monrace.get_known_movements(), rd_byte);
         return;
     }
 
     if (any_bits(old_flags, enum2i(SavedataLoreOlderThan19FlagType::RF2_PASS_WALL))) {
-        monrace.r_feature_flags.set(MonsterFeatureType::PASS_WALL);
+        monrace.get_known_movements().set(MonsterFeatureType::PASS_WALL);
     }
     if (any_bits(old_flags, enum2i(SavedataLoreOlderThan19FlagType::RF2_KILL_WALL))) {
-        monrace.r_feature_flags.set(MonsterFeatureType::KILL_WALL);
+        monrace.get_known_movements().set(MonsterFeatureType::KILL_WALL);
     }
 }
 
 static void migrate_old_aura_flags(MonraceDefinition &monrace, BIT_FLAGS old_flags2, BIT_FLAGS old_flags3)
 {
     if (!loading_savefile_version_is_older_than(14)) {
-        rd_FlagGroup(monrace.r_aura_flags, rd_byte);
+        rd_FlagGroup(monrace.get_known_auras(), rd_byte);
         return;
     }
 
     if (any_bits(old_flags2, SavedataLoreOlderThan10FlagType::AURA_FIRE_OLD)) {
-        monrace.r_aura_flags.set(MonsterAuraType::FIRE);
+        monrace.get_known_auras().set(MonsterAuraType::FIRE);
     }
 
     if (any_bits(old_flags3, SavedataLoreOlderThan10FlagType::AURA_COLD_OLD)) {
-        monrace.r_aura_flags.set(MonsterAuraType::COLD);
+        monrace.get_known_auras().set(MonsterAuraType::COLD);
     }
 
     if (any_bits(old_flags2, SavedataLoreOlderThan10FlagType::AURA_ELEC_OLD)) {
-        monrace.r_aura_flags.set(MonsterAuraType::ELEC);
+        monrace.get_known_auras().set(MonsterAuraType::ELEC);
     }
 }
 
@@ -135,7 +135,7 @@ static void migrate_old_resistance_flags(MonraceDefinition &monrace, BIT_FLAGS o
 
     for (const auto &f : flag_list) {
         if (any_bits(old_flags, f.old_flag)) {
-            monrace.r_resistance_flags.set(f.flag);
+            monrace.get_known_resistances().set(f.flag);
         }
     }
 }
@@ -143,7 +143,7 @@ static void migrate_old_resistance_flags(MonraceDefinition &monrace, BIT_FLAGS o
 static void migrate_old_drop_flags(MonraceDefinition &monrace, BIT_FLAGS old_flags1)
 {
     if (!loading_savefile_version_is_older_than(18)) {
-        rd_FlagGroup(monrace.r_drop_flags, rd_byte);
+        rd_FlagGroup(monrace.get_known_drops(), rd_byte);
         return;
     }
 
@@ -167,7 +167,7 @@ static void migrate_old_drop_flags(MonraceDefinition &monrace, BIT_FLAGS old_fla
 
     for (const auto &l : flag_list) {
         if (any_bits(old_flags1, enum2i(l.old_flag))) {
-            monrace.r_drop_flags.set(l.flag);
+            monrace.get_known_drops().set(l.flag);
         }
     }
 }
@@ -192,7 +192,7 @@ static void migrate_old_no_debuff_flags(MonraceDefinition &monrace, BIT_FLAGS ol
 
     for (const auto &l : flag_list) {
         if (any_bits(old_flags3, l.old_flag)) {
-            monrace.r_resistance_flags.set(l.flag);
+            monrace.get_known_resistances().set(l.flag);
         }
     }
 }
@@ -206,26 +206,26 @@ static void migrate_old_resistance_and_ability_flags(MonraceDefinition &monrace)
         uint32_t f6 = rd_u32b();
         r_flagsr = rd_u32b();
 
-        migrate_bitflag_to_flaggroup(monrace.r_ability_flags, f4, sizeof(uint32_t) * 8 * 0);
-        migrate_bitflag_to_flaggroup(monrace.r_ability_flags, f5, sizeof(uint32_t) * 8 * 1);
-        migrate_bitflag_to_flaggroup(monrace.r_ability_flags, f6, sizeof(uint32_t) * 8 * 2);
+        migrate_bitflag_to_flaggroup(monrace.get_known_abilities(), f4, sizeof(uint32_t) * 8 * 0);
+        migrate_bitflag_to_flaggroup(monrace.get_known_abilities(), f5, sizeof(uint32_t) * 8 * 1);
+        migrate_bitflag_to_flaggroup(monrace.get_known_abilities(), f6, sizeof(uint32_t) * 8 * 2);
 
         migrate_old_resistance_flags(monrace, r_flagsr);
     } else if (loading_savefile_version_is_older_than(14)) {
         BIT_FLAGS r_flagsr = rd_u32b();
-        rd_FlagGroup(monrace.r_ability_flags, rd_byte);
+        rd_FlagGroup(monrace.get_known_abilities(), rd_byte);
 
         migrate_old_resistance_flags(monrace, r_flagsr);
     } else {
-        rd_FlagGroup(monrace.r_resistance_flags, rd_byte);
-        rd_FlagGroup(monrace.r_ability_flags, rd_byte);
+        rd_FlagGroup(monrace.get_known_resistances(), rd_byte);
+        rd_FlagGroup(monrace.get_known_abilities(), rd_byte);
     }
 }
 
 static void migrate_old_kind_flags(MonraceDefinition &monrace, BIT_FLAGS old_flags1, BIT_FLAGS old_flags2, BIT_FLAGS old_flags3)
 {
     if (!loading_savefile_version_is_older_than(14)) {
-        rd_FlagGroup(monrace.r_kind_flags, rd_byte);
+        rd_FlagGroup(monrace.get_known_creature_kinds(), rd_byte);
         return;
     }
 
@@ -261,19 +261,19 @@ static void migrate_old_kind_flags(MonraceDefinition &monrace, BIT_FLAGS old_fla
 
     for (const auto &f : flag1) {
         if (any_bits(old_flags1, f.check_flag)) {
-            monrace.r_kind_flags.set(f.flag);
+            monrace.get_known_creature_kinds().set(f.flag);
         }
     }
 
     for (const auto &f : flag2) {
         if (any_bits(old_flags2, f.check_flag)) {
-            monrace.r_kind_flags.set(f.flag);
+            monrace.get_known_creature_kinds().set(f.flag);
         }
     }
 
     for (const auto &f : flag3) {
         if (any_bits(old_flags3, f.check_flag)) {
-            monrace.r_kind_flags.set(f.flag);
+            monrace.get_known_creature_kinds().set(f.flag);
         }
     }
 }
@@ -281,7 +281,7 @@ static void migrate_old_kind_flags(MonraceDefinition &monrace, BIT_FLAGS old_fla
 static void migrate_old_behavior_flags(MonraceDefinition &monrace, BIT_FLAGS old_flags1, BIT_FLAGS old_flags2)
 {
     if (!loading_savefile_version_is_older_than(21)) {
-        rd_FlagGroup(monrace.r_behavior_flags, rd_byte);
+        rd_FlagGroup(monrace.get_known_habits(), rd_byte);
         return;
     }
 
@@ -310,13 +310,13 @@ static void migrate_old_behavior_flags(MonraceDefinition &monrace, BIT_FLAGS old
 
     for (const auto &f : flag1) {
         if (any_bits(old_flags1, f.check_flag)) {
-            monrace.r_behavior_flags.set(f.flag);
+            monrace.get_known_habits().set(f.flag);
         }
     }
 
     for (const auto &f : flag2) {
         if (any_bits(old_flags2, f.check_flag)) {
-            monrace.r_behavior_flags.set(f.flag);
+            monrace.get_known_habits().set(f.flag);
         }
     }
 }
@@ -370,22 +370,22 @@ static void rd_lore(MonraceDefinition &monrace)
         migrate_old_drop_flags(monrace, r_flags1);
         migrate_old_feature_flags(monrace, r_flags2);
         if (!loading_savefile_version_is_older_than(20)) {
-            rd_FlagGroup(monrace.r_special_flags, rd_byte);
+            rd_FlagGroup(monrace.get_known_special_traits(), rd_byte);
         }
         migrate_old_misc_flags(monrace, r_flags1, r_flags2);
     } else {
-        rd_FlagGroup(monrace.r_resistance_flags, rd_byte);
-        rd_FlagGroup(monrace.r_ability_flags, rd_byte);
-        rd_FlagGroup(monrace.r_aura_flags, rd_byte);
-        rd_FlagGroup(monrace.r_behavior_flags, rd_byte);
-        rd_FlagGroup(monrace.r_kind_flags, rd_byte);
+        rd_FlagGroup(monrace.get_known_resistances(), rd_byte);
+        rd_FlagGroup(monrace.get_known_abilities(), rd_byte);
+        rd_FlagGroup(monrace.get_known_auras(), rd_byte);
+        rd_FlagGroup(monrace.get_known_habits(), rd_byte);
+        rd_FlagGroup(monrace.get_known_creature_kinds(), rd_byte);
         if (!loading_savefile_version_is_older_than(33)) {
-            rd_FlagGroup(monrace.r_era_flags, rd_byte);
+            rd_FlagGroup(monrace.get_known_eras(), rd_byte);
         }
-        rd_FlagGroup(monrace.r_drop_flags, rd_byte);
-        rd_FlagGroup(monrace.r_feature_flags, rd_byte);
-        rd_FlagGroup(monrace.r_special_flags, rd_byte);
-        rd_FlagGroup(monrace.r_misc_flags, rd_byte);
+        rd_FlagGroup(monrace.get_known_drops(), rd_byte);
+        rd_FlagGroup(monrace.get_known_movements(), rd_byte);
+        rd_FlagGroup(monrace.get_known_special_traits(), rd_byte);
+        rd_FlagGroup(monrace.get_known_other_traits(), rd_byte);
     }
 
     if (loading_savefile_version_is_older_than(26)) {
@@ -407,16 +407,16 @@ static void rd_lore(MonraceDefinition &monrace)
 
     strip_bytes(1);
 
-    monrace.r_resistance_flags &= monrace.resistance_flags;
-    monrace.r_ability_flags &= monrace.ability_flags;
-    monrace.r_aura_flags &= monrace.aura_flags;
-    monrace.r_behavior_flags &= monrace.behavior_flags;
-    monrace.r_drop_flags &= monrace.drop_flags;
-    monrace.r_kind_flags &= monrace.kind_flags;
-    monrace.r_era_flags &= monrace.era_flags;
-    monrace.r_feature_flags &= monrace.feature_flags;
-    monrace.r_special_flags &= monrace.special_flags;
-    monrace.r_misc_flags &= monrace.misc_flags;
+    monrace.get_known_resistances() &= monrace.resistance_flags;
+    monrace.get_known_abilities() &= monrace.ability_flags;
+    monrace.get_known_auras() &= monrace.aura_flags;
+    monrace.get_known_habits() &= monrace.behavior_flags;
+    monrace.get_known_drops() &= monrace.drop_flags;
+    monrace.get_known_creature_kinds() &= monrace.kind_flags;
+    monrace.get_known_eras() &= monrace.era_flags;
+    monrace.get_known_movements() &= monrace.feature_flags;
+    monrace.get_known_special_traits() &= monrace.special_flags;
+    monrace.get_known_other_traits() &= monrace.misc_flags;
 }
 
 void load_lore()

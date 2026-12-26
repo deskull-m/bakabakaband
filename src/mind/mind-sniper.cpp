@@ -419,7 +419,7 @@ MULTIPLY calc_snipe_damage_with_slay(CreatureEntity &creature, MULTIPLY mult, co
         if (monrace.resistance_flags.has(MonsterResistanceType::HURT_LITE)) {
             MULTIPLY n = 20 + sniper_concent;
             if (seen) {
-                monrace.r_resistance_flags.set(MonsterResistanceType::HURT_LITE);
+                monrace.get_known_resistances().set(MonsterResistanceType::HURT_LITE);
             }
             if (mult < n) {
                 mult = n;
@@ -429,13 +429,13 @@ MULTIPLY calc_snipe_damage_with_slay(CreatureEntity &creature, MULTIPLY mult, co
     case SP_FIRE:
         if (monrace.resistance_flags.has(MonsterResistanceType::IMMUNE_FIRE)) {
             if (seen) {
-                monrace.r_resistance_flags.set(MonsterResistanceType::IMMUNE_FIRE);
+                monrace.get_known_resistances().set(MonsterResistanceType::IMMUNE_FIRE);
             }
         } else {
             MULTIPLY n;
             if (monrace.resistance_flags.has(MonsterResistanceType::HURT_FIRE)) {
                 n = 22 + (sniper_concent * 4);
-                monrace.r_resistance_flags.set(MonsterResistanceType::HURT_FIRE);
+                monrace.get_known_resistances().set(MonsterResistanceType::HURT_FIRE);
             } else {
                 n = 15 + (sniper_concent * 3);
             }
@@ -448,13 +448,13 @@ MULTIPLY calc_snipe_damage_with_slay(CreatureEntity &creature, MULTIPLY mult, co
     case SP_COLD:
         if (monrace.resistance_flags.has(MonsterResistanceType::IMMUNE_COLD)) {
             if (seen) {
-                monrace.r_resistance_flags.set(MonsterResistanceType::IMMUNE_COLD);
+                monrace.get_known_resistances().set(MonsterResistanceType::IMMUNE_COLD);
             }
         } else {
             MULTIPLY n;
             if (monrace.resistance_flags.has(MonsterResistanceType::HURT_COLD)) {
                 n = 22 + (sniper_concent * 4);
-                monrace.r_resistance_flags.set(MonsterResistanceType::HURT_COLD);
+                monrace.get_known_resistances().set(MonsterResistanceType::HURT_COLD);
             } else {
                 n = 15 + (sniper_concent * 3);
             }
@@ -467,7 +467,7 @@ MULTIPLY calc_snipe_damage_with_slay(CreatureEntity &creature, MULTIPLY mult, co
     case SP_ELEC:
         if (monrace.resistance_flags.has(MonsterResistanceType::IMMUNE_ELEC)) {
             if (seen) {
-                monrace.r_resistance_flags.set(MonsterResistanceType::IMMUNE_ELEC);
+                monrace.get_known_resistances().set(MonsterResistanceType::IMMUNE_ELEC);
             }
         } else {
             MULTIPLY n = 18 + (sniper_concent * 4);
@@ -480,7 +480,7 @@ MULTIPLY calc_snipe_damage_with_slay(CreatureEntity &creature, MULTIPLY mult, co
         if (monrace.resistance_flags.has(MonsterResistanceType::HURT_ROCK)) {
             MULTIPLY n = 15 + (sniper_concent * 2);
             if (seen) {
-                monrace.r_resistance_flags.set(MonsterResistanceType::HURT_ROCK);
+                monrace.get_known_resistances().set(MonsterResistanceType::HURT_ROCK);
             }
             if (mult < n) {
                 mult = n;
@@ -488,7 +488,7 @@ MULTIPLY calc_snipe_damage_with_slay(CreatureEntity &creature, MULTIPLY mult, co
         } else if (monrace.kind_flags.has(MonsterKindType::NONLIVING)) {
             MULTIPLY n = 15 + (sniper_concent * 2);
             if (seen) {
-                monrace.r_kind_flags.set(MonsterKindType::NONLIVING);
+                monrace.get_known_creature_kinds().set(MonsterKindType::NONLIVING);
             }
             if (mult < n) {
                 mult = n;
@@ -499,7 +499,7 @@ MULTIPLY calc_snipe_damage_with_slay(CreatureEntity &creature, MULTIPLY mult, co
         if (monrace.kind_flags.has(MonsterKindType::GOOD)) {
             MULTIPLY n = 15 + (sniper_concent * 4);
             if (seen) {
-                monrace.r_kind_flags.set(MonsterKindType::GOOD);
+                monrace.get_known_creature_kinds().set(MonsterKindType::GOOD);
             }
             if (mult < n) {
                 mult = n;
@@ -510,12 +510,12 @@ MULTIPLY calc_snipe_damage_with_slay(CreatureEntity &creature, MULTIPLY mult, co
         if (monrace.kind_flags.has(MonsterKindType::EVIL)) {
             MULTIPLY n = 12 + (sniper_concent * 3);
             if (seen) {
-                monrace.r_kind_flags.set(MonsterKindType::EVIL);
+                monrace.get_known_creature_kinds().set(MonsterKindType::EVIL);
             }
             if (monrace.resistance_flags.has(MonsterResistanceType::HURT_LITE)) {
                 n += (sniper_concent * 3);
                 if (seen) {
-                    monrace.r_resistance_flags.set(MonsterResistanceType::HURT_LITE);
+                    monrace.get_known_resistances().set(MonsterResistanceType::HURT_LITE);
                 }
             }
             if (mult < n) {

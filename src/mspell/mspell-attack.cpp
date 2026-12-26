@@ -292,7 +292,7 @@ static void remember_mspell(msa_type *msa_ptr)
         return;
     }
 
-    msa_ptr->monrace->r_ability_flags.set(msa_ptr->thrown_spell);
+    msa_ptr->monrace->get_known_abilities().set(msa_ptr->thrown_spell);
     if (msa_ptr->monrace->get_seen_spell_kinds_count() < MAX_UCHAR) {
         msa_ptr->monrace->increment_seen_spell_kinds_count();
     }

@@ -378,7 +378,7 @@ bool MonsterAttackPlayer::effect_protecion_from_evil()
     }
 
     if (is_original_ap_and_seen(creature, *this->m_ptr)) {
-        monrace.r_kind_flags.set(MonsterKindType::EVIL);
+        monrace.get_known_creature_kinds().set(MonsterKindType::EVIL);
     }
 
 #ifdef JP

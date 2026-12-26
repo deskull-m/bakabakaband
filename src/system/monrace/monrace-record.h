@@ -94,6 +94,7 @@ public:
     bool has_known_ability(MonsterAbilityType flag) const;
     bool has_any_known_abilities() const;
     const EnumClassFlagGroup<MonsterAbilityType> &get_known_abilities() const;
+    EnumClassFlagGroup<MonsterAbilityType> &get_known_abilities();
     void set_known_abilities(const EnumClassFlagGroup<MonsterAbilityType> &flags);
     void clear_known_abilities();
     void retain_known_abilities(const EnumClassFlagGroup<MonsterAbilityType> &mask);
@@ -103,6 +104,7 @@ public:
     bool has_known_aura(MonsterAuraType flag) const;
     bool has_any_known_auras() const;
     const EnumClassFlagGroup<MonsterAuraType> &get_known_auras() const;
+    EnumClassFlagGroup<MonsterAuraType> &get_known_auras();
     void set_known_auras(const EnumClassFlagGroup<MonsterAuraType> &flags);
     void clear_known_auras();
     void retain_known_auras(const EnumClassFlagGroup<MonsterAuraType> &mask);
@@ -112,6 +114,7 @@ public:
     bool has_known_habit(MonsterBehaviorType flag) const;
     bool has_any_known_habits() const;
     const EnumClassFlagGroup<MonsterBehaviorType> &get_known_habits() const;
+    EnumClassFlagGroup<MonsterBehaviorType> &get_known_habits();
     void set_known_habits(const EnumClassFlagGroup<MonsterBehaviorType> &flags);
     void clear_known_habits();
     void retain_known_habits(const EnumClassFlagGroup<MonsterBehaviorType> &mask);
@@ -121,6 +124,7 @@ public:
     bool has_known_creature_kind(MonsterKindType flag) const;
     bool has_any_known_creature_kinds() const;
     const EnumClassFlagGroup<MonsterKindType> &get_known_creature_kinds() const;
+    EnumClassFlagGroup<MonsterKindType> &get_known_creature_kinds();
     void set_known_creature_kinds(const EnumClassFlagGroup<MonsterKindType> &flags);
     void clear_known_creature_kinds();
     void retain_known_creature_kinds(const EnumClassFlagGroup<MonsterKindType> &mask);
@@ -130,6 +134,7 @@ public:
     bool has_known_era(MonsterEraType flag) const;
     bool has_any_known_eras() const;
     const EnumClassFlagGroup<MonsterEraType> &get_known_eras() const;
+    EnumClassFlagGroup<MonsterEraType> &get_known_eras();
     void set_known_eras(const EnumClassFlagGroup<MonsterEraType> &flags);
     void clear_known_eras();
     void retain_known_eras(const EnumClassFlagGroup<MonsterEraType> &mask);
@@ -139,6 +144,7 @@ public:
     bool has_known_resistance(MonsterResistanceType flag) const;
     bool has_any_known_resistances() const;
     const EnumClassFlagGroup<MonsterResistanceType> &get_known_resistances() const;
+    EnumClassFlagGroup<MonsterResistanceType> &get_known_resistances();
     void set_known_resistances(const EnumClassFlagGroup<MonsterResistanceType> &flags);
     void clear_known_resistances();
     void retain_known_resistances(const EnumClassFlagGroup<MonsterResistanceType> &mask);
@@ -148,6 +154,7 @@ public:
     bool has_known_drop(MonsterDropType flag) const;
     bool has_any_known_drops() const;
     const EnumClassFlagGroup<MonsterDropType> &get_known_drops() const;
+    EnumClassFlagGroup<MonsterDropType> &get_known_drops();
     void set_known_drops(const EnumClassFlagGroup<MonsterDropType> &flags);
     void clear_known_drops();
     void retain_known_drops(const EnumClassFlagGroup<MonsterDropType> &mask);
@@ -157,6 +164,7 @@ public:
     bool has_known_movement(MonsterFeatureType flag) const;
     bool has_any_known_movements() const;
     const EnumClassFlagGroup<MonsterFeatureType> &get_known_movements() const;
+    EnumClassFlagGroup<MonsterFeatureType> &get_known_movements();
     void set_known_movements(const EnumClassFlagGroup<MonsterFeatureType> &flags);
     void clear_known_movements();
     void retain_known_movements(const EnumClassFlagGroup<MonsterFeatureType> &mask);
@@ -166,6 +174,7 @@ public:
     bool has_known_special_trait(MonsterSpecialType flag) const;
     bool has_any_known_special_traits() const;
     const EnumClassFlagGroup<MonsterSpecialType> &get_known_special_traits() const;
+    EnumClassFlagGroup<MonsterSpecialType> &get_known_special_traits();
     void set_known_special_traits(const EnumClassFlagGroup<MonsterSpecialType> &flags);
     void clear_known_special_traits();
     void retain_known_special_traits(const EnumClassFlagGroup<MonsterSpecialType> &mask);
@@ -175,6 +184,7 @@ public:
     bool has_known_other_trait(MonsterMiscType flag) const;
     bool has_any_known_other_traits() const;
     const EnumClassFlagGroup<MonsterMiscType> &get_known_other_traits() const;
+    EnumClassFlagGroup<MonsterMiscType> &get_known_other_traits();
     void set_known_other_traits(const EnumClassFlagGroup<MonsterMiscType> &flags);
     void clear_known_other_traits();
     void retain_known_other_traits(const EnumClassFlagGroup<MonsterMiscType> &mask);
