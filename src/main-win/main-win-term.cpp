@@ -202,8 +202,24 @@ errr term_text_win(int x, int y, int n, TERM_COLOR a, concptr s)
         init_done = true;
     }
 
+    // s は n マスの文字を並べた文字列で、2 マスの文字 (多バイト文字) は文字全体が 1 度だけ現れる。
+    // 英語版と Shift_JIS の版では s は n バイトだが、UTF-8 の多バイト文字は 2〜4 バイトなので n バイト以上になる
+#ifdef UTF8
+    const std::string_view text(s);
+#else
+    const std::string_view text(s, n);
+#endif
+    // 文字を区切ってマス数を数える (2 マスの文字は 2、ほかは 1)。UTF-8 では n がバイト数なので、
+    // そのままクリア矩形の幅に使うと隣のマスまで消してしまう (英語版・Shift_JIS 版ではバイト数=マス数で従来と同じ)
+    int cell_count = 0;
+    for (size_t pos = 0; pos < text.length();) {
+        const auto char_length = mb_char_length_at(text, pos);
+        cell_count += (char_length > 1) ? 2 : 1;
+        pos += char_length;
+    }
+
     RECT rc{ static_cast<LONG>(x * td->tile_wid + td->size_ow1), static_cast<LONG>(y * td->tile_hgt + td->size_oh1),
-        static_cast<LONG>(rc.left + n * td->tile_wid), static_cast<LONG>(rc.top + td->tile_hgt) };
+        static_cast<LONG>(rc.left + cell_count * td->tile_wid), static_cast<LONG>(rc.top + td->tile_hgt) };
     RECT rc_start = rc;
 
     HDC hdc = td->get_hdc();
@@ -225,13 +241,6 @@ errr term_text_win(int x, int y, int n, TERM_COLOR a, concptr s)
     rc.top += ((td->tile_hgt - td->font_hgt) / 2);
     rc.bottom = rc.top + td->font_hgt;
 
-    // s は n マスの文字を並べた文字列で、2 マスの文字 (多バイト文字) は文字全体が 1 度だけ現れる。
-    // 英語版と Shift_JIS の版では s は n バイトだが、UTF-8 の多バイト文字は 2〜4 バイトなので n バイト以上になる
-#ifdef UTF8
-    const std::string_view text(s);
-#else
-    const std::string_view text(s, n);
-#endif
     for (size_t pos = 0; pos < text.length();) {
         // z-term が文字列を 2 マスの文字に分けるとき (term_queue_chars()) と同じく、先頭バイトで文字の長さを決める (英語版では常に 1)
         const auto ch = text.substr(pos, mb_char_length_at(text, pos));

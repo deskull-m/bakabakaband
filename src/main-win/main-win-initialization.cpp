@@ -21,7 +21,6 @@
 #include <filesystem>
 #include <fmt/format.h>
 #include <fstream>
-#include <iterator>
 #include <string>
 #include <string_view>
 #include <system_error>
@@ -207,9 +206,21 @@ static bool prepare_utf16_ini_file(const std::filesystem::path &path)
             return false;
         }
 
-        bytes.assign(std::istreambuf_iterator<char>(ifs), {});
-        if (ifs.bad()) {
+        // istreambuf_iterator は ifs の状態を更新しないため、読み取り中の失敗を ifs.bad() で拾えない。
+        // サイズを測って read で読み、読み切れなければ (I/O 失敗等) 変換・上書きせず設定を残す
+        ifs.seekg(0, std::ios::end);
+        const std::streamoff size = ifs.tellg();
+        if (size < 0) {
             return false;
+        }
+
+        ifs.seekg(0, std::ios::beg);
+        bytes.resize(static_cast<std::size_t>(size));
+        if (size > 0) {
+            ifs.read(bytes.data(), static_cast<std::streamsize>(size));
+            if (ifs.bad() || (ifs.gcount() != static_cast<std::streamsize>(size))) {
+                return false;
+            }
         }
     } else if (ec) {
         return false;
