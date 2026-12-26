@@ -879,6 +879,16 @@ void teleport_creature_to(CreatureEntity &target, const Pos2D &pos, teleport_fla
 - **プレイヤーの性格選択には影響しない** (対話選択・`player_birth_as_monster` の固定指定とも無関係)。
 - 重みの規則は `src/test/player/test-personality-sex-restriction.cpp` で検証している。
 
+#### 施設での性格変更 (`change_personality`) — #3208
+
+辺境の地の生体研究所 (メリンライト) で、大金を払って性格を変えられる (`src/market/building-personality.{h,cpp}`、施設の動作番号 `BACT_CHANGE_PERSONALITY` = 62)。
+料金は街のデータ (`lib/edit/towns/01_Outpost_Full.txt` の `B:12:A:4`) の 500000 (研究所の所有者にあたる種族は 100000)。
+
+- **後天的に得られない性格**: いかさま・なまけもの・寿司を食べないと死ぬ・なし (無心) と、性別の合わない性格 (`can_acquire_personality()`)。
+- **変えられない性格**: いかさま・なまけもの・なし (`can_abandon_personality()`)。いかさまは初期所持金が 10000000 あり、変えるとスコアの扱いも変わってしまうため。
+- 能力値・技能は性格から都度計算される。HP はダイスの面数だけ性格の差で変え、レベル別 HP テーブルを同じ比率で伸縮する (振り直しに使えないようにするため)。
+- ラッキーマンになると突然変異の黒いオーラ (`BAD_LUCK`) は消える (ラッキーマンはこの突然変異を得られないため)。
+
 ### モンスターの種族・職業指定 (`player_race` / `player_class`) — 提案 C1
 
 `MonraceDefinition` に `PlayerRaceType player_race` / `PlayerClassType player_class`

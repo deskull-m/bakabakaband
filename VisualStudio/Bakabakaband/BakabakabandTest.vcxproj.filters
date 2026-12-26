@@ -313,6 +313,9 @@
     <ClCompile Include="..\..\src\test\market\test-building-craft-soul.cpp">
       <Filter>market</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\src\test\market\test-building-personality.cpp">
+      <Filter>market</Filter>
+    </ClCompile>
     <ClCompile Include="..\..\src\test\market\test-building-recharger.cpp">
       <Filter>market</Filter>
     </ClCompile>

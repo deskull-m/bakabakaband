@@ -670,6 +670,7 @@
     <ClCompile Include="..\..\src\market\building-craft-armor.cpp" />
     <ClCompile Include="..\..\src\market\building-craft-fix.cpp" />
     <ClCompile Include="..\..\src\market\building-craft-soul.cpp" />
+    <ClCompile Include="..\..\src\market\building-personality.cpp" />
     <ClCompile Include="..\..\src\market\building-craft-weapon.cpp" />
     <ClCompile Include="..\..\src\market\building-enchanter.cpp" />
     <ClCompile Include="..\..\src\market\building-monster.cpp" />
@@ -1672,6 +1673,7 @@
     <ClInclude Include="..\..\src\market\building-craft-armor.h" />
     <ClInclude Include="..\..\src\market\building-craft-fix.h" />
     <ClInclude Include="..\..\src\market\building-craft-soul.h" />
+    <ClInclude Include="..\..\src\market\building-personality.h" />
     <ClInclude Include="..\..\src\market\building-craft-weapon.h" />
     <ClInclude Include="..\..\src\market\building-enchanter.h" />
     <ClInclude Include="..\..\src\market\building-monster.h" />

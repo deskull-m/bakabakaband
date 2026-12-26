@@ -593,6 +593,7 @@ libhengband_a_SOURCES = \
 	market/building-craft-armor.cpp market/building-craft-armor.h \
 	market/building-craft-fix.cpp market/building-craft-fix.h \
 	market/building-craft-soul.cpp market/building-craft-soul.h \
+	market/building-personality.cpp market/building-personality.h \
 	market/building-monster.cpp market/building-monster.h \
 	market/building-enchanter.cpp market/building-enchanter.h \
 	market/building-actions-table.h \
@@ -1444,6 +1445,7 @@ hengband_test_SOURCES = \
 	\
 	test/market/test-building-craft-fix.cpp \
 	test/market/test-building-craft-soul.cpp \
+	test/market/test-building-personality.cpp \
 	test/market/test-building-recharger.cpp \
 	test/market/test-loot-notoriety.cpp \
 	\
