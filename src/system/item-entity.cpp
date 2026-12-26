@@ -33,6 +33,7 @@
 #include "system/dungeon/quest-definition.h"
 #include "system/enums/monrace/monrace-id.h"
 #include "system/gamevalue.h"
+#include "system/monrace/monrace-configs.h"
 #include "system/monrace/monrace-definition.h"
 #include "system/monrace/monrace-list.h"
 #include "term/term-color-types.h"
@@ -1933,7 +1934,7 @@ uint8_t ItemEntity::get_color() const
         return color;
     }
 
-    return this->get_monrace().symbol_config.color;
+    return MonraceConfigs::get_instance().get_symbol(this->get_monrace().idx).color;
 }
 
 /*

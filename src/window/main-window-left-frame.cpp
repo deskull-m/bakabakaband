@@ -10,6 +10,7 @@
 #include "player/player-status-table.h"
 #include "system/creature-entity.h"
 #include "system/floor/floor-info.h"
+#include "system/monrace/monrace-configs.h"
 #include "system/monrace/monrace-definition.h"
 #include "term/gameterm.h"
 #include "term/screen-processor.h"
@@ -308,7 +309,7 @@ static void print_health_monster_in_arena_for_wizard(CreatureEntity &creature)
         auto &monster = creature.get_floor()->get_monster(static_cast<MONSTER_IDX>(monster_list_index));
         if (monster.is_valid()) {
             const auto &monrace = monster.get_monrace();
-            const auto &symbol_config = monrace.symbol_config;
+            const auto symbol_config = MonraceConfigs::get_instance().get_symbol(monrace.idx);
             term_putstr(col - 2, row + row_offset, 2, symbol_config.color, fmt::format("{:c}", symbol_config.character));
             term_putstr(col - 1, row + row_offset, 5, TERM_WHITE, fmt::format("{:5}", monster.hp));
             term_putstr(col + 5, row + row_offset, 6, TERM_WHITE, fmt::format("{:5}", monster.max_maxhp));

@@ -1185,6 +1185,8 @@ libhengband_a_SOURCES = \
 	system/monrace/body-structure-policy.cpp system/monrace/body-structure-policy.h \
 	system/monrace/extended-slot.cpp system/monrace/extended-slot.h \
 	system/monrace/monrace-allocation.cpp system/monrace/monrace-allocation.h \
+	system/monrace/monrace-config.cpp system/monrace/monrace-config.h \
+	system/monrace/monrace-configs.cpp system/monrace/monrace-configs.h \
 	system/monrace/monrace-definition.cpp system/monrace/monrace-definition.h \
 	system/monrace/monrace-list.cpp system/monrace/monrace-list.h \
 	system/monrace/monrace-message.cpp system/monrace/monrace-message.h \
@@ -1528,6 +1530,7 @@ hengband_test_SOURCES = \
 	\
 	test/system/monrace/test-armament-level.cpp \
 	test/system/monrace/test-body-structure-policy.cpp \
+	test/system/monrace/test-monrace-config.cpp \
 	test/system/monrace/test-monrace-definition.cpp \
 	test/system/monrace/test-monrace-max-level.cpp \
 	\

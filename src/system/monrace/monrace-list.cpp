@@ -5,6 +5,7 @@
 #include "system/monrace/monrace-list.h"
 #include "locale/localized-string.h"
 #include "system/enums/monrace/monrace-id.h"
+#include "system/monrace/monrace-configs.h"
 #include "system/monrace/monrace-definition.h"
 #include "term/z-rand.h"
 #include "util/probability-table.h"
@@ -99,7 +100,9 @@ bool MonraceList::is_chapel(MonraceId monrace_id)
 
 MonraceDefinition &MonraceList::emplace(MonraceId monrace_id)
 {
-    return *this->monraces.emplace_hint(this->monraces.end(), monrace_id, std::make_shared<MonraceDefinition>())->second;
+    auto &monrace = *this->monraces.emplace_hint(this->monraces.end(), monrace_id, std::make_shared<MonraceDefinition>())->second;
+    MonraceConfigs::get_instance().ensure(monrace_id);
+    return monrace;
 }
 
 /*!
@@ -506,9 +509,7 @@ void MonraceList::reset_current_numbers()
 
 void MonraceList::reset_all_visuals()
 {
-    for (auto &[_, monrace] : this->monraces) {
-        monrace->symbol_config = monrace->symbol_definition;
-    }
+    MonraceConfigs::get_instance().reset_from_definitions();
 }
 
 /*

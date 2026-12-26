@@ -12,6 +12,7 @@
 #include "system/floor/monster-corpse.h"
 #include "system/grid-type-definition.h"
 #include "system/item-entity.h"
+#include "system/monrace/monrace-configs.h"
 #include "system/monrace/monrace-definition.h"
 #include "system/monrace/monrace-list.h"
 #include "system/terrain/terrain-definition.h"
@@ -64,7 +65,7 @@ DisplaySymbol image_monster(xso::rng32 &rng)
     if (use_graphics) {
         const auto &monraces = MonraceList::get_instance();
         const auto &monrace = monraces.pick_monrace_at_random(rng);
-        return original_tiles::monster_catalog_symbol(static_cast<int>(monrace.idx), monrace.symbol_config);
+        return original_tiles::monster_catalog_symbol(static_cast<int>(monrace.idx), MonraceConfigs::get_instance().get_symbol(monrace.idx));
     }
 
     const auto color = randnum1<uint8_t>(rng, 15);
@@ -381,7 +382,7 @@ DisplaySymbolPair map_info(CreatureEntity &creature, const MapVisibilityContext 
     if (grid.has_corpse() && display_autopick.none()) {
         const auto &corpse = floor.get_corpse(grid.corpse_idx);
         const auto &monrace_corpse = MonraceList::get_instance().get_monrace(corpse.body.get_r_idx());
-        const auto &symbol_corpse = monrace_corpse.symbol_config;
+        const auto symbol_corpse = MonraceConfigs::get_instance().get_symbol(monrace_corpse.idx);
         const auto color_corpse = symbol_corpse.is_ascii_graphics() ? symbol_corpse.color : static_cast<uint8_t>(TERM_L_DARK);
         symbol_pair.symbol_foreground = { color_corpse, '~' };
         feat_priority = 25;
@@ -402,8 +403,9 @@ DisplaySymbolPair map_info(CreatureEntity &creature, const MapVisibilityContext 
     }
 
     const auto &monrace_ap = monster.get_apparent_monrace();
+    const auto appearance = MonraceConfigs::get_instance().get_symbol(monrace_ap.idx);
     const auto monster_symbol = [&](DisplaySymbol symbol) {
-        const auto appearance_color = monrace_ap.visual_flags.has(MonsterVisualType::SHAPECHANGER) ? symbol.color : monrace_ap.symbol_config.color;
+        const auto appearance_color = monrace_ap.visual_flags.has(MonsterVisualType::SHAPECHANGER) ? symbol.color : appearance.color;
         if (original_tiles::monster_catalog_available && !monrace_ap.visual_flags.has(MonsterVisualType::SHAPECHANGER)) {
             return original_tiles::monster_catalog_symbol(static_cast<int>(monrace_ap.idx), symbol);
         }
@@ -419,7 +421,7 @@ DisplaySymbolPair map_info(CreatureEntity &creature, const MapVisibilityContext 
         return symbol_pair;
     }
 
-    symbol_config = monrace_ap.symbol_config;
+    symbol_config = appearance;
     const auto use_ascii_monster_colors = !use_graphics || (original_tiles::is_enabled() && symbol_config.is_ascii_graphics());
     if (monrace_ap.visual_flags.has_none_of({ MonsterVisualType::CLEAR, MonsterVisualType::SHAPECHANGER, MonsterVisualType::CLEAR_COLOR, MonsterVisualType::MULTI_COLOR, MonsterVisualType::RANDOM_COLOR })) {
         symbol_pair.symbol_foreground = set_term_color(creature, pos, monster_symbol(symbol_config));
@@ -465,7 +467,7 @@ DisplaySymbolPair map_info(CreatureEntity &creature, const MapVisibilityContext 
         if (use_graphics) {
             const auto &monraces = MonraceList::get_instance();
             const auto &monrace = monraces.pick_monrace_at_random(rng);
-            symbol_pair.symbol_foreground = monrace.symbol_config;
+            symbol_pair.symbol_foreground = MonraceConfigs::get_instance().get_symbol(monrace.idx);
         } else {
             symbol_pair.symbol_foreground.character = one_in_(rng, 25) ? rand_choice(rng, image_objects) : rand_choice(rng, image_monsters);
         }

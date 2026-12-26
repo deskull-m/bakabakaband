@@ -24,6 +24,7 @@
 #include "system/creature-entity.h"
 #include "system/enums/monrace/monrace-id.h"
 #include "system/monrace/body-structure-policy.h"
+#include "system/monrace/monrace-configs.h"
 #include "system/monrace/monrace-definition.h"
 #include "system/monrace/monrace-list.h"
 #include "system/monrace/monrace-record.h"
@@ -70,7 +71,7 @@ void roff_top(MonraceId monrace_id)
     term_addstr(-1, TERM_WHITE, "')");
 
     term_addstr(-1, TERM_WHITE, "/('");
-    term_add_bigch(monrace.symbol_config);
+    term_add_bigch(MonraceConfigs::get_instance().get_symbol(monrace.idx));
     term_addstr(-1, TERM_WHITE, "'):");
 }
 
