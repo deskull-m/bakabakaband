@@ -3,6 +3,7 @@
  *
  * 調査 (probe_lore()) で思い出にオーラが記録されること、
  * 闘技場の強さ (calc_power()) が大きな値でもあふれないこと、
+ * 打撃を見た回数 (get_seen_blows()) がプレイヤーの枠でも呼ぶたびに消えないこと、
  * テレポートが必ず効かないかの判定 (is_teleport_immune()) を検証する。
  */
 
@@ -153,4 +154,15 @@ TEST_CASE("MonraceDefinition::clear_defeat() clears the recorded level and time"
 
     CHECK_EQ(monrace.get_defeat_level(), 0);
     CHECK_EQ(monrace.get_defeat_time(), 0);
+}
+
+TEST_CASE("MonraceDefinition::get_seen_blows() keeps its size between calls even for the player's entry")
+{
+    // rd_lore() は種族 ID 0 (プレイヤー) の分も「広げてから添字で書く」ため、呼ぶたびに空にしてはならない
+    test::MonraceRecordsTestAccess records;
+    MonraceDefinition monrace;
+    REQUIRE(monrace.idx == MonraceId::PLAYER);
+
+    monrace.get_seen_blows().resize(4);
+    CHECK_EQ(monrace.get_seen_blows().size(), 4);
 }
