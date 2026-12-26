@@ -17,6 +17,7 @@
  *   Dwarf         --> 16 --> 17 --> 18 --> 57 --> 58 --> 59 --> 60 --> 61
  *   Half-Orc      --> 19 --> 20 -->  2 -->  3 --> 50 --> 51 --> 52 --> 53
  *   Half-Troll    --> 22 --> 23 --> 62 --> 63 --> 64 --> 65 --> 66
+ *   Chaosian      --> 176 --> 177 --> 50 --> 51 --> 52 --> 53
  *
  * This table *must* be correct or drastic errors may occur!
  */
@@ -1476,6 +1477,34 @@ const std::vector<hist_type> backgrounds = {
     { "coral-like horns.", 50, 175, 0, 50 },
     { "hair similar to land races.", 75, 175, 0, 50 },
     { "large gills.", 100, 175, 0, 50 },
+#endif
+
+#ifdef JP
+    { "あなたは名の知れぬ混沌の王族の", 50, 176, 177, 80 },
+    { "あなたは混沌の王族の傍流の", 65, 176, 177, 90 },
+    { "あなたは混沌の王族サウォール家の", 76, 176, 177, 105 },
+    { "あなたは混沌の王族ヘンドレイク家の", 86, 176, 177, 110 },
+    { "あなたは混沌の王女ダラの", 90, 176, 177, 130 },
+    { "あなたは混沌の王族マンドールの", 94, 176, 177, 120 },
+    { "あなたは混沌の王族ボレル公爵の", 97, 176, 177, 110 },
+    { "あなたは混沌の先王スウェイヴィルの", 100, 176, 177, 140 },
+
+    { "子として生まれましたが、認知されていません。", 50, 177, 50, 45 },
+    { "子として生まれましたが、勘当されました。", 80, 177, 50, 65 },
+    { "子として生まれ、早くに生き別れました。", 100, 177, 50, 55 },
+#else
+    { "You were born an unacknowledged child of ", 50, 176, 177, 45 },
+    { "You were born a child of, but later disowned by, ", 80, 176, 177, 65 },
+    { "You were born a child, long since lost, of ", 100, 176, 177, 55 },
+
+    { "an unknown noble of the Courts of Chaos.  ", 50, 177, 50, 80 },
+    { "a minor branch of the royalty of Chaos.  ", 65, 177, 50, 90 },
+    { "the House of Sawall in the Courts of Chaos.  ", 76, 177, 50, 105 },
+    { "the House of Hendrake in the Courts of Chaos.  ", 86, 177, 50, 110 },
+    { "Dara, princess of Chaos.  ", 90, 177, 50, 130 },
+    { "Mandor of the Courts of Chaos.  ", 94, 177, 50, 120 },
+    { "Duke Borel of the Courts of Chaos.  ", 97, 177, 50, 110 },
+    { "Swayvill, the late King of Chaos.  ", 100, 177, 50, 140 },
 #endif
 
 };

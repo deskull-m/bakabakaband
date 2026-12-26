@@ -15,6 +15,8 @@ static int get_history_chart(CreatureEntity &creature)
     switch (creature.prace) {
     case PlayerRaceType::AMBERITE:
         return 67;
+    case PlayerRaceType::CHOASIAN:
+        return 176;
     case PlayerRaceType::HUMAN:
     case PlayerRaceType::BARBARIAN:
     case PlayerRaceType::DUNADAN:

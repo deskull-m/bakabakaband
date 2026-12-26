@@ -365,6 +365,7 @@ void initialize_virtues(CreatureEntity &creature)
         add_virtue(Virtue::UNLIFE);
         break;
     case PlayerRaceType::BEASTMAN:
+    case PlayerRaceType::CHOASIAN:
         add_virtue(Virtue::CHANCE);
         break;
     default:

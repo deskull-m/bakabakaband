@@ -130,6 +130,24 @@ void set_race_racial_command(CreatureEntity &creature, rc_type *rc_ptr)
         rpi.fail = 50;
         rc_ptr->add_power(rpi, RC_IDX_RACE_1);
         break;
+    case PlayerRaceType::CHOASIAN:
+        rpi = rpi_type(_("シャドウ・シフト", "Shadow Shifting"));
+        rpi.text = _("現在の階を再構成する。", "Recreates current dungeon level.");
+        rpi.min_level = 30;
+        rpi.cost = 50;
+        rpi.stat = A_INT;
+        rpi.fail = 50;
+        rc_ptr->add_power(rpi, RC_IDX_RACE_0);
+
+        rpi = rpi_type(_("純ログルス", "Raw Logrus"));
+        rpi.info = fmt::format("{}{}", KWD_DAM, rc_ptr->lvl * 6);
+        rpi.text = _("ログルスを呼び出し、カオスの大きなボールを放つ。", "Summons the Logrus and fires a huge ball of chaos.");
+        rpi.min_level = 40;
+        rpi.cost = 75;
+        rpi.stat = A_INT;
+        rpi.fail = 50;
+        rc_ptr->add_power(rpi, RC_IDX_RACE_1);
+        break;
     case PlayerRaceType::HALF_OGRE:
         rpi = rpi_type(_("爆発のルーン", "Explosive Rune"));
         rpi.text = _("自分のいる床の上に、モンスターが上を通ろうとすると爆発するルーンを描く。",
