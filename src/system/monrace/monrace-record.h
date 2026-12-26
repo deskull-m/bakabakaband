@@ -17,8 +17,8 @@
 #include "monster-race/race-special-flags.h"
 #include "system/gamevalue.h"
 #include "util/flag-group.h"
-#include <array>
 #include <cstdint>
+#include <vector>
 
 class MonraceDefinition;
 
@@ -85,10 +85,9 @@ public:
     void increment_seen_spell_kinds_count();
     void set_seen_spell_kinds_count(int count);
 
-    uint8_t get_seen_blows_count(int blow_index) const;
-    bool has_seen_blow(int blow_index) const;
-    void increment_seen_blows_count(int blow_index);
-    void set_seen_blows_count(int blow_index, int count);
+    //!< 打撃ごとに見た回数 (bakabakaband では打撃が可変長のため vector)。
+    const std::vector<uint8_t> &get_seen_blows() const;
+    std::vector<uint8_t> &get_seen_blows();
 
     void learn_ability(MonsterAbilityType flag);
     void learn_abilities(const EnumClassFlagGroup<MonsterAbilityType> &flags);
@@ -199,7 +198,7 @@ private:
     int most_gold_dropped = 0; //!< 撃破時に一度に落とした財宝の最大数.
     int most_items_dropped = 0; //!< 撃破時に一度に落としたアイテムの最大数.
     uint8_t seen_spell_kinds_count = 0; //!< 見た魔法とブレスの種類数.
-    std::array<uint8_t, MAX_NUM_BLOWS> seen_blows_count{}; //!< 打撃ごとに見た回数.
+    std::vector<uint8_t> seen_blows_count{}; //!< 打撃ごとに見た回数 (可変長).
     EnumClassFlagGroup<MonsterAbilityType> known_abilities{}; //!< 知っている魔法とブレス.
     EnumClassFlagGroup<MonsterAuraType> known_auras{}; //!< 知っているオーラ.
     EnumClassFlagGroup<MonsterBehaviorType> known_habits{}; //!< 知っている習性.

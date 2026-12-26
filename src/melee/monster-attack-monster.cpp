@@ -384,16 +384,16 @@ static void repeat_melee(CreatureEntity &creature, mam_type *mam_ptr)
             continue;
         }
 
-        if (ap_cnt >= static_cast<int>(monrace.r_blows.size())) {
-            monrace.r_blows.resize(ap_cnt + 1, 0);
+        if (ap_cnt >= static_cast<int>(monrace.get_seen_blows().size())) {
+            monrace.get_seen_blows().resize(ap_cnt + 1, 0);
         }
 
-        if (!mam_ptr->obvious && !mam_ptr->damage && (monrace.r_blows[ap_cnt] <= 10)) {
+        if (!mam_ptr->obvious && !mam_ptr->damage && (monrace.get_seen_blows()[ap_cnt] <= 10)) {
             continue;
         }
 
-        if (monrace.r_blows[ap_cnt] < MAX_UCHAR) {
-            monrace.r_blows[ap_cnt]++;
+        if (monrace.get_seen_blows()[ap_cnt] < MAX_UCHAR) {
+            monrace.get_seen_blows()[ap_cnt]++;
         }
     }
 }

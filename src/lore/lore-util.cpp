@@ -50,8 +50,8 @@ lore_type::lore_type(MonraceId monrace_id, monster_lore_mode mode, LoreOutputBas
     }
 
     this->speed = this->nightmare ? this->monrace->speed + 5 : this->monrace->speed;
-    this->drop_gold = this->monrace->r_drop_gold;
-    this->drop_item = this->monrace->r_drop_item;
+    this->drop_gold = this->monrace->get_most_gold_dropped();
+    this->drop_item = this->monrace->get_most_items_dropped();
     this->ability_flags = (this->monrace->ability_flags & this->monrace->r_ability_flags);
     this->aura_flags = (this->monrace->aura_flags & this->monrace->r_aura_flags);
     this->behavior_flags = (this->monrace->behavior_flags & this->monrace->r_behavior_flags);

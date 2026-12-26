@@ -347,13 +347,6 @@ public:
     int32_t collapse_over = 0; //!< 生成条件：時空崩壊度加減
     int32_t plus_collapse{}; //!< 死亡時の時空崩壊度進行値
     FLOOR_IDX floor_id{}; //!< 存在している保存階ID /  Location of unique monster
-    byte r_wake{}; //!< @に気づいて起きた数 / Number of times woken up (?)
-    byte r_ignore{}; //!< @に気づいていない数 / Number of times ignored (?)
-    bool r_can_evolve{}; //!< 進化するか否か / Flag being able to evolve
-    ITEM_NUMBER r_drop_gold{}; //!< これまでに撃破時に落とした財宝の数 / Max number of gold dropped at once
-    ITEM_NUMBER r_drop_item{}; //!< これまでに撃破時に落としたアイテムの数 / Max number of item dropped at once
-    byte r_cast_spell{}; //!< 使った魔法/ブレスの種類数 /  Max unique number of spells seen
-    std::vector<byte> r_blows; //!< 受けた打撃（可変長） /  Number of times each blow type was seen
     EnumClassFlagGroup<MonsterAbilityType> r_ability_flags; //!< 見た能力フラグ(魔法/ブレス) / Observed racial ability flags
     EnumClassFlagGroup<MonsterAuraType> r_aura_flags; //!< 見た能力フラグ(オーラ) / Observed aura flags
     EnumClassFlagGroup<MonsterBehaviorType> r_behavior_flags; //!< 見た能力フラグ（習性） / Observed racial attr flags
@@ -523,6 +516,29 @@ public:
     void set_kills_this_game(int count);
     void set_kills_all_games(int count);
     void clear_this_game_kills();
+
+    // 観測回数の記録 (MonraceRecord へ this->idx で委譲する facade)
+    uint8_t get_woken_count() const;
+    void increment_woken_count();
+    void set_woken_count(int count);
+    uint8_t get_unnoticed_count() const;
+    void increment_unnoticed_count();
+    void set_unnoticed_count(int count);
+    bool knows_evolution() const;
+    void notice_evolution();
+    void set_knows_evolution(bool known);
+    int get_most_gold_dropped() const;
+    int get_most_items_dropped() const;
+    void raise_most_gold_dropped(int amount);
+    void raise_most_items_dropped(int amount);
+    void set_most_gold_dropped(int amount);
+    void set_most_items_dropped(int amount);
+    uint8_t get_seen_spell_kinds_count() const;
+    bool has_seen_spell() const;
+    void increment_seen_spell_kinds_count();
+    void set_seen_spell_kinds_count(int count);
+    const std::vector<uint8_t> &get_seen_blows() const;
+    std::vector<uint8_t> &get_seen_blows();
 
     void decrement_mob_numbers();
     void emplace_final_summon(MonraceId id, int probability, int min_summon_num, int max_summon_num, int radius);

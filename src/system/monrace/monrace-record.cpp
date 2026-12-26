@@ -20,7 +20,7 @@ void MonraceRecord::reset_all()
     this->most_gold_dropped = 0;
     this->most_items_dropped = 0;
     this->seen_spell_kinds_count = 0;
-    this->seen_blows_count.fill(0);
+    this->seen_blows_count.clear();
     this->clear_known_abilities();
     this->clear_known_auras();
     this->clear_known_habits();
@@ -372,43 +372,19 @@ void MonraceRecord::set_seen_spell_kinds_count(int count)
 }
 
 /*!
- * @brief 指定した手番の打撃を見た回数を返す
- * @param blow_index 打撃の手番
+ * @brief 打撃ごとに見た回数の配列を返す (可変長)
  */
-uint8_t MonraceRecord::get_seen_blows_count(int blow_index) const
+const std::vector<uint8_t> &MonraceRecord::get_seen_blows() const
 {
-    return this->seen_blows_count[blow_index];
+    return this->seen_blows_count;
 }
 
 /*!
- * @brief 指定した手番の打撃を 1 回でも見たか返す
- * @param blow_index 打撃の手番
+ * @brief 打撃ごとに見た回数の配列を返す (可変長・書き換え用)
  */
-bool MonraceRecord::has_seen_blow(int blow_index) const
+std::vector<uint8_t> &MonraceRecord::get_seen_blows()
 {
-    return this->seen_blows_count[blow_index] > 0;
-}
-
-/*!
- * @brief 指定した手番の打撃を見た回数を 1 増やす
- * @param blow_index 打撃の手番
- * @details セーブの幅である 1 バイトで止める。
- */
-void MonraceRecord::increment_seen_blows_count(int blow_index)
-{
-    if (this->seen_blows_count[blow_index] < MAX_UCHAR) {
-        this->seen_blows_count[blow_index]++;
-    }
-}
-
-/*!
- * @brief 指定した手番の打撃を見た回数をロード結果で上書きする
- * @param blow_index 打撃の手番
- * @param count 読み込んだ回数
- */
-void MonraceRecord::set_seen_blows_count(int blow_index, int count)
-{
-    this->seen_blows_count[blow_index] = static_cast<uint8_t>(count);
+    return this->seen_blows_count;
 }
 
 /*!

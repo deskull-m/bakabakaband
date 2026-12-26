@@ -8,12 +8,15 @@
 
 #include "system/creature-entity.h"
 #include "system/monrace/monrace-definition.h"
+#include "test/system/monrace-records-test-access.h"
 
 #include <doctest/doctest.h>
 
 TEST_CASE("MonraceDefinition::probe_lore() records auras")
 {
+    test::MonraceRecordsTestAccess records;
     MonraceDefinition monrace;
+    monrace.idx = static_cast<MonraceId>(1);
     monrace.aura_flags.set(MonsterAuraType::FIRE).set(MonsterAuraType::ELEC);
 
     CHECK(monrace.probe_lore().has_value());
@@ -22,7 +25,9 @@ TEST_CASE("MonraceDefinition::probe_lore() records auras")
 
 TEST_CASE("MonraceDefinition::probe_lore() reports unknown auras as new information")
 {
+    test::MonraceRecordsTestAccess records;
     MonraceDefinition monrace;
+    monrace.idx = static_cast<MonraceId>(1);
     monrace.aura_flags.set(MonsterAuraType::COLD);
     (void)monrace.probe_lore();
 

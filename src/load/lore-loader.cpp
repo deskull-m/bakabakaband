@@ -335,27 +335,27 @@ static void rd_lore(MonraceDefinition &monrace)
     monrace.set_kills_this_game(rd_s16b());
     monrace.set_kills_all_games(rd_s16b());
 
-    monrace.r_wake = rd_byte();
-    monrace.r_ignore = rd_byte();
+    monrace.set_woken_count(rd_byte());
+    monrace.set_unnoticed_count(rd_byte());
 
-    monrace.r_can_evolve = rd_byte() > 0;
+    monrace.set_knows_evolution(rd_byte() > 0);
     if (loading_savefile_version_is_older_than(8)) {
         // かつては未使用フラグmonrace.r_xtra2だった.
         strip_bytes(1);
     }
 
-    monrace.r_drop_gold = rd_byte();
-    monrace.r_drop_item = rd_byte();
+    monrace.set_most_gold_dropped(rd_byte());
+    monrace.set_most_items_dropped(rd_byte());
 
     strip_bytes(1);
-    monrace.r_cast_spell = rd_byte();
+    monrace.set_seen_spell_kinds_count(rd_byte());
 
     // r_blowsを読み込み（最低4個は読み込む）
-    monrace.r_blows.resize(4);
-    monrace.r_blows[0] = rd_byte();
-    monrace.r_blows[1] = rd_byte();
-    monrace.r_blows[2] = rd_byte();
-    monrace.r_blows[3] = rd_byte();
+    monrace.get_seen_blows().resize(4);
+    monrace.get_seen_blows()[0] = rd_byte();
+    monrace.get_seen_blows()[1] = rd_byte();
+    monrace.get_seen_blows()[2] = rd_byte();
+    monrace.get_seen_blows()[3] = rd_byte();
 
     if (loading_savefile_version_is_older_than(21)) {
         auto r_flags1 = rd_u32b();

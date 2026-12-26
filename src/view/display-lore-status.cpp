@@ -381,7 +381,7 @@ void display_monster_resistances(lore_type *lore_ptr)
 
 void display_monster_evolution_summary(lore_type *lore_ptr)
 {
-    if (!lore_ptr->monrace->r_can_evolve && !lore_ptr->know_everything) {
+    if (!lore_ptr->monrace->knows_evolution() && !lore_ptr->know_everything) {
         return;
     }
 
@@ -395,7 +395,7 @@ void display_monster_evolution_summary(lore_type *lore_ptr)
 
 void display_monster_evolution(lore_type *lore_ptr)
 {
-    if (!lore_ptr->monrace->r_can_evolve && !lore_ptr->know_everything) {
+    if (!lore_ptr->monrace->knows_evolution() && !lore_ptr->know_everything) {
         return;
     }
 
@@ -466,8 +466,8 @@ void display_monster_immunities(lore_type *lore_ptr)
 
 void display_monster_alert_summary(lore_type *lore_ptr)
 {
-    auto alert = ((int)lore_ptr->monrace->r_wake * (int)lore_ptr->monrace->r_wake) > lore_ptr->monrace->sleep;
-    alert |= lore_ptr->monrace->r_ignore == MAX_UCHAR;
+    auto alert = ((int)lore_ptr->monrace->get_woken_count() * (int)lore_ptr->monrace->get_woken_count()) > lore_ptr->monrace->sleep;
+    alert |= lore_ptr->monrace->get_unnoticed_count() == MAX_UCHAR;
     alert |= (lore_ptr->monrace->sleep == 0) && (lore_ptr->monrace->get_kills_all_games() >= 10);
     alert |= lore_ptr->know_everything;
     if (!alert) {
@@ -478,8 +478,8 @@ void display_monster_alert_summary(lore_type *lore_ptr)
 
 void display_monster_alert(lore_type *lore_ptr)
 {
-    auto alert = ((int)lore_ptr->monrace->r_wake * (int)lore_ptr->monrace->r_wake) > lore_ptr->monrace->sleep;
-    alert |= lore_ptr->monrace->r_ignore == MAX_UCHAR;
+    auto alert = ((int)lore_ptr->monrace->get_woken_count() * (int)lore_ptr->monrace->get_woken_count()) > lore_ptr->monrace->sleep;
+    alert |= lore_ptr->monrace->get_unnoticed_count() == MAX_UCHAR;
     alert |= (lore_ptr->monrace->sleep == 0) && (lore_ptr->monrace->get_kills_all_games() >= 10);
     alert |= lore_ptr->know_everything;
     if (!alert) {

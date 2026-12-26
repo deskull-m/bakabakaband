@@ -870,27 +870,27 @@ void MonraceDefinition::init_sex(uint32_t value)
 tl::optional<std::string> MonraceDefinition::probe_lore()
 {
     auto n = false;
-    if (this->r_wake != MAX_UCHAR) {
+    if (this->get_woken_count() != MAX_UCHAR) {
         n = true;
     }
 
-    if (this->r_ignore != MAX_UCHAR) {
+    if (this->get_unnoticed_count() != MAX_UCHAR) {
         n = true;
     }
 
-    this->r_wake = MAX_UCHAR;
-    this->r_ignore = MAX_UCHAR;
+    this->set_woken_count(MAX_UCHAR);
+    this->set_unnoticed_count(MAX_UCHAR);
     for (size_t i = 0; i < this->blows.size(); i++) {
         const auto &blow = this->blows[i];
         if ((blow.effect != RaceBlowEffectType::NONE) || (blow.method != RaceBlowMethodType::NONE)) {
-            if (i >= this->r_blows.size()) {
-                this->r_blows.resize(i + 1, 0);
+            if (i >= this->get_seen_blows().size()) {
+                this->get_seen_blows().resize(i + 1, 0);
             }
-            if (this->r_blows[i] != MAX_UCHAR) {
+            if (this->get_seen_blows()[i] != MAX_UCHAR) {
                 n = true;
             }
 
-            this->r_blows[i] = MAX_UCHAR;
+            this->get_seen_blows()[i] = MAX_UCHAR;
         }
     }
 
@@ -902,26 +902,26 @@ tl::optional<std::string> MonraceDefinition::probe_lore()
     num_drops += (this->drop_flags.has(Mdt::DROP_90) ? 1 : 0);
     num_drops += (this->drop_flags.has(Mdt::DROP_60) ? 1 : 0);
     if (this->drop_flags.has_not(Mdt::ONLY_GOLD)) {
-        if (this->r_drop_item != num_drops) {
+        if (this->get_most_items_dropped() != num_drops) {
             n = true;
         }
 
-        this->r_drop_item = num_drops;
+        this->set_most_items_dropped(num_drops);
     }
 
     if (this->drop_flags.has_not(Mdt::ONLY_ITEM)) {
-        if (this->r_drop_gold != num_drops) {
+        if (this->get_most_gold_dropped() != num_drops) {
             n = true;
         }
 
-        this->r_drop_gold = num_drops;
+        this->set_most_gold_dropped(num_drops);
     }
 
-    if (this->r_cast_spell != MAX_UCHAR) {
+    if (this->get_seen_spell_kinds_count() != MAX_UCHAR) {
         n = true;
     }
 
-    this->r_cast_spell = MAX_UCHAR;
+    this->set_seen_spell_kinds_count(MAX_UCHAR);
     n |= count_lore_mflag_group(this->resistance_flags, this->r_resistance_flags) > 0;
     n |= count_lore_mflag_group(this->ability_flags, this->r_ability_flags) > 0;
     n |= count_lore_mflag_group(this->aura_flags, this->r_aura_flags) > 0;
@@ -939,11 +939,11 @@ tl::optional<std::string> MonraceDefinition::probe_lore()
     this->r_feature_flags = this->feature_flags;
     this->r_special_flags = this->special_flags;
     this->r_misc_flags = this->misc_flags;
-    if (!this->r_can_evolve) {
+    if (!this->knows_evolution()) {
         n = true;
     }
 
-    this->r_can_evolve = true;
+    this->notice_evolution();
     if (n == 0) {
         return tl::nullopt;
     }
@@ -962,13 +962,8 @@ tl::optional<std::string> MonraceDefinition::probe_lore()
 
 void MonraceDefinition::make_lore_treasure(int num_item, int num_gold)
 {
-    if (this->r_drop_item < num_item) {
-        this->r_drop_item = num_item;
-    }
-
-    if (this->r_drop_gold < num_gold) {
-        this->r_drop_gold = num_gold;
-    }
+    this->raise_most_items_dropped(num_item);
+    this->raise_most_gold_dropped(num_gold);
 
     if (this->drop_flags.has(MonsterDropType::DROP_GOOD)) {
         this->r_drop_flags.set(MonsterDropType::DROP_GOOD);
@@ -1030,7 +1025,7 @@ bool MonraceDefinition::should_display(bool is_alive) const
 bool MonraceDefinition::is_details_known() const
 {
     const auto kills_all_games = this->get_kills_all_games();
-    if ((this->r_cast_spell == MAX_UCHAR) || (kills_all_games > 304 / (4 + this->level))) {
+    if ((this->get_seen_spell_kinds_count() == MAX_UCHAR) || (kills_all_games > 304 / (4 + this->level))) {
         return true;
     }
 
@@ -1049,10 +1044,10 @@ bool MonraceDefinition::is_details_known() const
  */
 bool MonraceDefinition::is_blow_damage_known(int num_blow) const
 {
-    if (num_blow >= static_cast<int>(this->blows.size()) || num_blow >= static_cast<int>(this->r_blows.size())) {
+    if (num_blow >= static_cast<int>(this->blows.size()) || num_blow >= static_cast<int>(this->get_seen_blows().size())) {
         return false;
     }
-    const auto r_blow = this->r_blows[num_blow];
+    const auto r_blow = this->get_seen_blows()[num_blow];
     auto max_damage = this->blows[num_blow].damage_dice.maxroll();
     if (max_damage >= ((4 + this->level) * MAX_UCHAR) / 80) {
         max_damage = ((4 + this->level) * MAX_UCHAR - 1) / 80;
@@ -1234,6 +1229,198 @@ void MonraceDefinition::clear_this_game_kills()
     }
 
     MonraceRecords::get_instance().get_record(this->idx)->clear_this_game_kills();
+}
+
+uint8_t MonraceDefinition::get_woken_count() const
+{
+    if (this->idx == MonraceId::PLAYER) {
+        return 0;
+    }
+
+    return MonraceRecords::get_instance().get_record(this->idx)->get_woken_count();
+}
+
+void MonraceDefinition::increment_woken_count()
+{
+    if (this->idx == MonraceId::PLAYER) {
+        return;
+    }
+
+    MonraceRecords::get_instance().get_record(this->idx)->increment_woken_count();
+}
+
+void MonraceDefinition::set_woken_count(int count)
+{
+    if (this->idx == MonraceId::PLAYER) {
+        return;
+    }
+
+    MonraceRecords::get_instance().get_record(this->idx)->set_woken_count(count);
+}
+
+uint8_t MonraceDefinition::get_unnoticed_count() const
+{
+    if (this->idx == MonraceId::PLAYER) {
+        return 0;
+    }
+
+    return MonraceRecords::get_instance().get_record(this->idx)->get_unnoticed_count();
+}
+
+void MonraceDefinition::increment_unnoticed_count()
+{
+    if (this->idx == MonraceId::PLAYER) {
+        return;
+    }
+
+    MonraceRecords::get_instance().get_record(this->idx)->increment_unnoticed_count();
+}
+
+void MonraceDefinition::set_unnoticed_count(int count)
+{
+    if (this->idx == MonraceId::PLAYER) {
+        return;
+    }
+
+    MonraceRecords::get_instance().get_record(this->idx)->set_unnoticed_count(count);
+}
+
+bool MonraceDefinition::knows_evolution() const
+{
+    if (this->idx == MonraceId::PLAYER) {
+        return false;
+    }
+
+    return MonraceRecords::get_instance().get_record(this->idx)->knows_evolution();
+}
+
+void MonraceDefinition::notice_evolution()
+{
+    if (this->idx == MonraceId::PLAYER) {
+        return;
+    }
+
+    MonraceRecords::get_instance().get_record(this->idx)->notice_evolution();
+}
+
+void MonraceDefinition::set_knows_evolution(bool known)
+{
+    if (this->idx == MonraceId::PLAYER) {
+        return;
+    }
+
+    MonraceRecords::get_instance().get_record(this->idx)->set_knows_evolution(known);
+}
+
+int MonraceDefinition::get_most_gold_dropped() const
+{
+    if (this->idx == MonraceId::PLAYER) {
+        return 0;
+    }
+
+    return MonraceRecords::get_instance().get_record(this->idx)->get_most_gold_dropped();
+}
+
+int MonraceDefinition::get_most_items_dropped() const
+{
+    if (this->idx == MonraceId::PLAYER) {
+        return 0;
+    }
+
+    return MonraceRecords::get_instance().get_record(this->idx)->get_most_items_dropped();
+}
+
+void MonraceDefinition::raise_most_gold_dropped(int amount)
+{
+    if (this->idx == MonraceId::PLAYER) {
+        return;
+    }
+
+    MonraceRecords::get_instance().get_record(this->idx)->raise_most_gold_dropped(amount);
+}
+
+void MonraceDefinition::raise_most_items_dropped(int amount)
+{
+    if (this->idx == MonraceId::PLAYER) {
+        return;
+    }
+
+    MonraceRecords::get_instance().get_record(this->idx)->raise_most_items_dropped(amount);
+}
+
+void MonraceDefinition::set_most_gold_dropped(int amount)
+{
+    if (this->idx == MonraceId::PLAYER) {
+        return;
+    }
+
+    MonraceRecords::get_instance().get_record(this->idx)->set_most_gold_dropped(amount);
+}
+
+void MonraceDefinition::set_most_items_dropped(int amount)
+{
+    if (this->idx == MonraceId::PLAYER) {
+        return;
+    }
+
+    MonraceRecords::get_instance().get_record(this->idx)->set_most_items_dropped(amount);
+}
+
+uint8_t MonraceDefinition::get_seen_spell_kinds_count() const
+{
+    if (this->idx == MonraceId::PLAYER) {
+        return 0;
+    }
+
+    return MonraceRecords::get_instance().get_record(this->idx)->get_seen_spell_kinds_count();
+}
+
+bool MonraceDefinition::has_seen_spell() const
+{
+    if (this->idx == MonraceId::PLAYER) {
+        return false;
+    }
+
+    return MonraceRecords::get_instance().get_record(this->idx)->has_seen_spell();
+}
+
+void MonraceDefinition::increment_seen_spell_kinds_count()
+{
+    if (this->idx == MonraceId::PLAYER) {
+        return;
+    }
+
+    MonraceRecords::get_instance().get_record(this->idx)->increment_seen_spell_kinds_count();
+}
+
+void MonraceDefinition::set_seen_spell_kinds_count(int count)
+{
+    if (this->idx == MonraceId::PLAYER) {
+        return;
+    }
+
+    MonraceRecords::get_instance().get_record(this->idx)->set_seen_spell_kinds_count(count);
+}
+
+const std::vector<uint8_t> &MonraceDefinition::get_seen_blows() const
+{
+    static const std::vector<uint8_t> empty;
+    if (this->idx == MonraceId::PLAYER) {
+        return empty;
+    }
+
+    return MonraceRecords::get_instance().get_record(this->idx)->get_seen_blows();
+}
+
+std::vector<uint8_t> &MonraceDefinition::get_seen_blows()
+{
+    static std::vector<uint8_t> scratch;
+    if (this->idx == MonraceId::PLAYER) {
+        scratch.clear();
+        return scratch;
+    }
+
+    return MonraceRecords::get_instance().get_record(this->idx)->get_seen_blows();
 }
 
 void MonraceDefinition::decrement_mob_numbers()

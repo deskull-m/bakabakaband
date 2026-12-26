@@ -98,7 +98,7 @@ void display_mosnter_magic_possibility(lore_type *lore_ptr)
         return;
     }
 
-    int m = lore_ptr->monrace->r_cast_spell;
+    int m = lore_ptr->monrace->get_seen_spell_kinds_count();
     int n = lore_ptr->monrace->freq_spell;
     if (m > 100 || lore_ptr->know_everything) {
         lore_ptr->output.write(fmt::format(_("(確率:1/{})", "; 1 time in {}"), 100 / n));
@@ -149,7 +149,7 @@ static std::string mind_tag(const lore_type *lore_ptr)
 
 static std::string rate_tag(const lore_type *lore_ptr)
 {
-    const int m = lore_ptr->monrace->r_cast_spell;
+    const int m = lore_ptr->monrace->get_seen_spell_kinds_count();
     int n = lore_ptr->monrace->freq_spell;
     if (n <= 0) {
         const bool fully_known = lore_ptr->know_everything || lore_ptr->is_details_known();

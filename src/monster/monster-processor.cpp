@@ -1190,8 +1190,8 @@ bool awake_monster(CreatureEntity &creature, MONSTER_IDX m_idx)
         msg_print(_("{}が目を覚ました。", "{} wakes up."), str_upcase_first(m_name));
     }
 
-    if (is_original_ap_and_seen(creature, monster) && (monrace.r_wake < MAX_UCHAR)) {
-        monrace.r_wake++;
+    if (is_original_ap_and_seen(creature, monster) && (monrace.get_woken_count() < MAX_UCHAR)) {
+        monrace.increment_woken_count();
     }
 
     return true;

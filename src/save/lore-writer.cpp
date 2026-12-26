@@ -20,26 +20,26 @@ void wr_lore(MonraceId monrace_id)
     wr_s16b(static_cast<short>(monrace.get_kills_this_game()));
     wr_s16b(static_cast<short>(monrace.get_kills_all_games()));
 
-    wr_byte(monrace.r_wake);
-    wr_byte(monrace.r_ignore);
+    wr_byte(monrace.get_woken_count());
+    wr_byte(monrace.get_unnoticed_count());
 
-    uint8_t tmp8u = monrace.r_can_evolve ? 1 : 0;
+    uint8_t tmp8u = monrace.knows_evolution() ? 1 : 0;
     wr_byte(tmp8u);
 
-    wr_byte(static_cast<uint8_t>(monrace.r_drop_gold));
-    wr_byte(static_cast<uint8_t>(monrace.r_drop_item));
+    wr_byte(static_cast<uint8_t>(monrace.get_most_gold_dropped()));
+    wr_byte(static_cast<uint8_t>(monrace.get_most_items_dropped()));
 
     wr_byte(0); /* unused now */
-    wr_byte(monrace.r_cast_spell);
+    wr_byte(monrace.get_seen_spell_kinds_count());
 
     // r_blowsのサイズと内容を保存（下位互換性のため最低4個は保存）
     for (size_t i = 0; i < 4; i++) {
-        wr_byte(i < monrace.r_blows.size() ? monrace.r_blows[i] : 0);
+        wr_byte(i < monrace.get_seen_blows().size() ? monrace.get_seen_blows()[i] : 0);
     }
     // 4個を超える部分は拡張データとして保存（将来の互換性のため）
-    if (monrace.r_blows.size() > 4) {
-        for (size_t i = 4; i < monrace.r_blows.size(); i++) {
-            wr_byte(monrace.r_blows[i]);
+    if (monrace.get_seen_blows().size() > 4) {
+        for (size_t i = 4; i < monrace.get_seen_blows().size(); i++) {
+            wr_byte(monrace.get_seen_blows()[i]);
         }
     }
 

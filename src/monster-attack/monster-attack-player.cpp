@@ -639,16 +639,16 @@ void MonsterAttackPlayer::increase_blow_type_seen(const int ap_cnt)
     }
 
     auto &monrace = this->m_ptr->get_monrace();
-    if (ap_cnt >= static_cast<int>(monrace.r_blows.size())) {
-        monrace.r_blows.resize(ap_cnt + 1, 0);
+    if (ap_cnt >= static_cast<int>(monrace.get_seen_blows().size())) {
+        monrace.get_seen_blows().resize(ap_cnt + 1, 0);
     }
 
-    if (!this->obvious && (this->damage == 0) && (monrace.r_blows[ap_cnt] <= 10)) {
+    if (!this->obvious && (this->damage == 0) && (monrace.get_seen_blows()[ap_cnt] <= 10)) {
         return;
     }
 
-    if (monrace.r_blows[ap_cnt] < MAX_UCHAR) {
-        monrace.r_blows[ap_cnt]++;
+    if (monrace.get_seen_blows()[ap_cnt] < MAX_UCHAR) {
+        monrace.get_seen_blows()[ap_cnt]++;
     }
 }
 

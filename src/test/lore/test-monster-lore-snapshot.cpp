@@ -39,13 +39,13 @@ TEST_CASE("MonsterLoreSnapshot compares the values shown in the monster recall")
             { "r_pkills", [](auto &r) { r.increment_witnessed_kills_this_game(); } },
             { "r_akills", [](auto &r) { r.increment_kills_this_game(); } },
             { "r_tkills", [](auto &r) { r.increment_kills_all_games(); } },
-            { "r_wake", [](auto &r) { r.r_wake++; } },
-            { "r_ignore", [](auto &r) { r.r_ignore++; } },
-            { "r_can_evolve", [](auto &r) { r.r_can_evolve = true; } },
-            { "r_drop_gold", [](auto &r) { r.r_drop_gold++; } },
-            { "r_drop_item", [](auto &r) { r.r_drop_item++; } },
-            { "r_cast_spell", [](auto &r) { r.r_cast_spell++; } },
-            { "r_blows", [](auto &r) { r.r_blows.push_back(1); } },
+            { "r_wake", [](auto &r) { r.increment_woken_count(); } },
+            { "r_ignore", [](auto &r) { r.increment_unnoticed_count(); } },
+            { "r_can_evolve", [](auto &r) { r.notice_evolution(); } },
+            { "r_drop_gold", [](auto &r) { r.raise_most_gold_dropped(1); } },
+            { "r_drop_item", [](auto &r) { r.raise_most_items_dropped(1); } },
+            { "r_cast_spell", [](auto &r) { r.increment_seen_spell_kinds_count(); } },
+            { "r_blows", [](auto &r) { r.get_seen_blows().push_back(1); } },
             { "r_ability_flags", [](auto &r) { r.r_ability_flags.set(MonsterAbilityType::SHRIEK); } },
             { "r_aura_flags", [](auto &r) { r.r_aura_flags.set(MonsterAuraType::FIRE); } },
             { "r_behavior_flags", [](auto &r) { r.r_behavior_flags.set(MonsterBehaviorType::NEVER_MOVE); } },
@@ -119,7 +119,7 @@ TEST_CASE("MonsterLoreSnapshot compares the values shown in the monster recall")
         // 思い出の破滅の手の威力は固定の文言で、HP によらない
         monrace.ability_flags.set(MonsterAbilityType::HAND_DOOM);
         monrace.r_ability_flags.set(MonsterAbilityType::HAND_DOOM);
-        monrace.r_cast_spell = MAX_UCHAR;
+        monrace.set_seen_spell_kinds_count(MAX_UCHAR);
         const MonsterLoreSnapshot snapshot_doom(player, monrace);
         player.hp = 50;
         CHECK(snapshot_doom == MonsterLoreSnapshot(player, monrace));
