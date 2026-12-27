@@ -106,7 +106,6 @@ TEST_CASE("Utf16 decoder encodes one unit and drops a key that was already handl
     CHECK_EQ(static_cast<int>(dropped.action), static_cast<int>(Utf16KeyUnit::Action::Drop));
 }
 
-#ifdef UTF8
 TEST_CASE("Utf16 decoder holds a high surrogate until a low surrogate arrives")
 {
     Utf16KeyDecoder decoder;
@@ -151,21 +150,6 @@ TEST_CASE("Utf16 decoder forgets a high half when the next unit is not its low h
     const auto after = decoder.take(char16_t{ 0xDC00 }, false);
     CHECK_EQ(static_cast<int>(after.action), static_cast<int>(Utf16KeyUnit::Action::Drop));
 }
-#else
-TEST_CASE("Utf16 decoder encodes a high surrogate as one unit")
-{
-    Utf16KeyDecoder decoder;
-    const auto high = decoder.take(char16_t{ 0xD800 }, false);
-    CHECK_EQ(static_cast<int>(high.action), static_cast<int>(Utf16KeyUnit::Action::Encode));
-    CHECK_UNARY_FALSE(high.pair);
-    CHECK_EQ(high.first, char16_t{ 0xD800 });
-
-    const auto low = decoder.take(char16_t{ 0xDC00 }, false);
-    CHECK_EQ(static_cast<int>(low.action), static_cast<int>(Utf16KeyUnit::Action::Encode));
-    CHECK_UNARY_FALSE(low.pair);
-    CHECK_EQ(low.first, char16_t{ 0xDC00 });
-}
-#endif
 
 TEST_CASE("Cell hit truncates to the tile and stays inside the terminal")
 {

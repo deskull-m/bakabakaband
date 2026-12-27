@@ -12,7 +12,7 @@
 #include <string>
 #include <string_view>
 #include <utility>
-#if defined(UTF8) && !defined(_WIN32)
+#if defined(JP) && !defined(_WIN32)
 // _LIBICONV_VERSION (GNU libiconv の判定に使う) を参照するため
 #include <iconv.h>
 #endif
@@ -69,13 +69,13 @@ constexpr std::string_view FULLWIDTH_TILDE_UTF8 = "\xef\xbd\x9e"; //!< ～ (U+FF
 constexpr std::string_view FULLWIDTH_HYPHEN_MINUS_UTF8 = "\xef\xbc\x8d"; //!< － (U+FF0D)
 constexpr std::string_view HALFWIDTH_KATAKANA_UTF8 = "\xef\xbd\xb1\xef\xbd\xb2\xef\xbd\xb3"; //!< ｱｲｳ (UTF-8 では1文字3バイト)
 constexpr std::string_view MS_SYMBOLS_UTF8 = "\xe2\x88\xa5\xef\xbf\xa0\xef\xbf\xa1\xef\xbf\xa2"; //!< ∥￠￡￢ (U+2225・U+FFE0・U+FFE1・U+FFE2)
-#if defined(UTF8)
+#if defined(JP)
 constexpr std::string_view MS_SYMBOLS_EUC = "\xa1\xc2\xa1\xf1\xa1\xf2\xa2\xcc"; //!< ∥￠￡￢ (EUC-JP)
 constexpr std::string_view WAVE_DASH_EUC = "\xa1\xc1"; //!< 〜 (EUC-JP。全角チルダ (～) を EUC-JP にしたもの)
 constexpr std::string_view MINUS_SIGN_EUC = "\xa1\xdd"; //!< − (EUC-JP。全角ハイフン (－) を EUC-JP にしたもの)
 #endif
 
-#if defined(UTF8)
+#if defined(JP)
 constexpr std::string_view NIHON_SYS = "\xe6\x97\xa5\xe6\x9c\xac"; //!< 日本 (UTF-8)
 constexpr std::string_view KANJI_SEN_SYS = "\xe7\x87\xb9"; //!< 燹 (UTF-8)
 constexpr std::string_view KANJI_SHAKU_SYS = "\xe7\x88\x8d"; //!< 爍 (UTF-8)
@@ -213,7 +213,7 @@ TEST_CASE("utf8_to_sys rejects a string with an embedded NUL")
     CHECK_FALSE(utf8_to_sys("a\0b"sv).has_value());
 }
 
-#ifdef UTF8
+#ifdef JP
 // utf8_to_euc() は、旧版のファイルの名前とムービーの通信 (EUC-JP) に使う
 TEST_CASE("utf8_to_euc converts fullwidth tilde and hyphen-minus to wave dash and minus sign")
 {
@@ -267,7 +267,7 @@ TEST_CASE("utf8_to_euc replaces JIS X 0212 characters with question marks")
 #endif
 
 // Windows の 20932 と macOS の libiconv は C1 制御文字を EUC-JP に変換できず、utf8_to_euc() が失敗するので、glibc の iconv だけで確かめる
-#if defined(UTF8) && defined(__GLIBC__)
+#if defined(JP) && defined(__GLIBC__)
 TEST_CASE("utf8_to_euc keeps C1 control characters which iconv converts into one byte")
 {
     // glibc の iconv の EUC-JP は U+0085 を 1 バイトの 85 にする。後ろの文字を 2 バイト目とみなして '?' にしない
@@ -276,7 +276,7 @@ TEST_CASE("utf8_to_euc keeps C1 control characters which iconv converts into one
 }
 #endif
 
-#ifdef UTF8
+#ifdef JP
 
 TEST_CASE("utf8_to_sys and sys_to_utf8 reject invalid UTF-8 when the system encoding is UTF-8")
 {
@@ -449,7 +449,7 @@ TEST_CASE("utf8_to_local converts both wave dash and fullwidth tilde to the same
 }
 #endif
 
-#ifdef UTF8
+#ifdef JP
 TEST_CASE("utf8_to_local returns the input as is when the internal encoding is UTF-8")
 {
     const auto text = cat("\xe5\x99\x82", "8", "\xe3\x80\x9c", "17", "\xe7\x9d\xba"); // U+301C と CP932 に無い U+777A を含む

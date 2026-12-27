@@ -45,7 +45,7 @@
 #include <tl/optional.hpp>
 #include <vector>
 
-#if defined(_WIN32) && defined(JP) && defined(UTF8)
+#if defined(_WIN32) && defined(JP)
 namespace {
 constexpr std::string_view NIHON_UTF8 = "\xe6\x97\xa5\xe6\x9c\xac"; //!< 日本 (UTF-8)
 }
@@ -384,7 +384,7 @@ TEST_CASE("write_back_lines keeps the permissions of the file")
 }
 #endif
 
-#if defined(JP) && defined(UTF8) && !defined(_WIN32)
+#if defined(JP) && !defined(_WIN32)
 using namespace test;
 
 // テストのファイルは、同時に走るほかのテストと重ならない一時ディレクトリ (TemporaryJsonFiles) に作る

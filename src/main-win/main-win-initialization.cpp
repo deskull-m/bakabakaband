@@ -200,7 +200,6 @@ static void write_term_record(int index, const TermSaveRecord &record, const cha
     }
 }
 
-#ifdef UTF8
 constexpr std::string_view UTF16LE_BOM = "\xff\xfe"; //!< UTF-16LE の BOM
 constexpr std::string_view UTF16BE_BOM = "\xfe\xff"; //!< UTF-16BE の BOM
 constexpr std::string_view UTF8_BOM = "\xef\xbb\xbf"; //!< UTF-8 の BOM
@@ -394,7 +393,6 @@ static PreparedIniFile prepare_utf16_ini_file(const std::filesystem::path &path)
     const auto wide = decode_ini_text(text, code_page, 0);
     return PreparedIniFile(false, wide ? make_ini_reading_copy(*wide) : nullptr);
 }
-#endif
 
 /*!
  * @brief Write the "prefs"
@@ -402,11 +400,9 @@ static PreparedIniFile prepare_utf16_ini_file(const std::filesystem::path &path)
  */
 void AngbandIni::save_prefs()
 {
-#ifdef UTF8
     if (!this->utf16) {
         return;
     }
-#endif
     const auto ini_path = this->path.string();
     const auto *ini_file = ini_path.c_str();
     write_ini_value("Angband", "Graphics", IniPreferences::number(arg_graphics), ini_file);
@@ -475,13 +471,9 @@ static TermLoadInput read_term_input(int index, const char *ini_file)
  */
 void AngbandIni::load_prefs()
 {
-#ifdef UTF8
     const auto prepared = prepare_utf16_ini_file(this->path);
     this->utf16 = prepared.is_utf16;
     const auto ini_path = (prepared.reading_copy ? prepared.reading_copy->get_path() : this->path).string();
-#else
-    const auto ini_path = this->path.string();
-#endif
     const auto *ini_file = ini_path.c_str();
     arg_graphics = static_cast<byte>(GetPrivateProfileIntA("Angband", "Graphics", enum2i(GraphicsMode::NONE), ini_file));
     arg_bigtile = GetPrivateProfileIntA("Angband", "Bigtile", false, ini_file) != 0;

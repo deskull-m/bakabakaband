@@ -739,7 +739,7 @@ errr fd_close(int fd)
     return 0;
 }
 
-#if defined(JP) && defined(UTF8) && !defined(_WIN32)
+#if defined(JP) && !defined(_WIN32)
 /*!
  * @brief 旧版の名前のファイルを、今の名前に付け替える
  * @param path 今の名前のファイルのパス
