@@ -5,7 +5,7 @@ Usage:
   scons                          # デフォルトビルド (platform=windows target=template_debug)
   scons platform=linux           # Linux向けビルド
   scons target=template_release  # リリースビルド
-  scons platform=linux japanese=yes  # Linux 向けの日本語版 (内部の文字コードは EUC-JP)
+  scons platform=linux japanese=yes  # Linux 向けの日本語版 (内部の文字コードは UTF-8)
 """
 
 import os
@@ -94,25 +94,25 @@ env.Append(CPPDEFINES=["USE_GODOT"])
 
 # --- Hengband 専用ビルド環境 ---
 # godot-cpp は CCFLAGS に /utf-8 (=/source-charset:utf-8 /execution-charset:utf-8) を追加する。
-# Hengband は z-term の SJIS モデルに合わせて /execution-charset:932 が必要なため、
-# env をクローンして /utf-8 を除去し独自のチャーセットフラグを設定する。
+# 日本語版の内部の文字コードは UTF-8 なので /utf-8 のままでも動くが、godot-cpp の
+# フラグ指定に依存しないよう env をクローンして独自のチャーセットフラグを設定する。
 hengband_env = env.Clone()
 
 if env["platform"] == "windows":
     # h-config.h は WIN32 マクロで WINDOWS を判定するが、
     # x86_64 MSVC は _WIN32 のみ定義するため明示的に追加。
     # string-processor.cpp の iconv.h 分岐も WIN32 で判定するため必須。
-    hengband_env.Append(CPPDEFINES=["WINDOWS", "WIN32", "JP", "SJIS"])
+    hengband_env.Append(CPPDEFINES=["WINDOWS", "WIN32", "JP", "UTF8"])
     # fmtlib v11 の consteval フォーマット文字列検証を無効化
     # (_() マクロがランタイム文字列を返すため compile-time check 不可)
     hengband_env.Append(CPPDEFINES=["FMT_USE_CONSTEVAL=0"])
     # /utf-8 は /source-charset:utf-8 /execution-charset:utf-8 の短縮形。
     # /source-charset:utf-8 と同時指定できないため除去して個別に指定する。
     hengband_env["CCFLAGS"] = [f for f in hengband_env.get("CCFLAGS", []) if f != "/utf-8"]
-    # /source-charset:utf-8  : ソースファイルを UTF-8 として読む
-    # /execution-charset は省略 → システムデフォルト (日本語 Windows = CP932) を使用
-    #   → z-term の 1バイト/セル・SJIS モデルと一致させるため必須
-    hengband_env.Append(CCFLAGS=["/source-charset:utf-8"])
+    # /source-charset:utf-8    : ソースファイルを UTF-8 として読む
+    # /execution-charset:utf-8 : 文字列リテラルを UTF-8 のままにする
+    #   → 日本語版の内部の文字コードは UTF-8 なので一致させる
+    hengband_env.Append(CCFLAGS=["/source-charset:utf-8", "/execution-charset:utf-8"])
     # godot-cpp が /std:c++17 を追加するため除去してから /std:c++23 を設定する
     hengband_env["CXXFLAGS"] = [f for f in hengband_env.get("CXXFLAGS", []) if f not in ("/std:c++17", "/std:c++20", "/std:c++23")]
     # C++ 例外ハンドラ有効化 (MSVC 既定では無効)
@@ -134,12 +134,12 @@ else:
     # HAVE_USLEEP は h-config.h が HAVE_CONFIG_H 未定義時に自動定義するため付与しない
     # (二重定義警告を避ける)。
     hengband_env.Append(CPPDEFINES=["HAVE_SYS_TIME_H", "HAVE_MKSTEMP"])
-    # 日本語版: 端末版の autotools (configure の既定) と同じく内部の文字コードを EUC-JP にする。
+    # 日本語版: 端末版の autotools (configure の既定) と同じく内部の文字コードを UTF-8 にする。
+    # ソースは UTF-8 なので実行文字コードの変換フラグは要らない。
     # 英語版とオブジェクトファイルが混ざらないよう、拡張子を変えて別に置く
     # (ライブラリ自体は同じ名前に出力するので、切り替えるたびにリンクし直しになる)。
     if ARGUMENTS.get("japanese", "no") == "yes":
-        hengband_env.Append(CPPDEFINES=["JP", "EUC"])
-        hengband_env.Append(CXXFLAGS=["-fexec-charset=euc-jp-ms"])
+        hengband_env.Append(CPPDEFINES=["JP", "UTF8"])
         hengband_env["SHOBJSUFFIX"] = ".jp" + hengband_env["SHOBJSUFFIX"]
 
 # --- ライブラリのビルド ---

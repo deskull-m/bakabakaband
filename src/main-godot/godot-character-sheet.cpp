@@ -7,6 +7,7 @@
 
 #include "io-dump/player-status-dump.h"
 #include "locale/character-encoding.h"
+#include "locale/multibyte-char.h"
 #include "system/h-config.h"
 #include "system/item-entity.h"
 #include "system/player-type-definition.h"
@@ -57,20 +58,20 @@ GodotSheetLine split_line(const PlayerStatusDumpLine &line)
     GodotSheetLine converted;
     converted.text = to_utf8(line.text);
     const auto &text = line.text;
+    int col = 0;
     for (size_t i = 0; i < text.size();) {
-        auto length = 1;
-#ifdef JP
-        if (iskanji(text[i]) && (i + 1 < text.size())) {
-            length = 2;
-        }
-#endif
+        // 内部の文字コードは UTF-8。多バイト文字の境界 (バイト数) は multibyte-char.h の関数で求める。
+        // 端末は全角 (多バイト文字) を 2 桁、1 バイトの文字を 1 桁として扱う。
+        const auto byte_length = mb_char_length_at(text, i);
+        const auto width = byte_length > 1 ? 2 : 1;
         if (text[i] != ' ') {
             // 日本語版の端末は全角の左右の桁に印 (AF_KANJI1 = 0x10 / AF_KANJI2 = 0x20) を色に重ねるので、色の部分だけを取る
             const auto color = static_cast<uint8_t>(line.colors[i] & TERM_COLOR_MASK);
-            converted.cells.push_back({ static_cast<int>(i), length, to_utf8(text.substr(i, length)), color });
+            converted.cells.push_back({ col, width, to_utf8(text.substr(i, byte_length)), color });
         }
 
-        i += length;
+        i += byte_length;
+        col += width;
     }
 
     return converted;

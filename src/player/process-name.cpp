@@ -68,12 +68,7 @@ void process_player_name(CreatureEntity &creature, bool is_new_savefile)
                 creature.base_name += name_c_str[i + k];
             }
             i += mb_len - 1;
-        }
-#ifdef SJIS
-        else if (iskana(c))
-            creature.base_name += c;
-#endif
-        else
+        } else
 #endif
             if (!strncmp(PATH_SEP, name_c_str + i, strlen(PATH_SEP))) {
             creature.base_name += '_';

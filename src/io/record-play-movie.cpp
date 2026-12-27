@@ -197,7 +197,7 @@ static bool string_is_repeat(concptr str, int len)
 static int find_split(concptr str, int len)
 {
     /*
-     * SJIS が定義されている場合でも、str は常に EUC-JP としてエンコードされます。
+     * 内部の文字コードは UTF-8 だが、str は常に通信上の文字コード (EUC-JP) としてエンコードされます。
      * 他の場所で行われているような 3 バイトのエンコーディングは想定していません。
      */
     int last_split = 0, i = 0;
@@ -263,13 +263,7 @@ static errr send_text_to_chuukei_server(TERM_LEN x, TERM_LEN y, int len, TERM_CO
         return (*old_text_hook)(x, y, len, col, str);
     }
 
-#if defined(SJIS) && defined(JP)
-    std::string buffer = str; // strは書き換わって欲しくないのでコピーする.
-    auto *payload = buffer.data();
-    sjis2euc(payload);
-#else
     const auto *payload = str;
-#endif
     auto rb_x = x;
     auto rb_len = len;
     while (rb_len > SPLIT_MAX) {
@@ -624,9 +618,6 @@ static bool flush_ringbuf_client()
 
         switch (id) {
         case 't': /* 通常 */
-#if defined(SJIS) && defined(JP)
-            euc2sjis(mesg);
-#endif
             update_term_size(x, y, len);
             (void)((*angband_terms[0]->text_hook)(x, y, len, (byte)col, mesg));
             store_playback_text(x, y, std::string_view(mesg, len), (byte)col);
