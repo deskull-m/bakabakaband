@@ -12,6 +12,8 @@
 #include "main-win/main-win-wndproc-decision.h"
 #include "system/deferred-update-requests.h"
 #include "system/player-type-definition.h"
+#include "term/z-term.h"
+#include "util/png-displayer.h"
 #include "world/world.h"
 
 AngbandWindowFrame AngbandWindowFrame::instance;
@@ -97,6 +99,25 @@ bool is_main_term(term_data *td)
 }
 
 /*!
+ * @brief ゲームが画面を組み立て直せない間に寸法が変わったメインのターミナルを、画面の内容から描き直す
+ * @param td 寸法が変わったターミナル
+ * @details 組み立て直す処理 (resize_hook) は play_game() の中で登録される。それより前は描く側がいないため、
+ * 画面が黒くなり、背景の画像も元の位置に残る。行列数が変わらなくても背景の画像の位置は変わるので描き直す。
+ */
+void redraw_resized_main_term(term_data *td)
+{
+    if (!is_main_term(td) || IsIconic(td->w) || (td->t.resize_hook && !has_png_images())) {
+        return;
+    }
+
+    auto *old = game_term;
+    td->dispose_offscreen();
+    term_activate(&td->t);
+    term_redraw();
+    term_activate(old);
+}
+
+/*!
  * @brief ターミナルのサイズをウィンドウのクライアント領域に合わせる
  * @param td 合わせるターミナル
  * @param recalc_window_size 真のときは、行列数からウィンドウサイズを計算し直す
@@ -125,6 +146,8 @@ void fit_term_size(term_data *td, const bool recalc_window_size)
             handle_stuff(PlayerType::get_instance());
         }
     }
+
+    redraw_resized_main_term(td);
 }
 
 /*!
