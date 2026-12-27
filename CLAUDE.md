@@ -131,14 +131,16 @@ CI だけで落ちるパターンがある。以下は実際に踏んだもの�
 構成を `--disable-utf8-internal` で確かめる 5 つ目のジョブ `build_test_japanese_euc_internal`
 (g++-14) も回る。UTF-8 では通っても EUC-JP でだけ落ちることがあるため、文字コードに
 関わるコード (`#ifdef EUC` / `#ifdef SJIS` / `#ifdef UTF8`・多バイト文字処理・テストが期待する
-バイト列) を変えたら、この構成でも確かめること。**Windows 版の既定は Shift_JIS のまま**。
-移行を終えたらジョブごと撤去する。
+バイト列) を変えたら、この構成でも確かめること。**Windows 版の日本語版も既定の内部文字コードは
+UTF-8** (hengband#6189 相当)。これまでの Shift_JIS は `/p:BakabakabandUtf8Internal=false` で選ぶ
+(段階 7 で撤去するまでの仮の構成)。移行を終えたらジョブごと撤去する。
 
-**Windows 版も内部文字コード UTF-8 の構成を選べる** (hengband#6186 相当)。日本語版の構成に
-MSBuild で `/p:BakabakabandUtf8Internal=true` を足すと、`BakabakabandUtf8Build` が立って
-内部の文字コードが UTF-8 になる (英語版では無視)。中間ファイルとテストの出力先は
-`<構成>-UTF8`、exe はリポジトリのトップの `Bakabakaband-UTF8.exe` (ini は
-`Bakabakaband-UTF8.INI`) で、既定の Shift_JIS 構成と混ざらない。`BakabakabandUtf8Build` の
+**Windows 版の日本語版は既定で内部文字コードが UTF-8** (hengband#6186 / #6189 相当)。日本語版の構成は
+何も指定しなければ `BakabakabandUtf8Build` が立って内部の文字コードが UTF-8 になり、exe と ini は
+リポジトリのトップの `Bakabakaband.exe` / `Bakabakaband.INI`、中間ファイルとテストの出力先は `<構成>`。
+移行を終えるまでは MSBuild で `/p:BakabakabandUtf8Internal=false` を足すと Shift_JIS の構成
+(`BakabakabandSjisBuild`) も選べ (英語版では無視)、exe は `Bakabakaband-SJIS.exe` (ini は
+`Bakabakaband-SJIS.INI`)、出力先は `<構成>-SJIS` で、既定の UTF-8 構成と混ざらない。`BakabakabandUtf8Build` の
 構成では `utf8-code-page.manifest` が ANSI コードページを UTF-8 にする。これは
 **Windows 10 1903 以降でのみ有効**で、起動の初めに `GetACP() != CP_UTF8` なら起動を
 断る。ini は A 版プロファイル API が CP932 と UTF-8 を取り違えないよう、`load_prefs()` で
@@ -146,9 +148,9 @@ MSBuild で `/p:BakabakabandUtf8Internal=true` を足すと、`BakabakabandUtf8B
 `save_prefs()` は設定を保存しない。描画 (`term_text_win`) とキー入力 (`keypress_wm_char`、
 サロゲートペア対応) とクリップボード (CF_UNICODETEXT) も UTF-8 構成に対応済み。
 `src/main-win/` は Windows 専用で g++/clang/GDExtension ではビルドされないため、
-これらの検証は MSVC CI のみ。**MSVC CI は既定の Shift_JIS 構成 (`Debug`) に加え、
-UTF-8 構成 (`Debug-UTF8`、`/p:BakabakabandUtf8Internal=true`) も行列でビルド・テストする**
-(hengband#6187 相当) ので、`#ifdef UTF8` でだけ通る Windows コード (MultiByteToWideChar での
+これらの検証は MSVC CI のみ。**MSVC CI は既定の UTF-8 構成 (`Debug`) に加え、
+Shift_JIS 構成 (`Debug-SJIS`、`/p:BakabakabandUtf8Internal=false`) も行列でビルド・テストする**
+(hengband#6187 / #6189 相当) ので、`#ifdef SJIS` でだけ通る Windows コード (MultiByteToWideChar での
 旧文字コードとの変換・描画・ini ファイル等) の警告やテスト失敗もこの構成で捕まる。
 **起動時のロケールとコードページの判定は `StartupLocale` / `CodePageFailure`
 (`main-win-startup-plan`) が決め、`ProcessSetup` / `StartupRefusal` が `#ifdef UTF8` で
