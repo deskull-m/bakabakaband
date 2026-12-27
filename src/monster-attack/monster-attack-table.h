@@ -60,3 +60,4 @@ std::string get_blow_method_name(RaceBlowMethodType method);
 std::string get_blow_method_tag(RaceBlowMethodType method);
 std::string get_blow_effect_name(RaceBlowEffectType effect);
 std::string get_blow_effect_tag(RaceBlowEffectType effect);
+bool is_blow_reduced_only_by_high_ac(RaceBlowEffectType effect);

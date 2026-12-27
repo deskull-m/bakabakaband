@@ -45,3 +45,14 @@ TEST_CASE("reduce_damage_by_ac increases damage with negative AC")
 {
     CHECK(reduce_damage_by_ac(100, -50) == 120);
 }
+
+TEST_CASE("reduce_damage_by_high_ac only reduces damage above AC 150")
+{
+    CHECK(reduce_damage_by_high_ac(100, -50) == 100);
+    CHECK(reduce_damage_by_high_ac(100, 0) == 100);
+    CHECK(reduce_damage_by_high_ac(100, 150) == 100);
+    CHECK(reduce_damage_by_high_ac(100, 151) == 99);
+    CHECK(reduce_damage_by_high_ac(100, 300) == 50);
+    CHECK(reduce_damage_by_high_ac(66, 10000) == 0);
+    CHECK(reduce_damage_by_high_ac(1000, 10000) == 15);
+}

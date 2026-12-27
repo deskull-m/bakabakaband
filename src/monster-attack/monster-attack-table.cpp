@@ -579,3 +579,27 @@ std::string get_blow_effect_tag(RaceBlowEffectType effect)
     }
     return "UNKNOWN";
 }
+
+/*!
+ * @brief 高 AC の時だけ軽減する打撃かを返す
+ * @details 個別に AC で軽減する物理的な打撃と、HP を削らない打撃は除く
+ */
+bool is_blow_reduced_only_by_high_ac(RaceBlowEffectType effect)
+{
+    switch (effect) {
+    case RaceBlowEffectType::NONE:
+    case RaceBlowEffectType::HURT:
+    case RaceBlowEffectType::SUPERHURT:
+    case RaceBlowEffectType::SHATTER:
+    case RaceBlowEffectType::DEFECATE:
+    case RaceBlowEffectType::DESTROY_ASSHOLE:
+    case RaceBlowEffectType::GROIN_ATTACK:
+    case RaceBlowEffectType::DR_MANA:
+    case RaceBlowEffectType::HUNGRY:
+    case RaceBlowEffectType::LOCKUP:
+    case RaceBlowEffectType::FLAVOR:
+        return false;
+    default:
+        return true;
+    }
+}

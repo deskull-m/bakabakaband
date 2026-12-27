@@ -175,6 +175,7 @@ void effect_player_arrow(CreatureEntity &creature, EffectPlayerType *ep_ptr)
             return;
         }
 
+        ep_ptr->dam = reduce_damage_by_high_ac(ep_ptr->dam, creature.get_ac());
         sound(SoundKind::SHOOT_HIT);
         msg_print(_("何か鋭いもので攻撃された！", "You are hit by something sharp!"));
         ep_ptr->get_damage = take_hit(creature, DAMAGE_ATTACK, ep_ptr->dam, ep_ptr->killer);
@@ -197,6 +198,7 @@ void effect_player_arrow(CreatureEntity &creature, EffectPlayerType *ep_ptr)
         return;
     }
 
+    ep_ptr->dam = reduce_damage_by_high_ac(ep_ptr->dam, creature.get_ac());
     sound(SoundKind::SHOOT_HIT);
     ep_ptr->get_damage = take_hit(creature, DAMAGE_ATTACK, ep_ptr->dam, ep_ptr->killer);
 }
