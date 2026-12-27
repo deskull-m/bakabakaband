@@ -475,7 +475,7 @@ void MonsterAttackPlayer::describe_weapon_attack()
         return;
     }
 
-    const auto weapon_name = describe_flavor(*this->creature_ptr, weapon, OD_NAME_ONLY | OD_OMIT_PREFIX | OD_NO_PLURAL);
+    const auto weapon_name = describe_flavor(*this->creature_ptr, weapon, OD_NAME_ONLY | OD_OMIT_PREFIX | OD_NO_PLURAL | OD_OMIT_LOOT_MARK);
     msg_print(_("{}は{}で攻撃してきた。", "{} attacks you with {}."), str_upcase_first(this->m_name), weapon_name);
 }
 

@@ -6,6 +6,7 @@
 #include "game-option/text-display-options.h"
 #include "locale/english.h"
 #include "locale/multibyte-char.h"
+#include "market/loot-notoriety.h"
 #include "mind/mind-weaponsmith.h"
 #include "object-enchant/object-ego.h"
 #include "object-enchant/special-object-flags.h"
@@ -34,6 +35,24 @@ static std::string get_fullname_if_set(const ItemEntity &item, const describe_op
 
     const auto is_known_artifact = opt.known && item.is_fixed_artifact() && none_bits(opt.mode, OD_BASE_NAME);
     return is_known_artifact ? item.get_fixed_artifact().name : item.get_baseitem().name;
+}
+
+/*!
+ * @brief 他者から略奪した品であるマークを記述する
+ *
+ * アーティファクトのマークと違って、他者の持ち物であることは見れば分かるので、鑑定の有無には依らない。
+ *
+ * @param creature 品を見ているクリーチャー。自分の種族の持ち物にはマークを付けない
+ * @param item アイテムへの参照
+ * @param opt 記述オプション
+ */
+static std::string describe_loot_mark(const CreatureEntity &creature, const ItemEntity &item, const describe_option_type &opt)
+{
+    if (any_bits(opt.mode, OD_BASE_NAME | OD_OMIT_LOOT_MARK) || !is_property_of_others(creature, item)) {
+        return "";
+    }
+
+    return _("▽", "(P) ");
 }
 
 #ifdef JP
@@ -386,17 +405,22 @@ std::string describe_named_item(CreatureEntity &creature, const ItemEntity &item
         basename_sv.remove_prefix(std::min<size_t>(basename_sv.length(), 2));
     }
 
+    const auto loot_mark = describe_loot_mark(creature, item, opt);
     std::stringstream ss;
 
 #ifdef JP
     ss << describe_item_count_ja(item, opt)
+       << loot_mark
        << describe_artifact_mark_ja(item, opt);
 #else
     if (has_article) {
-        ss << describe_item_count_or_article_en(item, opt, basename_sv, modstr);
+        // 不定冠詞 (a / an) は直後に来る語で決まる
+        ss << describe_item_count_or_article_en(item, opt, loot_mark.empty() ? basename_sv : std::string_view(loot_mark), modstr);
     } else {
         ss << describe_item_count_or_definite_article_en(item, opt);
     }
+
+    ss << loot_mark;
 #endif
 
 #ifdef JP

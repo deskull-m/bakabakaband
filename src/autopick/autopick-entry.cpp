@@ -511,7 +511,7 @@ void autopick_entry_from_object(CreatureEntity &creature, autopick_type *entry, 
         return;
     }
 
-    const auto item_name = describe_flavor(creature, *o_ptr, (OD_NO_FLAVOR | OD_OMIT_PREFIX | OD_NO_PLURAL | OD_NAME_ONLY));
+    const auto item_name = describe_flavor(creature, *o_ptr, (OD_NO_FLAVOR | OD_OMIT_PREFIX | OD_NO_PLURAL | OD_NAME_ONLY | OD_OMIT_LOOT_MARK));
 
     /*
      * If necessary, add a '^' which indicates the

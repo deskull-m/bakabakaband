@@ -8,13 +8,21 @@
  */
 
 #include "flavor/flavor-util.h"
+#include "flavor/named-item-describer.h"
+#include "flavor/object-flavor-types.h"
+#include "locale/language-switcher.h"
 #include "object-enchant/tr-types.h"
 #include "object/tval-types.h"
 #include "system/baseitem/baseitem-definition.h"
 #include "system/baseitem/baseitem-list.h"
+#include "system/creature-entity.h"
+#include "system/enums/monrace/monrace-id.h"
 #include "system/item-entity.h"
+#include "system/monrace/monrace-definition.h"
+#include "system/monrace/monrace-list.h"
 #include "test/scoped-vector-wrapper.h"
 #include "test/string-helpers.h"
+#include "test/system/monrace-records-test-access.h"
 #include <doctest/doctest.h>
 #include <string>
 #include <string_view>
@@ -160,4 +168,37 @@ TEST_CASE("get_ability_abbreviation omits the blessing of the base item unless a
 
     CHECK(get_ability_abbreviation(item, false, false).empty());
     CHECK(get_ability_abbreviation(item, false, true) == "\"Good");
+}
+
+TEST_CASE("describe_named_item marks an item looted from others")
+{
+    ScopedVectorWrapper<BaseitemList> saved_baseitems{ BaseitemList::get_instance() };
+    MonraceRecordsTestAccess monraces_guard;
+    constexpr auto owner_id = static_cast<MonraceId>(1);
+    MonraceList::get_instance().emplace(owner_id);
+
+    CreatureEntity creature;
+    auto item = make_plain_sword();
+    BaseitemList::get_instance().get_baseitem(1).name = "& Axe~";
+    item.number = 1;
+    const auto describe = [&creature, &item](const BIT_FLAGS mode) {
+        describe_option_type opt{};
+        opt.mode = mode;
+        opt.aware = true;
+        opt.known = true;
+        return describe_named_item(creature, item, opt);
+    };
+
+    CHECK(describe(0) == _("Axe~", "an Axe"));
+
+    item.set_rightful_owner(owner_id);
+    CHECK(describe(0) == _("▽Axe~", "a (P) Axe"));
+    CHECK(describe(OD_OMIT_PREFIX) == _("▽Axe~", "(P) Axe"));
+
+    // 自動拾いの照合や、敵が使う品の表示では付けない
+    CHECK(describe(OD_OMIT_PREFIX | OD_OMIT_LOOT_MARK) == _("Axe~", "Axe"));
+
+    // 自分の種族の持ち物は略奪品ではない
+    creature.set_r_idx(owner_id);
+    CHECK(describe(0) == _("Axe~", "an Axe"));
 }

@@ -39,7 +39,7 @@ int find_autopick_list(CreatureEntity &creature, const ItemEntity *o_ptr)
         return -1;
     }
 
-    const auto item_name = str_tolower(describe_flavor(creature, *o_ptr, (OD_NO_FLAVOR | OD_OMIT_PREFIX | OD_NO_PLURAL)));
+    const auto item_name = str_tolower(describe_flavor(creature, *o_ptr, (OD_NO_FLAVOR | OD_OMIT_PREFIX | OD_NO_PLURAL | OD_OMIT_LOOT_MARK)));
     for (auto i = 0U; i < autopick_list.size(); i++) {
         const auto &entry = autopick_list[i];
         if (is_autopick_match(creature, o_ptr, entry, item_name)) {
@@ -63,7 +63,7 @@ bool get_object_for_search(CreatureEntity &creature, AutopickSearch &as)
     }
 
     as.item = item;
-    const auto item_name = describe_flavor(creature, *as.item, (OD_NO_FLAVOR | OD_OMIT_PREFIX | OD_NO_PLURAL));
+    const auto item_name = describe_flavor(creature, *as.item, (OD_NO_FLAVOR | OD_OMIT_PREFIX | OD_NO_PLURAL | OD_OMIT_LOOT_MARK));
     as.search_str = fmt::format("<{}>", item_name);
     return true;
 }
@@ -78,7 +78,7 @@ bool get_destroyed_object_for_search(CreatureEntity &creature, AutopickSearch &a
     }
 
     as.item = std::shared_ptr<ItemEntity>(&autopick_last_destroyed_object, [](ItemEntity *) {});
-    const auto item_name = describe_flavor(creature, *as.item, (OD_NO_FLAVOR | OD_OMIT_PREFIX | OD_NO_PLURAL));
+    const auto item_name = describe_flavor(creature, *as.item, (OD_NO_FLAVOR | OD_OMIT_PREFIX | OD_NO_PLURAL | OD_OMIT_LOOT_MARK));
     as.search_str = fmt::format("<{}>", item_name);
     return true;
 }
@@ -241,7 +241,7 @@ void search_for_object(CreatureEntity &creature, AutopickTextBody *tb, const Ite
     autopick_type an_entry;
     int bypassed_cy = -1;
     int i = tb->cy;
-    const auto item_name = str_tolower(describe_flavor(creature, *o_ptr, (OD_NO_FLAVOR | OD_OMIT_PREFIX | OD_NO_PLURAL)));
+    const auto item_name = str_tolower(describe_flavor(creature, *o_ptr, (OD_NO_FLAVOR | OD_OMIT_PREFIX | OD_NO_PLURAL | OD_OMIT_LOOT_MARK)));
 
     while (true) {
         if (forward) {

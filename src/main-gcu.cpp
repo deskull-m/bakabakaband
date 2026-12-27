@@ -1117,12 +1117,12 @@ static errr game_term_text_gcu(int x, int y, int n, byte a, concptr s)
         }
 
         // Standard C-style UTF-8 3-byte sequence check for macOS terminal display correction
-        // Target characters: ★ (0xE2 0x98 0x85), ☆ (0xE2 0x98 0x86), … (0xE2 0x80 0xA6)
+        // Target characters: ★ (0xE2 0x98 0x85), ☆ (0xE2 0x98 0x86), ▽ (0xE2 0x96 0xBD), … (0xE2 0x80 0xA6)
         bool is_target = false;
         if (i + 2 < text_len && (unsigned char)text[i] == 0xe2) {
             unsigned char c2 = (unsigned char)text[i + 1];
             unsigned char c3 = (unsigned char)text[i + 2];
-            if ((c2 == 0x98 && (c3 == 0x85 || c3 == 0x86)) || (c2 == 0x80 && c3 == 0xa6)) {
+            if ((c2 == 0x98 && (c3 == 0x85 || c3 == 0x86)) || (c2 == 0x96 && c3 == 0xbd) || (c2 == 0x80 && c3 == 0xa6)) {
                 is_target = true;
             }
         }
