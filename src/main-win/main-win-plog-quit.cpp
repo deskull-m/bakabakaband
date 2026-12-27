@@ -93,7 +93,7 @@ void hook_quit(std::string_view str)
     AngbandTermColors::get_instance().finalize();
     finalize_bg();
     graphic.finalize();
-    finalize_sound();
+    AngbandSound::get_instance().finalize();
 
     UnregisterClassW(APPLICATION_NAME.data(), AngbandProcess::get_instance().handle());
     if (hIcon != nullptr) {

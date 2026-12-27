@@ -114,8 +114,8 @@ static void validate_xtra_directory(const XtraDirectory &requirement)
         validate_dir(ANGBAND_DIR_XTRA_GRAF, requirement.vital);
         return;
     case LibDirectory::Sound:
-        ANGBAND_DIR_XTRA_SOUND = built;
-        validate_dir(ANGBAND_DIR_XTRA_SOUND, requirement.vital);
+        AngbandSound::get_instance().set_directory(built);
+        validate_dir(built, requirement.vital);
         return;
     case LibDirectory::Music:
         ANGBAND_DIR_XTRA_MUSIC = built;

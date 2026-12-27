@@ -508,7 +508,7 @@ void process_menus(CreatureEntity &creature, WORD wCmd)
     }
     case IDM_OPTIONS_SOUND: {
         arg_sound = !arg_sound;
-        change_sound_mode(arg_sound);
+        AngbandSound::get_instance().change_mode(arg_sound);
         break;
     }
     case IDM_OPTIONS_SOUND_VOLUME_100:
@@ -525,7 +525,7 @@ void process_menus(CreatureEntity &creature, WORD wCmd)
         break;
     }
     case IDM_OPTIONS_OPEN_SOUND_DIR: {
-        const auto path = path_build(ANGBAND_DIR_XTRA_SOUND, "sound.cfg");
+        const auto path = path_build(AngbandSound::get_instance().get_directory(), "sound.cfg");
         open_dir_in_explorer(path);
         break;
     }
