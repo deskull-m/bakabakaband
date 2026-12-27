@@ -27,6 +27,27 @@
 
 static_assert(INI_PREFERENCE_TERM_COUNT == MAX_TERM_DATA);
 
+AngbandIni AngbandIni::instance;
+
+/*!
+ * @brief プロセスで唯一の ini を返す
+ * @return ANGBAND.INI のパスと読み書きを持つインスタンス
+ */
+AngbandIni &AngbandIni::get_instance()
+{
+    return instance;
+}
+
+/*!
+ * @brief ANGBAND.INI のフルパスを覚える
+ * @param file 実行ファイルの場所から決めたパス
+ * @details ファイルは開かない。読み書きは load_prefs() と save_prefs() が行う。
+ */
+void AngbandIni::remember_path(const std::filesystem::path &file)
+{
+    this->path = file;
+}
+
 /*!
  * @brief ウィンドウとモニタから設定を読み、ターミナルへ戻す
  * @details 値の対応は IniPreferences が持つ。こちらは HWND とプロファイル API だけを扱う。
@@ -174,9 +195,6 @@ static void write_term_record(int index, const TermSaveRecord &record, const cha
 }
 
 #ifdef UTF8
-//! ini を UTF-16LE にできたか。できなければ、BOM の無い ini に UTF-8 を書き込んで CP932 と混ぜないよう、設定を保存しない
-static bool is_ini_utf16 = false;
-
 /*!
  * @brief ini ファイルを UTF-16LE (BOM 付き) にする
  * @param path ini ファイルのパス
@@ -268,14 +286,14 @@ static bool prepare_utf16_ini_file(const std::filesystem::path &path)
  * @brief Write the "prefs"
  * We assume that the windows have all been initialized
  */
-void save_prefs()
+void AngbandIni::save_prefs()
 {
 #ifdef UTF8
-    if (!is_ini_utf16) {
+    if (!this->utf16) {
         return;
     }
 #endif
-    const auto ini_path = path_ini_file.string();
+    const auto ini_path = this->path.string();
     const auto *ini_file = ini_path.c_str();
     write_ini_value("Angband", "Graphics", IniPreferences::number(arg_graphics), ini_file);
     write_ini_value("Angband", "Bigtile", IniPreferences::flag(arg_bigtile), ini_file);
@@ -339,12 +357,12 @@ static TermLoadInput read_term_input(int index, const char *ini_file)
 /*!
  * @brief Load the "prefs"
  */
-void load_prefs()
+void AngbandIni::load_prefs()
 {
 #ifdef UTF8
-    is_ini_utf16 = prepare_utf16_ini_file(path_ini_file);
+    this->utf16 = prepare_utf16_ini_file(this->path);
 #endif
-    const auto ini_path = path_ini_file.string();
+    const auto ini_path = this->path.string();
     const auto *ini_file = ini_path.c_str();
     arg_graphics = static_cast<byte>(GetPrivateProfileIntA("Angband", "Graphics", enum2i(graphics_mode::GRAPHICS_NONE), ini_file));
     arg_bigtile = GetPrivateProfileIntA("Angband", "Bigtile", false, ini_file) != 0;

@@ -15,4 +15,3 @@ extern bool win_maximized; //!< 前回、メインウィンドウが最大化さ
 extern bg_mode current_bg_mode; //!< 壁紙の表示方法
 extern std::filesystem::path wallpaper_path; //!< 壁紙ファイル
 extern bool keep_subwindows; //!< フォーカスが無くてもサブウィンドウを表示する
-extern std::filesystem::path path_ini_file; //!< ANGBAND.INI のフルパス
