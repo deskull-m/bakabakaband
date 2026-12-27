@@ -91,8 +91,8 @@ void hook_quit(std::string_view str)
     }
 
     AngbandTermColors::get_instance().finalize();
-    finalize_bg();
-    graphic.finalize();
+    AngbandWallpaper::get_instance().finalize();
+    Graphics::get_instance().finalize();
     AngbandSound::get_instance().finalize();
 
     UnregisterClassW(APPLICATION_NAME.data(), AngbandProcess::get_instance().handle());

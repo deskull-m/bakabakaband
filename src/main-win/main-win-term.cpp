@@ -7,6 +7,7 @@
 #include "game-option/special-options.h"
 #include "locale/multibyte-char.h"
 #include "main-win/graphics-win.h"
+#include "main-win/main-win-bg.h"
 #include "main-win/main-win-define.h"
 #include "main-win/main-win-game-main.h"
 #include "main-win/main-win-state.h"
@@ -237,8 +238,9 @@ errr term_wipe_win(int x, int y, int n)
     HDC hdc = td->get_hdc();
     SetBkColor(hdc, RGB(0, 0, 0));
     SelectObject(hdc, td->font_id);
-    if (current_bg_mode != bg_mode::BG_NONE) {
-        draw_bg(hdc, &rc);
+    auto &wallpaper = AngbandWallpaper::get_instance();
+    if (wallpaper.get_mode() != BackgroundMode::NONE) {
+        wallpaper.draw(hdc, rc);
     } else {
         ExtTextOut(hdc, 0, 0, ETO_OPAQUE, &rc, NULL, 0, NULL);
     }
@@ -298,14 +300,15 @@ errr term_text_win(int x, int y, int n, TERM_COLOR a, concptr s)
     SetTextColor(hdc, AngbandTermColors::get_instance().color_at(a));
 
     SelectObject(hdc, td->font_id);
+    auto &wallpaper = AngbandWallpaper::get_instance();
     const auto draws_png = (td == &data[0]) && has_png_images();
-    if ((current_bg_mode != bg_mode::BG_NONE) || draws_png) {
+    if ((wallpaper.get_mode() != BackgroundMode::NONE) || draws_png) {
         SetBkMode(hdc, TRANSPARENT);
     }
 
     ExtTextOut(hdc, 0, 0, ETO_OPAQUE, &rc, NULL, 0, NULL);
-    if (current_bg_mode != bg_mode::BG_NONE) {
-        draw_bg(hdc, &rc);
+    if (wallpaper.get_mode() != BackgroundMode::NONE) {
+        wallpaper.draw(hdc, rc);
     }
 
     if (draws_png) {
@@ -424,7 +427,7 @@ errr term_pict_win(TERM_LEN x, TERM_LEN y, const std::vector<uint8_t> &foregroun
         return term_wipe_win(x, y, n);
     }
 
-    const tile_info &infGraph = graphic.get_tile_info();
+    const tile_info &infGraph = Graphics::get_instance().get_tile_info();
     const bool has_mask = (infGraph.hBitmapMask != NULL);
     TERM_LEN w1 = infGraph.CellWidth;
     TERM_LEN h1 = infGraph.CellHeight;
@@ -449,7 +452,7 @@ errr term_pict_win(TERM_LEN x, TERM_LEN y, const std::vector<uint8_t> &foregroun
         SelectObject(hdcMask, infGraph.hBitmapMask);
     }
 
-    if (graphic.get_mode() == graphics_mode::GRAPHICS_ORIGINAL_TERRAIN) {
+    if (Graphics::get_instance().get_mode() == GraphicsMode::ORIGINAL_TERRAIN) {
         SetStretchBltMode(hdc, COLORONCOLOR);
         const auto base_height = h2;
         static std::map<term_data *, OriginalTileFonts> font_cache;

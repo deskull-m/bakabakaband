@@ -16,6 +16,8 @@
 #include "io/record-play-movie.h"
 #include "io/screen-util.h"
 #include "main-win/graphics-win.h"
+#include "main-win/main-win-bg.h"
+#include "main-win/main-win-define.h"
 #include "main-win/main-win-game-start.h"
 #include "main-win/main-win-menuitem.h"
 #include "main-win/main-win-music.h"
@@ -108,12 +110,12 @@ void setup_menus()
     }
     CheckMenuItem(hm, IDM_WINDOW_KEEP_SUBWINDOWS, (AngbandWindowFrame::get_instance().keeps_subwindows() ? MF_CHECKED : MF_UNCHECKED));
 
-    CheckMenuItem(hm, IDM_OPTIONS_NO_GRAPHICS, (arg_graphics == enum2i(graphics_mode::GRAPHICS_NONE) ? MF_CHECKED : MF_UNCHECKED));
-    CheckMenuItem(hm, IDM_OPTIONS_OLD_GRAPHICS, (arg_graphics == enum2i(graphics_mode::GRAPHICS_ORIGINAL) ? MF_CHECKED : MF_UNCHECKED));
-    CheckMenuItem(hm, IDM_OPTIONS_NEW_GRAPHICS, (arg_graphics == enum2i(graphics_mode::GRAPHICS_ADAM_BOLT) ? MF_CHECKED : MF_UNCHECKED));
-    CheckMenuItem(hm, IDM_OPTIONS_NEW2_GRAPHICS, (arg_graphics == enum2i(graphics_mode::GRAPHICS_HENGBAND) ? MF_CHECKED : MF_UNCHECKED));
-    CheckMenuItem(hm, IDM_OPTIONS_ORIGINAL_TERRAIN, (arg_graphics == enum2i(graphics_mode::GRAPHICS_ORIGINAL_TERRAIN) ? MF_CHECKED : MF_UNCHECKED));
-    const auto original_mode = arg_graphics == enum2i(graphics_mode::GRAPHICS_ORIGINAL_TERRAIN);
+    CheckMenuItem(hm, IDM_OPTIONS_NO_GRAPHICS, (arg_graphics == enum2i(GraphicsMode::NONE) ? MF_CHECKED : MF_UNCHECKED));
+    CheckMenuItem(hm, IDM_OPTIONS_OLD_GRAPHICS, (arg_graphics == enum2i(GraphicsMode::ORIGINAL) ? MF_CHECKED : MF_UNCHECKED));
+    CheckMenuItem(hm, IDM_OPTIONS_NEW_GRAPHICS, (arg_graphics == enum2i(GraphicsMode::ADAM_BOLT) ? MF_CHECKED : MF_UNCHECKED));
+    CheckMenuItem(hm, IDM_OPTIONS_NEW2_GRAPHICS, (arg_graphics == enum2i(GraphicsMode::HENGBAND) ? MF_CHECKED : MF_UNCHECKED));
+    CheckMenuItem(hm, IDM_OPTIONS_ORIGINAL_TERRAIN, (arg_graphics == enum2i(GraphicsMode::ORIGINAL_TERRAIN) ? MF_CHECKED : MF_UNCHECKED));
+    const auto original_mode = arg_graphics == enum2i(GraphicsMode::ORIGINAL_TERRAIN);
     CheckMenuItem(hm, IDM_OPTIONS_DOUBLE_MAP, (original_mode && original_tiles::double_map_size ? MF_CHECKED : MF_UNCHECKED));
     EnableMenuItem(hm, IDM_OPTIONS_DOUBLE_MAP, MF_BYCOMMAND | (original_mode ? MF_ENABLED : MF_GRAYED));
     EnableMenuItem(hm, IDM_OPTIONS_BIGTILE, MF_BYCOMMAND | (original_mode && original_tiles::double_map_size ? MF_GRAYED : MF_ENABLED));
@@ -125,9 +127,10 @@ void setup_menus()
     CheckMenuItem(hm, IDM_OPTIONS_SOUND, (arg_sound ? MF_CHECKED : MF_UNCHECKED));
     CheckMenuRadioItem(hm, IDM_OPTIONS_SOUND_VOLUME_100, IDM_OPTIONS_SOUND_VOLUME_010,
         IDM_OPTIONS_SOUND_VOLUME_100 + arg_sound_volume_table_index, MF_BYCOMMAND);
-    CheckMenuItem(hm, IDM_OPTIONS_NO_BG, ((current_bg_mode == bg_mode::BG_NONE) ? MF_CHECKED : MF_UNCHECKED));
-    CheckMenuItem(hm, IDM_OPTIONS_BG, ((current_bg_mode == bg_mode::BG_ONE) ? MF_CHECKED : MF_UNCHECKED));
-    CheckMenuItem(hm, IDM_OPTIONS_PRESET_BG, ((current_bg_mode == bg_mode::BG_PRESET) ? MF_CHECKED : MF_UNCHECKED));
+    const auto background_mode = AngbandWallpaper::get_instance().get_mode();
+    CheckMenuItem(hm, IDM_OPTIONS_NO_BG, ((background_mode == BackgroundMode::NONE) ? MF_CHECKED : MF_UNCHECKED));
+    CheckMenuItem(hm, IDM_OPTIONS_BG, ((background_mode == BackgroundMode::ONE) ? MF_CHECKED : MF_UNCHECKED));
+    CheckMenuItem(hm, IDM_OPTIONS_PRESET_BG, ((background_mode == BackgroundMode::PRESET) ? MF_CHECKED : MF_UNCHECKED));
     // TODO IDM_OPTIONS_PRESET_BG を有効にする
     EnableMenuItem(hm, IDM_OPTIONS_PRESET_BG, MF_BYCOMMAND | MF_DISABLED | MF_GRAYED);
 }
@@ -393,8 +396,8 @@ void process_menus(CreatureEntity &creature, WORD wCmd)
         break;
     }
     case IDM_OPTIONS_NO_GRAPHICS: {
-        if (arg_graphics != enum2i(graphics_mode::GRAPHICS_NONE)) {
-            arg_graphics = enum2i(graphics_mode::GRAPHICS_NONE);
+        if (arg_graphics != enum2i(GraphicsMode::NONE)) {
+            arg_graphics = enum2i(GraphicsMode::NONE);
             if (session.game_in_progress()) {
                 do_cmd_redraw(creature);
             }
@@ -402,8 +405,8 @@ void process_menus(CreatureEntity &creature, WORD wCmd)
         break;
     }
     case IDM_OPTIONS_OLD_GRAPHICS: {
-        if (arg_graphics != enum2i(graphics_mode::GRAPHICS_ORIGINAL)) {
-            arg_graphics = enum2i(graphics_mode::GRAPHICS_ORIGINAL);
+        if (arg_graphics != enum2i(GraphicsMode::ORIGINAL)) {
+            arg_graphics = enum2i(GraphicsMode::ORIGINAL);
             if (session.game_in_progress()) {
                 do_cmd_redraw(creature);
             }
@@ -412,8 +415,8 @@ void process_menus(CreatureEntity &creature, WORD wCmd)
         break;
     }
     case IDM_OPTIONS_NEW_GRAPHICS: {
-        if (arg_graphics != enum2i(graphics_mode::GRAPHICS_ADAM_BOLT)) {
-            arg_graphics = enum2i(graphics_mode::GRAPHICS_ADAM_BOLT);
+        if (arg_graphics != enum2i(GraphicsMode::ADAM_BOLT)) {
+            arg_graphics = enum2i(GraphicsMode::ADAM_BOLT);
             if (session.game_in_progress()) {
                 do_cmd_redraw(creature);
             }
@@ -422,8 +425,8 @@ void process_menus(CreatureEntity &creature, WORD wCmd)
         break;
     }
     case IDM_OPTIONS_NEW2_GRAPHICS: {
-        if (arg_graphics != enum2i(graphics_mode::GRAPHICS_HENGBAND)) {
-            arg_graphics = enum2i(graphics_mode::GRAPHICS_HENGBAND);
+        if (arg_graphics != enum2i(GraphicsMode::HENGBAND)) {
+            arg_graphics = enum2i(GraphicsMode::HENGBAND);
             if (session.game_in_progress()) {
                 do_cmd_redraw(creature);
             }
@@ -432,8 +435,8 @@ void process_menus(CreatureEntity &creature, WORD wCmd)
         break;
     }
     case IDM_OPTIONS_ORIGINAL_TERRAIN: {
-        if (arg_graphics != enum2i(graphics_mode::GRAPHICS_ORIGINAL_TERRAIN)) {
-            arg_graphics = enum2i(graphics_mode::GRAPHICS_ORIGINAL_TERRAIN);
+        if (arg_graphics != enum2i(GraphicsMode::ORIGINAL_TERRAIN)) {
+            arg_graphics = enum2i(GraphicsMode::ORIGINAL_TERRAIN);
             if (session.game_in_progress()) {
                 do_cmd_redraw(creature);
             }
@@ -441,7 +444,7 @@ void process_menus(CreatureEntity &creature, WORD wCmd)
         break;
     }
     case IDM_OPTIONS_BIGTILE: {
-        if (arg_graphics == enum2i(graphics_mode::GRAPHICS_ORIGINAL_TERRAIN) && original_tiles::double_map_size) {
+        if (arg_graphics == enum2i(GraphicsMode::ORIGINAL_TERRAIN) && original_tiles::double_map_size) {
             break;
         }
         td = &data[0];
@@ -450,11 +453,11 @@ void process_menus(CreatureEntity &creature, WORD wCmd)
         break;
     }
     case IDM_OPTIONS_DOUBLE_MAP: {
-        if (arg_graphics != enum2i(graphics_mode::GRAPHICS_ORIGINAL_TERRAIN)) {
+        if (arg_graphics != enum2i(GraphicsMode::ORIGINAL_TERRAIN)) {
             break;
         }
         original_tiles::double_map_size = !original_tiles::double_map_size;
-        if (original_tiles::double_map_size && graphic.get_mode() == graphics_mode::GRAPHICS_ORIGINAL_TERRAIN) {
+        if (original_tiles::double_map_size && Graphics::get_instance().get_mode() == GraphicsMode::ORIGINAL_TERRAIN) {
             arg_bigtile = use_bigtile = true;
         }
         auto *previous = game_term;
@@ -531,31 +534,32 @@ void process_menus(CreatureEntity &creature, WORD wCmd)
         break;
     }
     case IDM_OPTIONS_NO_BG: {
-        change_bg_mode(bg_mode::BG_NONE);
+        AngbandWallpaper::get_instance().change_mode(BackgroundMode::NONE);
         break;
     }
     case IDM_OPTIONS_PRESET_BG: {
-        change_bg_mode(bg_mode::BG_PRESET);
+        AngbandWallpaper::get_instance().change_mode(BackgroundMode::PRESET);
         break;
     }
     case IDM_OPTIONS_BG: {
-        if (change_bg_mode(bg_mode::BG_ONE)) {
+        if (AngbandWallpaper::get_instance().change_mode(BackgroundMode::ONE)) {
             break;
         }
         // 壁紙の設定に失敗した（ファイルが存在しない等）場合、壁紙に使うファイルを選択させる
     }
         [[fallthrough]];
     case IDM_OPTIONS_OPEN_BG: {
+        auto &wallpaper = AngbandWallpaper::get_instance();
         ofn.lStructSize = sizeof(ofn);
         ofn.hwndOwner = data[0].w;
         ofn.lpstrFilter = L"Image Files (*.bmp;*.png;*.jpg;*.jpeg;)\0*.bmp;*.png;*.jpg;*.jpeg;\0";
         ofn.nFilterIndex = 1;
         ofn.lpstrTitle = _(L"壁紙を選んでね。", L"Choose wall paper.");
         ofn.Flags = OFN_FILEMUSTEXIST | OFN_HIDEREADONLY;
-        const auto &filename = get_open_filename(&ofn, "", wallpaper_path, MAIN_WIN_MAX_PATH);
+        const auto &filename = get_open_filename(&ofn, "", wallpaper.get_path(), MAIN_WIN_MAX_PATH);
         if (filename) {
-            wallpaper_path = *filename;
-            change_bg_mode(bg_mode::BG_ONE, true, true);
+            wallpaper.set_path(*filename);
+            wallpaper.change_mode(BackgroundMode::ONE, true, true);
         }
         break;
     }

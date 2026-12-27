@@ -9,5 +9,5 @@
 struct term_data;
 
 void refresh_color_table();
-void change_graphics_mode(graphics_mode mode);
+void change_graphics_mode(GraphicsMode mode);
 void term_data_link(term_data *td);

@@ -47,15 +47,15 @@ void refresh_color_table()
 /*!
  * @brief グラフィクスのモード変更
  */
-void change_graphics_mode(graphics_mode mode)
+void change_graphics_mode(GraphicsMode mode)
 {
-    graphics_mode ret = graphic.change_graphics(mode);
+    GraphicsMode ret = Graphics::get_instance().change_graphics(mode);
     if (ret != mode) {
         plog(_("グラフィクスを初期化できません!", "Cannot initialize graphics!"));
     }
     arg_graphics = static_cast<byte>(ret);
     use_graphics = (arg_graphics > 0);
-    if (ret == graphics_mode::GRAPHICS_ORIGINAL_TERRAIN && original_tiles::double_map_size) {
+    if (ret == GraphicsMode::ORIGINAL_TERRAIN && original_tiles::double_map_size) {
         arg_bigtile = use_bigtile = true;
     }
 }
@@ -67,13 +67,13 @@ static errr term_xtra_win_react(CreatureEntity &creature)
 {
     refresh_color_table();
 
-    const byte current_mode = static_cast<byte>(graphic.get_mode());
-    const auto was_zoomed = current_mode == enum2i(graphics_mode::GRAPHICS_ORIGINAL_TERRAIN) && original_tiles::double_map_size && use_bigtile;
+    const byte current_mode = static_cast<byte>(Graphics::get_instance().get_mode());
+    const auto was_zoomed = current_mode == enum2i(GraphicsMode::ORIGINAL_TERRAIN) && original_tiles::double_map_size && use_bigtile;
     if (current_mode != arg_graphics) {
-        change_graphics_mode(static_cast<graphics_mode>(arg_graphics));
+        change_graphics_mode(static_cast<GraphicsMode>(arg_graphics));
         reset_visuals(creature);
     }
-    const auto now_zoomed = graphic.get_mode() == graphics_mode::GRAPHICS_ORIGINAL_TERRAIN && original_tiles::double_map_size && use_bigtile;
+    const auto now_zoomed = Graphics::get_instance().get_mode() == GraphicsMode::ORIGINAL_TERRAIN && original_tiles::double_map_size && use_bigtile;
     if (was_zoomed != now_zoomed && AngbandWorld::get_instance().character_dungeon) {
         auto *previous = game_term;
         term_activate(&data[0].t);
@@ -108,10 +108,11 @@ static errr term_xtra_win_clear()
     SelectObject(hdc, td->font_id);
     ExtTextOut(hdc, 0, 0, ETO_OPAQUE, &rc, NULL, 0, NULL);
 
-    if (current_bg_mode != bg_mode::BG_NONE) {
+    auto &wallpaper = AngbandWallpaper::get_instance();
+    if (wallpaper.get_mode() != BackgroundMode::NONE) {
         rc.left = 0;
         rc.top = 0;
-        draw_bg(hdc, &rc);
+        wallpaper.draw(hdc, rc);
     }
 
     if (td == &data[0]) {

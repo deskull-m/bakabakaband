@@ -1221,6 +1221,7 @@
     <ClInclude Include="..\..\src\grid\feature-action-flags.h" />
     <ClInclude Include="..\..\src\system\terrain\terrain-actions-table.h" />
     <ClInclude Include="..\..\src\main-win\commandline-win.h" />
+    <ClInclude Include="..\..\src\main-win\graphics-mode.h" />
     <ClInclude Include="..\..\src\main-win\graphics-win.h" />
     <ClInclude Include="..\..\src\main-win\main-win-term.h" />
     <ClInclude Include="..\..\src\main-win\main-win-term-window.h" />
