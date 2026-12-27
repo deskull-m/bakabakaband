@@ -35,6 +35,36 @@
 #include <cstdlib>
 #include <tl/optional.hpp>
 
+AngbandProcess AngbandProcess::instance;
+
+/*!
+ * @brief プロセスで唯一のインスタンスハンドルを返す
+ * @return WinMain が受け取ったハンドルを持つインスタンス
+ */
+AngbandProcess &AngbandProcess::get_instance()
+{
+    return instance;
+}
+
+/*!
+ * @brief アプリケーションのインスタンスハンドルを返す
+ * @return まだ公開していなければ nullptr
+ */
+HINSTANCE AngbandProcess::handle() const
+{
+    return this->module;
+}
+
+/*!
+ * @brief WinMain が受け取ったインスタンスハンドルを覚える
+ * @param startup_instance 起動時のインスタンス
+ * @details モジュールを取り直さない。ウィンドウとリソースの読み込みが、この値を使う。
+ */
+void AngbandProcess::publish(const HINSTANCE startup_instance)
+{
+    this->module = startup_instance;
+}
+
 namespace {
 /*!
  * @brief プロセスとしての起動準備。ロケール、インスタンス、診断用の名前
@@ -82,7 +112,7 @@ void ProcessSetup::prepare_locale() const
  */
 void ProcessSetup::publish_instance() const
 {
-    hInstance = this->instance;
+    AngbandProcess::get_instance().publish(this->instance);
 }
 
 /*!
@@ -200,7 +230,7 @@ void StartupHooks::install_before_windows()
             MessageBoxW(NULL, to_wchar(dialog.message).wc_str(), dialog.title.data(), MB_ICONEXCLAMATION | MB_OK | MB_ICONSTOP);
         }
 
-        UnregisterClassW(APPLICATION_NAME.data(), hInstance);
+        UnregisterClassW(APPLICATION_NAME.data(), AngbandProcess::get_instance().handle());
         if (hIcon != nullptr) {
             DestroyIcon(hIcon);
         }
@@ -293,11 +323,12 @@ public:
 void GameSession::wait()
 {
     // ユーザーがゲーム開始を選択するまで待つループ
+    const auto &session = AngbandSession::get_instance();
     MSG msg;
     while (GetMessage(&msg, NULL, 0, 0)) {
         TranslateMessage(&msg);
         DispatchMessage(&msg);
-        if (StartupWait(game_in_progress, movie_in_progress).finished()) {
+        if (StartupWait(session.game_in_progress(), session.movie_in_progress()).finished()) {
             break;
         }
     }
@@ -309,7 +340,7 @@ void GameSession::wait()
 void GameSession::play()
 {
     term_flush();
-    const auto start = GameStartSelection(movie_in_progress, savefile.empty()).call();
+    const auto start = GameStartSelection(AngbandSession::get_instance().movie_in_progress(), savefile.empty()).call();
     play_game(PlayerType::get_instance(), start.new_game, start.browsing_movie);
 }
 

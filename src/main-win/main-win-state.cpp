@@ -6,15 +6,5 @@
 #include "main-win/main-win-state.h"
 
 term_data data[MAX_TERM_DATA];
-POINT normsize;
-bool win_maximized = false;
 bg_mode current_bg_mode = bg_mode::BG_NONE;
 std::filesystem::path wallpaper_path = "";
-bool keep_subwindows = true;
-std::filesystem::path path_ini_file;
-HINSTANCE hInstance;
-HBRUSH hbrYellow;
-std::array<COLORREF, 256> win_clr{};
-bool game_in_progress = false;
-bool movie_in_progress = false;
-bool initialized = false;

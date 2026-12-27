@@ -40,12 +40,7 @@ static errr term_user_win(int n)
  */
 void refresh_color_table()
 {
-    for (size_t i = 0; i < win_clr.size(); i++) {
-        byte rv = angband_color_table[i][1];
-        byte gv = angband_color_table[i][2];
-        byte bv = angband_color_table[i][3];
-        win_clr[i] = RGB(rv, gv, bv);
-    }
+    AngbandTermColors::get_instance().refresh();
 }
 
 /*!

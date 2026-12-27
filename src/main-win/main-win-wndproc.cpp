@@ -11,6 +11,7 @@
 #include "io/signal-handlers.h"
 #include "io/write-diary.h"
 #include "locale/language-switcher.h"
+#include "main-win/main-win-game-start.h"
 #include "main-win/main-win-menu.h"
 #include "main-win/main-win-music.h"
 #include "main-win/main-win-state.h"
@@ -157,7 +158,7 @@ private:
  */
 LRESULT MainWindowProcedure::on_close()
 {
-    const GameWindowClose choice(game_in_progress, AngbandWorld::get_instance().character_generated);
+    const GameWindowClose choice(AngbandSession::get_instance().game_in_progress(), AngbandWorld::get_instance().character_generated);
     switch (choice.close(can_save)) {
     case WindowCloseAction::QUIT_NOW:
         GameWindowShutdown::quit();
@@ -178,7 +179,7 @@ LRESULT MainWindowProcedure::on_close()
  */
 LRESULT MainWindowProcedure::on_end_session()
 {
-    const GameWindowClose choice(game_in_progress, AngbandWorld::get_instance().character_generated);
+    const GameWindowClose choice(AngbandSession::get_instance().game_in_progress(), AngbandWorld::get_instance().character_generated);
     switch (choice.end_session()) {
     case SessionEndAction::QUIT_NOW:
         GameWindowShutdown::quit();
