@@ -36,15 +36,15 @@ static errr term_user_win(int n)
 }
 
 /*!
- * @brief カラーパレットの変更？
+ * @brief ゲームの色テーブルから、描画に使う色を作る
  */
 void refresh_color_table()
 {
-    for (int i = 0; i < 256; i++) {
+    for (size_t i = 0; i < win_clr.size(); i++) {
         byte rv = angband_color_table[i][1];
         byte gv = angband_color_table[i][2];
         byte bv = angband_color_table[i][3];
-        win_clr[i] = PALETTERGB(rv, gv, bv);
+        win_clr[i] = RGB(rv, gv, bv);
     }
 }
 

@@ -4,6 +4,7 @@
  */
 
 #include "main-win/main-win-wndclass.h"
+#include "main-win/main-win-define.h"
 #include "main-win/main-win-state.h"
 #include "main-win/main-win-wndproc.h"
 #include <cstdlib>
@@ -12,8 +13,8 @@ HICON hIcon;
 
 /*!
  * @brief メインウィンドウとサブウィンドウのウィンドウクラスを登録する
- * @details メインのクラス名は AppName、手続きは main_window_procedure。サブのクラス名は ANGBAND_WINDOW_CLASS、手続きは sub_window_procedure。
- * アイコンは AppName から読み、hIcon に残す。どちらかを登録できなければ終了する。
+ * @details メインのクラス名は APPLICATION_NAME、手続きは main_window_procedure。サブのクラス名は ANGBAND_WINDOW_CLASS、手続きは sub_window_procedure。
+ * アイコンは APPLICATION_NAME から読み、hIcon に残す。どちらかを登録できなければ終了する。
  */
 void register_wndclass()
 {
@@ -23,11 +24,11 @@ void register_wndclass()
     wc.cbClsExtra = 0;
     wc.cbWndExtra = 4;
     wc.hInstance = hInstance;
-    wc.hIcon = hIcon = LoadIconW(hInstance, AppName);
+    wc.hIcon = hIcon = LoadIconW(hInstance, APPLICATION_NAME.data());
     wc.hCursor = LoadCursor(NULL, IDC_ARROW);
     wc.hbrBackground = NULL;
-    wc.lpszMenuName = AppName;
-    wc.lpszClassName = AppName;
+    wc.lpszMenuName = APPLICATION_NAME.data();
+    wc.lpszClassName = APPLICATION_NAME.data();
 
     if (!RegisterClassW(&wc)) {
         std::exit(1);

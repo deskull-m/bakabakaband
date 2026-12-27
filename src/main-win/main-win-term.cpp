@@ -7,6 +7,7 @@
 #include "game-option/special-options.h"
 #include "locale/multibyte-char.h"
 #include "main-win/graphics-win.h"
+#include "main-win/main-win-define.h"
 #include "main-win/main-win-state.h"
 #include "main-win/main-win-utils.h"
 #include "term/tile-layout.h"
@@ -197,7 +198,7 @@ errr term_text_win(int x, int y, int n, TERM_COLOR a, concptr s)
     static bool init_done = false;
 
     if (!init_done) {
-        WALL = LoadBitmapW(hInstance, AppName);
+        WALL = LoadBitmapW(hInstance, APPLICATION_NAME.data());
         myBrush = CreatePatternBrush(WALL);
         init_done = true;
     }

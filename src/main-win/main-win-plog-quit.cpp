@@ -7,6 +7,7 @@
 #include "bot/bot-control-server.h"
 #include "main-win/graphics-win.h"
 #include "main-win/main-win-bg.h"
+#include "main-win/main-win-define.h"
 #include "main-win/main-win-initialization.h"
 #include "main-win/main-win-plog-quit-plan.h"
 #include "main-win/main-win-sound.h"
@@ -92,7 +93,7 @@ void hook_quit(std::string_view str)
     graphic.finalize();
     finalize_sound();
 
-    UnregisterClassW(AppName, hInstance);
+    UnregisterClassW(APPLICATION_NAME.data(), hInstance);
     if (hIcon != nullptr) {
         DestroyIcon(hIcon);
     }
