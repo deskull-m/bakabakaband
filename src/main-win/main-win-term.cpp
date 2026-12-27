@@ -202,8 +202,24 @@ errr term_text_win(int x, int y, int n, TERM_COLOR a, concptr s)
         init_done = true;
     }
 
+    // s は n マスの文字を並べた文字列で、2 マスの文字 (多バイト文字) は文字全体が 1 度だけ現れる。
+    // 英語版と Shift_JIS の版では s は n バイトだが、UTF-8 の多バイト文字は 2〜4 バイトなので n バイト以上になる
+#ifdef UTF8
+    const std::string_view text(s);
+#else
+    const std::string_view text(s, n);
+#endif
+    // 文字を区切ってマス数を数える (2 マスの文字は 2、ほかは 1)。UTF-8 では n がバイト数なので、
+    // そのままクリア矩形の幅に使うと隣のマスまで消してしまう (英語版・Shift_JIS 版ではバイト数=マス数で従来と同じ)
+    int cell_count = 0;
+    for (size_t pos = 0; pos < text.length();) {
+        const auto char_length = mb_char_length_at(text, pos);
+        cell_count += (char_length > 1) ? 2 : 1;
+        pos += char_length;
+    }
+
     RECT rc{ static_cast<LONG>(x * td->tile_wid + td->size_ow1), static_cast<LONG>(y * td->tile_hgt + td->size_oh1),
-        static_cast<LONG>(rc.left + n * td->tile_wid), static_cast<LONG>(rc.top + td->tile_hgt) };
+        static_cast<LONG>(rc.left + cell_count * td->tile_wid), static_cast<LONG>(rc.top + td->tile_hgt) };
     RECT rc_start = rc;
 
     HDC hdc = td->get_hdc();
@@ -225,61 +241,40 @@ errr term_text_win(int x, int y, int n, TERM_COLOR a, concptr s)
     rc.top += ((td->tile_hgt - td->font_hgt) / 2);
     rc.bottom = rc.top + td->font_hgt;
 
-    for (int i = 0; i < n; i++) {
-#ifdef JP
-        if (use_bigtile && *(s + i) == "■"[0] && *(s + i + 1) == "■"[1]) {
+    for (size_t pos = 0; pos < text.length();) {
+        // z-term が文字列を 2 マスの文字に分けるとき (term_queue_chars()) と同じく、先頭バイトで文字の長さを決める (英語版では常に 1)
+        const auto ch = text.substr(pos, mb_char_length_at(text, pos));
+        pos += ch.length();
+        const auto is_wide = ch.length() > 1;
+        if (is_wide) {
             rc.right += td->font_wid;
+        }
+
+        if ((use_bigtile && (ch == "■")) || (ch.front() == 127)) {
             oldBrush = static_cast<HBRUSH>(SelectObject(hdc, myBrush));
             oldPen = static_cast<HPEN>(SelectObject(hdc, GetStockObject(NULL_PEN)));
             Rectangle(hdc, rc.left, rc.top, rc.right + 1, rc.bottom + 1);
             SelectObject(hdc, oldBrush);
             SelectObject(hdc, oldPen);
-            rc.right -= td->font_wid;
-            i++;
-            rc.left += 2 * td->tile_wid;
-            rc.right += 2 * td->tile_wid;
-        } else if (iskanji(*(s + i))) /* 2バイト文字 */
-        {
-            to_wchar wc({ s + i, 2 });
+        } else if (is_wide) {
+            to_wchar wc(ch);
             const auto *buf = wc.wc_str();
-            rc.right += td->font_wid;
             if (buf == NULL) {
-                ExtTextOutA(hdc, rc.left, rc.top, ETO_CLIPPED, &rc, s + i, 2, NULL);
+                ExtTextOutA(hdc, rc.left, rc.top, ETO_CLIPPED, &rc, ch.data(), static_cast<UINT>(ch.length()), NULL);
             } else {
                 ExtTextOutW(hdc, rc.left, rc.top, ETO_CLIPPED, &rc, buf, wcslen(buf), NULL);
             }
+        } else {
+            ExtTextOutA(hdc, rc.left, rc.top, ETO_CLIPPED, &rc, ch.data(), 1, NULL);
+        }
+
+        if (is_wide) {
             rc.right -= td->font_wid;
-            i++;
-            rc.left += 2 * td->tile_wid;
-            rc.right += 2 * td->tile_wid;
-        } else if (*(s + i) == 127) {
-            oldBrush = static_cast<HBRUSH>(SelectObject(hdc, myBrush));
-            oldPen = static_cast<HPEN>(SelectObject(hdc, GetStockObject(NULL_PEN)));
-            Rectangle(hdc, rc.left, rc.top, rc.right + 1, rc.bottom + 1);
-            SelectObject(hdc, oldBrush);
-            SelectObject(hdc, oldPen);
-            rc.left += td->tile_wid;
-            rc.right += td->tile_wid;
-        } else {
-            ExtTextOutA(hdc, rc.left, rc.top, ETO_CLIPPED, &rc, s + i, 1, NULL);
-            rc.left += td->tile_wid;
-            rc.right += td->tile_wid;
         }
-#else
-        if (*(s + i) == 127) {
-            oldBrush = static_cast<HBRUSH>(SelectObject(hdc, myBrush));
-            oldPen = static_cast<HPEN>(SelectObject(hdc, GetStockObject(NULL_PEN)));
-            Rectangle(hdc, rc.left, rc.top, rc.right + 1, rc.bottom + 1);
-            SelectObject(hdc, oldBrush);
-            SelectObject(hdc, oldPen);
-            rc.left += td->tile_wid;
-            rc.right += td->tile_wid;
-        } else {
-            ExtTextOutA(hdc, rc.left, rc.top, ETO_CLIPPED, &rc, s + i, 1, NULL);
-            rc.left += td->tile_wid;
-            rc.right += td->tile_wid;
-        }
-#endif
+
+        const auto cells = is_wide ? 2 : 1;
+        rc.left += cells * td->tile_wid;
+        rc.right += cells * td->tile_wid;
     }
 
     rc.left = rc_start.left;
