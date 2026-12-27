@@ -12,6 +12,3 @@ bg_mode current_bg_mode = bg_mode::BG_NONE;
 std::filesystem::path wallpaper_path = "";
 bool keep_subwindows = true;
 std::filesystem::path path_ini_file;
-bool game_in_progress = false;
-bool movie_in_progress = false;
-bool initialized = false;

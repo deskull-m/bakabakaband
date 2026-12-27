@@ -12,6 +12,7 @@
 #include "io/signal-handlers.h"
 #include "io/write-diary.h"
 #include "locale/language-switcher.h"
+#include "main-win/main-win-game-start.h"
 #include "main-win/main-win-mci.h"
 #include "main-win/main-win-menu.h"
 #include "main-win/main-win-music.h"
@@ -684,7 +685,7 @@ LRESULT PASCAL main_window_procedure(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM
         return 0;
     }
     case WM_CLOSE: {
-        if (!game_in_progress || !AngbandWorld::get_instance().character_generated) {
+        if (!AngbandSession::get_instance().game_in_progress() || !AngbandWorld::get_instance().character_generated) {
             quit("");
             return 0;
         }
@@ -703,7 +704,7 @@ LRESULT PASCAL main_window_procedure(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM
         return 0;
     }
     case WM_QUERYENDSESSION: {
-        if (!game_in_progress || !AngbandWorld::get_instance().character_generated) {
+        if (!AngbandSession::get_instance().game_in_progress() || !AngbandWorld::get_instance().character_generated) {
             quit("");
             return 0;
         }

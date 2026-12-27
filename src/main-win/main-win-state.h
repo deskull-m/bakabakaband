@@ -16,6 +16,3 @@ extern bg_mode current_bg_mode; //!< 壁紙の表示方法
 extern std::filesystem::path wallpaper_path; //!< 壁紙ファイル
 extern bool keep_subwindows; //!< フォーカスが無くてもサブウィンドウを表示する
 extern std::filesystem::path path_ini_file; //!< ANGBAND.INI のフルパス
-extern bool game_in_progress; //!< ゲームの開始後
-extern bool movie_in_progress; //!< ムービーの再生中
-extern bool initialized; //!< メニューの「新規」「開く」が使える
