@@ -37,7 +37,7 @@
   </ImportGroup>
   <PropertyGroup Label="UserMacros" />
   <PropertyGroup>
-    <OutDir>$(BakabakabandConfigurationDir)\</OutDir>
+    <OutDir>$(Configuration)\</OutDir>
     <TargetName>bakabakaband-test</TargetName>
   </PropertyGroup>
   <ItemDefinitionGroup>
