@@ -202,13 +202,10 @@ errr term_text_win(int x, int y, int n, TERM_COLOR a, concptr s)
         init_done = true;
     }
 
-    // s は n マスの文字を並べた文字列で、2 マスの文字 (多バイト文字) は文字全体が 1 度だけ現れる。
-    // 英語版と Shift_JIS の版では s は n バイトだが、UTF-8 の多バイト文字は 2〜4 バイトなので n バイト以上になる
-#ifdef UTF8
-    const std::string_view text(s);
-#else
+    // s は描画する文字を並べた文字列で、n は z-term が渡す連結バイト数 (flush_text_run() の run.length())。
+    // 2 マスの文字 (多バイト文字) は文字全体が 1 度だけ現れる。英語版・Shift_JIS 版はバイト数とマス数が一致するが、
+    // UTF-8 の多バイト文字は 2〜4 バイトで 2 マスなので、n (バイト数) とマス数は一致しない (クリア矩形の幅は下で数え直す)
     const std::string_view text(s, n);
-#endif
     // 文字を区切ってマス数を数える (2 マスの文字は 2、ほかは 1)。UTF-8 では n がバイト数なので、
     // そのままクリア矩形の幅に使うと隣のマスまで消してしまう (英語版・Shift_JIS 版ではバイト数=マス数で従来と同じ)
     int cell_count = 0;
