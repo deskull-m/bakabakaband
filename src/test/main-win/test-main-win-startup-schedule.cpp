@@ -1,5 +1,5 @@
 /*!
- * @brief 起動手続きの順のテスト
+ * @brief 起動手続きの順と、画面を用意する順のテスト
  * @details 手続きは呼ばない。Windows だけで実行する。
  */
 
@@ -40,6 +40,26 @@ TEST_CASE("Startup schedule runs from locale through quit")
 
     for (size_t index = 0; index < expected.size(); ++index) {
         CHECK_EQ(phases[index], expected[index]);
+    }
+}
+
+TEST_CASE("Startup display prepares the library, colors, windows, graphics, and background in order")
+{
+    const auto steps = DisplayStartupOrder::steps();
+    const std::array expected = {
+        DisplayStartupStep::Library,
+        DisplayStartupStep::Colors,
+        DisplayStartupStep::Windows,
+        DisplayStartupStep::Graphics,
+        DisplayStartupStep::Background,
+    };
+    CHECK_EQ(steps.size(), expected.size());
+    if (steps.size() != expected.size()) {
+        return;
+    }
+
+    for (size_t index = 0; index < expected.size(); ++index) {
+        CHECK_EQ(steps[index], expected[index]);
     }
 }
 

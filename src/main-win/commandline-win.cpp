@@ -1,13 +1,17 @@
 /*!
  * @file commandline-win.cpp
- * @brief Windows版固有実装(コマンドライン)
+ * @brief Windows版固有実装(コマンドライン)。スポイラー出力もここから行う
  */
 
 #include "main-win/commandline-win.h"
 #include "game-option/runtime-arguments.h"
-#include "main-win/main-win-spoiler.h"
+#include "main-win/main-win-init-stuff.h"
 #include "main-win/main-win-utils.h"
+#include "main/angband-initializer.h"
+#include "system/player-type-definition.h"
 #include "term/z-util.h"
+#include "wizard/spoiler-util.h"
+#include "wizard/wizard-spoiler.h"
 #include <cstdio>
 #include <fmt/format.h>
 #include <iostream>
@@ -55,6 +59,33 @@ bool parse_runtime_option(const WCHAR *option)
     }
 
     return false;
+}
+
+/*!
+ * @brief 全スポイラー出力を行う
+ * @details スポイラー出力処理の成功、失敗に関わらずプロセスを終了する。
+ */
+void create_debug_spoiler()
+{
+    init_stuff();
+    init_angband(PlayerType::get_instance(), true);
+
+    // GUI アプリはコンソールを持たないことがあり、fmt::print() は書き込みに失敗すると例外を投げるので、std::fputs() で出力する
+    switch (output_all_spoilers()) {
+    case SpoilerOutputResultType::SUCCESSFUL:
+        std::fputs("Successfully created a spoiler file.", stdout);
+        break;
+    case SpoilerOutputResultType::FILE_OPEN_FAILED:
+        std::fputs("Cannot create spoiler file.", stderr);
+        break;
+    case SpoilerOutputResultType::FILE_CLOSE_FAILED:
+        std::fputs("Cannot close spoiler file.", stderr);
+        break;
+    default:
+        break;
+    }
+
+    quit("");
 }
 }
 

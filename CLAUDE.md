@@ -153,8 +153,11 @@ UTF-8 構成 (`Debug-UTF8`、`/p:BakabakabandUtf8Internal=true`) も行列でビ
 **起動時のロケールとコードページの判定は `StartupLocale` / `CodePageFailure`
 (`main-win-startup-plan`) が決め、`ProcessSetup` / `StartupRefusal` が `#ifdef UTF8` で
 使い分ける** (hengband#6317 相当)。`main-win.cpp` にはエントリポイントだけがあり、起動の順は
-`main-win-game-main.cpp` と `StartupSchedule`、ウィンドウ手続きは `main-win-wndproc.cpp` に
-ある。移行を終えたら行列から撤去する。
+`StartupSchedule`、各段階を実行するクラス (`ProcessSetup` 等) は `main-win-game-main.cpp` にある。
+ウィンドウ手続き (`main-win-wndproc.cpp`) はメッセージの振り分けと終了処理だけを持ち、キー入力・
+マウス選択・クリップボードは `main-win-window-input`、寸法・描画・BGM・サブウィンドウの表示は
+`main-win-window-frame`、windows.h の型を使わない判定は `main-win-wndproc-decision` (テストあり) に
+置く (hengband#6325 相当)。移行を終えたら行列から撤去する。
 
 #### `std::ranges` の全面採用と range-v3 の撤去 (hengband#6217 相当)
 

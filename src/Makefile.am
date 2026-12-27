@@ -1336,7 +1336,6 @@ EXTRA_libhengband_a_SOURCES = \
 	main-win/main-win-define.h \
 	main-win/main-win-exception.cpp main-win/main-win-exception.h \
 	main-win/main-win-initialization.cpp main-win/main-win-initialization.h \
-	main-win/main-win-display-startup-plan.h \
 	main-win/main-win-game-start-plan.cpp main-win/main-win-game-start-plan.h \
 	main-win/main-win-keyboard.cpp main-win/main-win-keyboard.h \
 	main-win/main-win-lib-directory.cpp main-win/main-win-lib-directory.h \
@@ -1345,8 +1344,11 @@ EXTRA_libhengband_a_SOURCES = \
 	main-win/main-win-startup-plan.cpp main-win/main-win-startup-plan.h \
 	main-win/main-win-startup-schedule.h \
 	main-win/main-win-window-creation.cpp main-win/main-win-window-creation.h \
-	main-win/main-win-window-defaults.cpp main-win/main-win-window-defaults.h \
 	main-win/main-win-wndproc.cpp main-win/main-win-wndproc.h \
+	main-win/main-win-macro-key.cpp main-win/main-win-macro-key.h \
+	main-win/main-win-window-frame.cpp main-win/main-win-window-frame.h \
+	main-win/main-win-window-input.cpp main-win/main-win-window-input.h \
+	main-win/main-win-wndproc-decision.cpp main-win/main-win-wndproc-decision.h \
 	main-win/main-win-term-hook.cpp main-win/main-win-term-hook.h \
 	main-win/main-win-wndclass.cpp main-win/main-win-wndclass.h \
 	main-win/main-win-plog-quit.cpp main-win/main-win-plog-quit.h \
@@ -1354,19 +1356,9 @@ EXTRA_libhengband_a_SOURCES = \
 	main-win/main-win-init-windows.cpp main-win/main-win-init-windows.h \
 	main-win/main-win-game-start.cpp main-win/main-win-game-start.h \
 	main-win/main-win-headless.cpp main-win/main-win-headless.h \
-	main-win/main-win-spoiler.cpp main-win/main-win-spoiler.h \
-	main-win/main-win-process-setup.cpp main-win/main-win-process-setup.h \
-	main-win/main-win-startup-refusal.cpp main-win/main-win-startup-refusal.h \
-	main-win/main-win-startup-hooks.cpp main-win/main-win-startup-hooks.h \
-	main-win/main-win-command-launch.cpp main-win/main-win-command-launch.h \
-	main-win/main-win-display-startup.cpp main-win/main-win-display-startup.h \
-	main-win/main-win-audio-startup.cpp main-win/main-win-audio-startup.h \
-	main-win/main-win-game-session.cpp main-win/main-win-game-session.h \
 	main-win/main-win-game-main.cpp main-win/main-win-game-main.h \
-	main-win/main-win-mci.cpp main-win/main-win-mci.h \
 	main-win/main-win-menu.cpp main-win/main-win-menu.h \
 	main-win/main-win-menuitem.h \
-	main-win/main-win-mmsystem.h \
 	main-win/main-win-music.cpp main-win/main-win-music.h \
 	main-win/main-win-preference.cpp main-win/main-win-preference.h \
 	main-win/main-win-sound.cpp main-win/main-win-sound.h \
@@ -1375,7 +1367,6 @@ EXTRA_libhengband_a_SOURCES = \
 	main-win/main-win-term-window.cpp main-win/main-win-term-window.h \
 	main-win/main-win-utils.cpp main-win/main-win-utils.h \
 	main-win/stack-trace-win.cpp \
-	main-win/wav-reader.cpp main-win/wav-reader.h \
 	wall.bmp \
 	stdafx.cpp stdafx.h
 
@@ -1474,7 +1465,6 @@ hengband_test_SOURCES = \
 	test/main-unix/test-x11-settings.cpp \
 	\
 	test/main-win/test-commandline-win.cpp \
-	test/main-win/test-main-win-display-startup-plan.cpp \
 	test/main-win/test-main-win-game-start-plan.cpp \
 	test/main-win/test-main-win-keyboard.cpp \
 	test/main-win/test-main-win-lib-directory.cpp \
@@ -1483,8 +1473,9 @@ hengband_test_SOURCES = \
 	test/main-win/test-main-win-preference.cpp \
 	test/main-win/test-main-win-startup-plan.cpp \
 	test/main-win/test-main-win-startup-schedule.cpp \
+	test/main-win/test-main-win-macro-key.cpp \
 	test/main-win/test-main-win-window-creation.cpp \
-	test/main-win/test-main-win-window-defaults.cpp \
+	test/main-win/test-main-win-wndproc-decision.cpp \
 	\
 	test/main/test-cfg-reader.cpp \
 	test/main/test-music-config.cpp \
