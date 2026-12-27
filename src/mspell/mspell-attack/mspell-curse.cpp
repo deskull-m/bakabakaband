@@ -45,20 +45,20 @@ CurseData::CurseData(Format msg1, Format msg2, Format msg3, const AttributeType 
 }
 
 const std::unordered_map<MonsterAbilityType, CurseData> curse_list = {
-    { MonsterAbilityType::CAUSE_1, { _("%s^が何かをつぶやいた。", "%s^ mumbles."),
-                                       _("%s^があなたを指さして呪った。", "%s^ points at you and curses."), _("%s^は%sを指さして呪いをかけた。", "%s^ points at %s and curses."),
+    { MonsterAbilityType::CAUSE_1, { _("{0}が何かをつぶやいた。", "{0} mumbles."),
+                                       _("{0}があなたを指さして呪った。", "{0} points at you and curses."), _("{0}は{1}を指さして呪いをかけた。", "{0} points at {1} and curses."),
                                        AttributeType::CAUSE_1 } },
-    { MonsterAbilityType::CAUSE_2, { _("%s^が何かをつぶやいた。", "%s^ mumbles."),
-                                       _("%s^があなたを指さして恐ろしげに呪った。", "%s^ points at you and curses horribly."),
-                                       _("%s^は%sを指さして恐ろしげに呪いをかけた。", "%s^ points at %s and curses horribly."),
+    { MonsterAbilityType::CAUSE_2, { _("{0}が何かをつぶやいた。", "{0} mumbles."),
+                                       _("{0}があなたを指さして恐ろしげに呪った。", "{0} points at you and curses horribly."),
+                                       _("{0}は{1}を指さして恐ろしげに呪いをかけた。", "{0} points at {1} and curses horribly."),
                                        AttributeType::CAUSE_2 } },
-    { MonsterAbilityType::CAUSE_3, { _("%s^が何かを大声で叫んだ。", "%s^ mumbles loudly."),
-                                       _("%s^があなたを指さして恐ろしげに呪文を唱えた！", "%s^ points at you, incanting terribly!"),
-                                       _("%s^は%sを指さし、恐ろしげに呪文を唱えた！", "%s^ points at %s, incanting terribly!"),
+    { MonsterAbilityType::CAUSE_3, { _("{0}が何かを大声で叫んだ。", "{0} mumbles loudly."),
+                                       _("{0}があなたを指さして恐ろしげに呪文を唱えた！", "{0} points at you, incanting terribly!"),
+                                       _("{0}は{1}を指さし、恐ろしげに呪文を唱えた！", "{0} points at {1}, incanting terribly!"),
                                        AttributeType::CAUSE_3 } },
-    { MonsterAbilityType::CAUSE_4, { _("%s^が「お前は既に死んでいる」と叫んだ。", "%s^ screams the word 'DIE!'"),
-                                       _("%s^があなたの秘孔を突いて「お前は既に死んでいる」と叫んだ。", "%s^ points at you, screaming the word DIE!"),
-                                       _("%s^が%sの秘孔を突いて、「お前は既に死んでいる」と叫んだ。", "%s^ points at %s, screaming the word, 'DIE!'"),
+    { MonsterAbilityType::CAUSE_4, { _("{0}が「お前は既に死んでいる」と叫んだ。", "{0} screams the word 'DIE!'"),
+                                       _("{0}があなたの秘孔を突いて「お前は既に死んでいる」と叫んだ。", "{0} points at you, screaming the word DIE!"),
+                                       _("{0}が{1}の秘孔を突いて、「お前は既に死んでいる」と叫んだ。", "{0} points at {1}, screaming the word, 'DIE!'"),
                                        AttributeType::CAUSE_4 } },
 };
 
