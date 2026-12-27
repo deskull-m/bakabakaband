@@ -39,3 +39,19 @@ constexpr int reduce_damage_by_ac(int damage, int ac)
 
     return damage * AC_HIGH_SURVIVING_NUMERATOR / ac;
 }
+
+/*!
+ * @brief AC が閾値を超えた分だけ軽減したダメージを返す
+ * @param damage 軽減する前のダメージ
+ * @param ac 攻撃を受ける側の AC
+ * @return 軽減した後のダメージ
+ * @details 属性・特殊効果の打撃や射撃に使う。AC 150 までは軽減せず、超えた領域では AC に反比例して減る。
+ */
+constexpr int reduce_damage_by_high_ac(int damage, int ac)
+{
+    if (ac <= AC_LINEAR_REDUCTION_THRESHOLD) {
+        return damage;
+    }
+
+    return damage * AC_LINEAR_REDUCTION_THRESHOLD / ac;
+}

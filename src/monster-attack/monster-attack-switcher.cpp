@@ -336,6 +336,10 @@ static void calc_blow_hungry(CreatureEntity &creature, MonsterAttackPlayer *mona
 
 void switch_monster_blow_to_player(CreatureEntity &creature, MonsterAttackPlayer *monap_ptr)
 {
+    if (is_blow_reduced_only_by_high_ac(monap_ptr->effect)) {
+        monap_ptr->damage = reduce_damage_by_high_ac(monap_ptr->damage, monap_ptr->ac);
+    }
+
     switch (monap_ptr->effect) {
     case RaceBlowEffectType::NONE:
         // ここには来ないはずだが、何らかのバグで来た場合はプレイヤーの不利益に

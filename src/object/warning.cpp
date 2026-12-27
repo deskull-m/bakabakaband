@@ -106,6 +106,7 @@ static void spell_damcalc(CreatureEntity &creature, const CreatureEntity &monste
             dam = 0;
             ignore_wraith_form = true;
         }
+        dam = reduce_damage_by_high_ac(dam, creature.get_ac());
         break;
 
     case AttributeType::LITE:
@@ -269,6 +270,10 @@ static int blow_damcalc(const CreatureEntity &monster, CreatureEntity &creature,
 
     ARMOUR_CLASS ac = static_cast<ARMOUR_CLASS>(creature.get_ac());
     bool check_wraith_form = true;
+    if (is_blow_reduced_only_by_high_ac(blow.effect)) {
+        dam = reduce_damage_by_high_ac(dam, ac);
+    }
+
     switch (blow.effect) {
     case RaceBlowEffectType::SUPERHURT: {
         const auto tmp_dam = reduce_damage_by_ac(dam, ac);
@@ -393,6 +398,9 @@ bool process_warning(CreatureEntity &creature, const Pos2D &pos)
                     }
                 }
 
+                if (flags.has(MonsterAbilityType::SHOOT)) {
+                    spell_damcalc_by_spellnum(creature, MonsterAbilityType::SHOOT, AttributeType::MONSTER_SHOOT, grid.m_idx, &dam_max0);
+                }
                 if (flags.has(MonsterAbilityType::ROCKET)) {
                     spell_damcalc_by_spellnum(creature, MonsterAbilityType::ROCKET, AttributeType::ROCKET, grid.m_idx, &dam_max0);
                 }
