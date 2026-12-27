@@ -303,7 +303,7 @@ void AudioStartup::apply()
     AngbandSound::get_instance().change_mode(arg_sound);
     use_music = arg_music;
     if (use_music) {
-        init_music();
+        AngbandMusic::get_instance().init();
     }
 }
 
