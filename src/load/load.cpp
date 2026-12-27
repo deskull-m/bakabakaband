@@ -476,6 +476,7 @@ bool load_savedata(CreatureEntity &creature, bool *new_game)
     }
 
     world.character_loaded = true;
+    restore_winner_by_melko_quest(creature);
     auto tmp = counts_read(creature, 2);
     if (tmp > creature.get_count()) {
         creature.set_count(tmp);
