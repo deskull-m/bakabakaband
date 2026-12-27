@@ -14,3 +14,6 @@
 class CreatureEntity;
 void init_angband(CreatureEntity &creature, bool no_term);
 void init_file_paths(const std::filesystem::path &libpath);
+#ifdef WINDOWS
+void erase_title_image();
+#endif

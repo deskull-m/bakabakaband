@@ -3,6 +3,9 @@
 #ifdef WINDOWS
 #include <string>
 
+struct HDC__;
+struct tagRECT;
+
 /*!
  * @brief 画像の縦方向配置
  */
@@ -22,7 +25,8 @@ enum class PngHAlign {
 };
 
 /*!
- * @brief PNG画像を描画リストに登録する
+ * @brief PNG画像を、メインウィンドウの文字の背景として登録する
+ * @details 登録したら画面全体を描き直す
  * @param png_file_path 表示するPNGファイルのパス
  * @param v_align 縦方向の配置（デフォルト：中央）
  * @param h_align 横方向の配置（デフォルト：中央）
@@ -37,15 +41,23 @@ bool register_png_image(const std::string &png_file_path,
     int y_offset = 0);
 
 /*!
- * @brief PNG画像を描画リストから削除する
+ * @brief PNG画像の登録を解除する
+ * @details 登録されていれば、画像を消すために画面全体を描き直す
  * @param png_file_path 削除するPNGファイルのパス
  */
 void unregister_png_image(const std::string &png_file_path);
 
 /*!
- * @brief 登録されている全てのPNG画像を再描画する
- * @details termの表示前に呼び出すことで、登録された画像を画面に表示する
+ * @brief 登録されているPNG画像があるかを返す
  */
-void redraw_png_images();
+bool has_png_images();
+
+/*!
+ * @brief 登録されている全てのPNG画像のうち、指定した範囲に入る部分を描く
+ * @details 文字の背景にするため、背景を塗った後、文字を描く前に呼び出す
+ * @param hdc 描画先 (メインウィンドウのオフスクリーン)
+ * @param rect 描く範囲
+ */
+void draw_png_images(HDC__ *hdc, const tagRECT &rect);
 
 #endif // WINDOWS
