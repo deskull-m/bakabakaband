@@ -81,9 +81,9 @@ MainWindowTitle::MainWindowTitle(std::wstring_view english_name)
 
 /*!
  * @brief メインウィンドウのタイトルを返す
- * @return 日本語版は「変愚蛮怒」、英語版は覚えたウィンドウ名
+ * @return 日本語版は「馬鹿馬鹿蛮怒」、英語版は覚えたウィンドウ名
  */
 std::wstring_view MainWindowTitle::text() const
 {
-    return _(L"変愚蛮怒", this->window_name);
+    return _(L"馬鹿馬鹿蛮怒", this->window_name);
 }

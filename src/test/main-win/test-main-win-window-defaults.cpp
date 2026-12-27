@@ -20,7 +20,7 @@ TEST_CASE("Window defaults before preferences use the main window minimum")
 {
     const WindowDefaults defaults(0);
     const auto geometry = defaults.geometry();
-    CHECK_EQ(std::wstring(geometry.name), std::wstring(L"Hengband"));
+    CHECK_EQ(std::wstring(geometry.name), std::wstring(L"Bakabakaband"));
     CHECK_EQ(geometry.rows, MAIN_TERM_MIN_ROWS);
     CHECK_EQ(geometry.cols, MAIN_TERM_MIN_COLS);
     CHECK_UNARY(geometry.visible);

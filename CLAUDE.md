@@ -140,7 +140,7 @@ MSBuild で `/p:BakabakabandUtf8Internal=true` を足すと、`BakabakabandUtf8B
 `<構成>-UTF8`、exe はリポジトリのトップの `Bakabakaband-UTF8.exe` (ini は
 `Bakabakaband-UTF8.INI`) で、既定の Shift_JIS 構成と混ざらない。`BakabakabandUtf8Build` の
 構成では `utf8-code-page.manifest` が ANSI コードページを UTF-8 にする。これは
-**Windows 10 1903 以降でのみ有効**で、`WinMain` 冒頭が `GetACP() != CP_UTF8` のとき起動を
+**Windows 10 1903 以降でのみ有効**で、起動の初めに `GetACP() != CP_UTF8` なら起動を
 断る。ini は A 版プロファイル API が CP932 と UTF-8 を取り違えないよう、`load_prefs()` で
 `prepare_utf16_ini_file()` が **UTF-16LE (BOM 付き)** に一度だけ変換し、変換できなければ
 `save_prefs()` は設定を保存しない。描画 (`term_text_win`) とキー入力 (`keypress_wm_char`、
@@ -149,11 +149,12 @@ MSBuild で `/p:BakabakabandUtf8Internal=true` を足すと、`BakabakabandUtf8B
 これらの検証は MSVC CI のみ。**MSVC CI は既定の Shift_JIS 構成 (`Debug`) に加え、
 UTF-8 構成 (`Debug-UTF8`、`/p:BakabakabandUtf8Internal=true`) も行列でビルド・テストする**
 (hengband#6187 相当) ので、`#ifdef UTF8` でだけ通る Windows コード (MultiByteToWideChar での
-旧文字コードとの変換・描画・ini ファイル等) の警告やテスト失敗もこの構成で捕まる。移行を
-終えたら行列から撤去する。**この UTF-8 構成の起動時ロケール/コードページ判定は、
-テスト可能な型 `StartupLocale` / `CodePageFailure` (`main-win-startup-plan`) にも分離済み
-だが `WinMain` への配線は hengband#6317 (その2) 待ちで、現状は `WinMain` にインラインで
-持つ**。移行を終えたらジョブごと撤去する。
+旧文字コードとの変換・描画・ini ファイル等) の警告やテスト失敗もこの構成で捕まる。
+**起動時のロケールとコードページの判定は `StartupLocale` / `CodePageFailure`
+(`main-win-startup-plan`) が決め、`ProcessSetup` / `StartupRefusal` が `#ifdef UTF8` で
+使い分ける** (hengband#6317 相当)。`main-win.cpp` にはエントリポイントだけがあり、起動の順は
+`main-win-game-main.cpp` と `StartupSchedule`、ウィンドウ手続きは `main-win-wndproc.cpp` に
+ある。移行を終えたら行列から撤去する。
 
 #### `std::ranges` の全面採用と range-v3 の撤去 (hengband#6217 相当)
 

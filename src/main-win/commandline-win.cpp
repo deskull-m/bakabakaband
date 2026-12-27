@@ -5,6 +5,7 @@
 
 #include "main-win/commandline-win.h"
 #include "game-option/runtime-arguments.h"
+#include "main-win/main-win-spoiler.h"
 #include "main-win/main-win-utils.h"
 #include "term/z-util.h"
 #include <cstdio>
@@ -18,9 +19,6 @@
 CommandLine command_line{};
 
 namespace {
-// セーブファイル名
-std::string savefile_option;
-
 /*!
  * @brief プラットフォームに依存しない長いコマンドライン引数を解釈する
  * @param option コマンドライン引数
@@ -65,7 +63,7 @@ bool parse_runtime_option(const WCHAR *option)
  * @details
  * attach_console()が繋ぐ標準エラー出力に加えて、標準出力もコンソールへ繋ぐ。
  */
-static void create_console(void)
+static void create_console()
 {
     attach_console();
     FILE *stream = nullptr;
@@ -73,40 +71,46 @@ static void create_console(void)
     std::cout << "Bakabakaband debug console" << std::endl;
 }
 
-void CommandLine::handle(void)
+void CommandLine::handle()
 {
     int argc;
-    LPWSTR *argv = ::CommandLineToArgvW(::GetCommandLineW(), &argc);
-    if (argv) {
-        for (int i = 1; i < argc; i++) {
-            fwprintf(stdout, L"argv[%d] : %s\n", i, argv[i]);
-            if (wcscmp(argv[i], L"--debug-console") == 0) {
-                create_console();
-                continue;
-            } else if (wcscmp(argv[i], L"--output-spoilers") == 0) {
-                create_debug_spoiler();
-                continue;
-            } else if (parse_runtime_option(argv[i])) {
-                continue;
-            } else {
-                if (argv[i][0] != L'-') {
-                    // "-"で始まらない最初のオプションをセーブファイル名とみなす
-                    if (savefile_option.empty()) {
-                        savefile_option = to_multibyte(argv[i]).c_str();
-                    }
-                }
-            }
-        }
-
-        ::LocalFree(argv);
-    } else {
+    auto *argv = ::CommandLineToArgvW(::GetCommandLineW(), &argc);
+    if (argv == nullptr) {
         // GUI アプリはコンソールを持たないことがあり、fmt::print() は書き込みに失敗すると例外を投げるので、std::fputs() で出力する
         std::fputs("CommandLineToArgvW failed.", stdout);
         quit("");
+        return;
     }
+
+    // 0番目の引数は実行ファイル名なので、1番目以降を解釈する.
+    for (auto i = 1; i < argc; i++) {
+        const std::wstring_view option(argv[i]);
+        // 引数ダンプは診断用。--bot-json-output=- は標準出力をJSONLの排他的な出力先として使うため、標準エラーへ出す
+        fwprintf(stderr, L"argv[%d] : %s\n", i, argv[i]);
+        if (option == L"--debug-console") {
+            create_console();
+            continue;
+        }
+
+        if (option == L"--output-spoilers") {
+            create_debug_spoiler();
+            continue;
+        }
+
+        if (parse_runtime_option(argv[i])) {
+            continue;
+        }
+
+        // "-"で始まらない最初のオプションをセーブファイル名とみなす
+        if (!option.starts_with(L'-') && this->savefile_option.empty()) {
+            this->savefile_option = to_multibyte(argv[i]).c_str();
+        }
+    }
+
+    ::LocalFree(argv);
 }
 
-const std::string &CommandLine::get_savefile_option(void)
+const std::string &CommandLine::get_savefile_option()
 {
-    return savefile_option;
+    return this->savefile_option;
 }

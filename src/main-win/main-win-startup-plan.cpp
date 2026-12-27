@@ -7,21 +7,21 @@
 #include "locale/language-switcher.h"
 
 /*!
- * @brief 日本語版かどうかを覚える
- * @param is_japanese 日本語版のビルドなら真
+ * @brief 内部の文字コードが UTF-8 かどうかを覚える
+ * @param uses_utf8 内部の文字コードを UTF-8 にした構成なら真
  */
-StartupLocale::StartupLocale(const bool is_japanese)
-    : japanese_build(is_japanese)
+StartupLocale::StartupLocale(const bool uses_utf8)
+    : utf8_build(uses_utf8)
 {
 }
 
 /*!
  * @brief 最初に試すロケール名を返す
- * @return 日本語版は ja_JP.UTF-8。英語版は ja_JP
+ * @return UTF-8 の構成は ja_JP.UTF-8。それ以外 (既定の Shift_JIS の日本語版と英語版) は ja_JP
  */
 std::string_view StartupLocale::preferred() const
 {
-    if (this->japanese_build) {
+    if (this->utf8_build) {
         return "ja_JP.UTF-8";
     }
 
@@ -30,17 +30,17 @@ std::string_view StartupLocale::preferred() const
 
 /*!
  * @brief 最初のロケール設定に失敗したとき、別の名前を試すかを返す
- * @return 日本語版だけ真
+ * @return UTF-8 の構成だけ真
  */
 bool StartupLocale::has_fallback() const
 {
-    return this->japanese_build;
+    return this->utf8_build;
 }
 
 /*!
  * @brief 次のロケール名を試すかを返す
  * @param preferred_failed 最初の setlocale が失敗した
- * @return 日本語版で、最初の設定に失敗したときだけ真
+ * @return UTF-8 の構成で、最初の設定に失敗したときだけ真
  */
 bool StartupLocale::fallback_needed(const bool preferred_failed) const
 {
@@ -49,11 +49,11 @@ bool StartupLocale::fallback_needed(const bool preferred_failed) const
 
 /*!
  * @brief 次に試すロケール名を返す
- * @return 日本語版は .UTF-8。英語版は空
+ * @return UTF-8 の構成は .UTF-8。それ以外は空
  */
 std::string_view StartupLocale::fallback() const
 {
-    if (!this->japanese_build) {
+    if (!this->utf8_build) {
         return {};
     }
 
@@ -77,8 +77,8 @@ StartupFailure CodePageFailure::response() const
 {
     StartupFailure failure;
     failure.dialog_exit_code = 1;
-    failure.headless_message = "This version of Hengband requires Windows 10 version 1903 or later.";
-    failure.dialog_message = L"このバージョンの変愚蛮怒は Windows 10 バージョン 1903 以降で動きます。";
+    failure.headless_message = "This version of Bakabakaband requires Windows 10 version 1903 or later.";
+    failure.dialog_message = L"このバージョンの馬鹿馬鹿蛮怒は Windows 10 バージョン 1903 以降で動きます。";
     failure.dialog_title = L"エラー！";
     failure.kind = this->headless ? StartupFailureKind::HeadlessQuit : StartupFailureKind::Dialog;
     return failure;
@@ -101,8 +101,8 @@ StartupFailure AlreadyRunningFailure::response() const
 {
     StartupFailure failure;
     failure.dialog_exit_code = 0;
-    failure.headless_message = "Hengband is already running.";
-    failure.dialog_message = _(L"変愚蛮怒はすでに起動しています。", L"Hengband is already running.");
+    failure.headless_message = "Bakabakaband is already running.";
+    failure.dialog_message = _(L"馬鹿馬鹿蛮怒はすでに起動しています。", L"Bakabakaband is already running.");
     failure.dialog_title = _(L"エラー！", L"Error");
     failure.kind = this->headless ? StartupFailureKind::HeadlessQuit : StartupFailureKind::Dialog;
     return failure;
