@@ -71,7 +71,7 @@
       ],
     },
     {
-      "id_list": [1060 /*Mori troll*/],
+      "id_list": [1060 /*『森トロル』*/],
       "message": [
         {
           "action": "SPEAK_ALL",
@@ -141,7 +141,7 @@
     {
       "id_list": [
         53 /*農夫マゴットの飼犬『くいつき』*/, 54 /*農夫マゴットの飼犬『おおかみ』*/,
-        55 /*農夫マゴットの飼犬『きば』*/, 1320 /*偉大なる祖国の『ライカ』*/,
+        55 /*農夫マゴットの飼犬『きば』*/, 1413 /*偉大なる祖国の『ライカ』*/,
       ],
       "message": [
         {
@@ -1611,7 +1611,7 @@
       ],
     },
     {
-      "id_list": [1282 /*盗賊『鼠小僧』*/],
+      "id_list": [1358 /*盗賊『鼠小僧』*/],
       "message": [
         {
           "action": "SPEAK_ALL",
@@ -1629,7 +1629,7 @@
       ],
     },
     {
-      "id_list": [1290 /*『ヴィネガー・ドッピオ』*/],
+      "id_list": [1366 /*『ヴィネガー・ドッピオ』*/],
       "message": [
         {
           "action": "SPEAK_ALL",
@@ -1644,7 +1644,7 @@
       ],
     },
     {
-      "id_list": [1291 /*『ディアボロ』*/],
+      "id_list": [1367 /*『ディアボロ』*/],
       "message": [
         {
           "action": "SPEAK_ALL",
@@ -1659,14 +1659,13 @@
       ],
     },
     {
-      "id_list": [1292 /*『チョコラータ』*/],
+      "id_list": [1368 /*『チョコラータ』*/],
       "message": [
         {
           "action": "SPEAK_ALL",
           "chance": 8,
           "message": {
             "ja": [
-              "E:Cioccolata",
               "「生命エネルギーはこの『グリーン・ディ』の敵ではない…」",
               "「よおーく見せるんだッ！希望が尽きて…命を終える瞬間の顔をッ！」",
             ],
@@ -1675,7 +1674,7 @@
       ],
     },
     {
-      "id_list": [1299 /*『ロストリンギル大佐』*/],
+      "id_list": [1383 /*『ロストリンギル大佐』*/],
       "message": [
         {
           "action": "SPEAK_ALL",
@@ -1692,7 +1691,7 @@
       ],
     },
     {
-      "id_list": [1303 /*ヨグ=ソトートの落とし子*/],
+      "id_list": [1387 /*ヨグ=ソトートの落とし子*/],
       "message": [
         {
           "action": "SPEAK_ALL",
@@ -1704,7 +1703,7 @@
       ],
     },
     {
-      "id_list": [1305 /*スーパーモンキー『孫悟空』*/],
+      "id_list": [1398 /*スーパーモンキー『孫悟空』*/],
       "message": [
         {
           "action": "SPEAK_ALL",
@@ -1719,7 +1718,7 @@
       ],
     },
     {
-      "id_list": [1306 /*ソーシャルディスタンスの王者『リー・ナス』*/],
+      "id_list": [1399 /*ハッカーファッカー『リー・ナス』*/],
       "message": [
         {
           "action": "SPEAK_ALL",
@@ -1763,7 +1762,7 @@
       ],
     },
     {
-      "id_list": [1323 /*狂戦士『バストラル』*/],
+      "id_list": [1416 /*狂戦士『バストラル』*/],
       "message": [
         {
           "action": "SPEAK_ALL",
@@ -1780,7 +1779,7 @@
       ],
     },
     {
-      "id_list": [1333 /*『プロフェッサー・オオツキ』*/],
+      "id_list": [1453 /*『プロフェッサー・オオツキ』*/],
       "message": [
         {
           "action": "SPEAK_ALL",
@@ -1797,7 +1796,7 @@
       ],
     },
     {
-      "id_list": [1345 /*巨大戦艦『グレート・シング』*/],
+      "id_list": [1554 /*巨大戦艦『グレート・シング』*/],
       "message": [
         {
           "action": "SPEAK_ALL",
@@ -1814,7 +1813,7 @@
       ],
     },
     {
-      "id_list": [1346 /*地獄の論客『カイム』*/],
+      "id_list": [1555 /*地獄の論客『カイム』*/],
       "message": [
         {
           "action": "SPEAK_ALL",
@@ -1833,7 +1832,7 @@
       ],
     },
     {
-      "id_list": [1356 /*ラフィーII*/],
+      "id_list": [2151 /*ラフィーII*/],
       "message": [
         {
           "action": "SPEAK_ALL",
@@ -1845,40 +1844,6 @@
               "「まずは敵を倒す…うん、早く…」",
               "「目標発見、殲滅開始…！」",
               "「「不死身の船」、簡単には沈まない…」",
-            ],
-          },
-        },
-      ],
-    },
-    {
-      "id_list": [1362 /*ティーパーティーの魔女『聖園ミカ』*/],
-      "message": [
-        {
-          "action": "SPEAK_ALL",
-          "chance": 8,
-          "message": {
-            "ja": [
-              "「あなた、退いてもらってもいい？……退く気ないみたいね。じゃあ消し飛ばすね？」",
-              "「サオリは……恐らく向こうにいるかな？」",
-              "「邪魔だなぁ……また一人冒険者が私を殺しに来てる。」",
-              "「復讐の邪魔だからさ……消えてくれないかな？」",
-              "は全てを奪いたそうな目で誰かを探し回っている…",
-              "は「サオリ」という人物への怨み言を呟いている。",
-            ],
-          },
-        },
-      ],
-    },
-    {
-      "id_list": [1387 /*亡霊『はらへりじじい』*/],
-      "message": [
-        {
-          "action": "SPEAK_ALL",
-          "chance": 8,
-          "message": {
-            "ja": [
-              "「おにぎりをくれぇ！ おにぎりをくれぇぇーー！」",
-              "「うはっ、うはははははーーーーーー！」",
             ],
           },
         },
@@ -1900,7 +1865,7 @@
       ],
     },
     {
-      "id_list": [19 /*Lion Heart*/, 1059 /*Mori troll*/, 1060 /*Noborta Kesyta*/],
+      "id_list": [19 /*Lion Heart*/, 1059 /*イークの大統領『ノボータ・ケシータ』*/, 1060 /*『森トロル』*/],
       "message": [
         {
           "action": "SPEAK_FEAR",
@@ -2848,7 +2813,7 @@
       ],
     },
     {
-      "id_list": [1291 /*『ディアボロ』*/],
+      "id_list": [1367 /*『ディアボロ』*/],
       "message": [
         {
           "action": "SPEAK_FEAR",
@@ -2862,7 +2827,7 @@
       ],
     },
     {
-      "id_list": [1292 /*『チョコラータ』*/],
+      "id_list": [1368 /*『チョコラータ』*/],
       "message": [
         {
           "action": "SPEAK_FEAR",
@@ -2874,7 +2839,7 @@
       ],
     },
     {
-      "id_list": [1299 /*『ロストリンギル大佐』*/],
+      "id_list": [1383 /*『ロストリンギル大佐』*/],
       "message": [
         {
           "action": "SPEAK_FEAR",
@@ -2886,7 +2851,7 @@
       ],
     },
     {
-      "id_list": [1303 /*ヨグ=ソトートの落とし子*/],
+      "id_list": [1387 /*ヨグ=ソトートの落とし子*/],
       "message": [
         {
           "action": "SPEAK_FEAR",
@@ -2898,7 +2863,7 @@
       ],
     },
     {
-      "id_list": [1323 /*狂戦士『バストラル』*/],
+      "id_list": [1416 /*狂戦士『バストラル』*/],
       "message": [
         {
           "action": "SPEAK_FEAR",
@@ -2910,7 +2875,7 @@
       ],
     },
     {
-      "id_list": [1333 /*『プロフェッサー・オオツキ』*/],
+      "id_list": [1453 /*『プロフェッサー・オオツキ』*/],
       "message": [
         {
           "action": "SPEAK_FEAR",
@@ -2922,7 +2887,7 @@
       ],
     },
     {
-      "id_list": [1345 /*巨大戦艦『グレート・シング』*/],
+      "id_list": [1554 /*巨大戦艦『グレート・シング』*/],
       "message": [
         {
           "action": "SPEAK_FEAR",
@@ -2934,7 +2899,7 @@
       ],
     },
     {
-      "id_list": [1346 /*地獄の論客『カイム』*/],
+      "id_list": [1555 /*地獄の論客『カイム』*/],
       "message": [
         {
           "action": "SPEAK_FEAR",
@@ -2951,7 +2916,7 @@
     {
       "id_list": [
         53 /*農夫マゴットの飼犬『くいつき』*/, 54 /*農夫マゴットの飼犬『おおかみ』*/,
-        55 /*農夫マゴットの飼犬『きば』*/, 1320 /*偉大なる祖国の『ライカ』*/,
+        55 /*農夫マゴットの飼犬『きば』*/, 1413 /*偉大なる祖国の『ライカ』*/,
       ],
       "message": [
         {
@@ -3315,7 +3280,7 @@
       ],
     },
     {
-      "id_list": [1291 /*『ディアボロ』*/],
+      "id_list": [1367 /*『ディアボロ』*/],
       "message": [
         {
           "action": "SPEAK_DEATH",
@@ -3327,7 +3292,7 @@
       ],
     },
     {
-      "id_list": [1292 /*『チョコラータ』*/],
+      "id_list": [1368 /*『チョコラータ』*/],
       "message": [
         {
           "action": "SPEAK_DEATH",
@@ -3341,7 +3306,7 @@
       ],
     },
     {
-      "id_list": [1299 /*『ロストリンギル大佐』*/],
+      "id_list": [1383 /*『ロストリンギル大佐』*/],
       "message": [
         {
           "action": "SPEAK_DEATH",
@@ -3353,7 +3318,7 @@
       ],
     },
     {
-      "id_list": [1303 /*ヨグ=ソトートの落とし子*/],
+      "id_list": [1387 /*ヨグ=ソトートの落とし子*/],
       "message": [
         {
           "action": "SPEAK_DEATH",
@@ -3365,7 +3330,7 @@
       ],
     },
     {
-      "id_list": [1333 /*『プロフェッサー・オオツキ』*/],
+      "id_list": [1453 /*『プロフェッサー・オオツキ』*/],
       "message": [
         {
           "action": "SPEAK_DEATH",
@@ -3377,7 +3342,7 @@
       ],
     },
     {
-      "id_list": [1345 /*巨大戦艦『グレート・シング』*/],
+      "id_list": [1554 /*巨大戦艦『グレート・シング』*/],
       "message": [
         {
           "action": "SPEAK_DEATH",
@@ -3389,27 +3354,13 @@
       ],
     },
     {
-      "id_list": [1356 /*ラフィーII*/],
+      "id_list": [2151 /*ラフィーII*/],
       "message": [
         {
           "action": "SPEAK_DEATH",
           "chance": 1,
           "message": {
             "ja": ["「ラフィーの戦いは…これで終わりじゃない…うん」"],
-          },
-        },
-      ],
-    },
-    {
-      "id_list": [1362 /*ティーパーティーの魔女『聖園ミカ』*/],
-      "message": [
-        {
-          "action": "SPEAK_DEATH",
-          "chance": 1,
-          "message": {
-            "ja": [
-              "は「まだ…まだあの女を…」と涙ながらに最期の言葉を紡ぎ、ヘイローが砕け散ってそのまま倒れた。",
-            ],
           },
         },
       ],
@@ -3460,7 +3411,7 @@
       ],
     },
     {
-      "id_list": [1059 /*Noborta Kesyta*/],
+      "id_list": [1059 /*イークの大統領『ノボータ・ケシータ』*/],
       "message": [
         {
           "action": "SPEAK_FRIEND",
@@ -3475,7 +3426,7 @@
       ],
     },
     {
-      "id_list": [1060 /*Mori troll*/],
+      "id_list": [1060 /*『森トロル』*/],
       "message": [
         {
           "action": "SPEAK_FRIEND",
@@ -3657,7 +3608,7 @@
       ],
     },
     {
-      "id_list": [1059 /*Noborta Kesyta*/],
+      "id_list": [1059 /*イークの大統領『ノボータ・ケシータ』*/],
       "message": [
         {
           "action": "SPEAK_ALL",
@@ -3672,7 +3623,7 @@
       ],
     },
     {
-      "id_list": [1060 /*Mori troll*/],
+      "id_list": [1060 /*『森トロル』*/],
       "message": [
         {
           "action": "SPEAK_ALL",
@@ -3704,7 +3655,7 @@
     {
       "id_list": [
         53 /*Grip, Farmer Maggot's dog*/, 54 /*Wolf, Farmer Maggot's dog*/,
-        55 /*Fang, Farmer Maggot's dog*/, 1320 /*Laika, the greatest beast of USSR*/,
+        55 /*Fang, Farmer Maggot's dog*/, 1413 /*偉大なる祖国の『ライカ』*/,
       ],
       "message": [
         {
@@ -5026,7 +4977,7 @@
       ],
     },
     {
-      "id_list": [1282 /*Nezumi-Kozou, the Thief*/],
+      "id_list": [1358 /*盗賊『鼠小僧』*/],
       "message": [
         {
           "action": "SPEAK_ALL",
@@ -5043,7 +4994,7 @@
       ],
     },
     {
-      "id_list": [1290 /*Vinegar Doppio*/],
+      "id_list": [1366 /*『ヴィネガー・ドッピオ』*/],
       "message": [
         {
           "action": "SPEAK_ALL",
@@ -5055,7 +5006,7 @@
       ],
     },
     {
-      "id_list": [1291 /*Diavolo*/],
+      "id_list": [1367 /*『ディアボロ』*/],
       "message": [
         {
           "action": "SPEAK_ALL",
@@ -5070,7 +5021,7 @@
       ],
     },
     {
-      "id_list": [1292 /*Cioccolata*/],
+      "id_list": [1368 /*『チョコラータ』*/],
       "message": [
         {
           "action": "SPEAK_ALL",
@@ -5085,7 +5036,7 @@
       ],
     },
     {
-      "id_list": [1299 /*The Colonel Lostringil*/],
+      "id_list": [1383 /*『ロストリンギル大佐』*/],
       "message": [
         {
           "action": "SPEAK_ALL",
@@ -5102,7 +5053,7 @@
       ],
     },
     {
-      "id_list": [1303 /*Spawn of Yog-Sothoth*/],
+      "id_list": [1387 /*ヨグ=ソトートの落とし子*/],
       "message": [
         {
           "action": "SPEAK_ALL",
@@ -5114,7 +5065,7 @@
       ],
     },
     {
-      "id_list": [1305 /*Sun Wukong, the Punkiest Monkey*/],
+      "id_list": [1398 /*スーパーモンキー『孫悟空』*/],
       "message": [
         {
           "action": "SPEAK_ALL",
@@ -5129,7 +5080,7 @@
       ],
     },
     {
-      "id_list": [1306 /*Lee Qiezi, the King of Social Distance and Fucking Fucker who Fucks*/],
+      "id_list": [1399 /*ハッカーファッカー『リー・ナス』*/],
       "message": [
         {
           "action": "SPEAK_ALL",
@@ -5175,7 +5126,7 @@
       ],
     },
     {
-      "id_list": [1323 /*Bastral, the berserker*/],
+      "id_list": [1416 /*狂戦士『バストラル』*/],
       "message": [
         {
           "action": "SPEAK_ALL",
@@ -5192,7 +5143,7 @@
       ],
     },
     {
-      "id_list": [1333 /*Professor Ootsuki*/],
+      "id_list": [1453 /*『プロフェッサー・オオツキ』*/],
       "message": [
         {
           "action": "SPEAK_ALL",
@@ -5209,7 +5160,7 @@
       ],
     },
     {
-      "id_list": [1345 /*GREAT THING, the Huge Battle Ship*/],
+      "id_list": [1554 /*巨大戦艦『グレート・シング』*/],
       "message": [
         {
           "action": "SPEAK_ALL",
@@ -5226,7 +5177,7 @@
       ],
     },
     {
-      "id_list": [1346 /*Caim, the disputant of hell*/],
+      "id_list": [1555 /*地獄の論客『カイム』*/],
       "message": [
         {
           "action": "SPEAK_ALL",
@@ -5245,7 +5196,7 @@
       ],
     },
     {
-      "id_list": [1356 /*Laffey II*/],
+      "id_list": [2151 /*ラフィーII*/],
       "message": [
         {
           "action": "SPEAK_ALL",
@@ -5258,37 +5209,6 @@
               "says, 'Located a target, I'll begin to eliminate...!'",
               "says, '\"The Ship That Would Not Die\" won't go down that easy...'",
             ],
-          },
-        },
-      ],
-    },
-    {
-      "id_list": [1362 /*Mika Misono, a witch of the Tea Party*/],
-      "message": [
-        {
-          "action": "SPEAK_ALL",
-          "chance": 8,
-          "message": {
-            "en": [
-              "says, 'Hi, can you get out of my way? ...Can't? Okay, I'll kill you.'",
-              "says, 'Saori is... there probably, isn't she?'",
-              "says, 'One more trash in the way... this adventurer is also ready to kill me.'",
-              "says, 'Because you are an obstructor for my revenge... Can you vanish from me?'",
-              "is looking for a certain person to take everything from that person...",
-              "murmurs the grudge against the person called Saori.",
-            ],
-          },
-        },
-      ],
-    },
-    {
-      "id_list": [1387 /*Hungry old man, the ghost*/],
-      "message": [
-        {
-          "action": "SPEAK_ALL",
-          "chance": 8,
-          "message": {
-            "en": ["says, 'Give me food! Give me food!'", "says, 'Uh, Uhhhhhhhhhhhhhhhhhhh!'"],
           },
         },
       ],
@@ -5309,7 +5229,7 @@
       ],
     },
     {
-      "id_list": [19 /*Lion Heart*/, 1059 /*Mori troll*/, 1060 /*Noborta Kesyta*/],
+      "id_list": [19 /*Lion Heart*/, 1059 /*イークの大統領『ノボータ・ケシータ』*/, 1060 /*『森トロル』*/],
       "message": [
         {
           "action": "SPEAK_FEAR",
@@ -6148,7 +6068,7 @@
       ],
     },
     {
-      "id_list": [1291 /*Diavolo*/],
+      "id_list": [1367 /*『ディアボロ』*/],
       "message": [
         {
           "action": "SPEAK_FEAR",
@@ -6162,7 +6082,7 @@
       ],
     },
     {
-      "id_list": [1292 /*Cioccolata*/],
+      "id_list": [1368 /*『チョコラータ』*/],
       "message": [
         {
           "action": "SPEAK_FEAR",
@@ -6174,7 +6094,7 @@
       ],
     },
     {
-      "id_list": [1299 /*The Colonel Lostringil*/],
+      "id_list": [1383 /*『ロストリンギル大佐』*/],
       "message": [
         {
           "action": "SPEAK_FEAR",
@@ -6186,7 +6106,7 @@
       ],
     },
     {
-      "id_list": [1303 /*Spawn of Yog-Sothoth*/],
+      "id_list": [1387 /*ヨグ=ソトートの落とし子*/],
       "message": [
         {
           "action": "SPEAK_FEAR",
@@ -6198,7 +6118,7 @@
       ],
     },
     {
-      "id_list": [1323 /*Bastral, the berserker*/],
+      "id_list": [1416 /*狂戦士『バストラル』*/],
       "message": [
         {
           "action": "SPEAK_FEAR",
@@ -6210,7 +6130,7 @@
       ],
     },
     {
-      "id_list": [1333 /*Professor Ootsuki*/],
+      "id_list": [1453 /*『プロフェッサー・オオツキ』*/],
       "message": [
         {
           "action": "SPEAK_FEAR",
@@ -6222,7 +6142,7 @@
       ],
     },
     {
-      "id_list": [1345 /*GREAT THING, the Huge Battle Ship*/],
+      "id_list": [1554 /*巨大戦艦『グレート・シング』*/],
       "message": [
         {
           "action": "SPEAK_FEAR",
@@ -6234,7 +6154,7 @@
       ],
     },
     {
-      "id_list": [1346 /*Caim, the disputant of hell*/],
+      "id_list": [1555 /*地獄の論客『カイム』*/],
       "message": [
         {
           "action": "SPEAK_FEAR",
@@ -6518,7 +6438,7 @@
       ],
     },
     {
-      "id_list": [1291 /*Diavolo*/],
+      "id_list": [1367 /*『ディアボロ』*/],
       "message": [
         {
           "action": "SPEAK_DEATH",
@@ -6530,7 +6450,7 @@
       ],
     },
     {
-      "id_list": [1292 /*Cioccolata*/],
+      "id_list": [1368 /*『チョコラータ』*/],
       "message": [
         {
           "action": "SPEAK_DEATH",
@@ -6542,7 +6462,7 @@
       ],
     },
     {
-      "id_list": [1299 /*The Colonel Lostringil*/],
+      "id_list": [1383 /*『ロストリンギル大佐』*/],
       "message": [
         {
           "action": "SPEAK_DEATH",
@@ -6554,7 +6474,7 @@
       ],
     },
     {
-      "id_list": [1303 /*Spawn of Yog-Sothoth*/],
+      "id_list": [1387 /*ヨグ=ソトートの落とし子*/],
       "message": [
         {
           "action": "SPEAK_DEATH",
@@ -6566,7 +6486,7 @@
       ],
     },
     {
-      "id_list": [1333 /*Professor Ootsuki*/],
+      "id_list": [1453 /*『プロフェッサー・オオツキ』*/],
       "message": [
         {
           "action": "SPEAK_DEATH",
@@ -6580,7 +6500,7 @@
       ],
     },
     {
-      "id_list": [1345 /*GREAT THING, the Huge Battle Ship*/],
+      "id_list": [1554 /*巨大戦艦『グレート・シング』*/],
       "message": [
         {
           "action": "SPEAK_DEATH",
@@ -6592,27 +6512,13 @@
       ],
     },
     {
-      "id_list": [1356 /*Laffey II*/],
+      "id_list": [2151 /*ラフィーII*/],
       "message": [
         {
           "action": "SPEAK_DEATH",
           "chance": 1,
           "message": {
             "en": ["says, 'My battle... isn't over yet... Nope.'"],
-          },
-        },
-      ],
-    },
-    {
-      "id_list": [1362 /*Mika Misono, a witch of the Tea Party*/],
-      "message": [
-        {
-          "action": "SPEAK_DEATH",
-          "chance": 1,
-          "message": {
-            "en": [
-              "sobs and says, 'I... I haven't wreaked my revenge on her yet... no...' Her halo breaks, and then she falls down.",
-            ],
           },
         },
       ],
@@ -6671,7 +6577,7 @@
       ],
     },
     {
-      "id_list": [1059 /*Noborta Kesyta*/],
+      "id_list": [1059 /*イークの大統領『ノボータ・ケシータ』*/],
       "message": [
         {
           "action": "SPEAK_FRIEND",
@@ -6686,7 +6592,7 @@
       ],
     },
     {
-      "id_list": [1060 /*Mori troll*/],
+      "id_list": [1060 /*『森トロル』*/],
       "message": [
         {
           "action": "SPEAK_FRIEND",
@@ -7324,51 +7230,6 @@
       ],
     },
     {
-      "id_list": [1366 /*『ヴィネガー・ドッピオ』*/],
-      "message": [
-        {
-          "action": "SPEAK_ALL",
-          "chance": 8,
-          "message": {
-            "ja": [
-              "「とうおるるるるるるるる、とうおるるるるるるるる」",
-              "「......もしもし、はい　ドッピオです」 ",
-            ],
-          },
-        },
-      ],
-    },
-    {
-      "id_list": [1367 /*『ディアボロ』*/],
-      "message": [
-        {
-          "action": "SPEAK_ALL",
-          "chance": 8,
-          "message": {
-            "ja": [
-              "「消したつもりでも……『過去』というものは人間の真の平和をがんじがらめにする」",
-              "「おまえごときの浅知恵で『キング・クリムゾン』の予測の上を行くことは絶対にない……くぐり抜けることもないッ！」",
-            ],
-          },
-        },
-      ],
-    },
-    {
-      "id_list": [1368 /*『チョコラータ』*/],
-      "message": [
-        {
-          "action": "SPEAK_ALL",
-          "chance": 8,
-          "message": {
-            "ja": [
-              "「生命エネルギーはこの『グリーン・ディ』の敵ではない…」",
-              "「よおーく見せるんだッ！希望が尽きて…命を終える瞬間の顔をッ！」",
-            ],
-          },
-        },
-      ],
-    },
-    {
       "id_list": [1375 /*迫真空手の達人『AKYS』*/],
       "message": [
         {
@@ -7394,41 +7255,6 @@
             "ja": [
               "「みたぁーい、君がイクところ、みたぁーい」",
               "「気持ちよかったんだね。じゃあ、死のうか（無慈悲）」",
-            ],
-          },
-        },
-      ],
-    },
-    {
-      "id_list": [1383 /*『ロストリンギル大佐』*/],
-      "message": [
-        {
-          "action": "SPEAK_ALL",
-          "chance": 8,
-          "message": {
-            "ja": [
-              "「なぁ、俺のリンギルを知らないか？」",
-              "は地面を探している。",
-              "は手持ちの剣を片っ端から鑑定している。",
-              "は虚ろな目でぶつぶつ呟いている。",
-            ],
-          },
-        },
-      ],
-    },
-    {
-      "id_list": [2151 /*ラフィーII*/],
-      "message": [
-        {
-          "action": "SPEAK_ALL",
-          "chance": 8,
-          "message": {
-            "ja": [
-              "「接続完了、展開…！」",
-              "「撃てる限り、諦めない…」",
-              "「まずは敵を倒す…うん、早く…」",
-              "「目標発見、殲滅開始…！」",
-              "「「不死身の船」、簡単には沈まない…」",
             ],
           },
         },
@@ -7502,32 +7328,6 @@
       ],
     },
     {
-      "id_list": [1367 /*『ディアボロ』*/],
-      "message": [
-        {
-          "action": "SPEAK_FEAR",
-          "chance": 8,
-          "message": {
-            "ja": [
-              "「オ、オレは、何回死ぬんだ!?　次はど……どこから……　い…いつ『襲って』くるんだ!?　オレは！　オレはッ！」",
-            ],
-          },
-        },
-      ],
-    },
-    {
-      "id_list": [1368 /*『チョコラータ』*/],
-      "message": [
-        {
-          "action": "SPEAK_FEAR",
-          "chance": 8,
-          "message": {
-            "ja": ["「なんてひどい野郎だ！」"],
-          },
-        },
-      ],
-    },
-    {
       "id_list": [1375 /*迫真空手の達人『AKYS』*/],
       "message": [
         {
@@ -7551,30 +7351,6 @@
           "chance": 8,
           "message": {
             "ja": ["「馬鹿？……僕は馬鹿じゃない！僕は馬鹿じゃない！」"],
-          },
-        },
-      ],
-    },
-    {
-      "id_list": [1383 /*『ロストリンギル大佐』*/],
-      "message": [
-        {
-          "action": "SPEAK_FEAR",
-          "chance": 8,
-          "message": {
-            "ja": ["「ここにはリンギルはない！　退却だ！」"],
-          },
-        },
-      ],
-    },
-    {
-      "id_list": [1387 /*ヨグ=ソトートの落とし子*/],
-      "message": [
-        {
-          "action": "SPEAK_FEAR",
-          "chance": 8,
-          "message": {
-            "ja": ["は半ば音、半ば意識の中枢に入り込む絶叫を上げた。"],
           },
         },
       ],
@@ -7767,66 +7543,6 @@
           "chance": 8,
           "message": {
             "ja": ["「グワーッ！」"],
-          },
-        },
-      ],
-    },
-    {
-      "id_list": [1383 /*『ロストリンギル大佐』*/],
-      "message": [
-        {
-          "action": "SPEAK_DEATH",
-          "chance": 8,
-          "message": {
-            "ja": ["「リンギルが！　俺のリンギルが！！」"],
-          },
-        },
-      ],
-    },
-    {
-      "id_list": [1387 /*ヨグ=ソトートの落とし子*/],
-      "message": [
-        {
-          "action": "SPEAK_DEATH",
-          "chance": 8,
-          "message": {
-            "ja": ["「お助けください、父よ、父なるヨグ=ソトートよ！」"],
-          },
-        },
-      ],
-    },
-    {
-      "id_list": [1453 /*『プロフェッサー・オオツキ』*/],
-      "message": [
-        {
-          "action": "SPEAK_DEATH",
-          "chance": 8,
-          "message": {
-            "ja": ["「なぜ…私のプラズマ・パワーが負けるのだ…全身を改造したのに」"],
-          },
-        },
-      ],
-    },
-    {
-      "id_list": [1554 /*巨大戦艦『グレート・シング』*/],
-      "message": [
-        {
-          "action": "SPEAK_DEATH",
-          "chance": 8,
-          "message": {
-            "ja": ["を撃破した。FINAL ZONE IS OVER."],
-          },
-        },
-      ],
-    },
-    {
-      "id_list": [2151 /*ラフィーII*/],
-      "message": [
-        {
-          "action": "SPEAK_DEATH",
-          "chance": 8,
-          "message": {
-            "ja": ["「ラフィーの戦いは…これで終わりじゃない…うん」"],
           },
         },
       ],
