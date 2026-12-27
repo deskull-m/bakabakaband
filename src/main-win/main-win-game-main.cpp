@@ -279,9 +279,11 @@ void DisplayStartup::initialize()
         case DisplayStartupStep::Graphics:
             change_graphics_mode(static_cast<graphics_mode>(arg_graphics));
             break;
-        case DisplayStartupStep::Background:
-            change_bg_mode(current_bg_mode, true);
+        case DisplayStartupStep::Background: {
+            auto &wallpaper = AngbandWallpaper::get_instance();
+            wallpaper.change_mode(wallpaper.get_mode(), true);
             break;
+        }
         }
     }
 }

@@ -91,7 +91,7 @@ void hook_quit(std::string_view str)
     }
 
     AngbandTermColors::get_instance().finalize();
-    finalize_bg();
+    AngbandWallpaper::get_instance().finalize();
     graphic.finalize();
     AngbandSound::get_instance().finalize();
 

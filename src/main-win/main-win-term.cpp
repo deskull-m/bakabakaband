@@ -7,6 +7,7 @@
 #include "game-option/special-options.h"
 #include "locale/multibyte-char.h"
 #include "main-win/graphics-win.h"
+#include "main-win/main-win-bg.h"
 #include "main-win/main-win-define.h"
 #include "main-win/main-win-game-main.h"
 #include "main-win/main-win-state.h"
@@ -236,8 +237,9 @@ errr term_wipe_win(int x, int y, int n)
     HDC hdc = td->get_hdc();
     SetBkColor(hdc, RGB(0, 0, 0));
     SelectObject(hdc, td->font_id);
-    if (current_bg_mode != bg_mode::BG_NONE) {
-        draw_bg(hdc, &rc);
+    auto &wallpaper = AngbandWallpaper::get_instance();
+    if (wallpaper.get_mode() != BackgroundMode::NONE) {
+        wallpaper.draw(hdc, rc);
     } else {
         ExtTextOut(hdc, 0, 0, ETO_OPAQUE, &rc, NULL, 0, NULL);
     }
@@ -293,13 +295,14 @@ errr term_text_win(int x, int y, int n, TERM_COLOR a, concptr s)
     SetTextColor(hdc, AngbandTermColors::get_instance().color_at(a));
 
     SelectObject(hdc, td->font_id);
-    if (current_bg_mode != bg_mode::BG_NONE) {
+    auto &wallpaper = AngbandWallpaper::get_instance();
+    if (wallpaper.get_mode() != BackgroundMode::NONE) {
         SetBkMode(hdc, TRANSPARENT);
     }
 
     ExtTextOut(hdc, 0, 0, ETO_OPAQUE, &rc, NULL, 0, NULL);
-    if (current_bg_mode != bg_mode::BG_NONE) {
-        draw_bg(hdc, &rc);
+    if (wallpaper.get_mode() != BackgroundMode::NONE) {
+        wallpaper.draw(hdc, rc);
     }
 
     rc.left += ((td->tile_wid - td->font_wid) / 2);
