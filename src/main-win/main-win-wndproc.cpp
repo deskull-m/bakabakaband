@@ -19,6 +19,7 @@
 #include "main-win/main-win-state.h"
 #include "main-win/main-win-term-window.h"
 #include "main-win/main-win-utils.h"
+#include "main-win/main-win-window-frame.h"
 #include "save/save.h"
 #include "system/angband-system.h"
 #include "system/deferred-update-requests.h"
@@ -370,8 +371,7 @@ static void fit_term_size_to_window(term_data *td, bool recalc_window_size = fal
         td->cols = cols;
         td->rows = rows;
         if (is_main_term(td) && !IsZoomed(td->w) && !IsIconic(td->w)) {
-            normsize.x = td->cols;
-            normsize.y = td->rows;
+            AngbandWindowFrame::get_instance().remember_normal_size(td->cols, td->rows);
         }
 
         rebuild_term(td, recalc_window_size);
@@ -761,7 +761,7 @@ LRESULT PASCAL main_window_procedure(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM
     }
         [[fallthrough]];
     case WM_ENABLE: {
-        if (wParam == FALSE && keep_subwindows) {
+        if (wParam == FALSE && AngbandWindowFrame::get_instance().keeps_subwindows()) {
             for (int i = 1; i < MAX_TERM_DATA; i++) {
                 if (data[i].visible) {
                     ShowWindow(data[i].w, SW_SHOWNA);

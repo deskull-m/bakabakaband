@@ -23,6 +23,7 @@
 #include "main-win/main-win-state.h"
 #include "main-win/main-win-term-window.h"
 #include "main-win/main-win-utils.h"
+#include "main-win/main-win-window-frame.h"
 #include "main/sound-of-music.h"
 #include "system/floor/floor-info.h"
 #include "system/player-type-definition.h"
@@ -105,7 +106,7 @@ void setup_menus()
             EnableMenuItem(hm, IDM_WINDOW_D_HGT_0 + i, MF_BYCOMMAND | MF_ENABLED);
         }
     }
-    CheckMenuItem(hm, IDM_WINDOW_KEEP_SUBWINDOWS, (keep_subwindows ? MF_CHECKED : MF_UNCHECKED));
+    CheckMenuItem(hm, IDM_WINDOW_KEEP_SUBWINDOWS, (AngbandWindowFrame::get_instance().keeps_subwindows() ? MF_CHECKED : MF_UNCHECKED));
 
     CheckMenuItem(hm, IDM_OPTIONS_NO_GRAPHICS, (arg_graphics == enum2i(graphics_mode::GRAPHICS_NONE) ? MF_CHECKED : MF_UNCHECKED));
     CheckMenuItem(hm, IDM_OPTIONS_OLD_GRAPHICS, (arg_graphics == enum2i(graphics_mode::GRAPHICS_ORIGINAL) ? MF_CHECKED : MF_UNCHECKED));
@@ -388,7 +389,7 @@ void process_menus(CreatureEntity &creature, WORD wCmd)
         break;
     }
     case IDM_WINDOW_KEEP_SUBWINDOWS: {
-        keep_subwindows = !keep_subwindows;
+        AngbandWindowFrame::get_instance().toggle_subwindows();
         break;
     }
     case IDM_OPTIONS_NO_GRAPHICS: {

@@ -2284,6 +2284,9 @@
     <ClCompile Include="..\..\src\main-win\main-win-window-defaults.cpp">
       <Filter>main-win</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\src\main-win\main-win-window-frame.cpp">
+      <Filter>main-win</Filter>
+    </ClCompile>
     <ClCompile Include="..\..\src\main-win\main-win-wndproc.cpp">
       <Filter>main-win</Filter>
     </ClCompile>
@@ -5701,6 +5704,9 @@
       <Filter>main-win</Filter>
     </ClInclude>
     <ClInclude Include="..\..\src\main-win\main-win-window-defaults.h">
+      <Filter>main-win</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\main-win\main-win-window-frame.h">
       <Filter>main-win</Filter>
     </ClInclude>
     <ClInclude Include="..\..\src\main-win\main-win-wndproc.h">

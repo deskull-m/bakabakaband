@@ -10,8 +10,5 @@
 #include <filesystem>
 
 extern term_data data[MAX_TERM_DATA]; //!< 各ターミナルの状態
-extern POINT normsize; //!< 最大化する前のメインウィンドウの列数と行数
-extern bool win_maximized; //!< 前回、メインウィンドウが最大化されていた
 extern bg_mode current_bg_mode; //!< 壁紙の表示方法
 extern std::filesystem::path wallpaper_path; //!< 壁紙ファイル
-extern bool keep_subwindows; //!< フォーカスが無くてもサブウィンドウを表示する

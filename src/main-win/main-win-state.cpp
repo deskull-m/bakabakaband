@@ -6,8 +6,5 @@
 #include "main-win/main-win-state.h"
 
 term_data data[MAX_TERM_DATA];
-POINT normsize;
-bool win_maximized = false;
 bg_mode current_bg_mode = bg_mode::BG_NONE;
 std::filesystem::path wallpaper_path = "";
-bool keep_subwindows = true;

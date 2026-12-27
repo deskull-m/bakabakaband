@@ -15,6 +15,7 @@
 #include "main-win/main-win-utils.h"
 #include "main-win/main-win-window-creation.h"
 #include "main-win/main-win-window-defaults.h"
+#include "main-win/main-win-window-frame.h"
 #include "main-win/main-win-wndclass.h"
 #include "main-win/main-win-wndproc.h"
 #include "term/term-color-types.h"
@@ -157,10 +158,9 @@ static void create_main_window()
 
     term_data_link(td);
     angband_terms[0] = &td->t;
-    normsize.x = td->cols;
-    normsize.y = td->rows;
+    AngbandWindowFrame::get_instance().remember_normal_size(td->cols, td->rows);
 
-    if (win_maximized) {
+    if (AngbandWindowFrame::get_instance().was_maximized()) {
         ShowWindow(td->w, SW_SHOWMAXIMIZED);
     } else {
         ShowWindow(td->w, SW_SHOW);

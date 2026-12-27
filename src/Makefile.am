@@ -1346,6 +1346,7 @@ EXTRA_libhengband_a_SOURCES = \
 	main-win/main-win-startup-schedule.h \
 	main-win/main-win-window-creation.cpp main-win/main-win-window-creation.h \
 	main-win/main-win-window-defaults.cpp main-win/main-win-window-defaults.h \
+	main-win/main-win-window-frame.cpp main-win/main-win-window-frame.h \
 	main-win/main-win-wndproc.cpp main-win/main-win-wndproc.h \
 	main-win/main-win-term-hook.cpp main-win/main-win-term-hook.h \
 	main-win/main-win-wndclass.cpp main-win/main-win-wndclass.h \
