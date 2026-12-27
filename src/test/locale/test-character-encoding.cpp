@@ -8,6 +8,7 @@
 
 #include <doctest/doctest.h>
 
+#include <stdexcept>
 #include <string>
 #include <string_view>
 #include <utility>
@@ -479,6 +480,16 @@ TEST_CASE("utf8_to_local converts both wave dash and fullwidth tilde to the same
     const auto expected = cat("8", "\x81\x60", "17");
     CHECK(utf8_to_local(cat("8", "\xe3\x80\x9c", "17")) == expected); // U+301C
     CHECK(utf8_to_local(cat("8", "\xef\xbd\x9e", "17")) == expected); // U+FF5E
+}
+#endif
+
+#ifdef UTF8
+TEST_CASE("utf8_to_local returns the input as is when the internal encoding is UTF-8")
+{
+    const auto text = cat("\xe5\x99\x82", "8", "\xe3\x80\x9c", "17", "\xe7\x9d\xba"); // U+301C と CP932 に無い U+777A を含む
+    CHECK(utf8_to_local(text) == text);
+    CHECK(utf8_to_local("") == "");
+    CHECK_THROWS_AS((void)utf8_to_local("\x89\x5c"), std::runtime_error);
 }
 #endif
 
