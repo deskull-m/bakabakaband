@@ -169,4 +169,5 @@ void restore_winner_by_melko_quest(CreatureEntity &creature)
     world.total_winner = true;
     InnerGameData::get_instance().add_winner_class(creature.pclass);
     msg_print(_("メル子くんを倒した功績が認められ、あなたは＊勝利者＊になった！", "Your victory over Melko has been recognized. You are a *WINNER*!"));
+    msg_erase();
 }
