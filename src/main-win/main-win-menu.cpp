@@ -17,6 +17,7 @@
 #include "io/screen-util.h"
 #include "main-win/graphics-win.h"
 #include "main-win/main-win-bg.h"
+#include "main-win/main-win-define.h"
 #include "main-win/main-win-game-start.h"
 #include "main-win/main-win-menuitem.h"
 #include "main-win/main-win-music.h"
