@@ -39,6 +39,9 @@ void switch_effects_player(CreatureEntity &creature, EffectPlayerType *ep_ptr)
     case AttributeType::MONSTER_MELEE:
         effect_player_missile(creature, ep_ptr);
         return;
+    case AttributeType::EXPLOSION:
+        effect_player_explosion(creature, ep_ptr);
+        return;
     case AttributeType::HOLY_FIRE:
         effect_player_holy_fire(creature, ep_ptr);
         return;

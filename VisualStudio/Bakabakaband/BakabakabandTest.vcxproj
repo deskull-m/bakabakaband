@@ -153,6 +153,7 @@
     <ClCompile Include="..\..\src\test\mind\test-mind-priest.cpp" />
     <ClCompile Include="..\..\src\test\mspell\mspell-attack\test-mspell-ball.cpp" />
     <ClCompile Include="..\..\src\test\mspell\test-mspell-projection-table.cpp" />
+    <ClCompile Include="..\..\src\test\monster-attack\test-monster-attack-table.cpp" />
     <ClCompile Include="..\..\src\test\monster-floor\test-monster-corpse.cpp" />
     <ClCompile Include="..\..\src\test\monster-floor\test-monster-death-recorder.cpp" />
     <ClCompile Include="..\..\src\test\monster-floor\test-monster-hostility-propagation.cpp" />

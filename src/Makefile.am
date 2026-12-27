@@ -1415,6 +1415,7 @@ hengband_test_SOURCES = \
 	\
 	test/game-option/test-runtime-arguments.cpp \
 	\
+	test/monster-attack/test-monster-attack-table.cpp \
 	test/monster-floor/test-monster-corpse.cpp \
 	test/monster-floor/test-monster-death-recorder.cpp \
 	test/monster-floor/test-monster-hostility-propagation.cpp \
