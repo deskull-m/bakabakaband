@@ -492,7 +492,7 @@ void switch_monster_blow_to_player(CreatureEntity &creature, MonsterAttackPlayer
         monap_ptr->damage = reduce_damage_by_ac(monap_ptr->damage, monap_ptr->ac);
         monap_ptr->get_damage += take_hit(creature, DAMAGE_ATTACK, monap_ptr->damage, monap_ptr->ddesc, monap_ptr->m_ptr->get_r_idx());
         if (monap_ptr->damage > 23 || monap_ptr->explode) {
-            earthquake(creature, monap_ptr->m_ptr->get_position(), 8, monap_ptr->m_idx);
+            earthquake(creature, monap_ptr->m_ptr->get_position(), 8, monap_ptr->m_idx, monap_ptr->explode);
         }
 
         break;
@@ -569,7 +569,7 @@ void switch_monster_blow_to_player(CreatureEntity &creature, MonsterAttackPlayer
             if (floor.is_underground() && (!floor.is_in_quest() || !QuestType::is_fixed(floor.quest_number))) {
                 if (monap_ptr->damage > 23 || monap_ptr->explode) {
                     msg_print(_("カオスの力でダンジョンが崩れ始める！", "The dungeon tumbles by the chaotic power!"));
-                    earthquake(creature, monap_ptr->m_ptr->get_position(), 8, monap_ptr->m_idx);
+                    earthquake(creature, monap_ptr->m_ptr->get_position(), 8, monap_ptr->m_idx, monap_ptr->explode);
                     break;
                 }
             }
