@@ -391,6 +391,7 @@
     <ClCompile Include="..\..\src\main-win\main-win-startup-plan.cpp" />
     <ClCompile Include="..\..\src\main-win\main-win-window-creation.cpp" />
     <ClCompile Include="..\..\src\main-win\main-win-window-defaults.cpp" />
+    <ClCompile Include="..\..\src\main-win\main-win-window-frame.cpp" />
     <ClCompile Include="..\..\src\main-win\main-win-wndproc.cpp" />
     <ClCompile Include="..\..\src\main-win\main-win-term-hook.cpp" />
     <ClCompile Include="..\..\src\main-win\main-win-wndclass.cpp" />
@@ -1394,6 +1395,7 @@
     <ClInclude Include="..\..\src\main-win\main-win-startup-schedule.h" />
     <ClInclude Include="..\..\src\main-win\main-win-window-creation.h" />
     <ClInclude Include="..\..\src\main-win\main-win-window-defaults.h" />
+    <ClInclude Include="..\..\src\main-win\main-win-window-frame.h" />
     <ClInclude Include="..\..\src\main-win\main-win-wndproc.h" />
     <ClInclude Include="..\..\src\main-win\main-win-term-hook.h" />
     <ClInclude Include="..\..\src\main-win\main-win-wndclass.h" />

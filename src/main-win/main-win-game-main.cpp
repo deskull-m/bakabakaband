@@ -17,6 +17,36 @@
 #include "main-win/main-win-wndclass.h"
 #include <tl/optional.hpp>
 
+AngbandProcess AngbandProcess::instance;
+
+/*!
+ * @brief プロセスで唯一のインスタンスハンドルを返す
+ * @return WinMain が受け取ったハンドルを持つインスタンス
+ */
+AngbandProcess &AngbandProcess::get_instance()
+{
+    return instance;
+}
+
+/*!
+ * @brief アプリケーションのインスタンスハンドルを返す
+ * @return まだ公開していなければ nullptr
+ */
+HINSTANCE AngbandProcess::handle() const
+{
+    return this->module;
+}
+
+/*!
+ * @brief WinMain が受け取ったインスタンスハンドルを覚える
+ * @param startup_instance 起動時のインスタンス
+ * @details モジュールを取り直さない。ウィンドウとリソースの読み込みが、この値を使う。
+ */
+void AngbandProcess::publish(const HINSTANCE startup_instance)
+{
+    this->module = startup_instance;
+}
+
 namespace {
 /*!
  * @brief Windows でゲームを起動する順を実行する

@@ -16,12 +16,14 @@
 #include "io/record-play-movie.h"
 #include "io/screen-util.h"
 #include "main-win/graphics-win.h"
+#include "main-win/main-win-game-start.h"
 #include "main-win/main-win-menuitem.h"
 #include "main-win/main-win-music.h"
 #include "main-win/main-win-sound.h"
 #include "main-win/main-win-state.h"
 #include "main-win/main-win-term-window.h"
 #include "main-win/main-win-utils.h"
+#include "main-win/main-win-window-frame.h"
 #include "main/sound-of-music.h"
 #include "system/floor/floor-info.h"
 #include "system/player-type-definition.h"
@@ -104,7 +106,7 @@ void setup_menus()
             EnableMenuItem(hm, IDM_WINDOW_D_HGT_0 + i, MF_BYCOMMAND | MF_ENABLED);
         }
     }
-    CheckMenuItem(hm, IDM_WINDOW_KEEP_SUBWINDOWS, (keep_subwindows ? MF_CHECKED : MF_UNCHECKED));
+    CheckMenuItem(hm, IDM_WINDOW_KEEP_SUBWINDOWS, (AngbandWindowFrame::get_instance().keeps_subwindows() ? MF_CHECKED : MF_UNCHECKED));
 
     CheckMenuItem(hm, IDM_OPTIONS_NO_GRAPHICS, (arg_graphics == enum2i(graphics_mode::GRAPHICS_NONE) ? MF_CHECKED : MF_UNCHECKED));
     CheckMenuItem(hm, IDM_OPTIONS_OLD_GRAPHICS, (arg_graphics == enum2i(graphics_mode::GRAPHICS_ORIGINAL) ? MF_CHECKED : MF_UNCHECKED));
@@ -135,7 +137,8 @@ void setup_menus()
  */
 void process_menus(CreatureEntity &creature, WORD wCmd)
 {
-    if (!initialized) {
+    auto &session = AngbandSession::get_instance();
+    if (!session.accepts_commands()) {
         plog(_("まだ初期化中です...", "You cannot do that yet..."));
         return;
     }
@@ -144,17 +147,17 @@ void process_menus(CreatureEntity &creature, WORD wCmd)
     OPENFILENAMEW ofn{};
     switch (wCmd) {
     case IDM_FILE_NEW: {
-        if (game_in_progress || movie_in_progress) {
+        if (session.game_in_progress() || session.movie_in_progress()) {
             plog(_("プレイ中は新しいゲームを始めることができません！", "You can't start a new game while you're still playing!"));
         } else {
-            game_in_progress = true;
+            session.start_game();
             savefile = "";
         }
 
         break;
     }
     case IDM_FILE_OPEN: {
-        if (game_in_progress || movie_in_progress) {
+        if (session.game_in_progress() || session.movie_in_progress()) {
             plog(_("プレイ中はゲームをロードすることができません！", "You can't open a new game while you're still playing!"));
         } else {
             ofn.lStructSize = sizeof(ofn);
@@ -166,14 +169,14 @@ void process_menus(CreatureEntity &creature, WORD wCmd)
             if (filename) {
                 savefile = *filename;
                 validate_file(savefile);
-                game_in_progress = true;
+                session.start_game();
             }
         }
 
         break;
     }
     case IDM_FILE_SAVE: {
-        if (game_in_progress && AngbandWorld::get_instance().character_generated) {
+        if (session.game_in_progress() && AngbandWorld::get_instance().character_generated) {
             if (!can_save) {
                 plog(_("今はセーブすることは出来ません。", "You may not do that right now."));
                 break;
@@ -188,7 +191,7 @@ void process_menus(CreatureEntity &creature, WORD wCmd)
         break;
     }
     case IDM_FILE_EXIT: {
-        if (game_in_progress && AngbandWorld::get_instance().character_generated) {
+        if (session.game_in_progress() && AngbandWorld::get_instance().character_generated) {
             if (!can_save) {
                 plog(_("今は終了できません。", "You may not do that right now."));
                 break;
@@ -222,7 +225,7 @@ void process_menus(CreatureEntity &creature, WORD wCmd)
         break;
     }
     case IDM_FILE_MOVIE: {
-        if (game_in_progress || movie_in_progress) {
+        if (session.game_in_progress() || session.movie_in_progress()) {
             plog(_("プレイ中はムービーをロードすることができません！", "You can't open a movie while you're playing!"));
         } else {
             ofn.lStructSize = sizeof(ofn);
@@ -234,7 +237,7 @@ void process_menus(CreatureEntity &creature, WORD wCmd)
             if (filename) {
                 savefile = *filename;
                 prepare_browse_movie_without_path_build(savefile);
-                movie_in_progress = true;
+                session.start_movie();
             }
         }
 
@@ -386,13 +389,13 @@ void process_menus(CreatureEntity &creature, WORD wCmd)
         break;
     }
     case IDM_WINDOW_KEEP_SUBWINDOWS: {
-        keep_subwindows = !keep_subwindows;
+        AngbandWindowFrame::get_instance().toggle_subwindows();
         break;
     }
     case IDM_OPTIONS_NO_GRAPHICS: {
         if (arg_graphics != enum2i(graphics_mode::GRAPHICS_NONE)) {
             arg_graphics = enum2i(graphics_mode::GRAPHICS_NONE);
-            if (game_in_progress) {
+            if (session.game_in_progress()) {
                 do_cmd_redraw(creature);
             }
         }
@@ -401,7 +404,7 @@ void process_menus(CreatureEntity &creature, WORD wCmd)
     case IDM_OPTIONS_OLD_GRAPHICS: {
         if (arg_graphics != enum2i(graphics_mode::GRAPHICS_ORIGINAL)) {
             arg_graphics = enum2i(graphics_mode::GRAPHICS_ORIGINAL);
-            if (game_in_progress) {
+            if (session.game_in_progress()) {
                 do_cmd_redraw(creature);
             }
         }
@@ -411,7 +414,7 @@ void process_menus(CreatureEntity &creature, WORD wCmd)
     case IDM_OPTIONS_NEW_GRAPHICS: {
         if (arg_graphics != enum2i(graphics_mode::GRAPHICS_ADAM_BOLT)) {
             arg_graphics = enum2i(graphics_mode::GRAPHICS_ADAM_BOLT);
-            if (game_in_progress) {
+            if (session.game_in_progress()) {
                 do_cmd_redraw(creature);
             }
         }
@@ -421,7 +424,7 @@ void process_menus(CreatureEntity &creature, WORD wCmd)
     case IDM_OPTIONS_NEW2_GRAPHICS: {
         if (arg_graphics != enum2i(graphics_mode::GRAPHICS_HENGBAND)) {
             arg_graphics = enum2i(graphics_mode::GRAPHICS_HENGBAND);
-            if (game_in_progress) {
+            if (session.game_in_progress()) {
                 do_cmd_redraw(creature);
             }
         }
@@ -431,7 +434,7 @@ void process_menus(CreatureEntity &creature, WORD wCmd)
     case IDM_OPTIONS_ORIGINAL_TERRAIN: {
         if (arg_graphics != enum2i(graphics_mode::GRAPHICS_ORIGINAL_TERRAIN)) {
             arg_graphics = enum2i(graphics_mode::GRAPHICS_ORIGINAL_TERRAIN);
-            if (game_in_progress) {
+            if (session.game_in_progress()) {
                 do_cmd_redraw(creature);
             }
         }
@@ -456,7 +459,7 @@ void process_menus(CreatureEntity &creature, WORD wCmd)
         }
         auto *previous = game_term;
         term_activate(&data[0].t);
-        if (game_in_progress) {
+        if (session.game_in_progress()) {
             resize_map();
             do_cmd_redraw(creature);
         }
@@ -472,7 +475,7 @@ void process_menus(CreatureEntity &creature, WORD wCmd)
         }
 
         init_music();
-        if (game_in_progress) {
+        if (session.game_in_progress()) {
             select_floor_music(creature);
         }
 

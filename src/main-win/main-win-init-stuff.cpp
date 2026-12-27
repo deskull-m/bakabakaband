@@ -8,12 +8,13 @@
 #include "locale/language-switcher.h"
 #include "main-win/graphics-win.h"
 #include "main-win/main-win-define.h"
+#include "main-win/main-win-game-main.h"
+#include "main-win/main-win-initialization.h"
 #include "main-win/main-win-keyboard.h"
 #include "main-win/main-win-lib-directory.h"
 #include "main-win/main-win-module-path.h"
 #include "main-win/main-win-music.h"
 #include "main-win/main-win-sound.h"
-#include "main-win/main-win-state.h"
 #include "main-win/main-win-utils.h"
 #include "main-win/main-win-wndproc.h"
 #include "main/angband-initializer.h"
@@ -145,13 +146,13 @@ static void validate_xtra_directory(const XtraDirectory &requirement)
 void init_stuff()
 {
     char path[MAIN_WIN_MAX_PATH];
-    const auto path_len = GetModuleFileNameA(hInstance, path, MAIN_WIN_MAX_PATH);
+    const auto path_len = GetModuleFileNameA(AngbandProcess::get_instance().handle(), path, MAIN_WIN_MAX_PATH);
     if (path_len == 0) {
         quit(_("実行ファイルのパスを取得できません。", "Cannot get the executable path."));
     }
 
     const ModulePath module_path(std::string_view(path, path_len));
-    path_ini_file = module_path.ini_file();
+    AngbandIni::get_instance().remember_path(module_path.ini_file());
 
     const auto lib_directory = module_path.lib_directory();
     validate_dir(lib_directory, LibDirectoryPlan::lib_directory().vital);

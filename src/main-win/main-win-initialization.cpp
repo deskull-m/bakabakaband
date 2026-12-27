@@ -15,6 +15,7 @@
 #include "main-win/main-win-state.h"
 #include "main-win/main-win-term.h"
 #include "main-win/main-win-utils.h"
+#include "main-win/main-win-window-frame.h"
 #include "term/gameterm.h"
 #include "util/enum-converter.h"
 #include "view/map-tile-layout.h"
@@ -26,6 +27,27 @@
 #include <system_error>
 
 static_assert(INI_PREFERENCE_TERM_COUNT == MAX_TERM_DATA);
+
+AngbandIni AngbandIni::instance;
+
+/*!
+ * @brief プロセスで唯一の ini を返す
+ * @return ANGBAND.INI のパスと読み書きを持つインスタンス
+ */
+AngbandIni &AngbandIni::get_instance()
+{
+    return instance;
+}
+
+/*!
+ * @brief ANGBAND.INI のフルパスを覚える
+ * @param file 実行ファイルの場所から決めたパス
+ * @details ファイルは開かない。読み書きは load_prefs() と save_prefs() が行う。
+ */
+void AngbandIni::remember_path(const std::filesystem::path &file)
+{
+    this->path = file;
+}
 
 /*!
  * @brief ウィンドウとモニタから設定を読み、ターミナルへ戻す
@@ -122,7 +144,7 @@ void WindowPreferenceSource::apply_term(int index, const TermLoadResult &loaded)
     td.cols = loaded.cols;
     td.rows = loaded.rows;
     if (loaded.apply_maximized) {
-        win_maximized = loaded.maximized;
+        AngbandWindowFrame::get_instance().remember_maximized(loaded.maximized);
     }
 
     if (loaded.apply_position) {
@@ -174,9 +196,6 @@ static void write_term_record(int index, const TermSaveRecord &record, const cha
 }
 
 #ifdef UTF8
-//! ini を UTF-16LE にできたか。できなければ、BOM の無い ini に UTF-8 を書き込んで CP932 と混ぜないよう、設定を保存しない
-static bool is_ini_utf16 = false;
-
 /*!
  * @brief ini ファイルを UTF-16LE (BOM 付き) にする
  * @param path ini ファイルのパス
@@ -268,14 +287,14 @@ static bool prepare_utf16_ini_file(const std::filesystem::path &path)
  * @brief Write the "prefs"
  * We assume that the windows have all been initialized
  */
-void save_prefs()
+void AngbandIni::save_prefs()
 {
 #ifdef UTF8
-    if (!is_ini_utf16) {
+    if (!this->utf16) {
         return;
     }
 #endif
-    const auto ini_path = path_ini_file.string();
+    const auto ini_path = this->path.string();
     const auto *ini_file = ini_path.c_str();
     write_ini_value("Angband", "Graphics", IniPreferences::number(arg_graphics), ini_file);
     write_ini_value("Angband", "Bigtile", IniPreferences::flag(arg_bigtile), ini_file);
@@ -288,10 +307,11 @@ void save_prefs()
     write_ini_value("Angband", "BackGround", IniPreferences::number(enum2i(current_bg_mode)), ini_file);
     write_ini_value("Angband", "BackGroundBitmap", IniPreferences::background_file_to_store(wallpaper_path), ini_file);
     write_ini_value("Angband", "SaveFile", IniPreferences::save_file_to_store(ANGBAND_DIR.string(), savefile.string()), ini_file);
-    write_ini_value("Angband", "KeepSubwindows", IniPreferences::flag(keep_subwindows), ini_file);
+    write_ini_value("Angband", "KeepSubwindows", IniPreferences::flag(AngbandWindowFrame::get_instance().keeps_subwindows()), ini_file);
 
+    const auto &normal_size = AngbandWindowFrame::get_instance().normal_size();
     for (auto i = 0; i < MAX_TERM_DATA; ++i) {
-        const auto record = IniPreferences::term_for_save(i, WindowPreferenceSource::capture(i), normsize.x, normsize.y);
+        const auto record = IniPreferences::term_for_save(i, WindowPreferenceSource::capture(i), normal_size.x, normal_size.y);
         if (!record) {
             continue;
         }
@@ -324,7 +344,7 @@ static TermLoadInput read_term_input(int index, const char *ini_file)
     input.cols = static_cast<int>(GetPrivateProfileIntA(section_name, "NumCols", td.cols, ini_file));
     input.rows = static_cast<int>(GetPrivateProfileIntA(section_name, "NumRows", td.rows, ini_file));
     if (index == 0) {
-        input.maximized = GetPrivateProfileIntA(section_name, "Maximized", win_maximized, ini_file) != 0;
+        input.maximized = GetPrivateProfileIntA(section_name, "Maximized", AngbandWindowFrame::get_instance().was_maximized(), ini_file) != 0;
     }
 
     input.position_x = static_cast<int>(GetPrivateProfileIntA(section_name, "PositionX", 0, ini_file));
@@ -339,12 +359,12 @@ static TermLoadInput read_term_input(int index, const char *ini_file)
 /*!
  * @brief Load the "prefs"
  */
-void load_prefs()
+void AngbandIni::load_prefs()
 {
 #ifdef UTF8
-    is_ini_utf16 = prepare_utf16_ini_file(path_ini_file);
+    this->utf16 = prepare_utf16_ini_file(this->path);
 #endif
-    const auto ini_path = path_ini_file.string();
+    const auto ini_path = this->path.string();
     const auto *ini_file = ini_path.c_str();
     arg_graphics = static_cast<byte>(GetPrivateProfileIntA("Angband", "Graphics", enum2i(graphics_mode::GRAPHICS_NONE), ini_file));
     arg_bigtile = GetPrivateProfileIntA("Angband", "Bigtile", false, ini_file) != 0;
@@ -362,7 +382,7 @@ void load_prefs()
     char save_file[1024]{};
     GetPrivateProfileStringA("Angband", "SaveFile", "", save_file, 1023, ini_file);
     savefile = IniPreferences::save_file_from_store(ANGBAND_DIR, save_file);
-    keep_subwindows = GetPrivateProfileIntA("Angband", "KeepSubwindows", 0, ini_file) != 0;
+    AngbandWindowFrame::get_instance().remember_subwindows(GetPrivateProfileIntA("Angband", "KeepSubwindows", 0, ini_file) != 0);
 
     IniPreferences preferences;
     for (auto i = 0; i < MAX_TERM_DATA; ++i) {
@@ -371,6 +391,5 @@ void load_prefs()
         WindowPreferenceSource::apply_term(i, loaded);
     }
 
-    normsize.x = preferences.normal_columns();
-    normsize.y = preferences.normal_rows();
+    AngbandWindowFrame::get_instance().remember_normal_size(preferences.normal_columns(), preferences.normal_rows());
 }

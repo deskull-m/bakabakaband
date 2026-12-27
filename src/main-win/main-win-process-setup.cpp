@@ -4,8 +4,8 @@
  */
 
 #include "main-win/main-win-process-setup.h"
+#include "main-win/main-win-game-main.h"
 #include "main-win/main-win-startup-plan.h"
-#include "main-win/main-win-state.h"
 #include "system/angband-version.h"
 #include "term/z-util.h"
 #include <clocale>
@@ -41,7 +41,7 @@ void ProcessSetup::prepare_locale() const
  */
 void ProcessSetup::publish_instance() const
 {
-    hInstance = this->instance;
+    AngbandProcess::get_instance().publish(this->instance);
 }
 
 /*!
