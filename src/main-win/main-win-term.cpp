@@ -15,6 +15,7 @@
 #include "term/gameterm.h"
 #include "term/term-color-types.h"
 #include "term/tile-layout.h"
+#include "util/png-displayer.h"
 #include "view/map-tile-layout.h"
 #include "view/original-monster-catalog.h"
 #include "view/original-symbol-tiles.h"
@@ -244,6 +245,10 @@ errr term_wipe_win(int x, int y, int n)
         ExtTextOut(hdc, 0, 0, ETO_OPAQUE, &rc, NULL, 0, NULL);
     }
 
+    if (td == &data[0]) {
+        draw_png_images(hdc, rc);
+    }
+
     td->refresh(&rc);
     return 0;
 }
@@ -296,13 +301,18 @@ errr term_text_win(int x, int y, int n, TERM_COLOR a, concptr s)
 
     SelectObject(hdc, td->font_id);
     auto &wallpaper = AngbandWallpaper::get_instance();
-    if (wallpaper.get_mode() != BackgroundMode::NONE) {
+    const auto draws_png = (td == &data[0]) && has_png_images();
+    if ((wallpaper.get_mode() != BackgroundMode::NONE) || draws_png) {
         SetBkMode(hdc, TRANSPARENT);
     }
 
     ExtTextOut(hdc, 0, 0, ETO_OPAQUE, &rc, NULL, 0, NULL);
     if (wallpaper.get_mode() != BackgroundMode::NONE) {
         wallpaper.draw(hdc, rc);
+    }
+
+    if (draws_png) {
+        draw_png_images(hdc, rc);
     }
 
     rc.left += ((td->tile_wid - td->font_wid) / 2);

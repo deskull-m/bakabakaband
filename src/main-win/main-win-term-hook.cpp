@@ -22,6 +22,7 @@
 #include "term/z-util.h"
 #include "util/angband-files.h"
 #include "util/enum-converter.h"
+#include "util/png-displayer.h"
 #include "view/map-tile-layout.h"
 #include "view/original-tiles.h"
 #include "world/world.h"
@@ -112,6 +113,10 @@ static errr term_xtra_win_clear()
         rc.left = 0;
         rc.top = 0;
         wallpaper.draw(hdc, rc);
+    }
+
+    if (td == &data[0]) {
+        draw_png_images(hdc, rc);
     }
 
     td->refresh();
