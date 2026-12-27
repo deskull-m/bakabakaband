@@ -1,6 +1,7 @@
 #include "hpmp/hp-mp-processor.h"
 #include "avatar/avatar.h"
 #include "cmd-action/cmd-pet.h"
+#include "combat/ac-damage-reduction.h"
 #include "core/window-redrawer.h"
 #include "flavor/flavor-describer.h"
 #include "flavor/object-flavor-types.h"
@@ -232,15 +233,19 @@ void process_player_hp_mp(CreatureEntity &creature)
 
     if (terrain.flags.has(TerrainCharacteristics::THORN) && !creature.has_levitation() && !creature.is_invulnerable()) {
         int damage;
-        msg_print(_("棘に体が突き刺さっている！", "Your body is stuck in a thorn!"));
         if (calc_inventory_weight(creature) > calc_weight_limit(creature)) {
             damage = randint1(creature.get_level());
         } else {
             damage = (randint1(creature.get_level()) + 1) / 2;
         }
-        cave_no_regen = true;
-        take_hit(creature, DAMAGE_NOESCAPE, damage, _("突起物", "Protrusions"));
-        sound(SoundKind::TERRAIN_DAMAGE);
+
+        damage = reduce_damage_by_ac(damage, creature.get_ac());
+        if (damage > 0) {
+            msg_print(_("棘に体が突き刺さっている！", "Your body is stuck in a thorn!"));
+            cave_no_regen = true;
+            take_hit(creature, DAMAGE_NOESCAPE, damage, _("突起物", "Protrusions"));
+            sound(SoundKind::TERRAIN_DAMAGE);
+        }
     }
 
     if (terrain.flags.has(TerrainCharacteristics::PLASMA) && !creature.is_invulnerable()) {
@@ -254,7 +259,7 @@ void process_player_hp_mp(CreatureEntity &creature)
         sound(SoundKind::TERRAIN_DAMAGE);
     }
 
-    if (terrain.flags.has(TerrainCharacteristics::VOID) && !creature.is_invulnerable()) {
+    if (terrain.flags.has(TerrainCharacteristics::VOID) && !creature.is_invulnerable() && !has_monster_total_immunity_as_player(creature)) {
         cave_no_regen = deal_damege_by_feat(creature, grid, _("に巻き込まれて己の存在が薄れていく!", "erases your existence!"),
             _("に巻き込まれて己の存在が薄れていく!", "erases your existence!"), calc_void_damage_rate_rand, NULL);
         sound(SoundKind::TERRAIN_DAMAGE);

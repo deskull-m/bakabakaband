@@ -89,8 +89,8 @@ static bool can_ignore_damaging_terrain(CreatureEntity &creature, const TerrainT
         return false;
     }
 
-    // 虚空 (VOID) は無敵以外では無視不可 (bakabakaband 独自地形)
-    if (flags.has(TerrainCharacteristics::VOID)) {
+    // 虚空 (VOID) は無敵か全属性への完全な耐性が無ければ無視不可 (bakabakaband 独自地形)
+    if (flags.has(TerrainCharacteristics::VOID) && !has_monster_total_immunity_as_player(creature)) {
         return false;
     }
 
