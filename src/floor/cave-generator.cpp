@@ -606,7 +606,7 @@ tl::optional<std::string> cave_gen(CreatureEntity &creature, tl::optional<uint32
         rng = xso::rng32(*seed); // 指定された種で乱数を初期化
         seed_was_fixed = true;
         msg_print_wizard(creature, CHEAT_DUNGEON,
-            _("乱数種を固定してダンジョンを生成: 0x%08X", "Generating dungeon with fixed seed: 0x%08X"),
+            _("乱数種を固定してダンジョンを生成: 0x{:08X}", "Generating dungeon with fixed seed: 0x{:08X}"),
             *seed);
     }
 

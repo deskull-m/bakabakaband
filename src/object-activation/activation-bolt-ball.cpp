@@ -154,7 +154,7 @@ bool activate_bolt_drain_2(CreatureEntity &creature)
 
 bool activate_bolt_mana(CreatureEntity &creature, std::string_view name)
 {
-    msg_print(_("% sに魔法のトゲが現れた...", "The {} grows magical spikes..."), name);
+    msg_print(_("{}に魔法のトゲが現れた...", "The {} grows magical spikes..."), name);
     const auto dir = get_aim_dir(creature);
     if (!dir) {
         return false;
@@ -226,7 +226,7 @@ bool activate_ball_fire_1(CreatureEntity &creature)
 
 bool activate_ball_fire_2(CreatureEntity &creature, std::string_view name)
 {
-    msg_print(_("% sから炎が吹き出した...", "The {} rages in fire..."), name);
+    msg_print(_("{}から炎が吹き出した...", "The {} rages in fire..."), name);
     const auto dir = get_aim_dir(creature);
     if (!dir) {
         return false;
@@ -322,7 +322,7 @@ bool activate_rocket(CreatureEntity &creature)
 
 bool activate_ball_water(CreatureEntity &creature, std::string_view name)
 {
-    msg_print(_("% sが深い青色に鼓動している...", "The {} throbs deep blue..."), name);
+    msg_print(_("{}が深い青色に鼓動している...", "The {} throbs deep blue..."), name);
     const auto dir = get_aim_dir(creature);
     if (!dir) {
         return false;
@@ -353,7 +353,7 @@ bool activate_ball_star(CreatureEntity &creature, std::string_view name)
 bool activate_ball_lite(CreatureEntity &creature, std::string_view name)
 {
     const auto num = Dice::roll(5, 3);
-    msg_print(_("% sが稲妻で覆われた...", "The {} is surrounded by lightning..."), name);
+    msg_print(_("{}が稲妻で覆われた...", "The {} is surrounded by lightning..."), name);
     const auto p_pos = creature.get_position();
     const auto &floor = *creature.get_floor();
     for (auto k = 0; k < num; k++) {
@@ -379,7 +379,7 @@ bool activate_ball_lite(CreatureEntity &creature, std::string_view name)
 
 bool activate_ball_dark(CreatureEntity &creature, std::string_view name)
 {
-    msg_print(_("% sが深い闇に覆われた...", "The {} is covered in pitch-darkness..."), name);
+    msg_print(_("{}が深い闇に覆われた...", "The {} is covered in pitch-darkness..."), name);
     const auto dir = get_aim_dir(creature);
     if (!dir) {
         return false;
@@ -391,7 +391,7 @@ bool activate_ball_dark(CreatureEntity &creature, std::string_view name)
 
 bool activate_ball_mana(CreatureEntity &creature, std::string_view name)
 {
-    msg_print(_("% sが青白く光った．．．", "The {} becomes pale..."), name);
+    msg_print(_("{}が青白く光った．．．", "The {} becomes pale..."), name);
     const auto dir = get_aim_dir(creature);
     if (!dir) {
         return false;

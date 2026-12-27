@@ -217,7 +217,7 @@ static int get_mane_power(CreatureEntity &creature, int *sn, bool baigaesi)
     num = mane_data->mane_list.size();
 
     /* Build a prompt (accept all spells) */
-    constexpr auto fmt = _("(%c-%c, '*'で一覧, ESC) どの%sをまねますか？", "(%c-%c, *=List, ESC=exit) Use which %s? ");
+    constexpr auto fmt = _("({}-{}, '*'で一覧, ESC) どの{}をまねますか？", "({}-{}, *=List, ESC=exit) Use which {}? ");
     const auto first_label = I2A(0);
     const auto last_label = I2A(num - 1);
     const auto prompt = fmt::format(fmt, first_label, last_label, p);
