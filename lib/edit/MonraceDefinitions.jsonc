@@ -27045,6 +27045,7 @@
       },
       "sex": "MALE",
       "flags": [
+        "SPEAK_ALL",
         "UNIQUE",
         "FORCE_MAXHP",
         "ESCORT",
@@ -27109,6 +27110,7 @@
       },
       "sex": "MALE",
       "flags": [
+        "SPEAK_ALL",
         "UNIQUE",
         "FORCE_MAXHP",
         "ESCORT",
@@ -27173,6 +27175,7 @@
       },
       "sex": "MALE",
       "flags": [
+        "SPEAK_ALL",
         "UNIQUE",
         "FORCE_MAXHP",
         "ESCORT",
@@ -30799,6 +30802,7 @@
       },
       "sex": "MALE",
       "flags": [
+        "SPEAK_FEAR",
         "UNIQUE",
         "FORCE_MAXHP",
         "ESCORT",
@@ -50734,6 +50738,7 @@
       "sex": "MALE",
       "alliance": "MELDOR",
       "flags": [
+        "SPEAK_ALL",
         "UNIQUE",
         "DROP_CORPSE",
         "DROP_SKELETON",
@@ -81066,6 +81071,7 @@
         "en": "It's a nightmare robot in the shape of a gray wizard, as if it was created by an evil organization.  Be humble about the power of this machine!",
       },
       "flags": [
+        "SPEAK_ALL",
         "UNIQUE",
         "FORCE_MAXHP",
         "NONLIVING",
@@ -83064,6 +83070,7 @@
         "ja": "それはひたすら遅く、ペンギンの早さには遠く及ばず、エクスプローダー程にも世間で役に立っていない。",
       },
       "flags": [
+        "SPEAK_BATTLE",
         "RAND_25",
         "RAND_50",
         "STUPID",
@@ -87822,17 +87829,6 @@
         "list": ["S_KIN"],
         "probability": "1_IN_2",
       },
-      "message": [
-        {
-          "action": "SPEAK_DEATH",
-          "chance": 1,
-          "use_name": false,
-          "message": {
-            "ja": "どこからか声が聞こえる…「ハロー！　そして…グッドバイ！」",
-            "en": "Heard a voice from somewhere... 'Hello! And... good bye!'",
-          },
-        },
-      ],
     },
     {
       "id": 1369,
@@ -87884,6 +87880,7 @@
       "flags": [
         "NEVER_MOVE",
         "UNIQUE",
+        "SPEAK_DEATH",
         "FORCE_MAXHP",
         "DROP_2D2",
         "DROP_GOOD",
@@ -87908,6 +87905,17 @@
         "list": ["BRAIN_SMASH", "MIND_BLAST", "BA_CHAO", "BR_NEXU", "DISPEL", "CONF", "HOLD"],
         "probability": "1_IN_5",
       },
+      "message": [
+        {
+          "action": "SPEAK_DEATH",
+          "chance": 1,
+          "use_name": false,
+          "message": {
+            "ja": "どこからか声が聞こえる…「ハロー！　そして…グッドバイ！」",
+            "en": "Heard a voice from somewhere... 'Hello! And... good bye!'",
+          },
+        },
+      ],
     },
     {
       "id": 1370,

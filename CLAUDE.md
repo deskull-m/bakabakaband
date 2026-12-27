@@ -146,11 +146,15 @@ MSBuild で `/p:BakabakabandUtf8Internal=true` を足すと、`BakabakabandUtf8B
 `save_prefs()` は設定を保存しない。描画 (`term_text_win`) とキー入力 (`keypress_wm_char`、
 サロゲートペア対応) とクリップボード (CF_UNICODETEXT) も UTF-8 構成に対応済み。
 `src/main-win/` は Windows 専用で g++/clang/GDExtension ではビルドされないため、
-これらの検証は MSVC CI のみ。**起動時のロケールとコードページの判定は `StartupLocale` /
-`CodePageFailure` (`main-win-startup-plan`) が決め、`ProcessSetup` / `StartupRefusal` が
-`#ifdef UTF8` で使い分ける** (hengband#6317 相当)。`main-win.cpp` にはエントリポイントだけが
-あり、起動の順は `main-win-game-main.cpp` と `StartupSchedule`、ウィンドウ手続きは
-`main-win-wndproc.cpp` にある。移行を終えたらジョブごと撤去する。
+これらの検証は MSVC CI のみ。**MSVC CI は既定の Shift_JIS 構成 (`Debug`) に加え、
+UTF-8 構成 (`Debug-UTF8`、`/p:BakabakabandUtf8Internal=true`) も行列でビルド・テストする**
+(hengband#6187 相当) ので、`#ifdef UTF8` でだけ通る Windows コード (MultiByteToWideChar での
+旧文字コードとの変換・描画・ini ファイル等) の警告やテスト失敗もこの構成で捕まる。
+**起動時のロケールとコードページの判定は `StartupLocale` / `CodePageFailure`
+(`main-win-startup-plan`) が決め、`ProcessSetup` / `StartupRefusal` が `#ifdef UTF8` で
+使い分ける** (hengband#6317 相当)。`main-win.cpp` にはエントリポイントだけがあり、起動の順は
+`main-win-game-main.cpp` と `StartupSchedule`、ウィンドウ手続きは `main-win-wndproc.cpp` に
+ある。移行を終えたら行列から撤去する。
 
 #### `std::ranges` の全面採用と range-v3 の撤去 (hengband#6217 相当)
 
@@ -4844,7 +4848,7 @@ $65000 / ランク 3 に達する (= 正業の店が盗品を買わなくなる)
 - 同じ `action` に複数書くと `rand_choice` で**どれか 1 つ**が選ばれる。
   2 行続けて出したい場合には使えない。
 - `use_name` を true にするとメッセージ先頭にモンスター名が入る。
-- **移行済み**: 『チョコラータ』(1368) の「どこからか声が聞こえる…」、
+- **移行済み**: 『マニマニのあくま』(1369) の「どこからか声が聞こえる…」、
   地球はかいばくだん (1445) の「ワーオ！22世紀の文明の叡知が今炸裂した！」。
   いずれも `switch_special_death()` から `case` ごと削除した。
 - **旧実装との差**: 旧 `on_dead_manimani()` は `is_seen()` を要求したが
