@@ -282,7 +282,7 @@ static bool monster_quaff_potion(CreatureEntity &creature, CreatureEntity &monst
 
     auto &potion = *monster.inventory[potion_slot];
     const auto sval = potion.bi_key.sval().value_or(0);
-    const auto potion_name = describe_flavor(creature, potion, OD_OMIT_PREFIX);
+    const auto potion_name = describe_flavor(creature, potion, OD_OMIT_PREFIX | OD_OMIT_LOOT_MARK);
     const auto m_name = monster_desc(creature, monster, MD_INDEF_VISIBLE);
     if (is_seen(creature, monster)) {
         msg_print(_("{}は{}を飲んだ。", "{} quaffs {}."), str_upcase_first(m_name), potion_name);
@@ -466,7 +466,7 @@ static bool monster_read_scroll(CreatureEntity &creature, CreatureEntity &monste
     }
 
     auto &scroll = *monster.inventory[scroll_slot];
-    const auto scroll_name = describe_flavor(creature, scroll, OD_OMIT_PREFIX);
+    const auto scroll_name = describe_flavor(creature, scroll, OD_OMIT_PREFIX | OD_OMIT_LOOT_MARK);
     const auto m_name = monster_desc(creature, monster, MD_INDEF_VISIBLE);
     if (is_seen(creature, monster)) {
         msg_print(_("{}は{}を読んだ。", "{} reads {}."), str_upcase_first(m_name), scroll_name);
@@ -675,7 +675,7 @@ static bool monster_use_wand_or_rod(CreatureEntity &creature, CreatureEntity &mo
 
     auto &device = *monster.inventory[device_slot];
     const auto sval = device.bi_key.sval().value_or(0);
-    const auto device_name = describe_flavor(creature, device, OD_OMIT_PREFIX);
+    const auto device_name = describe_flavor(creature, device, OD_OMIT_PREFIX | OD_OMIT_LOOT_MARK);
     const auto m_name = monster_desc(creature, monster, MD_INDEF_VISIBLE);
     const bool is_wand = device.bi_key.tval() == ItemKindType::WAND;
     if (is_seen(creature, monster)) {

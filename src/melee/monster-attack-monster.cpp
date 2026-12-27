@@ -191,7 +191,7 @@ static void describe_weapon_melee(mam_type *mam_ptr)
         return;
     }
 
-    const auto weapon_name = describe_flavor(*mam_ptr->m_ptr, weapon, OD_NAME_ONLY | OD_OMIT_PREFIX | OD_NO_PLURAL);
+    const auto weapon_name = describe_flavor(*mam_ptr->m_ptr, weapon, OD_NAME_ONLY | OD_OMIT_PREFIX | OD_NO_PLURAL | OD_OMIT_LOOT_MARK);
     msg_print(_("{}は{}で{}を攻撃した。", "{} attacks {} with {}."),
 #ifdef JP
         str_upcase_first(mam_ptr->m_name), weapon_name, mam_ptr->t_name);

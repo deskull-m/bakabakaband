@@ -11,5 +11,6 @@ enum object_description_type {
     OD_FORCE_FLAVOR = 0x00000080, /* Get un-shuffled flavor name */
     OD_BASE_NAME = 0x00000100, /* Use kind name without artifact, ego, or smithing details */
     OD_OMIT_MONRACE = 0x00000200, /* Omit monrace name (the item is a baseitem template and its monrace is unset) */
+    OD_OMIT_LOOT_MARK = 0x00000400, /* Omit the mark of the looted item */
     OD_DEBUG = 0x10000000, /* Print for DEBUG */
 };
