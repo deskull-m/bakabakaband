@@ -398,6 +398,9 @@ bool process_warning(CreatureEntity &creature, const Pos2D &pos)
                     }
                 }
 
+                if (flags.has(MonsterAbilityType::SHOOT)) {
+                    spell_damcalc_by_spellnum(creature, MonsterAbilityType::SHOOT, AttributeType::MONSTER_SHOOT, grid.m_idx, &dam_max0);
+                }
                 if (flags.has(MonsterAbilityType::ROCKET)) {
                     spell_damcalc_by_spellnum(creature, MonsterAbilityType::ROCKET, AttributeType::ROCKET, grid.m_idx, &dam_max0);
                 }
