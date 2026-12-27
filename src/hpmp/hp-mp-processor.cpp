@@ -1,6 +1,7 @@
 #include "hpmp/hp-mp-processor.h"
 #include "avatar/avatar.h"
 #include "cmd-action/cmd-pet.h"
+#include "combat/ac-damage-reduction.h"
 #include "core/window-redrawer.h"
 #include "flavor/flavor-describer.h"
 #include "flavor/object-flavor-types.h"
@@ -116,6 +117,7 @@ void process_player_hp_mp(CreatureEntity &creature)
     const auto &floor = *creature.get_floor();
     const auto &grid = floor.get_grid(creature.get_position());
     const auto &terrain = grid.get_terrain();
+    const auto has_total_immunity = has_monster_total_immunity_as_player(creature); // RESIST_ALL 持ちは属性の地形ダメージを受けない
     bool cave_no_regen = false;
     int upkeep_factor = 0;
     int regen_amount = 0; // compute_regen_amount() で後段に確定
@@ -197,7 +199,7 @@ void process_player_hp_mp(CreatureEntity &creature)
         }
     }
 
-    if (terrain.flags.has(TerrainCharacteristics::POISON_PUDDLE) && !creature.is_invulnerable()) {
+    if (terrain.flags.has(TerrainCharacteristics::POISON_PUDDLE) && !creature.is_invulnerable() && !has_total_immunity) {
         constexpr auto mes_leviation = _("毒気を吸い込んだ！", "The gas poisons you!");
         constexpr auto mes_normal = _("に毒された！", "poisons you!");
         if (deal_damege_by_feat(creature, grid, mes_leviation, mes_normal, calc_pois_damage_rate,
@@ -211,7 +213,7 @@ void process_player_hp_mp(CreatureEntity &creature)
         }
     }
 
-    if (terrain.flags.has(TerrainCharacteristics::DUNG_POOL) && !creature.is_invulnerable()) {
+    if (terrain.flags.has(TerrainCharacteristics::DUNG_POOL) && !creature.is_invulnerable() && !has_total_immunity) {
         cave_no_regen = deal_damege_by_feat(creature, grid, _("糞が飛び散った！", "The feced scatter to you!"), _("に浸かった！", "tainted you!"),
             calc_acid_damage_rate, [](CreatureEntity &creature, int damage) {
                 if (!creature.has_resist_pois()) {
@@ -232,29 +234,33 @@ void process_player_hp_mp(CreatureEntity &creature)
 
     if (terrain.flags.has(TerrainCharacteristics::THORN) && !creature.has_levitation() && !creature.is_invulnerable()) {
         int damage;
-        msg_print(_("棘に体が突き刺さっている！", "Your body is stuck in a thorn!"));
         if (calc_inventory_weight(creature) > calc_weight_limit(creature)) {
             damage = randint1(creature.get_level());
         } else {
             damage = (randint1(creature.get_level()) + 1) / 2;
         }
-        cave_no_regen = true;
-        take_hit(creature, DAMAGE_NOESCAPE, damage, _("突起物", "Protrusions"));
-        sound(SoundKind::TERRAIN_DAMAGE);
+
+        damage = reduce_damage_by_ac(damage, creature.get_ac());
+        if (damage > 0) {
+            msg_print(_("棘に体が突き刺さっている！", "Your body is stuck in a thorn!"));
+            cave_no_regen = true;
+            take_hit(creature, DAMAGE_NOESCAPE, damage, _("突起物", "Protrusions"));
+            sound(SoundKind::TERRAIN_DAMAGE);
+        }
     }
 
-    if (terrain.flags.has(TerrainCharacteristics::PLASMA) && !creature.is_invulnerable()) {
+    if (terrain.flags.has(TerrainCharacteristics::PLASMA) && !creature.is_invulnerable() && !has_total_immunity) {
         cave_no_regen = deal_damege_by_feat(creature, grid, _("に包まれた!", "engulfs you!"), _("に包まれた!", "engulfs you"), calc_plasma_damage_rate, NULL);
         sound(SoundKind::TERRAIN_DAMAGE);
     }
 
-    if (terrain.flags.has(TerrainCharacteristics::CHAOS_TAINTED) && !creature.is_invulnerable()) {
+    if (terrain.flags.has(TerrainCharacteristics::CHAOS_TAINTED) && !creature.is_invulnerable() && !has_total_immunity) {
         cave_no_regen = deal_damege_by_feat(creature, grid, _("に汚染された!", "taints you!"),
             _("に汚染された!", "taints you"), calc_chaos_damage_rate_rand, NULL);
         sound(SoundKind::TERRAIN_DAMAGE);
     }
 
-    if (terrain.flags.has(TerrainCharacteristics::VOID) && !creature.is_invulnerable()) {
+    if (terrain.flags.has(TerrainCharacteristics::VOID) && !creature.is_invulnerable() && !has_total_immunity) {
         cave_no_regen = deal_damege_by_feat(creature, grid, _("に巻き込まれて己の存在が薄れていく!", "erases your existence!"),
             _("に巻き込まれて己の存在が薄れていく!", "erases your existence!"), calc_void_damage_rate_rand, NULL);
         sound(SoundKind::TERRAIN_DAMAGE);
