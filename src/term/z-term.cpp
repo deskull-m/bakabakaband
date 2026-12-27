@@ -17,9 +17,6 @@
 #include "term/term-color-types.h"
 #include "term/tile-layout.h"
 #include "view/display-symbol.h"
-#ifdef WINDOWS
-#include "util/png-displayer.h"
-#endif
 #include <cstdint>
 #include <string_view>
 #include <utility>
@@ -1539,11 +1536,6 @@ void term_fresh()
     old->cv = scr->cv;
     old->cx = scr->cx;
     old->cy = scr->cy;
-
-#ifdef WINDOWS
-    /* Redraw registered PNG images */
-    redraw_png_images();
-#endif
 
     /* Actually flush the output */
     term_xtra(TERM_XTRA_FRESH, 0);

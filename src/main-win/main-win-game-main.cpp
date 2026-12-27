@@ -27,6 +27,7 @@
 #include "main-win/main-win-term-hook.h"
 #include "main-win/main-win-utils.h"
 #include "main-win/main-win-wndclass.h"
+#include "main/angband-initializer.h"
 #include "system/angband-version.h"
 #include "system/player-type-definition.h"
 #include "term/z-term.h"
@@ -340,6 +341,7 @@ void GameSession::wait()
 void GameSession::play()
 {
     term_flush();
+    erase_title_image();
     const auto start = GameStartSelection(AngbandSession::get_instance().movie_in_progress(), savefile.empty()).call();
     play_game(PlayerType::get_instance(), start.new_game, start.browsing_movie);
 }
