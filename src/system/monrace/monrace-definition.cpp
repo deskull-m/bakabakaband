@@ -344,6 +344,17 @@ std::shared_ptr<const MonraceDefinition> MonraceDefinition::get_next_shared() co
 }
 
 /*!
+ * @brief 倒すと＊勝利者＊になるラスボスかを調べる
+ * @return ラスボスか否か
+ * @details 本作のラスボスは50階の冥王少女『メル子くん』で、上流と違い『混沌のサーペント』ではない.
+ * 上流のマージで繰り返し差し戻されているので、判定はここに集約する.
+ */
+bool MonraceDefinition::is_last_boss() const
+{
+    return this->idx == MonraceId::MELKO;
+}
+
+/*!
  * @brief モンスター種族が賞金首の対象かどうかを調べる。日替わり賞金首は対象外。
  * @param unachieved_only true の場合未達成の賞金首のみを対象とする。false の場合達成未達成に関わらずすべての賞金首を対象とする。
  * @return モンスター種族が賞金首の対象ならば true、そうでなければ false

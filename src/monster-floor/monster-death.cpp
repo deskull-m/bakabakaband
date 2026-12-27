@@ -348,7 +348,7 @@ static void drop_artifacts(CreatureEntity &creature, MonsterDeath *md_ptr, Attri
 }
 
 /*!
- * @brief 最終ボス(混沌のサーペント)を倒したときの処理
+ * @brief 最終ボス(冥王少女『メル子くん』)を倒したときの処理
  * @param creature クリーチャーへの参照
  */
 static void on_defeat_last_boss(CreatureEntity &creature)
@@ -495,7 +495,7 @@ void monster_death(CreatureEntity &creature, MONSTER_IDX m_idx, bool drop_item, 
 
     switch_special_death(creature, &md);
     drop_artifacts(creature, &md, attribute_flags);
-    if ((md.monrace->misc_flags.has_not(MonsterMiscType::QUESTOR)) || AngbandSystem::get_instance().is_phase_out() || (md.m_ptr->get_r_idx() != MonraceId::SERPENT) || md.cloned) {
+    if ((md.monrace->misc_flags.has_not(MonsterMiscType::QUESTOR)) || AngbandSystem::get_instance().is_phase_out() || !md.monrace->is_last_boss() || md.cloned) {
         return;
     }
 

@@ -7456,6 +7456,12 @@ EOF
     でも扱える。マージ時は `effects()->cut().current()` 等の単純呼出は
     `get_timed_effect(CreatureTimedEffect::CUT)` に置換可能。
 
+11. **ラスボスは『混沌のサーペント』ではなくメル子くん** (`MonraceId::MELKO` = 1287、
+    クエスト `QuestId::MELKO` = 35、鉄獄 50 階)。倒すと＊勝利者＊になる。上流の
+    `MonraceId::SERPENT` / `QuestId::OBERON` / `QuestId::SERPENT` による判定を取り込むと
+    差し戻しになる (これまでに 2 回起きた: #6486、hengband#5378 のマージ)。
+    種族の判定は `MonraceDefinition::is_last_boss()`、クエストの判定は `QuestId::MELKO` を使うこと。
+
 ### 差分吸収を Claude Code に委譲する場合のプロンプト雛形
 
 ```
