@@ -7492,7 +7492,7 @@
       "message": [
         {
           "action": "SPEAK_DEATH",
-          "chance": 8,
+          "chance": 1,
           "message": {
             "ja": ["「イヒイイイイー！！」"],
           },
@@ -7504,7 +7504,7 @@
       "message": [
         {
           "action": "SPEAK_DEATH",
-          "chance": 8,
+          "chance": 1,
           "message": {
             "ja": ["は死んだ。　　　　『終』"],
           },
@@ -7516,7 +7516,7 @@
       "message": [
         {
           "action": "SPEAK_DEATH",
-          "chance": 8,
+          "chance": 1,
           "message": {
             "ja": ["「アアアアアアアアア↑アアアアアアアアアアア↓」"],
           },
@@ -7528,7 +7528,7 @@
       "message": [
         {
           "action": "SPEAK_DEATH",
-          "chance": 8,
+          "chance": 1,
           "message": {
             "ja": ["は死亡した。忘れるな、下北沢暴力団員殺害事件。"],
           },
@@ -7540,7 +7540,7 @@
       "message": [
         {
           "action": "SPEAK_DEATH",
-          "chance": 8,
+          "chance": 1,
           "message": {
             "ja": ["「グワーッ！」"],
           },
@@ -7582,7 +7582,7 @@
         },
         {
           "action": "SPEAK_DEATH",
-          "chance": 8,
+          "chance": 1,
           "message": {
             "ja": ["「馬鹿な……この私が……定命の者ごときに……」"],
             "en": ["\"Impossible... I... undone by a mortal...\""],

@@ -27045,6 +27045,7 @@
       },
       "sex": "MALE",
       "flags": [
+        "SPEAK_ALL",
         "UNIQUE",
         "FORCE_MAXHP",
         "ESCORT",
@@ -27109,6 +27110,7 @@
       },
       "sex": "MALE",
       "flags": [
+        "SPEAK_ALL",
         "UNIQUE",
         "FORCE_MAXHP",
         "ESCORT",
@@ -27173,6 +27175,7 @@
       },
       "sex": "MALE",
       "flags": [
+        "SPEAK_ALL",
         "UNIQUE",
         "FORCE_MAXHP",
         "ESCORT",
@@ -30799,6 +30802,7 @@
       },
       "sex": "MALE",
       "flags": [
+        "SPEAK_FEAR",
         "UNIQUE",
         "FORCE_MAXHP",
         "ESCORT",
@@ -50734,6 +50738,7 @@
       "sex": "MALE",
       "alliance": "MELDOR",
       "flags": [
+        "SPEAK_ALL",
         "UNIQUE",
         "DROP_CORPSE",
         "DROP_SKELETON",
@@ -81066,6 +81071,7 @@
         "en": "It's a nightmare robot in the shape of a gray wizard, as if it was created by an evil organization.  Be humble about the power of this machine!",
       },
       "flags": [
+        "SPEAK_ALL",
         "UNIQUE",
         "FORCE_MAXHP",
         "NONLIVING",
@@ -83064,6 +83070,7 @@
         "ja": "それはひたすら遅く、ペンギンの早さには遠く及ばず、エクスプローダー程にも世間で役に立っていない。",
       },
       "flags": [
+        "SPEAK_BATTLE",
         "RAND_25",
         "RAND_50",
         "STUPID",
