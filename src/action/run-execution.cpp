@@ -80,7 +80,8 @@ static bool see_wall(CreatureEntity &creature, const Direction &dir, const Pos2D
  */
 static bool can_ignore_damaging_terrain(CreatureEntity &creature, const TerrainType &terrain)
 {
-    if (creature.is_invulnerable()) {
+    // 全属性に完全な耐性を持つ種族は、属性の地形ダメージを一切受けない
+    if (creature.is_invulnerable() || has_monster_total_immunity_as_player(creature)) {
         return true;
     }
 
@@ -90,7 +91,7 @@ static bool can_ignore_damaging_terrain(CreatureEntity &creature, const TerrainT
     }
 
     // 虚空 (VOID) は無敵か全属性への完全な耐性が無ければ無視不可 (bakabakaband 独自地形)
-    if (flags.has(TerrainCharacteristics::VOID) && !has_monster_total_immunity_as_player(creature)) {
+    if (flags.has(TerrainCharacteristics::VOID)) {
         return false;
     }
 
