@@ -1146,7 +1146,7 @@ std::string utf8_to_sys_replacing_unconvertible(std::string_view str)
 #endif /* JP */
 
 /*!
- * @brief UTF-8文字列をローカルエンコーディング（Shift-JIS/EUC-JP）に変換する
+ * @brief UTF-8文字列をローカルエンコーディング（内部の文字コード）に変換する
  * @param str_utf8 変換元のUTF-8文字列
  * @return ローカルエンコーディングに変換した文字列
  */
@@ -1157,7 +1157,14 @@ std::string utf8_to_local(std::string_view str_utf8)
     }
 
 #ifdef JP
-#ifdef _WIN32
+#if defined(UTF8)
+    // 内部の文字コードが UTF-8 なら変換しない。不正な並びはほかの文字コードと同じく例外にする
+    if (!is_utf8_str(str_utf8)) {
+        THROW_EXCEPTION(std::runtime_error, "Invalid UTF-8 string");
+    }
+
+    return std::string(str_utf8);
+#elif defined(_WIN32)
     // UTF-8 -> UTF-16 (wide string)
     auto utf8_length = static_cast<int>(str_utf8.length());
     const auto wide_length = MultiByteToWideChar(CP_UTF8, 0, str_utf8.data(), utf8_length, NULL, 0);
