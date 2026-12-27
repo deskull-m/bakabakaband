@@ -145,10 +145,10 @@ void HengbandGame::_ready()
     set_term_data_array(term_data_.data(), HENGBAND_TERM_COUNT);
 }
 
-/// ゲーム内部のシステム文字コード (JP ビルドでは SJIS(CP932)/EUC-JP) の
+/// ゲーム内部のシステム文字コード (JP ビルドでは UTF-8) の
 /// std::string を Godot 用 UTF-8 String に変換する。
-/// 端末描画 (term_text_godot) と同じく sys_to_utf8 を経由しないと、
-/// SJIS バイト列を UTF-8 として誤解釈してステータス表示が文字化けする。
+/// 端末描画 (term_text_godot) と同じく sys_to_utf8 を経由する
+/// (内部の文字コードが UTF-8 なので実質そのまま通すが、不正な並びは置き換わる)。
 static godot::String sys_string_to_godot(const std::string &s)
 {
 #ifdef JP
@@ -1161,23 +1161,10 @@ namespace {
 godot::String save_string_to_godot(const std::string &s, uint8_t encoding)
 {
 #ifdef JP
-    auto str = s;
-    switch (static_cast<CharacterEncoding>(encoding)) {
-#ifdef SJIS
-    case CharacterEncoding::EUC_JP:
-        euc2sjis(str.data());
-        break;
-#endif
-#ifdef EUC
-    case CharacterEncoding::SHIFT_JIS:
-        sjis2euc(str.data());
-        break;
-#endif
-    default:
-        break;
-    }
-
-    return sys_string_to_godot(str);
+    // 記録の文字コード (旧版の EUC-JP / Shift_JIS、または UTF-8) から内部の文字コード (UTF-8) へ直す。
+    // 読めないバイトは '?' に置き換える (ローダの rd_string() と同じ)。
+    const auto sys_str = legacy_to_sys_replacing_invalid(s, static_cast<CharacterEncoding>(encoding));
+    return sys_string_to_godot(sys_str);
 #else
     (void)encoding;
     return godot::String::utf8(s.c_str());
