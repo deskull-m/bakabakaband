@@ -14,6 +14,7 @@
 #include "main-win/main-win-sound.h"
 #include "main-win/main-win-state.h"
 #include "main-win/main-win-term-window.h"
+#include "main-win/main-win-term.h"
 #include "main-win/main-win-utils.h"
 #include "main-win/main-win-wndclass.h"
 #include <cstdlib>
@@ -89,7 +90,7 @@ void hook_quit(std::string_view str)
         }
     }
 
-    DeleteObject(hbrYellow);
+    AngbandTermColors::get_instance().finalize();
     finalize_bg();
     graphic.finalize();
     finalize_sound();

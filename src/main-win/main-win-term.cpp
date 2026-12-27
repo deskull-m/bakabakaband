@@ -11,6 +11,8 @@
 #include "main-win/main-win-game-main.h"
 #include "main-win/main-win-state.h"
 #include "main-win/main-win-utils.h"
+#include "term/gameterm.h"
+#include "term/term-color-types.h"
 #include "term/tile-layout.h"
 #include "view/map-tile-layout.h"
 #include "view/original-monster-catalog.h"
@@ -21,6 +23,71 @@
 #include <string>
 #include <string_view>
 #include <vector>
+
+AngbandTermColors AngbandTermColors::instance;
+
+/*!
+ * @brief プロセスで唯一の描画色を返す
+ * @return 色テーブルとカーソルのブラシ
+ */
+AngbandTermColors &AngbandTermColors::get_instance()
+{
+    return instance;
+}
+
+/*!
+ * @brief 描画に使う色を返す
+ * @param index 色番号
+ * @return COLORREF
+ */
+COLORREF AngbandTermColors::color_at(int index) const
+{
+    return this->colors[static_cast<size_t>(index)];
+}
+
+/*!
+ * @brief カーソルの黄色いブラシを返す
+ * @return ブラシ。未作成なら nullptr
+ */
+HBRUSH AngbandTermColors::cursor_brush() const
+{
+    return this->yellow_brush;
+}
+
+/*!
+ * @brief ゲームの色テーブルから、描画に使う色を作る
+ */
+void AngbandTermColors::refresh()
+{
+    for (size_t i = 0; i < this->colors.size(); i++) {
+        const uint8_t rv = angband_color_table[i][1];
+        const uint8_t gv = angband_color_table[i][2];
+        const uint8_t bv = angband_color_table[i][3];
+        this->colors[i] = RGB(rv, gv, bv);
+    }
+}
+
+/*!
+ * @brief カーソルの黄色いブラシを作る
+ * @details 色を作ったあと、メインウィンドウの表示時に一度呼ぶ。
+ */
+void AngbandTermColors::create_cursor_brush()
+{
+    this->yellow_brush = CreateSolidBrush(this->color_at(TERM_YELLOW));
+}
+
+/*!
+ * @brief カーソルのブラシを破棄する
+ */
+void AngbandTermColors::finalize()
+{
+    if (this->yellow_brush == nullptr) {
+        return;
+    }
+
+    DeleteObject(this->yellow_brush);
+    this->yellow_brush = nullptr;
+}
 
 /*!
  * @brief オフスクリーンのデバイスコンテキストを取得する
@@ -116,7 +183,7 @@ errr term_curs_win(int x, int y)
     rc.bottom = rc.top + tile_hgt;
 
     HDC hdc = td->get_hdc();
-    FrameRect(hdc, &rc, hbrYellow);
+    FrameRect(hdc, &rc, AngbandTermColors::get_instance().cursor_brush());
     td->refresh(&rc);
     return 0;
 }
@@ -147,7 +214,7 @@ errr term_bigcurs_win(int x, int y)
     rc.bottom = rc.top + rows * tile_hgt;
 
     HDC hdc = td->get_hdc();
-    FrameRect(hdc, &rc, hbrYellow);
+    FrameRect(hdc, &rc, AngbandTermColors::get_instance().cursor_brush());
     td->refresh(&rc);
     return 0;
 }
@@ -223,7 +290,7 @@ errr term_text_win(int x, int y, int n, TERM_COLOR a, concptr s)
 
     HDC hdc = td->get_hdc();
     SetBkColor(hdc, RGB(0, 0, 0));
-    SetTextColor(hdc, win_clr[a]);
+    SetTextColor(hdc, AngbandTermColors::get_instance().color_at(a));
 
     SelectObject(hdc, td->font_id);
     if (current_bg_mode != bg_mode::BG_NONE) {
@@ -417,7 +484,7 @@ errr term_pict_win(TERM_LEN x, TERM_LEN y, const std::vector<uint8_t> &foregroun
                     OffsetRect(&shadow, offset.x, offset.y);
                     DrawTextA(hdc, &character, 1, &shadow, DT_CENTER | DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX);
                 }
-                SetTextColor(hdc, win_clr[*glyph_color]);
+                SetTextColor(hdc, AngbandTermColors::get_instance().color_at(*glyph_color));
                 DrawTextA(hdc, &character, 1, &cell, DT_CENTER | DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX);
             } else if (foreground_attributes[i] != background_attributes[i] || cp[i] != tcp[i]) {
                 draw_tile(foreground_attributes[i], cp[i]);
