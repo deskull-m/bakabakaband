@@ -454,6 +454,24 @@ int calc_weapon_melee_damage(CreatureEntity &attacker, ItemEntity &weapon, Creat
 }
 
 /*!
+ * @brief 武器の1打撃分のダメージの最大値を見積もる
+ * @details calc_weapon_melee_damage() と違い、乱数を使わず MP も消費しない。
+ * 会心・ヴォーパル・魔術ブランドの追加ダイスは確率で起こるので含めない。
+ */
+int estimate_max_weapon_melee_damage(CreatureEntity &attacker, const ItemEntity &weapon, CreatureEntity &target)
+{
+    const auto flags = weapon.get_flags();
+    const auto max_roll = weapon.damage_dice.maxroll();
+    auto mult = mult_slaying(attacker, 10, flags, target, SlayingAttackType::MELEE);
+    mult = mult_brand(attacker, mult, flags, target, SlayingAttackType::MELEE);
+    if (flags.has(TR_FORCE_WEAPON) && (attacker.get_current_mp() > (max_roll / 5))) {
+        mult = mult * 3 / 2 + 20;
+    }
+
+    return max_roll * std::min<int>(mult, 150) / 10 + weapon.to_d;
+}
+
+/*!
  * @brief 吸血武器を装備したクリーチャーの近接打撃による吸血 (HP 吸収) を適用する
  * @param attacker 攻撃側クリーチャー (プレイヤー・モンスターいずれも可)
  * @param weapon 使用した近接武器
