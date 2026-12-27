@@ -5,6 +5,7 @@
 
 #include "main-win/main-win-wndclass.h"
 #include "main-win/main-win-define.h"
+#include "main-win/main-win-game-main.h"
 #include "main-win/main-win-state.h"
 #include "main-win/main-win-wndproc.h"
 #include <cstdlib>
@@ -23,8 +24,8 @@ void register_wndclass()
     wc.lpfnWndProc = main_window_procedure;
     wc.cbClsExtra = 0;
     wc.cbWndExtra = 4;
-    wc.hInstance = hInstance;
-    wc.hIcon = hIcon = LoadIconW(hInstance, APPLICATION_NAME.data());
+    wc.hInstance = AngbandProcess::get_instance().handle();
+    wc.hIcon = hIcon = LoadIconW(AngbandProcess::get_instance().handle(), APPLICATION_NAME.data());
     wc.hCursor = LoadCursor(NULL, IDC_ARROW);
     wc.hbrBackground = NULL;
     wc.lpszMenuName = APPLICATION_NAME.data();

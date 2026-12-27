@@ -17,7 +17,6 @@ extern bg_mode current_bg_mode; //!< 壁紙の表示方法
 extern std::filesystem::path wallpaper_path; //!< 壁紙ファイル
 extern bool keep_subwindows; //!< フォーカスが無くてもサブウィンドウを表示する
 extern std::filesystem::path path_ini_file; //!< ANGBAND.INI のフルパス
-extern HINSTANCE hInstance; //!< アプリケーションのインスタンスハンドル
 extern HBRUSH hbrYellow; //!< カーソル用の黄色いブラシ
 extern std::array<COLORREF, 256> win_clr; //!< 色テーブルから作った色
 extern bool game_in_progress; //!< ゲームの開始後

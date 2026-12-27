@@ -5,6 +5,7 @@
 
 #include "main-win/main-win-startup-hooks.h"
 #include "main-win/main-win-define.h"
+#include "main-win/main-win-game-main.h"
 #include "main-win/main-win-plog-quit-plan.h"
 #include "main-win/main-win-plog-quit.h"
 #include "main-win/main-win-state.h"
@@ -32,7 +33,7 @@ void StartupHooks::install_before_windows()
             MessageBoxW(NULL, to_wchar(dialog.message).wc_str(), dialog.title.data(), MB_ICONEXCLAMATION | MB_OK | MB_ICONSTOP);
         }
 
-        UnregisterClassW(APPLICATION_NAME.data(), hInstance);
+        UnregisterClassW(APPLICATION_NAME.data(), AngbandProcess::get_instance().handle());
         if (hIcon != nullptr) {
             DestroyIcon(hIcon);
         }
