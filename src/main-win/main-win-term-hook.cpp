@@ -134,7 +134,7 @@ static errr term_xtra_win_sound(int v)
     if (!use_sound) {
         return 1;
     }
-    return play_sound(v, SOUND_VOLUME_TABLE[arg_sound_volume_table_index]);
+    return AngbandSound::get_instance().play(v, SOUND_VOLUME_TABLE[arg_sound_volume_table_index]);
 }
 
 /*!
@@ -146,7 +146,7 @@ static bool term_xtra_win_music(int n, int v)
         return false;
     }
 
-    return main_win_music::play_music(n, v);
+    return AngbandMusic::get_instance().play(n, v);
 }
 
 /*!
@@ -159,7 +159,7 @@ static bool term_xtra_win_scene(int v)
         return false;
     }
 
-    main_win_music::play_music_scene(v);
+    AngbandMusic::get_instance().play_scene(v);
     return true;
 }
 
@@ -197,7 +197,7 @@ static errr term_xtra_win(int n, int v)
         return term_xtra_win_music(n, v) ? 0 : 1;
     }
     case TERM_XTRA_MUSIC_MUTE:
-        main_win_music::stop_music();
+        AngbandMusic::get_instance().stop();
         return 0;
     case TERM_XTRA_SCENE: {
         return term_xtra_win_scene(v) ? 0 : 1;

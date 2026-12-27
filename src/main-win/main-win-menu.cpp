@@ -121,7 +121,7 @@ void setup_menus()
     CheckMenuItem(hm, IDM_OPTIONS_MUSIC, (arg_music ? MF_CHECKED : MF_UNCHECKED));
     CheckMenuRadioItem(hm, IDM_OPTIONS_MUSIC_VOLUME_100, IDM_OPTIONS_MUSIC_VOLUME_010,
         IDM_OPTIONS_MUSIC_VOLUME_100 + arg_music_volume_table_index, MF_BYCOMMAND);
-    CheckMenuItem(hm, IDM_OPTIONS_MUSIC_PAUSE_INACTIVE, (use_pause_music_inactive ? MF_CHECKED : MF_UNCHECKED));
+    CheckMenuItem(hm, IDM_OPTIONS_MUSIC_PAUSE_INACTIVE, (AngbandMusic::get_instance().pauses_when_inactive() ? MF_CHECKED : MF_UNCHECKED));
     CheckMenuItem(hm, IDM_OPTIONS_SOUND, (arg_sound ? MF_CHECKED : MF_UNCHECKED));
     CheckMenuRadioItem(hm, IDM_OPTIONS_SOUND_VOLUME_100, IDM_OPTIONS_SOUND_VOLUME_010,
         IDM_OPTIONS_SOUND_VOLUME_100 + arg_sound_volume_table_index, MF_BYCOMMAND);
@@ -470,11 +470,11 @@ void process_menus(CreatureEntity &creature, WORD wCmd)
         arg_music = !arg_music;
         use_music = arg_music;
         if (!use_music) {
-            main_win_music::stop_music();
+            AngbandMusic::get_instance().stop();
             break;
         }
 
-        init_music();
+        AngbandMusic::get_instance().init();
         if (session.game_in_progress()) {
             select_floor_music(creature);
         }
@@ -493,22 +493,23 @@ void process_menus(CreatureEntity &creature, WORD wCmd)
     case IDM_OPTIONS_MUSIC_VOLUME_010: {
         arg_music_volume_table_index = wCmd - IDM_OPTIONS_MUSIC_VOLUME_100;
         if (use_music) {
-            main_win_music::set_music_volume(main_win_music::VOLUME_TABLE[arg_music_volume_table_index]);
+            AngbandMusic::get_instance().set_volume(main_win_music::VOLUME_TABLE[arg_music_volume_table_index]);
         }
         break;
     }
     case IDM_OPTIONS_MUSIC_PAUSE_INACTIVE: {
-        use_pause_music_inactive = !use_pause_music_inactive;
+        auto &music = AngbandMusic::get_instance();
+        music.set_pauses_when_inactive(!music.pauses_when_inactive());
         break;
     }
     case IDM_OPTIONS_OPEN_MUSIC_DIR: {
-        const auto path = path_build(ANGBAND_DIR_XTRA_MUSIC, "music.cfg");
+        const auto path = path_build(AngbandMusic::get_instance().get_directory(), "music.cfg");
         open_dir_in_explorer(path);
         break;
     }
     case IDM_OPTIONS_SOUND: {
         arg_sound = !arg_sound;
-        change_sound_mode(arg_sound);
+        AngbandSound::get_instance().change_mode(arg_sound);
         break;
     }
     case IDM_OPTIONS_SOUND_VOLUME_100:
@@ -525,7 +526,7 @@ void process_menus(CreatureEntity &creature, WORD wCmd)
         break;
     }
     case IDM_OPTIONS_OPEN_SOUND_DIR: {
-        const auto path = path_build(ANGBAND_DIR_XTRA_SOUND, "sound.cfg");
+        const auto path = path_build(AngbandSound::get_instance().get_directory(), "sound.cfg");
         open_dir_in_explorer(path);
         break;
     }

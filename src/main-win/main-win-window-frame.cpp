@@ -258,13 +258,13 @@ void WindowMusicFocus::apply(const HWND hwnd, const UINT message, const WPARAM w
         iconic = IsIconic(hwnd) != FALSE;
     }
 
-    const MusicFocusChange change{ use_pause_music_inactive, static_cast<int>(message), wparam != 0, iconic };
+    const MusicFocusChange change{ AngbandMusic::get_instance().pauses_when_inactive(), static_cast<int>(message), wparam != 0, iconic };
     switch (change.effect()) {
     case MusicFocus::Resume:
-        main_win_music::resume_music();
+        AngbandMusic::get_instance().resume();
         return;
     case MusicFocus::Pause:
-        main_win_music::pause_music();
+        AngbandMusic::get_instance().pause();
         return;
     case MusicFocus::Keep:
         return;
