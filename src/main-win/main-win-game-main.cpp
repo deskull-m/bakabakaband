@@ -277,7 +277,7 @@ void DisplayStartup::initialize()
             init_windows();
             break;
         case DisplayStartupStep::Graphics:
-            change_graphics_mode(static_cast<graphics_mode>(arg_graphics));
+            change_graphics_mode(static_cast<GraphicsMode>(arg_graphics));
             break;
         case DisplayStartupStep::Background: {
             auto &wallpaper = AngbandWallpaper::get_instance();

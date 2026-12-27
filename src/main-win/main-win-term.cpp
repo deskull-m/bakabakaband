@@ -417,7 +417,7 @@ errr term_pict_win(TERM_LEN x, TERM_LEN y, const std::vector<uint8_t> &foregroun
         return term_wipe_win(x, y, n);
     }
 
-    const tile_info &infGraph = graphic.get_tile_info();
+    const tile_info &infGraph = Graphics::get_instance().get_tile_info();
     const bool has_mask = (infGraph.hBitmapMask != NULL);
     TERM_LEN w1 = infGraph.CellWidth;
     TERM_LEN h1 = infGraph.CellHeight;
@@ -442,7 +442,7 @@ errr term_pict_win(TERM_LEN x, TERM_LEN y, const std::vector<uint8_t> &foregroun
         SelectObject(hdcMask, infGraph.hBitmapMask);
     }
 
-    if (graphic.get_mode() == graphics_mode::GRAPHICS_ORIGINAL_TERRAIN) {
+    if (Graphics::get_instance().get_mode() == GraphicsMode::ORIGINAL_TERRAIN) {
         SetStretchBltMode(hdc, COLORONCOLOR);
         const auto base_height = h2;
         static std::map<term_data *, OriginalTileFonts> font_cache;

@@ -5770,6 +5770,9 @@
     <ClInclude Include="..\..\src\main-win\commandline-win.h">
       <Filter>main-win</Filter>
     </ClInclude>
+    <ClInclude Include="..\..\src\main-win\graphics-mode.h">
+      <Filter>main-win</Filter>
+    </ClInclude>
     <ClInclude Include="..\..\src\main-win\graphics-win.h">
       <Filter>main-win</Filter>
     </ClInclude>

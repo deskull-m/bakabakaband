@@ -110,8 +110,8 @@ static void validate_xtra_directory(const XtraDirectory &requirement)
     const auto built = path_build(ANGBAND_DIR_XTRA, requirement.name);
     switch (requirement.directory) {
     case LibDirectory::Graf:
-        ANGBAND_DIR_XTRA_GRAF = built;
-        validate_dir(ANGBAND_DIR_XTRA_GRAF, requirement.vital);
+        Graphics::get_instance().set_tile_directory(built);
+        validate_dir(built, requirement.vital);
         return;
     case LibDirectory::Sound:
         AngbandSound::get_instance().set_directory(built);

@@ -109,12 +109,12 @@ void setup_menus()
     }
     CheckMenuItem(hm, IDM_WINDOW_KEEP_SUBWINDOWS, (AngbandWindowFrame::get_instance().keeps_subwindows() ? MF_CHECKED : MF_UNCHECKED));
 
-    CheckMenuItem(hm, IDM_OPTIONS_NO_GRAPHICS, (arg_graphics == enum2i(graphics_mode::GRAPHICS_NONE) ? MF_CHECKED : MF_UNCHECKED));
-    CheckMenuItem(hm, IDM_OPTIONS_OLD_GRAPHICS, (arg_graphics == enum2i(graphics_mode::GRAPHICS_ORIGINAL) ? MF_CHECKED : MF_UNCHECKED));
-    CheckMenuItem(hm, IDM_OPTIONS_NEW_GRAPHICS, (arg_graphics == enum2i(graphics_mode::GRAPHICS_ADAM_BOLT) ? MF_CHECKED : MF_UNCHECKED));
-    CheckMenuItem(hm, IDM_OPTIONS_NEW2_GRAPHICS, (arg_graphics == enum2i(graphics_mode::GRAPHICS_HENGBAND) ? MF_CHECKED : MF_UNCHECKED));
-    CheckMenuItem(hm, IDM_OPTIONS_ORIGINAL_TERRAIN, (arg_graphics == enum2i(graphics_mode::GRAPHICS_ORIGINAL_TERRAIN) ? MF_CHECKED : MF_UNCHECKED));
-    const auto original_mode = arg_graphics == enum2i(graphics_mode::GRAPHICS_ORIGINAL_TERRAIN);
+    CheckMenuItem(hm, IDM_OPTIONS_NO_GRAPHICS, (arg_graphics == enum2i(GraphicsMode::NONE) ? MF_CHECKED : MF_UNCHECKED));
+    CheckMenuItem(hm, IDM_OPTIONS_OLD_GRAPHICS, (arg_graphics == enum2i(GraphicsMode::ORIGINAL) ? MF_CHECKED : MF_UNCHECKED));
+    CheckMenuItem(hm, IDM_OPTIONS_NEW_GRAPHICS, (arg_graphics == enum2i(GraphicsMode::ADAM_BOLT) ? MF_CHECKED : MF_UNCHECKED));
+    CheckMenuItem(hm, IDM_OPTIONS_NEW2_GRAPHICS, (arg_graphics == enum2i(GraphicsMode::HENGBAND) ? MF_CHECKED : MF_UNCHECKED));
+    CheckMenuItem(hm, IDM_OPTIONS_ORIGINAL_TERRAIN, (arg_graphics == enum2i(GraphicsMode::ORIGINAL_TERRAIN) ? MF_CHECKED : MF_UNCHECKED));
+    const auto original_mode = arg_graphics == enum2i(GraphicsMode::ORIGINAL_TERRAIN);
     CheckMenuItem(hm, IDM_OPTIONS_DOUBLE_MAP, (original_mode && original_tiles::double_map_size ? MF_CHECKED : MF_UNCHECKED));
     EnableMenuItem(hm, IDM_OPTIONS_DOUBLE_MAP, MF_BYCOMMAND | (original_mode ? MF_ENABLED : MF_GRAYED));
     EnableMenuItem(hm, IDM_OPTIONS_BIGTILE, MF_BYCOMMAND | (original_mode && original_tiles::double_map_size ? MF_GRAYED : MF_ENABLED));
@@ -395,8 +395,8 @@ void process_menus(CreatureEntity &creature, WORD wCmd)
         break;
     }
     case IDM_OPTIONS_NO_GRAPHICS: {
-        if (arg_graphics != enum2i(graphics_mode::GRAPHICS_NONE)) {
-            arg_graphics = enum2i(graphics_mode::GRAPHICS_NONE);
+        if (arg_graphics != enum2i(GraphicsMode::NONE)) {
+            arg_graphics = enum2i(GraphicsMode::NONE);
             if (session.game_in_progress()) {
                 do_cmd_redraw(creature);
             }
@@ -404,8 +404,8 @@ void process_menus(CreatureEntity &creature, WORD wCmd)
         break;
     }
     case IDM_OPTIONS_OLD_GRAPHICS: {
-        if (arg_graphics != enum2i(graphics_mode::GRAPHICS_ORIGINAL)) {
-            arg_graphics = enum2i(graphics_mode::GRAPHICS_ORIGINAL);
+        if (arg_graphics != enum2i(GraphicsMode::ORIGINAL)) {
+            arg_graphics = enum2i(GraphicsMode::ORIGINAL);
             if (session.game_in_progress()) {
                 do_cmd_redraw(creature);
             }
@@ -414,8 +414,8 @@ void process_menus(CreatureEntity &creature, WORD wCmd)
         break;
     }
     case IDM_OPTIONS_NEW_GRAPHICS: {
-        if (arg_graphics != enum2i(graphics_mode::GRAPHICS_ADAM_BOLT)) {
-            arg_graphics = enum2i(graphics_mode::GRAPHICS_ADAM_BOLT);
+        if (arg_graphics != enum2i(GraphicsMode::ADAM_BOLT)) {
+            arg_graphics = enum2i(GraphicsMode::ADAM_BOLT);
             if (session.game_in_progress()) {
                 do_cmd_redraw(creature);
             }
@@ -424,8 +424,8 @@ void process_menus(CreatureEntity &creature, WORD wCmd)
         break;
     }
     case IDM_OPTIONS_NEW2_GRAPHICS: {
-        if (arg_graphics != enum2i(graphics_mode::GRAPHICS_HENGBAND)) {
-            arg_graphics = enum2i(graphics_mode::GRAPHICS_HENGBAND);
+        if (arg_graphics != enum2i(GraphicsMode::HENGBAND)) {
+            arg_graphics = enum2i(GraphicsMode::HENGBAND);
             if (session.game_in_progress()) {
                 do_cmd_redraw(creature);
             }
@@ -434,8 +434,8 @@ void process_menus(CreatureEntity &creature, WORD wCmd)
         break;
     }
     case IDM_OPTIONS_ORIGINAL_TERRAIN: {
-        if (arg_graphics != enum2i(graphics_mode::GRAPHICS_ORIGINAL_TERRAIN)) {
-            arg_graphics = enum2i(graphics_mode::GRAPHICS_ORIGINAL_TERRAIN);
+        if (arg_graphics != enum2i(GraphicsMode::ORIGINAL_TERRAIN)) {
+            arg_graphics = enum2i(GraphicsMode::ORIGINAL_TERRAIN);
             if (session.game_in_progress()) {
                 do_cmd_redraw(creature);
             }
@@ -443,7 +443,7 @@ void process_menus(CreatureEntity &creature, WORD wCmd)
         break;
     }
     case IDM_OPTIONS_BIGTILE: {
-        if (arg_graphics == enum2i(graphics_mode::GRAPHICS_ORIGINAL_TERRAIN) && original_tiles::double_map_size) {
+        if (arg_graphics == enum2i(GraphicsMode::ORIGINAL_TERRAIN) && original_tiles::double_map_size) {
             break;
         }
         td = &data[0];
@@ -452,11 +452,11 @@ void process_menus(CreatureEntity &creature, WORD wCmd)
         break;
     }
     case IDM_OPTIONS_DOUBLE_MAP: {
-        if (arg_graphics != enum2i(graphics_mode::GRAPHICS_ORIGINAL_TERRAIN)) {
+        if (arg_graphics != enum2i(GraphicsMode::ORIGINAL_TERRAIN)) {
             break;
         }
         original_tiles::double_map_size = !original_tiles::double_map_size;
-        if (original_tiles::double_map_size && graphic.get_mode() == graphics_mode::GRAPHICS_ORIGINAL_TERRAIN) {
+        if (original_tiles::double_map_size && Graphics::get_instance().get_mode() == GraphicsMode::ORIGINAL_TERRAIN) {
             arg_bigtile = use_bigtile = true;
         }
         auto *previous = game_term;

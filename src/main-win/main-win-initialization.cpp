@@ -483,7 +483,7 @@ void AngbandIni::load_prefs()
     const auto ini_path = this->path.string();
 #endif
     const auto *ini_file = ini_path.c_str();
-    arg_graphics = static_cast<byte>(GetPrivateProfileIntA("Angband", "Graphics", enum2i(graphics_mode::GRAPHICS_NONE), ini_file));
+    arg_graphics = static_cast<byte>(GetPrivateProfileIntA("Angband", "Graphics", enum2i(GraphicsMode::NONE), ini_file));
     arg_bigtile = GetPrivateProfileIntA("Angband", "Bigtile", false, ini_file) != 0;
     original_tiles::double_map_size = GetPrivateProfileIntA("Angband", "Original32MapZoom", false, ini_file) != 0;
     use_bigtile = arg_bigtile;
