@@ -72,7 +72,7 @@ TEST_CASE("Main window title follows the language")
 {
     const auto title = MainWindowTitle(L"Term-1").text();
 #ifdef JP
-    CHECK_EQ(std::wstring(title), std::wstring(L"変愚蛮怒"));
+    CHECK_EQ(std::wstring(title), std::wstring(L"馬鹿馬鹿蛮怒"));
 #else
     CHECK_EQ(std::wstring(title), std::wstring(L"Term-1"));
 #endif

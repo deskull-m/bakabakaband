@@ -14,7 +14,7 @@ namespace {
 
 //! 各ターミナルのウィンドウ名。Windows API へは .data() で渡す
 constexpr std::array<std::wstring_view, MAX_TERM_DATA> term_names = {
-    L"Hengband",
+    L"Bakabakaband",
     L"Term-1",
     L"Term-2",
     L"Term-3",

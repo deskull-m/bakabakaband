@@ -10,7 +10,7 @@
 //! 起動時に CRT へ渡すロケール名
 class StartupLocale {
 public:
-    explicit StartupLocale(const bool is_japanese);
+    explicit StartupLocale(const bool uses_utf8);
 
     std::string_view preferred() const;
     bool has_fallback() const;
@@ -18,7 +18,7 @@ public:
     std::string_view fallback() const;
 
 private:
-    bool japanese_build;
+    bool utf8_build;
 };
 
 //! 起動を止めるとき、コンソールへ書いて終えるか、ダイアログを出して戻るか
