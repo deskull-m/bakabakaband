@@ -125,33 +125,31 @@ clang++-18 (libstdc++) / g++-14 / MSVC** の 4 系統を回す。いずれも **
 (`-std=c++23` / MSVC `stdcpp23`) + `-Werror` 相当なので、手元のコンパイラで通っても
 CI だけで落ちるパターンがある。以下は実際に踏んだもの。
 
-**内部の文字コードを UTF-8 にする移行中で、Unix 系の日本語版の既定の内部文字コードは
-既に UTF-8** (変愚 #6140 相当)。これまでの EUC-JP は `--disable-utf8-internal` で選ぶ
-(段階 7 で撤去するまでの仮の構成)。CI は既定の UTF-8 でビルド・テストする一方、EUC-JP の
-構成を `--disable-utf8-internal` で確かめる 5 つ目のジョブ `build_test_japanese_euc_internal`
-(g++-14) も回る。UTF-8 では通っても EUC-JP でだけ落ちることがあるため、文字コードに
-関わるコード (`#ifdef EUC` / `#ifdef SJIS` / `#ifdef UTF8`・多バイト文字処理・テストが期待する
-バイト列) を変えたら、この構成でも確かめること。**Windows 版の日本語版も既定の内部文字コードは
-UTF-8** (hengband#6189 相当)。これまでの Shift_JIS は `/p:BakabakabandUtf8Internal=false` で選ぶ
-(段階 7 で撤去するまでの仮の構成)。移行を終えたらジョブごと撤去する。
+**内部の文字コードは UTF-8 に一本化済み** (変愚 #6140 相当)。日本語版の内部文字コードは
+Unix 系・Windows 版とも UTF-8 だけで、**これまで仮に選べた EUC-JP・Shift_JIS のビルド構成と
+その専用 CI ジョブ (`build_test_japanese_euc_internal` / MSVC の `Debug-SJIS`) は撤去済み**
+(段階7 第1弾・hengband#6192 相当)。`--disable-utf8-internal` / `/p:BakabakabandUtf8Internal=false`
+/ `-fexec-charset=euc-jp-ms` / `nkf` (旧 `src/gcc-wrap`) も廃止し、日本語版は `JP` と `UTF8` を
+無条件に定義する。**ただし本体コード・テスト・ヘッダにはまだ `#ifdef EUC` / `#ifdef SJIS` の
+分岐と `UTF8` マクロが残っており、その撤去は後続 (本体 = hengband#6193 / テスト = #6194 /
+マクロ = #6195) で行う**。文字コードに関わるコード (多バイト文字処理・テストが期待するバイト列) を
+変えたら、UTF-8 の既定構成で確かめること (EUC-JP・Shift_JIS ではもうビルドできない)。
 
-**Windows 版の日本語版は既定で内部文字コードが UTF-8** (hengband#6186 / #6189 相当)。日本語版の構成は
-何も指定しなければ `BakabakabandUtf8Build` が立って内部の文字コードが UTF-8 になり、exe と ini は
-リポジトリのトップの `Bakabakaband.exe` / `Bakabakaband.INI`、中間ファイルとテストの出力先は `<構成>`。
-移行を終えるまでは MSBuild で `/p:BakabakabandUtf8Internal=false` を足すと Shift_JIS の構成
-(`BakabakabandSjisBuild`) も選べ (英語版では無視)、exe は `Bakabakaband-SJIS.exe` (ini は
-`Bakabakaband-SJIS.INI`)、出力先は `<構成>-SJIS` で、既定の UTF-8 構成と混ざらない。`BakabakabandUtf8Build` の
-構成では `utf8-code-page.manifest` が ANSI コードページを UTF-8 にする。これは
+**Windows 版の日本語版は内部文字コードが UTF-8** (hengband#6186 / #6189 相当)。日本語版は
+`JP;UTF8` を定義して文字列リテラルを UTF-8 のままビルドし (英語版はこれまでどおり Shift_JIS)、
+exe と ini はリポジトリのトップの `Bakabakaband.exe` / `Bakabakaband.INI`、中間ファイルとテストの
+出力先は `<構成>`。日本語版 (`$(BakabakabandJapanese)`) では
+`utf8-code-page.manifest` が ANSI コードページを UTF-8 にする。これは
 **Windows 10 1903 以降でのみ有効**で、起動の初めに `GetACP() != CP_UTF8` なら起動を
 断る。ini は A 版プロファイル API が CP932 と UTF-8 を取り違えないよう、`load_prefs()` で
 `prepare_utf16_ini_file()` が **UTF-16LE (BOM 付き)** に一度だけ変換し、変換できなければ
 `save_prefs()` は設定を保存しない。描画 (`term_text_win`) とキー入力 (`keypress_wm_char`、
 サロゲートペア対応) とクリップボード (CF_UNICODETEXT) も UTF-8 構成に対応済み。
 `src/main-win/` は Windows 専用で g++/clang/GDExtension ではビルドされないため、
-これらの検証は MSVC CI のみ。**MSVC CI は既定の UTF-8 構成 (`Debug`) に加え、
-Shift_JIS 構成 (`Debug-SJIS`、`/p:BakabakabandUtf8Internal=false`) も行列でビルド・テストする**
-(hengband#6187 / #6189 相当) ので、`#ifdef SJIS` でだけ通る Windows コード (MultiByteToWideChar での
-旧文字コードとの変換・描画・ini ファイル等) の警告やテスト失敗もこの構成で捕まる。
+これらの検証は MSVC CI のみ。**MSVC CI は UTF-8 の `Debug` 構成だけをビルド・テストする**
+(旧 `Debug-SJIS` 行列は段階7 第1弾・hengband#6192 相当で撤去済み)。`#ifdef SJIS` の残る Windows
+コード (MultiByteToWideChar での旧文字コードとの変換・描画・ini ファイル等) は、マクロ撤去
+(hengband#6195 相当) までは死にコードとして残る。
 **起動時のロケールとコードページの判定は `StartupLocale` / `CodePageFailure`
 (`main-win-startup-plan`) が決め、`ProcessSetup` / `StartupRefusal` が `#ifdef UTF8` で
 使い分ける** (hengband#6317 相当)。`main-win.cpp` にはエントリポイントだけがあり、起動の順は
@@ -6951,8 +6949,6 @@ sh .github/scripts/ci-build-test.sh --configure-opts "--disable-pch --disable-ja
 ```
 
 - 依存パッケージ: `sudo apt-get install libncursesw5-dev libcurl4-openssl-dev libc++-18-dev libc++abi-18-dev`
-  (`nkf` は既定の UTF-8 ビルドでは不要。`--disable-utf8-internal` の EUC-JP 構成を
-  `-fexec-charset` の無いコンパイラでビルドするときだけ要る)
 - 内部で `./bootstrap` → `./configure` → `make -j$(nproc)` を順に実行する
 
 #### Windows (MSVC) ビルド確認

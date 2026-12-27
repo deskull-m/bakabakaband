@@ -19,11 +19,6 @@ jobs:
         include:
           # 既定の構成 (日本語版 UTF-8)
           - configuration: Debug
-          # 内部の文字コードを UTF-8 にする移行のための仮の構成 (#6140)。日本語版の Shift_JIS の構成を Debug で試す。
-          # 移行を終えたら撤去する
-          - configuration: Debug
-            msbuild-opts: /p:BakabakabandUtf8Internal=false
-            output-dir: Debug-SJIS
 
     steps:
       - uses: actions/checkout@v7

@@ -64,7 +64,6 @@ jobs:
             libx11-dev \
             libxext-dev \
             libpng-dev \
-            nkf \
             libc++-18-dev \
             libc++abi-18-dev \
 

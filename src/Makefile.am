@@ -1608,7 +1608,6 @@ CLEANFILES = main-window-wipe-probe$(EXEEXT)
 TESTS = $(check_PROGRAMS)
 
 EXTRA_DIST = \
-	gcc-wrap \
 	test/README.md
 
 DEFAULT_INCLUDES = \
@@ -1619,23 +1618,8 @@ LIBS += $(XFT_LIBS) $(LIBPNG_LIBS) $(libcurl_LIBS)
 
 AM_CXXFLAGS =
 
-if COMPILER_HAVE_EXEC_CHARSET_EUC_JP_MS
-AM_CXXFLAGS += -fexec-charset=euc-jp-ms
-endif
-
-if USE_NKF
-CXXCOMPILE_WRAPPER = $(srcdir)/gcc-wrap
-DEFAULT_INCLUDES += -I$(top_builddir)/src -isystem $(top_builddir)/src/external-lib/include
-if COMPILER_IS_CLANG
-AM_CXXFLAGS += -Wno-invalid-source-encoding
-endif
-if PCH
-PCH_INCLUDES = -include $(top_builddir)/src/stdafx.h
-endif
-else
 if PCH
 PCH_INCLUDES = -include $(srcdir)/stdafx.h
-endif
 endif
 
 ## configure が定義する JP などを、autoconf.h (system/h-basic.h が取り込む) を取り込まないソースや、
@@ -1645,7 +1629,7 @@ endif
 ## プリコンパイル済みヘッダは最初に取り込む必要があるので、その後に置く
 CONFIG_INCLUDES = -include $(builddir)/autoconf.h
 
-CXXCOMPILE = $(strip $(CXXCOMPILE_WRAPPER) $(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(AM_CXXFLAGS) $(CXXFLAGS) $(PCH_INCLUDES) $(CONFIG_INCLUDES))
+CXXCOMPILE = $(strip $(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(AM_CXXFLAGS) $(CXXFLAGS) $(PCH_INCLUDES) $(CONFIG_INCLUDES))
 
 if PCH
 stdafx.h.gch: stdafx.h stdafx.cpp Makefile
@@ -1671,4 +1655,3 @@ endif
 
 clean-local:
 	-rm stdafx.h.gch stdafx.h.gch.sum
-	-rm -rf ../build

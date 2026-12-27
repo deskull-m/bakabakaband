@@ -4,21 +4,6 @@
     <BakabakabandDebugBuild Condition="$(Configuration.EndsWith('Debug'))">true</BakabakabandDebugBuild>
     <BakabakabandJapanese Condition="!$(Configuration.StartsWith('English'))">true</BakabakabandJapanese>
   </PropertyGroup>
-  <!--
-    日本語版の内部の文字コードは、既定では UTF-8 にする (Issue #6140)。
-    移行を終えるまでは、/p:BakabakabandUtf8Internal=false で Shift_JIS の構成も選べる (英語版では無視する)。
-    Shift_JIS の構成の中間ファイルとテストの出力先は、既定の構成と混ざらないよう「構成名-SJIS」に分ける。
-  -->
-  <PropertyGroup Label="UserMacros">
-    <BakabakabandUtf8Build Condition="'$(BakabakabandJapanese)'=='true' and '$(BakabakabandUtf8Internal)'!='false'">true</BakabakabandUtf8Build>
-    <BakabakabandSjisBuild Condition="'$(BakabakabandJapanese)'=='true' and '$(BakabakabandUtf8Build)'!='true'">true</BakabakabandSjisBuild>
-    <BakabakabandJapaneseEncoding Condition="'$(BakabakabandUtf8Build)'=='true'">UTF8</BakabakabandJapaneseEncoding>
-    <BakabakabandJapaneseEncoding Condition="'$(BakabakabandUtf8Build)'!='true'">SJIS</BakabakabandJapaneseEncoding>
-    <BakabakabandExecutionCharset Condition="'$(BakabakabandUtf8Build)'=='true'">utf-8</BakabakabandExecutionCharset>
-    <BakabakabandExecutionCharset Condition="'$(BakabakabandUtf8Build)'!='true'">shift-jis</BakabakabandExecutionCharset>
-    <BakabakabandConfigurationDir>$(Configuration)</BakabakabandConfigurationDir>
-    <BakabakabandConfigurationDir Condition="'$(BakabakabandSjisBuild)'=='true'">$(Configuration)-SJIS</BakabakabandConfigurationDir>
-  </PropertyGroup>
   <PropertyGroup Label="Configuration">
     <PlatformToolset>v145</PlatformToolset>
     <CharacterSet>Unicode</CharacterSet>
