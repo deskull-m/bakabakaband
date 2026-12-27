@@ -146,7 +146,11 @@ MSBuild で `/p:BakabakabandUtf8Internal=true` を足すと、`BakabakabandUtf8B
 `save_prefs()` は設定を保存しない。描画 (`term_text_win`) とキー入力 (`keypress_wm_char`、
 サロゲートペア対応) とクリップボード (CF_UNICODETEXT) も UTF-8 構成に対応済み。
 `src/main-win/` は Windows 専用で g++/clang/GDExtension ではビルドされないため、
-これらの検証は MSVC CI のみ。**この UTF-8 構成の起動時ロケール/コードページ判定は、
+これらの検証は MSVC CI のみ。**MSVC CI は既定の Shift_JIS 構成 (`Debug`) に加え、
+UTF-8 構成 (`Debug-UTF8`、`/p:BakabakabandUtf8Internal=true`) も行列でビルド・テストする**
+(hengband#6187 相当) ので、`#ifdef UTF8` でだけ通る Windows コード (MultiByteToWideChar での
+旧文字コードとの変換・描画・ini ファイル等) の警告やテスト失敗もこの構成で捕まる。移行を
+終えたら行列から撤去する。**この UTF-8 構成の起動時ロケール/コードページ判定は、
 テスト可能な型 `StartupLocale` / `CodePageFailure` (`main-win-startup-plan`) にも分離済み
 だが `WinMain` への配線は hengband#6317 (その2) 待ちで、現状は `WinMain` にインラインで
 持つ**。移行を終えたらジョブごと撤去する。
