@@ -4746,7 +4746,7 @@ $65000 / ランク 3 に達する (= 正業の店が盗品を買わなくなる)
 
 - `attribute` のトークンは `monrace_attribute`
   (`src/definitions-reader/monrace-tokens-table.cpp`) を参照。`AttributeType` の
-  enum 名がそのままトークンで、`NONE` を除く全 112 種を登録済み。
+  enum 名がそのままトークンで、`NONE` を除く全種を登録済み。
 - **固定ダメージは `"Nd1"` と書く**。`Dice::roll` は `randint1(1)` を N 回呼ぶが、
   `rand_range(1, 1)` は `a >= b` で即 return し**乱数を消費しない**ため、
   固定値を直書きしていた旧実装と乱数列が変わらない。
@@ -4754,13 +4754,16 @@ $65000 / ランク 3 に達する (= 正業の店が盗品を買わなくなる)
 - 発火は `switch_special_death()` の `on_dead_explosion_by_data()`。
   **`PROJECT_ITEM` を含むため床のドロップ品を巻き込んで破壊しうるので、
   死亡時ドロップより後に呼ぶ**(旧 `case` 群と同じ位置)。
-- **プレイヤーには当たらない**。旧実装から引き継いだフラグが
-  `PROJECT_GRID | PROJECT_ITEM | PROJECT_KILL` で **`PROJECT_PLAYER` を含まない**
-  ため、効果は周囲のモンスター・床のアイテム・地形に限られる。
+- **範囲内のプレイヤーにも当たる**。`PROJECT_PLAYER` は騎乗中にプレイヤーを狙うためのフラグで、
+  `PROJECT_KILL` があれば無くてもプレイヤーに効く (`project()`)。
 - **`EXPLODE` 打撃とは別機構**。`method: "EXPLODE"` の打撃を持つ種族は
   `monster_death()` の `on_dead_explosion()` が別途爆発させる (半径 3 固定・
   属性は `mbe_info[effect].explode_type`・ダメージは打撃ダイス)。
   `地球はかいばくだん` は両方を持つので、挙動を検証する際は取り違えないこと。
+- **`EXPLODE` 打撃の爆発は倒されたときにも起き、命中判定は無い**。属性が無い打撃 (`HURT` / `SUPERHURT` 等) の爆発は
+  `AttributeType::EXPLOSION` で、**打撃と同じく AC で軽減し、全属性への完全な耐性 (`RESIST_ALL`) で無効になる**
+  (プレイヤー・モンスター共通)。以前は `MONSTER_MELEE` だったため、完全な耐性の対象外とされ AC でも減らず、
+  はぐれメタルでプレイしていると地雷犬等の爆発で即死していた。**爆発に `MONSTER_MELEE` を使わないこと。**
 - **移行済みの種族**:
 
   | id | 種族 | 属性 | 半径 | ダメージ |

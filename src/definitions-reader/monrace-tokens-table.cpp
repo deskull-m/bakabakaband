@@ -1217,6 +1217,7 @@ const std::unordered_map<std::string_view, AttributeType> monrace_attribute = {
     { "QUANTUM_VANISH", AttributeType::QUANTUM_VANISH },
     { "SPIDER_STRING", AttributeType::SPIDER_STRING },
     { "SOCIAL_GENOCIDE", AttributeType::SOCIAL_GENOCIDE },
+    { "EXPLOSION", AttributeType::EXPLOSION },
 };
 
 /*!

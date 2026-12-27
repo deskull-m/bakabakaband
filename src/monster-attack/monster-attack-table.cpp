@@ -14,7 +14,7 @@ const mbe_info_type mbe_info[static_cast<int>(RaceBlowEffectType::MAX)] = {
 
     {
         60,
-        AttributeType::MONSTER_MELEE,
+        AttributeType::EXPLOSION,
     }, /* HURT      */
 
     {
@@ -29,28 +29,28 @@ const mbe_info_type mbe_info[static_cast<int>(RaceBlowEffectType::MAX)] = {
 
     {
         15,
-        AttributeType::MONSTER_MELEE,
+        AttributeType::EXPLOSION,
     },
     /* UN_POWER  */ /* ToDo: Apply the correct effects */
 
     {
         5,
-        AttributeType::MONSTER_MELEE,
+        AttributeType::EXPLOSION,
     }, /* EAT_GOLD  */
 
     {
         5,
-        AttributeType::MONSTER_MELEE,
+        AttributeType::EXPLOSION,
     }, /* EAT_ITEM  */
 
     {
         5,
-        AttributeType::MONSTER_MELEE,
+        AttributeType::EXPLOSION,
     }, /* EAT_FOOD  */
 
     {
         5,
-        AttributeType::MONSTER_MELEE,
+        AttributeType::EXPLOSION,
     }, /* EAT_LITE  */
 
     {
@@ -75,7 +75,7 @@ const mbe_info_type mbe_info[static_cast<int>(RaceBlowEffectType::MAX)] = {
 
     {
         2,
-        AttributeType::MONSTER_MELEE,
+        AttributeType::EXPLOSION,
     }, /* BLIND     */
 
     {
@@ -85,47 +85,47 @@ const mbe_info_type mbe_info[static_cast<int>(RaceBlowEffectType::MAX)] = {
 
     {
         10,
-        AttributeType::MONSTER_MELEE,
+        AttributeType::EXPLOSION,
     }, /* TERRIFY   */
 
     {
         2,
-        AttributeType::MONSTER_MELEE,
+        AttributeType::EXPLOSION,
     }, /* PARALYZE  */
 
     {
         0,
-        AttributeType::MONSTER_MELEE,
+        AttributeType::EXPLOSION,
     }, /* LOSE_STR  */
 
     {
         0,
-        AttributeType::MONSTER_MELEE,
+        AttributeType::EXPLOSION,
     }, /* LOSE_INT  */
 
     {
         0,
-        AttributeType::MONSTER_MELEE,
+        AttributeType::EXPLOSION,
     }, /* LOSE_WIS  */
 
     {
         0,
-        AttributeType::MONSTER_MELEE,
+        AttributeType::EXPLOSION,
     }, /* LOSE_DEX  */
 
     {
         0,
-        AttributeType::MONSTER_MELEE,
+        AttributeType::EXPLOSION,
     }, /* LOSE_CON  */
 
     {
         0,
-        AttributeType::MONSTER_MELEE,
+        AttributeType::EXPLOSION,
     }, /* LOSE_CHR  */
 
     {
         2,
-        AttributeType::MONSTER_MELEE,
+        AttributeType::EXPLOSION,
     }, /* LOSE_ALL  */
 
     {
@@ -135,22 +135,22 @@ const mbe_info_type mbe_info[static_cast<int>(RaceBlowEffectType::MAX)] = {
 
     {
         5,
-        AttributeType::MONSTER_MELEE,
+        AttributeType::EXPLOSION,
     }, /* EXP_10    */
 
     {
         5,
-        AttributeType::MONSTER_MELEE,
+        AttributeType::EXPLOSION,
     }, /* EXP_20    */
 
     {
         5,
-        AttributeType::MONSTER_MELEE,
+        AttributeType::EXPLOSION,
     }, /* EXP_40    */
 
     {
         5,
-        AttributeType::MONSTER_MELEE,
+        AttributeType::EXPLOSION,
     }, /* EXP_80    */
 
     {
@@ -165,7 +165,7 @@ const mbe_info_type mbe_info[static_cast<int>(RaceBlowEffectType::MAX)] = {
 
     {
         5,
-        AttributeType::MONSTER_MELEE,
+        AttributeType::EXPLOSION,
     }, /* EXP_VAMP  */
 
     {
@@ -175,19 +175,19 @@ const mbe_info_type mbe_info[static_cast<int>(RaceBlowEffectType::MAX)] = {
 
     {
         60,
-        AttributeType::MONSTER_MELEE,
+        AttributeType::EXPLOSION,
     }, /* SUPERHURT */
     {
         5,
-        AttributeType::MONSTER_MELEE,
+        AttributeType::EXPLOSION,
     }, /* INERTIA */
     {
         5,
-        AttributeType::MONSTER_MELEE,
+        AttributeType::EXPLOSION,
     }, /* STUN */
     {
         5,
-        AttributeType::MONSTER_MELEE,
+        AttributeType::EXPLOSION,
     }, /* HUNGRY */
     {
         0,
@@ -195,27 +195,27 @@ const mbe_info_type mbe_info[static_cast<int>(RaceBlowEffectType::MAX)] = {
     }, /* FLAVOR */
     {
         30,
-        AttributeType::MONSTER_MELEE,
+        AttributeType::EXPLOSION,
     }, /* DEFECATE */
     {
         0,
-        AttributeType::MONSTER_MELEE,
+        AttributeType::EXPLOSION,
     }, /* SANITY_BLAST */
     {
         5,
-        AttributeType::MONSTER_MELEE,
+        AttributeType::EXPLOSION,
     }, /* CHAOS */
     {
         0,
-        AttributeType::MONSTER_MELEE,
+        AttributeType::EXPLOSION,
     }, /* LOCKUP */
     {
         40,
-        AttributeType::MONSTER_MELEE,
+        AttributeType::EXPLOSION,
     },
     /* DESTROY_ASSHOLE */ {
         60,
-        AttributeType::MONSTER_MELEE,
+        AttributeType::EXPLOSION,
     },
     /* GROIN_ATTACK */
 };

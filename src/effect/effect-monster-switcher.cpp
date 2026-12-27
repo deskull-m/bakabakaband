@@ -377,6 +377,8 @@ ProcessResult switch_effects_monster(CreatureEntity &creature, EffectMonster *em
     case AttributeType::MONSTER_MELEE:
     case AttributeType::MONSTER_SHOOT:
         return effect_monster_nothing(em_ptr);
+    case AttributeType::EXPLOSION:
+        return effect_monster_explosion(em_ptr);
     case AttributeType::ACID:
         return effect_monster_acid(creature, em_ptr);
     case AttributeType::ELEC:

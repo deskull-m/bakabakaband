@@ -1,4 +1,5 @@
 #include "effect/effect-monster-resist-hurt.h"
+#include "combat/ac-damage-reduction.h"
 #include "effect/effect-monster-util.h"
 #include "monster-race/race-brightness-flags.h"
 #include "monster-race/race-flags-resistance.h"
@@ -95,6 +96,16 @@ ProcessResult effect_monster_nothing(EffectMonster *em_ptr)
     }
 
     return ProcessResult::PROCESS_CONTINUE;
+}
+
+/*!
+ * @brief 物理的な爆発 (モンスターの自爆) の効果
+ * @details 物理的な打撃と同じく AC で軽減する
+ */
+ProcessResult effect_monster_explosion(EffectMonster *em_ptr)
+{
+    em_ptr->dam = reduce_damage_by_ac(em_ptr->dam, em_ptr->m_ptr->get_ac());
+    return effect_monster_nothing(em_ptr);
 }
 
 ProcessResult effect_monster_acid(CreatureEntity &creature, EffectMonster *em_ptr)

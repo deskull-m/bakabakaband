@@ -1,6 +1,7 @@
 #include "effect/effect-player-resist-hurt.h"
 #include "artifact/fixed-art-types.h"
 #include "blue-magic/blue-magic-checker.h"
+#include "combat/ac-damage-reduction.h"
 #include "combat/attack-accuracy.h"
 #include "core/window-redrawer.h"
 #include "effect/effect-player.h"
@@ -103,6 +104,16 @@ void effect_player_missile(CreatureEntity &creature, EffectPlayerType *ep_ptr)
     }
 
     ep_ptr->get_damage = take_hit(creature, DAMAGE_ATTACK, ep_ptr->dam, ep_ptr->killer);
+}
+
+/*!
+ * @brief 物理的な爆発 (モンスターの自爆) によるダメージを与える
+ * @details 物理的な打撃と同じく AC で軽減する
+ */
+void effect_player_explosion(CreatureEntity &creature, EffectPlayerType *ep_ptr)
+{
+    ep_ptr->dam = reduce_damage_by_ac(ep_ptr->dam, creature.get_ac());
+    effect_player_missile(creature, ep_ptr);
 }
 
 void effect_player_holy_fire(CreatureEntity &creature, EffectPlayerType *ep_ptr)

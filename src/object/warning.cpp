@@ -97,6 +97,10 @@ static void spell_damcalc(CreatureEntity &creature, const CreatureEntity &monste
         ignore_wraith_form = true;
         break;
 
+    case AttributeType::EXPLOSION:
+        dam = reduce_damage_by_ac(dam, creature.get_ac());
+        break;
+
     case AttributeType::MONSTER_SHOOT:
         if (!creature.is_blind() && (has_invuln_arrow(creature))) {
             dam = 0;
