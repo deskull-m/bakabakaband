@@ -124,7 +124,7 @@ void process_player_damage_dodged(CreatureEntity &creature, int m_idx)
     take_hit(creature, DAMAGE_ATTACK, Dice::roll(10, 4), killer);
 }
 
-void process_hit_to_player(CreatureEntity &creature, std::span<const Pos2D> pos_collapses, int m_idx)
+void process_hit_to_player(CreatureEntity &creature, std::span<const Pos2D> pos_collapses, int m_idx, bool by_explosion)
 {
     const auto has_hit = std::ranges::contains(pos_collapses, creature.get_position());
     if (!has_hit || creature.has_pass_wall() || creature.has_kill_wall()) {
@@ -137,6 +137,12 @@ void process_hit_to_player(CreatureEntity &creature, std::span<const Pos2D> pos_
         _("ダンジョンが揺れた！崩れた岩が頭に降ってきた！", "The dungeon quakes!  You are pummeled with debris!"),
     };
     msg_print(rand_choice(msgs));
+
+    // 自爆による地震は爆発の一部なので、爆発そのものと同じく全属性への完全な耐性で無効になる
+    if (by_explosion && has_monster_total_immunity_as_player(creature)) {
+        msg_print(_("あなたには完全な耐性がある！", "You are immune."));
+        return;
+    }
 
     if (const auto pos_dodge = decide_player_dodge_posistion(creature, pos_collapses)) {
         process_player_damage_dodged(creature, m_idx);
@@ -283,11 +289,12 @@ void set_redrawing_flags()
  * @param center 中心座標
  * @param radius 効果半径
  * @param m_idx 地震を起こしたモンスターID(0ならばプレイヤー)
+ * @param by_explosion モンスターの自爆 (EXPLODE 打撃) による地震か
  * @return 効力があった場合TRUEを返す
  * @note 効果半径は15に制限される。
  * 現状効果半径が15より大きく設定されているのは自然の脅威による地震(半径 20+(レベル/2)、でかすぎ)のみ。
  */
-bool earthquake(CreatureEntity &creature, const Pos2D &center, int radius, MONSTER_IDX m_idx)
+bool earthquake(CreatureEntity &creature, const Pos2D &center, int radius, MONSTER_IDX m_idx, bool by_explosion)
 {
     const int earthquake_max = 80;
 
@@ -304,7 +311,7 @@ bool earthquake(CreatureEntity &creature, const Pos2D &center, int radius, MONST
     reset_grid_info(floor, earthquake_area);
 
     auto pos_collapses = decide_collapse_positions(floor, earthquake_area, center);
-    process_hit_to_player(creature, pos_collapses, m_idx);
+    process_hit_to_player(creature, pos_collapses, m_idx, by_explosion);
     process_hit_to_monsters(creature, pos_collapses, m_idx);
 
     // プレイヤーが避けられなかった場合でも壁と重ならないようにする
