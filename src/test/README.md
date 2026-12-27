@@ -198,8 +198,8 @@ for (const auto &test : TEST_VECTORS) {
 
 内部の文字コードを EUC-JP にした日本語版のビルド (`--disable-utf8-internal`) では、ソース中の文字列リテラルを UTF-8 から EUC-JP に変換します。
 テストケース名に日本語を使うと、UTF-8 の端末でテスト結果が文字化けします。
-MSVC の日本語版構成も同様に、文字列リテラルを Shift_JIS に変換 (`/execution-charset:shift-jis`)
-するため文字化けします (内部の文字コードを UTF-8 にした構成では変換しませんが、ほかの構成のために ASCII で書きます)。
+MSVC の日本語版でも、文字列リテラルは内部の文字コード（既定は UTF-8。`/p:BakabakabandUtf8Internal=false` の Shift_JIS の構成では
+`/execution-charset:shift-jis` で Shift_JIS に変換）になるため、文字コードの合わないコンソール（日本語の Windows の既定は CP932）で文字化けします。
 
 **コメントはこれまでどおり日本語で構いません。** 制約を受けるのは実行時に出力される文字列（テストケース名、
 `CAPTURE` する文字列など）だけです。
