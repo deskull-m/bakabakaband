@@ -81,7 +81,7 @@ protected:
  */
 struct term_data {
     term_type t{};
-    LPCWSTR name{};
+    std::wstring name{};
     HWND w{};
     DWORD dwStyle{};
     DWORD dwExStyle{};

@@ -14,7 +14,6 @@
 #include "main-win/main-win-term.h"
 #include "main-win/main-win-utils.h"
 #include "main-win/main-win-window-creation.h"
-#include "main-win/main-win-window-defaults.h"
 #include "main-win/main-win-window-frame.h"
 #include "main-win/main-win-wndclass.h"
 #include "main-win/main-win-wndproc.h"
@@ -31,7 +30,7 @@ static void apply_initial_geometry()
         *td = {};
         const WindowDefaults defaults(i);
         const auto geometry = defaults.geometry();
-        td->name = geometry.name.data();
+        td->name = geometry.name;
         td->rows = geometry.rows;
         td->cols = geometry.cols;
         td->visible = geometry.visible;
@@ -98,7 +97,7 @@ static void create_sub_window(const int index)
 
     my_td = td;
     td->w = CreateWindowExW(
-        td->dwExStyle, ANGBAND_WINDOW_CLASS.data(), td->name, td->dwStyle, td->pos_x, td->pos_y, td->size_wid, td->size_hgt, HWND_DESKTOP, NULL, AngbandProcess::get_instance().handle(), NULL);
+        td->dwExStyle, ANGBAND_WINDOW_CLASS.data(), td->name.data(), td->dwStyle, td->pos_x, td->pos_y, td->size_wid, td->size_hgt, HWND_DESKTOP, NULL, AngbandProcess::get_instance().handle(), NULL);
     my_td = NULL;
 
     if (td->w == NULL) {

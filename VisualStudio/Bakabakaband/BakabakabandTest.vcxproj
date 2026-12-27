@@ -131,7 +131,6 @@
     <ClCompile Include="..\..\src\test\main-unix\test-x11-settings-menu.cpp" />
     <ClCompile Include="..\..\src\test\main-unix\test-x11-settings.cpp" />
     <ClCompile Include="..\..\src\test\main-win\test-main-win-preference.cpp" />
-    <ClCompile Include="..\..\src\test\main-win\test-main-win-display-startup-plan.cpp" />
     <ClCompile Include="..\..\src\test\main-win\test-main-win-game-start-plan.cpp" />
     <ClCompile Include="..\..\src\test\main-win\test-main-win-keyboard.cpp" />
     <ClCompile Include="..\..\src\test\main-win\test-main-win-lib-directory.cpp" />
@@ -140,7 +139,8 @@
     <ClCompile Include="..\..\src\test\main-win\test-main-win-startup-plan.cpp" />
     <ClCompile Include="..\..\src\test\main-win\test-main-win-startup-schedule.cpp" />
     <ClCompile Include="..\..\src\test\main-win\test-main-win-window-creation.cpp" />
-    <ClCompile Include="..\..\src\test\main-win\test-main-win-window-defaults.cpp" />
+    <ClCompile Include="..\..\src\test\main-win\test-main-win-macro-key.cpp" />
+    <ClCompile Include="..\..\src\test\main-win\test-main-win-wndproc-decision.cpp" />
     <ClCompile Include="..\..\src\test\main-win\test-commandline-win.cpp" />
     <ClCompile Include="..\..\src\test\main\test-cfg-reader.cpp" />
     <ClCompile Include="..\..\src\test\main\test-music-config.cpp" />
