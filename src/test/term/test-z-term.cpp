@@ -1,5 +1,8 @@
 /*!
- * @brief 端末のキーのキューのテスト
+ * @brief 端末のテスト
+ *
+ * キーのキューと、画面のマスに置く全角文字の扱いを検証する。
+ * 多バイト文字のテストデータは16進エスケープで書く (src/test/README.md を参照)。
  */
 
 #include "term/z-term.h"
@@ -152,12 +155,8 @@ TEST_CASE("term_win::append_text concatenates single-byte characters")
 
 #ifdef JP
 namespace {
-#ifdef SJIS
-constexpr std::string_view KANJI_A = "\x88\x9f"; //!< 亜
-#elif defined(UTF8)
+#ifdef UTF8
 constexpr std::string_view KANJI_A = "\xe4\xba\x9c"; //!< 亜
-#else
-constexpr std::string_view KANJI_A = "\xb0\xa1"; //!< 亜
 #endif
 
 //! 現行のストレージの持ち方 (全角文字は左のマスが文字全体・右のマスが続きの印 + 属性の左右の印) で1行に文字を書く
