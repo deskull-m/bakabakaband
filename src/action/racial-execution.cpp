@@ -5,20 +5,42 @@
 
 #include "action/racial-execution.h"
 #include "action/action-limited.h"
-#include "artifact/fixed-art-types.h"
 #include "core/asking-player.h"
 #include "game-option/disturbance-options.h"
-#include "inventory/inventory-slot-types.h"
 #include "mind/monster-ability-caster.h"
-#include "player-base/player-class.h"
 #include "player-info/race-info.h"
 #include "player-status/player-energy.h"
 #include "racial/racial-switcher.h"
 #include "racial/racial-util.h"
 #include "system/creature-entity.h"
-#include "system/item-entity.h"
 #include "term/screen-processor.h"
 #include "view/display-messages.h"
+#include <algorithm>
+
+namespace {
+/*!
+ * @brief レイシャル・パワーの発動の難易度を計算する
+ * @param creature クリーチャーへの参照
+ * @param rpi 発動したいレイシャル・パワー情報
+ * @return 難易度。必ず成功するパワーは 0、それ以外は 5 以上
+ * @details 一覧に表示する失敗率と実際の成否の判定の両方で使い、両者の値をそろえる。
+ */
+int calc_racial_power_difficulty(CreatureEntity &creature, const rpi_type &rpi)
+{
+    int difficulty = rpi.fail;
+    if (difficulty == 0) {
+        return 0;
+    }
+
+    if (creature.is_stunned()) {
+        difficulty += creature.get_remaining_stun();
+    } else if (creature.get_level() > rpi.min_level) {
+        difficulty -= std::min((creature.get_level() - rpi.min_level) / 3, 10);
+    }
+
+    return std::max(difficulty, 5);
+}
+}
 
 /*!
  * @brief レイシャル・パワー発動処理
@@ -56,31 +78,9 @@ PERCENTAGE racial_chance(CreatureEntity &creature, rpi_type *rpi_ptr)
         return 0;
     }
 
-    PERCENTAGE difficulty = rpi_ptr->fail;
+    auto difficulty = calc_racial_power_difficulty(creature, *rpi_ptr);
     if (difficulty == 0) {
         return 100;
-    }
-
-    if (creature.is_stunned()) {
-        difficulty += creature.get_remaining_stun();
-    } else if (creature.get_level() > rpi_ptr->min_level) {
-        PERCENTAGE lev_adj = (PERCENTAGE)((creature.get_level() - rpi_ptr->min_level) / 3);
-        if (lev_adj > 10) {
-            lev_adj = 10;
-        }
-
-        difficulty -= lev_adj;
-    }
-
-    auto special_easy = CreatureClass(creature).equals(PlayerClassType::IMITATOR);
-    special_easy &= creature.is_wielding(FixedArtifactId::GOGO_PENDANT);
-    special_easy &= rpi_ptr->racial_name == _("倍返し", "Double Revenge");
-    if (special_easy) {
-        difficulty -= 12;
-    }
-
-    if (difficulty < 5) {
-        difficulty = 5;
     }
 
     difficulty = difficulty / 2;
@@ -96,27 +96,6 @@ PERCENTAGE racial_chance(CreatureEntity &creature, rpi_type *rpi_ptr)
     return ((sum * 100) / difficulty) / stat;
 }
 
-static void adjust_racial_power_difficulty(CreatureEntity &creature, rpi_type *rpi_ptr, int *difficulty)
-{
-    if (*difficulty == 0) {
-        return;
-    }
-
-    if (creature.is_stunned()) {
-        *difficulty += creature.get_remaining_stun();
-    } else if (creature.get_level() > rpi_ptr->min_level) {
-        int lev_adj = ((creature.get_level() - rpi_ptr->min_level) / 3);
-        if (lev_adj > 10) {
-            lev_adj = 10;
-        }
-        *difficulty -= lev_adj;
-    }
-
-    if (*difficulty < 5) {
-        *difficulty = 5;
-    }
-}
-
 /*!
  * @brief レイシャル・パワーの発動の判定処理
  * @param creature クリーチャーへの参照
@@ -126,7 +105,6 @@ static void adjust_racial_power_difficulty(CreatureEntity &creature, rpi_type *r
 racial_level_check_result check_racial_level(CreatureEntity &creature, rpi_type *rpi_ptr)
 {
     const PLAYER_LEVEL min_level = rpi_ptr->min_level;
-    int difficulty = rpi_ptr->fail;
     rpi_ptr->racial_cost = rpi_ptr->cost;
     const int use_hp = creature.get_current_mp() < rpi_ptr->racial_cost ? rpi_ptr->racial_cost - creature.get_current_mp() : 0;
 
@@ -149,7 +127,7 @@ racial_level_check_result check_racial_level(CreatureEntity &creature, rpi_type 
         }
     }
 
-    adjust_racial_power_difficulty(creature, rpi_ptr, &difficulty);
+    const auto difficulty = calc_racial_power_difficulty(creature, *rpi_ptr);
     energy.set_player_turn_energy(100);
     const auto stat_roll = randint1(creature.get_stat_cur(rpi_ptr->stat));
     const auto difficulty_roll = (difficulty / 2) + randint1(difficulty / 2);
