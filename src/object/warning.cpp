@@ -284,11 +284,9 @@ static int blow_damcalc(CreatureEntity &monster, CreatureEntity &creature, const
     }
 
     switch (blow.effect) {
-    case RaceBlowEffectType::SUPERHURT: {
-        const auto tmp_dam = reduce_damage_by_ac(dam, ac);
-        dam = std::max(dam, tmp_dam * 2);
+    case RaceBlowEffectType::SUPERHURT:
+        dam = calc_superhurt_damage(dam, ac);
         break;
-    }
 
     case RaceBlowEffectType::HURT:
     case RaceBlowEffectType::SHATTER:

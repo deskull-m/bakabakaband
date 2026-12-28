@@ -1,5 +1,5 @@
 /*!
- * @brief AC による打撃のダメージの軽減のテスト
+ * @brief AC による打撃のダメージの軽減と、痛恨の一撃のダメージの計算のテスト
  */
 
 #include "combat/ac-damage-reduction.h"
@@ -55,4 +55,19 @@ TEST_CASE("reduce_damage_by_high_ac only reduces damage above AC 150")
     CHECK(reduce_damage_by_high_ac(100, 300) == 50);
     CHECK(reduce_damage_by_high_ac(66, 10000) == 0);
     CHECK(reduce_damage_by_high_ac(1000, 10000) == 15);
+}
+
+TEST_CASE("calc_superhurt_damage doubles the damage reduced by AC")
+{
+    CHECK_EQ(calc_superhurt_damage(100, 0), 200);
+    CHECK_EQ(calc_superhurt_damage(100, 50), 160);
+    CHECK_EQ(calc_superhurt_damage(100, 124), 102);
+}
+
+TEST_CASE("calc_superhurt_damage never falls below the damage before the reduction")
+{
+    CHECK_EQ(calc_superhurt_damage(100, 125), 100);
+    CHECK_EQ(calc_superhurt_damage(100, 140), 100);
+    CHECK_EQ(calc_superhurt_damage(100, 150), 100);
+    CHECK_EQ(calc_superhurt_damage(100, 300), 100);
 }
