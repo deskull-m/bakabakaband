@@ -37,10 +37,8 @@ const TerrainShader = preload("res://shaders/terrain.gdshader")
 const TerrainGlassShader = preload("res://shaders/terrain_glass.gdshader")
 const TerrainLiquidShader = preload("res://shaders/terrain_liquid.gdshader")
 const TerrainForms = preload("res://scripts/terrain_forms.gd")
+const TerrainMaterials = preload("res://scripts/terrain_materials.gd")
 const TileStandeeShader = preload("res://shaders/tile_standee.gdshader")
-## 地形のテクスチャの置き場所 (<名前>.png、tools/godot/gen-terrain-textures.py で生成)
-const TERRAIN_TEXTURE_DIR := "res://assets/textures/terrain/"
-const TERRAIN_TEXTURE_SIZE := 128
 const InputIntents = preload("res://scripts/input_intents.gd")
 
 ## ObservedGridFlag / ObservedCreatureFlag
@@ -245,29 +243,51 @@ func _make_multimesh(mesh: Mesh, material: Material) -> MultiMesh:
 	return mm
 
 
-## 見た目の定義で使われているテクスチャを読み、Texture2DArray にまとめてシェーダに渡す
-## 層 0 は無地 (白)。読めない・大きさの違うテクスチャは無地で描く
+## 見た目の定義で使われている材質を読み、アルベド・法線・ORM の Texture2DArray にまとめてシェーダに渡す
+## (#10051 段階 4、scripts/terrain_materials.gd)。層 0 は無地。見つからない材質は無地で描く
 func _load_terrain_textures() -> void:
-	_texture_layers = {}
-	var white := Image.create(TERRAIN_TEXTURE_SIZE, TERRAIN_TEXTURE_SIZE, false, Image.FORMAT_RGB8)
-	white.fill(Color.WHITE)
-	white.generate_mipmaps()
-	var images: Array[Image] = [white]
-	for name in collect_texture_names(catalog.definitions):
-		var image := load_texture_image(TERRAIN_TEXTURE_DIR + name + ".png")
-		if image == null or image.get_size() != Vector2i(TERRAIN_TEXTURE_SIZE, TERRAIN_TEXTURE_SIZE):
-			push_warning("terrain texture not usable: " + name)
-			continue
-		_texture_layers[name] = images.size()
-		images.append(image)
+	var materials: Variant = catalog.definitions.get("materials", {})
+	var built := TerrainMaterials.build(collect_texture_names(catalog.definitions), materials if materials is Dictionary else {})
+	_texture_layers = built["layers"]
+	_layer_tints = built["tints"]
+	_material_sources = built["sources"]
+	_terrain_textures = _make_texture_array(built["albedo"])
+	_terrain_normals = _make_texture_array(built["normal"])
+	_terrain_orm = _make_texture_array(built["orm"])
+	for material in _all_terrain_materials():
+		_bind_terrain_textures(material)
+	_terrain_visual_cache.clear()
+
+
+static func _make_texture_array(images: Array[Image]) -> Texture2DArray:
 	var array := Texture2DArray.new()
 	array.create_from_images(images)
-	_terrain_textures = array
-	for material in _all_terrain_materials():
-		material.set_shader_parameter("terrain_textures", array)
+	return array
+
+
+func _bind_terrain_textures(material: ShaderMaterial) -> void:
+	if _terrain_textures == null:
+		return
+	material.set_shader_parameter("terrain_textures", _terrain_textures)
+	material.set_shader_parameter("terrain_normals", _terrain_normals)
+	material.set_shader_parameter("terrain_orm", _terrain_orm)
+
+
+## 層の色合いの掛け方 (TerrainMaterials.tint_color に渡す値)
+func _layer_tint(layer: int) -> float:
+	return _layer_tints[layer] if layer >= 0 and layer < _layer_tints.size() else 1.0
+
+
+## 材質の出どころ (名前 → TerrainMaterials.resolve_source の結果。確認用)
+func material_sources() -> Dictionary:
+	return _material_sources
 
 
 var _terrain_textures: Texture2DArray
+var _terrain_normals: Texture2DArray
+var _terrain_orm: Texture2DArray
+var _layer_tints := PackedFloat32Array([1.0])
+var _material_sources := {}
 
 
 ## テクスチャ・タイルを共有する地形の材質 (液体は除く)
@@ -310,18 +330,6 @@ static func collect_texture_names(definitions: Dictionary) -> Array[String]:
 				if name != "" and not names.has(name):
 					names.append(name)
 	return names
-
-
-## PNG を読む (インポートを通さないので、書き出し時は assets/textures を含めること)
-static func load_texture_image(path: String) -> Image:
-	if not FileAccess.file_exists(path):
-		return null
-	var image := Image.new()
-	if image.load_png_from_buffer(FileAccess.get_file_as_bytes(path)) != OK:
-		return null
-	image.convert(Image.FORMAT_RGB8)
-	image.generate_mipmaps()
-	return image
 
 
 func _make_light(color: Color) -> OmniLight3D:
@@ -943,8 +951,7 @@ func _form_material(key: String) -> ShaderMaterial:
 		material.set_shader_parameter("jitter", jitter)
 		material.set_shader_parameter("roughness_value", roughness)
 		material.set_shader_parameter("alpha_value", alpha)
-		if _terrain_textures != null:
-			material.set_shader_parameter("terrain_textures", _terrain_textures)
+		_bind_terrain_textures(material)
 	_form_materials[key] = material
 	return material
 
@@ -1021,6 +1028,10 @@ func _terrain_visual(terrain_id: int) -> Array:
 	var layer: int = _texture_layers.get(visual.get("texture", ""), 0)
 	var form: String = visual.get("form", "")
 	var params: Dictionary = visual.get("params", {})
+	# 写真の素材は端末の色を色合いの補正に留める (材質の tint。生成テクスチャはそのまま掛ける)
+	var surface_color := TerrainMaterials.tint_color(color, _layer_tint(layer))
+	if placed_kind != KIND_GLYPH:
+		color = surface_color
 	# 未対応のメッシュ・スプライトは、いまは床の板で代用する
 	var plane_color := color * (TEXTURED_PLANE_BRIGHTNESS if layer > 0 else PLANE_BRIGHTNESS)
 	plane_color.a = 1.0
@@ -1030,7 +1041,7 @@ func _terrain_visual(terrain_id: int) -> Array:
 	var solid := placed_kind == KIND_BOX or form in TerrainForms.SOLID_FORMS
 	var ground_layer: int = _texture_layers.get(str(params.get("ground_texture", visual.get("texture", ""))), 0)
 	var ground_color: Color = Color.html(params["ground_color"]) if params.has("ground_color") else visual.get("color", Color.WHITE) * 0.8
-	ground_color = ground_color * (TEXTURED_PLANE_BRIGHTNESS if ground_layer > 0 else PLANE_BRIGHTNESS)
+	ground_color = TerrainMaterials.tint_color(ground_color, _layer_tint(ground_layer)) * (TEXTURED_PLANE_BRIGHTNESS if ground_layer > 0 else PLANE_BRIGHTNESS)
 	ground_color.a = 1.0
 	var light: Dictionary = visual.get("light", {})
 	# 形の材質のキーと、役割ごとの色 (グリッドごとに決め直さない)
@@ -1042,7 +1053,7 @@ func _terrain_visual(terrain_id: int) -> Array:
 		material_key = "wall:%s:%.3f:%.3f:%.3f" % [style_name, style["jitter"], style["roughness"], style["alpha"]]
 	elif form == "liquid":
 		material_key = "liquid"
-	var role_colors := { "main": visual.get("color", Color.WHITE) * FORM_BRIGHTNESS, "ground": ground_color }
+	var role_colors := { "main": surface_color * FORM_BRIGHTNESS, "ground": ground_color }
 	for role in TerrainForms.ROLE_COLORS:
 		var key: String = role + "_color"
 		role_colors[role] = Color.html(params[key]) if params.has(key) else TerrainForms.ROLE_COLORS[role]

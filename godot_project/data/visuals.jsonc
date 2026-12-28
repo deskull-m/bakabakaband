@@ -35,11 +35,29 @@
 //             足元に床の板を敷く形は "ground_texture" / "ground_color" で足元の床を決める。
 //             役割ごとの色は "trunk_color" / "frame_color" / "dark_color" / "accent_color" / "ground_plant_color"
 //   "relief": 床の板の凹凸の大きさ (グリッド = 1.0。土・雪など)
-//   "texture": 箱・板に貼るテクスチャの名前 (assets/textures/terrain/<名前>.png、128x128)。
-//             色はテクスチャに端末の地形の色を掛けて付くので、テクスチャは明暗の模様だけでよい。
-//             tools/godot/gen-terrain-textures.py が生成する
+//   "texture": 箱・板・形に貼る材質の名前 (#10051 段階 4、scripts/terrain_materials.gd)。次の順で探す:
+//             1. assets/textures/terrain/<名前>/albedo.png (+ normal / roughness / ao) … CC0 の PBR の素材。
+//                出典は assets/CREDITS.md に書く
+//             2. assets/textures/terrain/<名前>.png … tools/godot/gen-terrain-textures.py が作る明暗の模様
+//             3. materials[名前].fallback の材質
+//             生成テクスチャには端末の地形の色をそのまま掛け、写真の素材は色合いの補正に留める (materials の tint)
+// "materials": 材質ごとの項目 ("fallback" / "tint" / "normal_strength" / "roughness"。terrain_materials.gd の先頭を参照)
 {
   "version": 1,
+  // 材質。CC0 の素材 (assets/textures/terrain/<名前>/) を入れると、生成テクスチャ・fallback より先に使う。
+  // ダンジョンごとの材質の組は terrain.by_dungeon で texture を差し替えて作る
+  "materials": {
+    "basalt": { "fallback": "wall" },
+    "ash": { "fallback": "dirt" },
+    "snow": { "fallback": "plaster", "roughness": 0.8 },
+    "ice": { "fallback": "plaster", "normal_strength": 1.0 },
+    "glass": { "fallback": "plaster", "normal_strength": 0.5 },
+    "sand": { "fallback": "dirt" },
+    "asphalt": { "fallback": "floor" },
+    "organic": { "fallback": "dirt", "roughness": 0.45 },
+    "mossy_rock": { "fallback": "wall" },
+    "concrete": { "fallback": "permanent" }
+  },
   "terrain": {
     // 形状 (ObservedTerrainShape の名前) ごとの既定
     "by_shape": {
@@ -83,7 +101,13 @@
       "BROKEN_DOOR": { "inherit": true, "state": "broken" },
       "DIRT": { "shape": "plane", "texture": "dirt", "relief": 0.05 },
       "FLAGSTONE": { "shape": "plane", "texture": "permanent" },
-      "SNOW_FIELD": { "shape": "plane", "texture": "plaster", "color": "#e6edf2", "relief": 0.05 }
+      "SNOW_FIELD": { "shape": "plane", "texture": "snow", "color": "#e6edf2", "relief": 0.05 },
+      "ASH_PILE": { "shape": "plane", "texture": "ash", "relief": 0.04 },
+      "ASPHALT": { "shape": "plane", "texture": "asphalt" },
+      "CONCRETE": { "shape": "box", "height": 1.0, "texture": "concrete", "form": "wall", "style": "masonry" },
+      "ORGANIC_FLOOR": { "shape": "plane", "texture": "organic", "relief": 0.06 },
+      "ORGANIC_WALL": { "shape": "box", "height": 1.0, "texture": "organic", "form": "wall", "style": "rock",
+        "material": { "roughness": 0.45 } }
     },
     // 地形フラグごとの既定 (上から順に見て、最初に合った 1 件)
     "by_flag": [
@@ -96,31 +120,40 @@
       { "when": ["WATER"], "shape": "plane", "texture": "liquid", "form": "liquid", "sink": 0.05 },
       { "when": ["POISON_PUDDLE"], "shape": "plane", "texture": "liquid", "form": "liquid", "sink": 0.05 },
       { "when": ["ACID_PUDDLE"], "shape": "plane", "texture": "liquid", "form": "liquid", "sink": 0.05 },
-      { "when": ["ICE"], "unless": ["MOVE"], "shape": "box", "height": 1.0, "texture": "plaster", "color": "#cfe6f2", "form": "wall", "style": "ice",
+      { "when": ["ICE"], "unless": ["MOVE"], "shape": "box", "height": 1.0, "texture": "ice", "color": "#cfe6f2", "form": "wall", "style": "ice",
         "material": { "roughness": 0.15 } },
-      { "when": ["GLASS", "WALL"], "shape": "box", "height": 1.0, "texture": "plaster", "form": "wall", "style": "glass",
+      { "when": ["GLASS", "WALL"], "shape": "box", "height": 1.0, "texture": "glass", "form": "wall", "style": "glass",
         "material": { "transparency": 0.45, "roughness": 0.05 } },
-      { "when": ["GLASS", "FLOOR"], "shape": "plane", "texture": "permanent", "material": { "roughness": 0.05 } },
+      { "when": ["GLASS", "FLOOR"], "shape": "plane", "texture": "glass", "material": { "roughness": 0.05 } },
       { "when": ["MOUNTAIN"], "shape": "box", "height": 1.6, "texture": "wall", "form": "wall", "style": "rock" }
     ],
     // ダンジョン (DungeonDefinitions.jsonc の tag) ごとの上書き。中に by_tag / by_flag / by_shape を書ける
     "by_dungeon": {
       // 鉄獄は既定の見た目のまま (他のダンジョンの土台)
       "ANGBAND": {},
+      // 火山 = 玄武岩の壁と火山灰の床
       "VOLCANO": {
         "by_tag": {
-          "GRANITE": { "inherit": true, "color": "#4b403b" },
-          "DIRT": { "inherit": true, "color": "#5e4b3c" }
+          "GRANITE": { "inherit": true, "color": "#4b403b", "texture": "basalt" },
+          "DIRT": { "inherit": true, "color": "#5e4b3c", "texture": "ash" }
         }
       },
+      // 森 = 苔むした岩
       "FOREST": {
         "by_tag": {
-          "GRANITE": { "inherit": true, "color": "#5b6650" }
+          "GRANITE": { "inherit": true, "color": "#5b6650", "texture": "mossy_rock" }
         }
       },
+      // 砂漠 = 砂の床 (砂漠の床は土の地形)
+      "DESERT": {
+        "by_tag": {
+          "DIRT": { "inherit": true, "texture": "sand", "color": "#c8b07a" }
+        }
+      },
+      // 雪原 = 雪の床と、雪をかぶった岩
       "SNOW_FIELD": {
         "by_shape": {
-          "WALL": { "inherit": true, "color": "#dfe7ee" }
+          "WALL": { "inherit": true, "color": "#dfe7ee", "texture": "snow" }
         }
       },
       "GLASS_CASTLE": {

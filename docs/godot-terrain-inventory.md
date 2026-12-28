@@ -58,16 +58,16 @@
 
 | 分類 | 地形の数 | by_tag | by_flag | by_shape | 文字 |
 |---|---|---|---|---|---|
-| 壁 | 47 | 10 | 10 | 27 | 0 |
-| 床 | 35 | 3 | 2 | 30 | 0 |
+| 壁 | 47 | 12 | 10 | 25 | 0 |
+| 床 | 35 | 5 | 2 | 28 | 0 |
 | 液体 | 17 | 0 | 17 | 0 | 0 |
-| 植物 | 8 | 4 | 0 | 4 | 0 |
+| 植物 | 8 | 5 | 0 | 3 | 0 |
 | 扉 | 82 | 1 | 0 | 81 | 0 |
 | 階段 | 12 | 0 | 0 | 12 | 0 |
 | 店・入口 | 0 | 0 | 0 | 0 | 0 |
 | 罠 | 29 | 0 | 0 | 29 | 0 |
 | その他 | 63 | 3 | 4 | 56 | 0 |
-| 計 | 293 | 21 | 33 | 239 | 0 |
+| 計 | 293 | 26 | 33 | 234 | 0 |
 
 ### 見た目に関わる地形フラグの数
 
@@ -150,7 +150,7 @@
 | 226 | `GLASS_WALL_ON_SHALLOW_WATER` | ガラスの壁 | WALL | `WALL` `GLASS` `STONE` | by_flag (GLASS+WALL) |
 | 244 | `MARBLE_PILLER` | 大理石の柱 | WALL | `WALL` `STONE` | by_shape |
 | 249 | `STEEL_WALL` | 鋼鉄の壁 | WALL | `WALL` `STONE` | by_shape |
-| 250 | `ORGANIC_WALL` | 生体壁 | WALL | `WALL` | by_shape |
+| 250 | `ORGANIC_WALL` | 生体壁 | WALL | `WALL` | by_tag |
 | 253 | `IRON_BARS` | 鉄格子 | WALL | `WALL` `STONE` | by_shape |
 | 264 | `STEEL_COLUMN` | 鉄骨柱 | WALL | `WALL` `STONE` | by_shape |
 | 265 | `BLICK_MANSONRY_WALL` | レンガの壁 | WALL | `WALL` `STONE` | by_tag |
@@ -158,7 +158,7 @@
 | 273 | `GLASS_PILLER` | ガラスの柱 | WALL | `WALL` `GLASS` `STONE` | by_flag (GLASS+WALL) |
 | 291 | `WIRE_MESH_FENCE` | 金網の柵 | WALL | `WALL` `STONE` | by_shape |
 | 305 | `WOOD_WALL` | 木板の壁 | WALL | `WALL` `STONE` | by_tag |
-| 306 | `CONCRETE` | コンクリートの壁 | WALL | `WALL` `STONE` | by_shape |
+| 306 | `CONCRETE` | コンクリートの壁 | WALL | `WALL` `STONE` | by_tag |
 | 315 | `CRYSTAL_WALL` | 水晶の壁 | WALL | `WALL` `GLASS` `STONE` | by_flag (GLASS+WALL) |
 | 316 | `CRYSTAL_PILLAR` | 水晶の柱 | WALL | `WALL` `GLASS` `STONE` | by_flag (GLASS+WALL) |
 | 317 | `TORII_PILLAR` | 鳥居の柱 | WALL | `WALL` `STONE` | by_shape |
@@ -195,14 +195,14 @@
 | 287 | `RACK` | 拷問台 | FLOOR | `FLOOR` | by_shape |
 | 289 | `RAIL` | レール | FLOOR | `FLOOR` | by_shape |
 | 290 | `LONGMAI` | 龍脈 | FLOOR | `FLOOR` | by_shape |
-| 292 | `ASH_PILE` | 灰の山 | FLOOR | `FLOOR` | by_shape |
+| 292 | `ASH_PILE` | 灰の山 | FLOOR | `FLOOR` | by_tag |
 | 293 | `VEGITABLE_FIELD` | 野菜畑 | FLOOR | `FLOOR` | by_shape |
 | 295 | `THORN_FIELD` | 棘の山 | FLOOR | `FLOOR` `THORN` | by_shape |
 | 299 | `PERMANENT_FLOOR` | 永久床 | FLOOR | `FLOOR` `PERMANENT` | by_shape |
 | 300 | `WOOD_BRIDGE` | 木橋 | FLOOR | `FLOOR` | by_shape |
 | 301 | `STONE_BRIDGE` | 石橋 | FLOOR | `FLOOR` | by_shape |
 | 304 | `TENTACLE_BATH` | 触手風呂 | FLOOR | `FLOOR` `DEEP` `TENTACLE` | by_shape |
-| 307 | `ASPHALT` | アスファルトの地面 | FLOOR | `FLOOR` | by_shape |
+| 307 | `ASPHALT` | アスファルトの地面 | FLOOR | `FLOOR` | by_tag |
 | 308 | `CORPSE_CARPET` | 屍の床 | FLOOR | `FLOOR` | by_shape |
 | 309 | `SNOW_FIELD` | 雪原 | FLOOR | `FLOOR` | by_tag |
 | 312 | `IRON_BRIDGE` | 鉄橋 | FLOOR | `FLOOR` | by_shape |
@@ -244,7 +244,7 @@
 | 93 | `FLOWER` | 花 | TREE | `FLOOR` `PLANT` | by_tag |
 | 94 | `BRAKE` | 草むら | TREE | `FLOOR` `PLANT` | by_tag |
 | 96 | `TREE` | 木 | TREE | `TREE` `PLANT` | by_shape |
-| 254 | `ORGANIC_FLOOR` | 生体の床 | TREE | `FLOOR` `PLANT` | by_shape |
+| 254 | `ORGANIC_FLOOR` | 生体の床 | TREE | `FLOOR` `PLANT` | by_tag |
 | 262 | `LARGE_TREE` | 大木 | TREE | `TREE` `PLANT` | by_tag |
 | 267 | `LARGE_MUSHROOM` | 巨大キノコ | TREE | `TREE` `PLANT` | by_shape |
 | 275 | `PALM_TREE` | ヤシの木 | TREE | `TREE` `PLANT` | by_shape |

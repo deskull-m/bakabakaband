@@ -1,9 +1,12 @@
 // 3D の地図ビューの地形の共通部分 (terrain.gdshader / terrain_glass.gdshader が読む)
 //
-// - テクスチャは Texture2DArray の 1 枚 (層) をインスタンスごとに選ぶ (INSTANCE_CUSTOM.r)。層 0 は無地
-// - 色はインスタンスの色 (端末の地形の色 × 明るさの段階) をテクスチャに掛ける
-// - UV はワールド座標から作る (1 グリッド = テクスチャ 1 枚)。箱の大きさ・高さに依らず模様の縮尺が揃い、
-//   隣り合う壁の模様もつながる。上面・側面は法線で使い分ける
+// - テクスチャは Texture2DArray の 1 枚 (層) をインスタンスごとに選ぶ (INSTANCE_CUSTOM.r)。層 0 は無地。
+//   材質 (scripts/terrain_materials.gd) ごとにアルベド・法線・ORM (R = 遮蔽、G = 粗さ) の 3 枚が同じ層にある
+// - 色はインスタンスの色 (端末の地形の色を材質の tint で寄せた色 × 明るさの段階) をテクスチャに掛ける
+// - UV はワールド座標から作る (1 グリッド = テクスチャ texture_scale 枚)。箱の大きさ・高さに依らず模様の縮尺が揃い、
+//   隣り合う壁の模様もつながる。x / y / z の 3 方向から投影して面の向きで混ぜる (トライプラナー) ので、
+//   角を落とした壁・崩した岩肌の斜めの面でも模様が引き伸ばされない
+// - 粗さは ORM の G と roughness_value (壁の作りの粗さ) の小さい方 (ガラス・氷は素材に依らず滑らか)
 // - Original32 のタイルを使うときは INSTANCE_CUSTOM.g にタイルの番号 + 1 が入る (0 ならタイルなし)。
 //   タイルは tile_atlas (画像を縦に分けた層の配列) から 1 グリッド = 1 枚で貼る
 // - 床の板 (is_floor): INSTANCE_CUSTOM.b = 凹凸の大きさ、INSTANCE_CUSTOM.a = 違う地形と接する辺のビット
@@ -14,6 +17,11 @@
 // - 見た目の変化はすべて座標から決まり、ゲームの乱数は使わない
 
 uniform sampler2DArray terrain_textures : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2DArray terrain_normals : filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2DArray terrain_orm : filter_linear_mipmap_anisotropic, repeat_enable;
+uniform float texture_scale = 1.0;
+uniform float normal_scale = 1.0;
+uniform float ao_strength = 0.6;
 uniform sampler2DArray tile_atlas : source_color, filter_nearest;
 uniform int tile_columns = 16;
 uniform int tile_page_rows = 256;
@@ -82,8 +90,26 @@ float seam_shade(vec2 local, int bits) {
 	return mix(0.62, 1.0, smoothstep(0.0, 0.2, d + wobble));
 }
 
+// 3 方向の投影の重み (面の向きが近い投影ほど重く、斜めの面ほど混ざる)
+vec3 triplanar_weights(vec3 n) {
+	vec3 w = pow(abs(n), vec3(4.0));
+	return w / max(w.x + w.y + w.z, 0.0001);
+}
+
+// 法線マップ (接空間、画像の上が +y) の xy を -1〜1 で読む
+vec2 sample_normal_xy(vec2 uv) {
+	return (texture(terrain_normals, vec3(uv, layer)).rg * 2.0 - 1.0) * normal_scale;
+}
+
 void fragment() {
-	vec3 n = abs(world_normal);
+	// 面の向き (崩した岩肌は頂点をずらした後の面の向き)。ワールド座標で扱う
+	vec3 base_n = normalize(world_normal);
+	if (!is_floor && jitter > 0.0) {
+		vec3 faceted = normalize(cross(dFdx(VERTEX), dFdy(VERTEX)));
+		faceted = dot(faceted, NORMAL) < 0.0 ? -faceted : faceted;
+		base_n = normalize((INV_VIEW_MATRIX * vec4(faceted, 0.0)).xyz);
+	}
+	vec3 n = abs(base_n);
 	vec2 uv;
 	if (n.y > 0.5) {
 		uv = world_pos.xz;
@@ -93,12 +119,50 @@ void fragment() {
 		uv = vec2(world_pos.x, -world_pos.y);
 	}
 	vec3 tex;
+	vec3 shaded_n = base_n;
+	float ao = 1.0;
+	float map_roughness = 1.0;
 	if (tile > 0.5) {
 		tex = sample_tile(int(tile + 0.5) - 1, fract(uv));
 	} else {
-		tex = texture(terrain_textures, vec3(uv, layer)).rgb;
+		// 投影ごとの uv: x 方向 = (z, -y)、y 方向 = (x, z)、z 方向 = (x, -y)。
+		// 法線マップの x は uv の u の向き、y は画像の上 (= v の逆) の向きのワールドの方向に足す
+		vec3 w = triplanar_weights(base_n);
+		vec3 p = world_pos * texture_scale;
+		vec2 uv_x = vec2(p.z, -p.y);
+		vec2 uv_y = p.xz;
+		vec2 uv_z = vec2(p.x, -p.y);
+		tex = vec3(0.0);
+		vec3 orm = vec3(0.0);
+		vec3 bump = vec3(0.0);
+		if (w.x > 0.01) {
+			tex += texture(terrain_textures, vec3(uv_x, layer)).rgb * w.x;
+			orm += texture(terrain_orm, vec3(uv_x, layer)).rgb * w.x;
+			vec2 t = sample_normal_xy(uv_x);
+			bump += (vec3(0.0, 0.0, 1.0) * t.x + vec3(0.0, 1.0, 0.0) * t.y) * w.x;
+		}
+		if (w.y > 0.01) {
+			tex += texture(terrain_textures, vec3(uv_y, layer)).rgb * w.y;
+			orm += texture(terrain_orm, vec3(uv_y, layer)).rgb * w.y;
+			vec2 t = sample_normal_xy(uv_y);
+			bump += (vec3(1.0, 0.0, 0.0) * t.x + vec3(0.0, 0.0, -1.0) * t.y) * w.y;
+		}
+		if (w.z > 0.01) {
+			tex += texture(terrain_textures, vec3(uv_z, layer)).rgb * w.z;
+			orm += texture(terrain_orm, vec3(uv_z, layer)).rgb * w.z;
+			vec2 t = sample_normal_xy(uv_z);
+			bump += (vec3(1.0, 0.0, 0.0) * t.x + vec3(0.0, 1.0, 0.0) * t.y) * w.z;
+		}
+		float total = max((w.x > 0.01 ? w.x : 0.0) + (w.y > 0.01 ? w.y : 0.0) + (w.z > 0.01 ? w.z : 0.0), 0.0001);
+		tex /= total;
+		orm /= total;
+		// 面の向きに沿わない成分だけを足す (面に垂直な成分を除いてから足して正規化)
+		bump -= base_n * dot(bump, base_n);
+		shaded_n = normalize(base_n + bump / total);
+		ao = orm.r;
+		map_roughness = orm.g;
 	}
-	vec3 albedo = COLOR.rgb * tex;
+	vec3 albedo = COLOR.rgb * tex * mix(1.0, ao, ao_strength);
 	if (is_floor && extra > 0.5) {
 		albedo *= seam_shade(fract(world_pos.xz), int(extra + 0.5));
 	}
@@ -112,13 +176,10 @@ void fragment() {
 			EMISSION = vec3(1.0, 0.85, 0.4) * glint * 1.5;
 		}
 	}
-	if (!is_floor && jitter > 0.0) {
-		// ずらした頂点に合わせて面の向きを作り直す (角張った岩肌)
-		vec3 faceted = normalize(cross(dFdx(VERTEX), dFdy(VERTEX)));
-		NORMAL = dot(faceted, NORMAL) < 0.0 ? -faceted : faceted;
-	}
+	NORMAL = normalize((VIEW_MATRIX * vec4(shaded_n, 0.0)).xyz);
 	ALBEDO = albedo;
-	ROUGHNESS = roughness_value;
+	AO = ao;
+	ROUGHNESS = min(map_roughness, roughness_value);
 #ifdef TERRAIN_GLASS
 	float fresnel = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 3.0);
 	ALPHA = clamp(alpha_value + fresnel * 0.4, 0.0, 1.0);
