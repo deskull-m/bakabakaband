@@ -100,8 +100,11 @@ bool TargetSorter::compare_importance(const FloorType &floor, const Pos2D &pos_a
         return false;
     }
 
-    if (grid1.has_corpse() != grid2.has_corpse()) {
-        return grid1.has_corpse();
+    // 見つけていない死体の有無が選ぶ順番から分からないように、見つけた死体だけを見る
+    const auto has_found_corpse1 = floor.find_found_corpse(pos_a) != nullptr;
+    const auto has_found_corpse2 = floor.find_found_corpse(pos_b) != nullptr;
+    if (has_found_corpse1 != has_found_corpse2) {
+        return has_found_corpse1;
     }
 
     const auto &terrain_a = grid1.get_terrain();

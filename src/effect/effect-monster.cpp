@@ -283,6 +283,7 @@ static bool heal_leaper(CreatureEntity &creature, EffectMonster *em_ptr)
  * @return モンスターが死んだらTRUE、生きていたらFALSE
  * @details
  * em_ptr->do_fearによる恐怖メッセージもここで表示。
+ * 与えた恐怖は同じ攻撃のダメージで消えることがあるので、ダメージの後も恐怖しているときだけ表示する。
  */
 static bool deal_effect_damage_from_player(CreatureEntity &creature, EffectMonster *em_ptr)
 {
@@ -310,7 +311,8 @@ static bool deal_effect_damage_from_player(CreatureEntity &creature, EffectMonst
         anger_monster(creature, *em_ptr->m_ptr);
     }
 
-    if ((fear || em_ptr->do_fear) && em_ptr->seen) {
+    const auto is_fearful = em_ptr->m_ptr->is_fearful();
+    if ((fear || em_ptr->do_fear) && is_fearful && em_ptr->seen) {
         sound(SoundKind::FLEE);
         msg_print(_("{}は恐怖して逃げ出した！", "{} flees in terror!"), str_upcase_first(em_ptr->m_name));
     }
@@ -530,7 +532,9 @@ static void effect_damage_makes_polymorph(CreatureEntity &creature, EffectMonste
         em_ptr->dam = 0;
     }
 
-    em_ptr->m_ptr = &creature.get_floor()->m_list[em_ptr->g_ptr->m_idx];
+    // 変身したモンスターは別の番号へ置き直されるので、番号と参照を取り直す
+    em_ptr->m_idx = em_ptr->g_ptr->m_idx;
+    em_ptr->m_ptr = &creature.get_floor()->m_list[em_ptr->m_idx];
     em_ptr->monrace = em_ptr->m_ptr->get_monrace_shared();
 }
 
@@ -551,11 +555,12 @@ static void effect_damage_makes_teleport(CreatureEntity &creature, EffectMonster
 
     em_ptr->note = _("が消え去った！", " disappears!");
 
-    if (em_ptr->is_monster()) {
+    const auto by_player = em_ptr->is_player();
+    if (by_player) {
         chg_virtue(creature, Virtue::VALOUR, -1);
     }
 
-    teleport_flags tflag = i2enum<teleport_flags>((em_ptr->is_monster() ? TELEPORT_DEC_VALOUR : TELEPORT_SPONTANEOUS) | TELEPORT_PASSIVE);
+    teleport_flags tflag = i2enum<teleport_flags>((by_player ? TELEPORT_DEC_VALOUR : TELEPORT_SPONTANEOUS) | TELEPORT_PASSIVE);
     teleport_away(creature, em_ptr->g_ptr->m_idx, em_ptr->do_dist, tflag);
 
     em_ptr->y = em_ptr->m_ptr->y;
@@ -734,11 +739,10 @@ bool affect_monster(
 {
     EffectMonster tmp_effect(creature, src_idx, r, y, x, dam, attribute, flag, see_s_msg);
     auto *em_ptr = &tmp_effect;
-    auto target_m_idx = em_ptr->g_ptr->m_idx;
 
     make_description_of_affecred_monster(creature, em_ptr);
 
-    if (is_monster(target_m_idx) && em_ptr->m_ptr->is_riding()) {
+    if (is_monster(em_ptr->m_idx) && em_ptr->m_ptr->is_riding()) {
         disturb(creature, true, true);
     }
 
@@ -754,8 +758,9 @@ bool affect_monster(
     exe_affect_monster_by_damage(creature, em_ptr);
 
     update_phase_out_stat(creature, em_ptr);
+    // 対象は変身で番号が変わり、血の呪いのテレポートで座標が変わる。効果の後の番号で更新する
     if (em_ptr->m_ptr->is_valid()) {
-        update_monster(creature, target_m_idx, false);
+        update_monster(creature, em_ptr->m_idx, false);
     }
 
     lite_spot(creature, em_ptr->get_position());

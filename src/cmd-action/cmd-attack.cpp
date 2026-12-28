@@ -509,9 +509,11 @@ bool do_cmd_attack(CreatureEntity &creature, POSITION y, POSITION x, combat_opti
         }
     }
 
-    if (fear && monster.is_visible_on_map() && !mdeath) {
+    // カオス武器で変身した相手は別の番号へ置き直されているので、座標から取り直す
+    const auto &monster_attacked = floor.get_monster(grid.m_idx);
+    if (fear && monster_attacked.is_visible_on_map() && !mdeath) {
         sound(SoundKind::FLEE);
-        msg_print(_("{}は恐怖して逃げ出した！", "{} flees in terror!"), str_upcase_first(m_name));
+        msg_print(_("{}は恐怖して逃げ出した！", "{} flees in terror!"), str_upcase_first(monster_desc(creature, monster_attacked, 0)));
     }
 
     if (CreatureClass(creature).samurai_stance_is(SamuraiStanceType::IAI) && ((mode != HISSATSU_IAI) || mdeath)) {

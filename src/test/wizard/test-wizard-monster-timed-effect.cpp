@@ -12,7 +12,7 @@
 
 TEST_CASE("monster_timed_effect_label: 7 種の効果は空でない別々の名前を持つ")
 {
-    constexpr std::array effects = {
+    constexpr auto effects = std::to_array({
         CreatureTimedEffect::SLEEP_OR_PARALYSIS,
         CreatureTimedEffect::ACCELERATION,
         CreatureTimedEffect::DECELERATION,
@@ -20,7 +20,7 @@ TEST_CASE("monster_timed_effect_label: 7 種の効果は空でない別々の名
         CreatureTimedEffect::CONFUSION,
         CreatureTimedEffect::FEAR,
         CreatureTimedEffect::INVULNERABILITY,
-    };
+    });
 
     std::set<std::string_view> labels;
     for (const auto effect : effects) {

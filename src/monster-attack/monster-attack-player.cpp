@@ -696,8 +696,8 @@ void MonsterAttackPlayer::postprocess_monster_blows(MonraceRecord &record)
 {
     auto &creature = *this->creature_ptr;
     SpellHex spell_hex(*this->creature_ptr);
-    spell_hex.store_vengeful_damage(this->get_damage);
-    spell_hex.eyes_on_eyes(this->m_idx, this->get_damage);
+    spell_hex.store_vengeful_damage(this->total_damage);
+    spell_hex.eyes_on_eyes(this->m_idx, this->total_damage);
     musou_counterattack(creature, this);
     this->process_thief_teleport(spell_hex);
     if (creature.is_dead() && (record.get_killed_player_count() < MAX_SHORT) && !creature.get_floor()->inside_arena) {

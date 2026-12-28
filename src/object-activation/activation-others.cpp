@@ -1,4 +1,5 @@
 /*!
+ * @file activation-others.cpp
  * @brief 発動処理その他 (肥大化しがちなので適宜まとまりを別ファイルへ分割すること)
  */
 
@@ -13,7 +14,6 @@
 #include "game-option/special-options.h"
 #include "hpmp/hp-mp-processor.h"
 #include "mind/mind-archer.h"
-#include "monster/monster-status.h"
 #include "player-attack/player-attack.h"
 #include "player/player-damage.h"
 #include "player/player-status.h"
@@ -43,14 +43,9 @@
 #include "system/deferred-update-requests.h"
 #include "system/enums/monrace/monrace-id.h"
 #include "system/floor/floor-info.h"
-#include "system/grid-type-definition.h"
 #include "system/item-entity.h"
 #include "system/monrace/monrace-definition.h"
-#include "target/projection-path-calculator.h"
-#include "target/target-checker.h"
 #include "target/target-getter.h"
-#include "target/target-setter.h"
-#include "target/target-types.h"
 #include "util/bit-flags-calculator.h"
 #include "view/display-messages.h"
 
@@ -434,27 +429,15 @@ bool activate_destruction(CreatureEntity &creature)
     return destroy_area(creature, creature.y, creature.x, 13 + randint0(5), false);
 }
 
+/*!
+ * @brief 「魔力消去」の発動
+ * @param creature クリーチャーへの参照
+ * @return 対象の選択を取り消したらfalse、それ以外はtrue
+ */
 bool activate_dispel_magic(CreatureEntity &creature)
 {
     msg_print(_("鈍い色に光った...", "It glowed in a dull color..."));
-    const auto pos = target_set(creature, TARGET_KILL).get_position();
-    if (!pos) {
-        return false;
-    }
-
-    const auto &floor = *creature.get_floor();
-    const auto m_idx = floor.get_grid(*pos).m_idx;
-    if (m_idx == 0) {
-        return true;
-    }
-
-    const auto p_pos = creature.get_position();
-    if (!floor.has_los_at(*pos) || !projectable(floor, p_pos, *pos)) {
-        return true;
-    }
-
-    dispel_monster_status(creature, m_idx);
-    return true;
+    return dispel_target_monster(creature);
 }
 
 bool activate_whistle(CreatureEntity &creature, const ItemEntity &item)

@@ -26,7 +26,6 @@
 #include "spell-kind/spells-neighbor.h"
 #include "spell-kind/spells-teleport.h"
 #include "status/bad-status-setter.h"
-#include "status/base-status.h"
 #include "status/element-resistance.h"
 #include "status/experience.h"
 #include "system/creature-entity.h"
@@ -52,7 +51,7 @@ static void calc_blow_poison(CreatureEntity &creature, MonsterAttackPlayer *mona
     }
 
     monap_ptr->damage = monap_ptr->damage * calc_nuke_damage_rate(creature) / 100;
-    monap_ptr->get_damage += take_hit(creature, DAMAGE_ATTACK, monap_ptr->damage, monap_ptr->ddesc, monap_ptr->m_ptr->get_r_idx());
+    monap_ptr->total_damage += take_hit(creature, DAMAGE_ATTACK, monap_ptr->damage, monap_ptr->ddesc, monap_ptr->m_ptr->get_r_idx());
     update_smart_learn(creature, monap_ptr->m_idx, DRS_POIS);
 }
 
@@ -76,7 +75,7 @@ static void calc_blow_disenchant(CreatureEntity &creature, MonsterAttackPlayer *
         monap_ptr->damage = monap_ptr->damage * (randint1(4) + 4) / 9;
     }
 
-    monap_ptr->get_damage += take_hit(creature, DAMAGE_ATTACK, monap_ptr->damage, monap_ptr->ddesc, monap_ptr->m_ptr->get_r_idx());
+    monap_ptr->total_damage += take_hit(creature, DAMAGE_ATTACK, monap_ptr->damage, monap_ptr->ddesc, monap_ptr->m_ptr->get_r_idx());
     update_smart_learn(creature, monap_ptr->m_idx, DRS_DISEN);
 }
 
@@ -84,7 +83,7 @@ static void calc_blow_disenchant(CreatureEntity &creature, MonsterAttackPlayer *
  * @brief 魔道具吸収ダメージを計算する (消費魔力減少、呪文失敗率減少、魔道具使用能力向上があればそれぞれ-7.5%)
  * @param creature クリーチャーへの参照
  * @param monap_ptr モンスターからプレイヤーへの直接攻撃構造体への参照ポインタ
- * @detals 魔道具使用能力向上フラグがあれば、吸収対象のアイテムをスキャンされる回数が半分で済む
+ * @details 魔道具使用能力向上フラグがあれば、吸収対象のアイテムをスキャンされる回数が半分で済む
  */
 static void calc_blow_un_power(CreatureEntity &creature, MonsterAttackPlayer *monap_ptr)
 {
@@ -103,7 +102,7 @@ static void calc_blow_un_power(CreatureEntity &creature, MonsterAttackPlayer *mo
     }
 
     monap_ptr->damage = monap_ptr->damage * damage_ratio / 1000;
-    monap_ptr->get_damage += take_hit(creature, DAMAGE_ATTACK, monap_ptr->damage, monap_ptr->ddesc, monap_ptr->m_ptr->get_r_idx());
+    monap_ptr->total_damage += take_hit(creature, DAMAGE_ATTACK, monap_ptr->damage, monap_ptr->ddesc, monap_ptr->m_ptr->get_r_idx());
     if (creature.is_dead() || check_multishadow(creature)) {
         return;
     }
@@ -133,7 +132,7 @@ static void calc_blow_blind(CreatureEntity &creature, MonsterAttackPlayer *monap
         monap_ptr->damage = monap_ptr->damage * (randint1(4) + 3) / 8;
     }
 
-    monap_ptr->get_damage += take_hit(creature, DAMAGE_ATTACK, monap_ptr->damage, monap_ptr->ddesc, monap_ptr->m_ptr->get_r_idx());
+    monap_ptr->total_damage += take_hit(creature, DAMAGE_ATTACK, monap_ptr->damage, monap_ptr->ddesc, monap_ptr->m_ptr->get_r_idx());
     if (creature.is_dead()) {
         return;
     }
@@ -157,7 +156,7 @@ static void calc_blow_confusion(CreatureEntity &creature, MonsterAttackPlayer *m
         monap_ptr->damage = monap_ptr->damage * (randint1(4) + 3) / 8;
     }
 
-    monap_ptr->get_damage += take_hit(creature, DAMAGE_ATTACK, monap_ptr->damage, monap_ptr->ddesc, monap_ptr->m_ptr->get_r_idx());
+    monap_ptr->total_damage += take_hit(creature, DAMAGE_ATTACK, monap_ptr->damage, monap_ptr->ddesc, monap_ptr->m_ptr->get_r_idx());
     if (creature.is_dead()) {
         return;
     }
@@ -180,7 +179,7 @@ static void calc_blow_fear(CreatureEntity &creature, MonsterAttackPlayer *monap_
         monap_ptr->damage = monap_ptr->damage * (randint1(4) + 3) / 8;
     }
 
-    monap_ptr->get_damage += take_hit(creature, DAMAGE_ATTACK, monap_ptr->damage, monap_ptr->ddesc, monap_ptr->m_ptr->get_r_idx());
+    monap_ptr->total_damage += take_hit(creature, DAMAGE_ATTACK, monap_ptr->damage, monap_ptr->ddesc, monap_ptr->m_ptr->get_r_idx());
     if (creature.is_dead()) {
         return;
     }
@@ -200,7 +199,7 @@ static void calc_blow_paralysis(CreatureEntity &creature, MonsterAttackPlayer *m
         monap_ptr->damage = monap_ptr->damage * (randint1(4) + 3) / 8;
     }
 
-    monap_ptr->get_damage += take_hit(creature, DAMAGE_ATTACK, monap_ptr->damage, monap_ptr->ddesc, monap_ptr->m_ptr->get_r_idx());
+    monap_ptr->total_damage += take_hit(creature, DAMAGE_ATTACK, monap_ptr->damage, monap_ptr->ddesc, monap_ptr->m_ptr->get_r_idx());
     if (creature.is_dead()) {
         return;
     }
@@ -228,7 +227,7 @@ static void calc_blow_drain_exp(CreatureEntity &creature, MonsterAttackPlayer *m
     }
 
     monap_ptr->damage = monap_ptr->damage * damage_ratio / 1000;
-    monap_ptr->get_damage += take_hit(creature, DAMAGE_ATTACK, monap_ptr->damage, monap_ptr->ddesc, monap_ptr->m_ptr->get_r_idx());
+    monap_ptr->total_damage += take_hit(creature, DAMAGE_ATTACK, monap_ptr->damage, monap_ptr->ddesc, monap_ptr->m_ptr->get_r_idx());
     if (creature.is_dead() || check_multishadow(creature)) {
         return;
     }
@@ -252,7 +251,7 @@ static void calc_blow_time(CreatureEntity &creature, MonsterAttackPlayer *monap_
         monap_ptr->damage = monap_ptr->damage * (randint1(4) + 4) / 9;
     }
 
-    monap_ptr->get_damage += take_hit(creature, DAMAGE_ATTACK, monap_ptr->damage, monap_ptr->ddesc, monap_ptr->m_ptr->get_r_idx());
+    monap_ptr->total_damage += take_hit(creature, DAMAGE_ATTACK, monap_ptr->damage, monap_ptr->ddesc, monap_ptr->m_ptr->get_r_idx());
 }
 
 /*!
@@ -268,7 +267,7 @@ static void calc_blow_drain_life(CreatureEntity &creature, MonsterAttackPlayer *
         monap_ptr->damage = monap_ptr->damage * 9 / 10;
     }
 
-    monap_ptr->get_damage += take_hit(creature, DAMAGE_ATTACK, monap_ptr->damage, monap_ptr->ddesc, monap_ptr->m_ptr->get_r_idx());
+    monap_ptr->total_damage += take_hit(creature, DAMAGE_ATTACK, monap_ptr->damage, monap_ptr->ddesc, monap_ptr->m_ptr->get_r_idx());
     if (creature.is_dead() || check_multishadow(creature)) {
         return;
     }
@@ -303,13 +302,18 @@ static void calc_blow_drain_mana(CreatureEntity &creature, MonsterAttackPlayer *
     update_smart_learn(creature, monap_ptr->m_idx, DRS_MANA);
 }
 
+/*!
+ * @brief 減速ダメージを計算する (加速中か速度+20以上なら、(1d4 + 4) / 9になる)
+ * @param creature クリーチャーへの参照
+ * @param monap_ptr モンスターからプレイヤーへの直接攻撃構造体への参照ポインタ
+ */
 static void calc_blow_inertia(CreatureEntity &creature, MonsterAttackPlayer *monap_ptr)
 {
     if (creature.is_accelerated() || (creature.get_speed() >= 130)) {
         monap_ptr->damage = monap_ptr->damage * (randint1(4) + 4) / 9;
     }
 
-    monap_ptr->get_damage += take_hit(creature, DAMAGE_ATTACK, monap_ptr->damage, monap_ptr->ddesc, monap_ptr->m_ptr->get_r_idx());
+    monap_ptr->total_damage += take_hit(creature, DAMAGE_ATTACK, monap_ptr->damage, monap_ptr->ddesc, monap_ptr->m_ptr->get_r_idx());
     if (creature.is_dead() || check_multishadow(creature)) {
         return;
     }
@@ -348,10 +352,9 @@ void switch_monster_blow_to_player(CreatureEntity &creature, MonsterAttackPlayer
         break;
     case RaceBlowEffectType::SUPERHURT: { /* AC軽減あり / Player armor reduces total damage */
         if (((randint1(monap_ptr->rlev * 2 + 300) > (monap_ptr->ac + 200)) || one_in_(13)) && !check_multishadow(creature)) {
-            monap_ptr->damage = reduce_damage_by_ac(monap_ptr->damage, monap_ptr->ac);
+            monap_ptr->damage = calc_superhurt_damage(monap_ptr->damage, monap_ptr->ac);
             msg_print(_("痛恨の一撃！", "It was a critical hit!"));
-            monap_ptr->damage = std::max(monap_ptr->damage, monap_ptr->damage * 2);
-            monap_ptr->get_damage += take_hit(creature, DAMAGE_ATTACK, monap_ptr->damage, monap_ptr->ddesc, monap_ptr->m_ptr->get_r_idx());
+            monap_ptr->total_damage += take_hit(creature, DAMAGE_ATTACK, monap_ptr->damage, monap_ptr->ddesc, monap_ptr->m_ptr->get_r_idx());
             break;
         }
     }
@@ -359,7 +362,7 @@ void switch_monster_blow_to_player(CreatureEntity &creature, MonsterAttackPlayer
     case RaceBlowEffectType::HURT: { /* AC軽減あり / Player armor reduces total damage */
         monap_ptr->obvious = true;
         monap_ptr->damage = reduce_damage_by_ac(monap_ptr->damage, monap_ptr->ac);
-        monap_ptr->get_damage += take_hit(creature, DAMAGE_ATTACK, monap_ptr->damage, monap_ptr->ddesc, monap_ptr->m_ptr->get_r_idx());
+        monap_ptr->total_damage += take_hit(creature, DAMAGE_ATTACK, monap_ptr->damage, monap_ptr->ddesc, monap_ptr->m_ptr->get_r_idx());
         break;
     }
     case RaceBlowEffectType::POISON:
@@ -372,7 +375,7 @@ void switch_monster_blow_to_player(CreatureEntity &creature, MonsterAttackPlayer
         calc_blow_un_power(creature, monap_ptr);
         break;
     case RaceBlowEffectType::EAT_GOLD:
-        monap_ptr->get_damage += take_hit(creature, DAMAGE_ATTACK, monap_ptr->damage, monap_ptr->ddesc, monap_ptr->m_ptr->get_r_idx());
+        monap_ptr->total_damage += take_hit(creature, DAMAGE_ATTACK, monap_ptr->damage, monap_ptr->ddesc, monap_ptr->m_ptr->get_r_idx());
         if (monap_ptr->m_ptr->is_confused() || creature.is_dead() || check_multishadow(creature)) {
             break;
         }
@@ -381,7 +384,7 @@ void switch_monster_blow_to_player(CreatureEntity &creature, MonsterAttackPlayer
         process_eat_gold(creature, monap_ptr);
         break;
     case RaceBlowEffectType::EAT_ITEM: {
-        monap_ptr->get_damage += take_hit(creature, DAMAGE_ATTACK, monap_ptr->damage, monap_ptr->ddesc, monap_ptr->m_ptr->get_r_idx());
+        monap_ptr->total_damage += take_hit(creature, DAMAGE_ATTACK, monap_ptr->damage, monap_ptr->ddesc, monap_ptr->m_ptr->get_r_idx());
         if (!check_eat_item(creature, monap_ptr)) {
             break;
         }
@@ -391,7 +394,7 @@ void switch_monster_blow_to_player(CreatureEntity &creature, MonsterAttackPlayer
     }
 
     case RaceBlowEffectType::EAT_FOOD: {
-        monap_ptr->get_damage += take_hit(creature, DAMAGE_ATTACK, monap_ptr->damage, monap_ptr->ddesc, monap_ptr->m_ptr->get_r_idx());
+        monap_ptr->total_damage += take_hit(creature, DAMAGE_ATTACK, monap_ptr->damage, monap_ptr->ddesc, monap_ptr->m_ptr->get_r_idx());
         if (creature.is_dead() || check_multishadow(creature)) {
             break;
         }
@@ -401,7 +404,7 @@ void switch_monster_blow_to_player(CreatureEntity &creature, MonsterAttackPlayer
     }
     case RaceBlowEffectType::EAT_LITE: {
         monap_ptr->o_ptr = creature.inventory[INVEN_LITE].get();
-        monap_ptr->get_damage += take_hit(creature, DAMAGE_ATTACK, monap_ptr->damage, monap_ptr->ddesc, monap_ptr->m_ptr->get_r_idx());
+        monap_ptr->total_damage += take_hit(creature, DAMAGE_ATTACK, monap_ptr->damage, monap_ptr->ddesc, monap_ptr->m_ptr->get_r_idx());
         if (creature.is_dead() || check_multishadow(creature)) {
             break;
         }
@@ -416,7 +419,7 @@ void switch_monster_blow_to_player(CreatureEntity &creature, MonsterAttackPlayer
 
         monap_ptr->obvious = true;
         msg_print(_("酸を浴びせられた！", "You are covered in acid!"));
-        monap_ptr->get_damage += acid_dam(creature, monap_ptr->damage, monap_ptr->ddesc, false);
+        monap_ptr->total_damage += acid_dam(creature, monap_ptr->damage, monap_ptr->ddesc, false);
         update_creature(creature);
         update_smart_learn(creature, monap_ptr->m_idx, DRS_ACID);
         break;
@@ -428,7 +431,7 @@ void switch_monster_blow_to_player(CreatureEntity &creature, MonsterAttackPlayer
 
         monap_ptr->obvious = true;
         msg_print(_("電撃を浴びせられた！", "You are struck by electricity!"));
-        monap_ptr->get_damage += elec_dam(creature, monap_ptr->damage, monap_ptr->ddesc, false);
+        monap_ptr->total_damage += elec_dam(creature, monap_ptr->damage, monap_ptr->ddesc, false);
         update_smart_learn(creature, monap_ptr->m_idx, DRS_ELEC);
         break;
     }
@@ -439,7 +442,7 @@ void switch_monster_blow_to_player(CreatureEntity &creature, MonsterAttackPlayer
 
         monap_ptr->obvious = true;
         msg_print(_("全身が炎に包まれた！", "You are enveloped in flames!"));
-        monap_ptr->get_damage += fire_dam(creature, monap_ptr->damage, monap_ptr->ddesc, false);
+        monap_ptr->total_damage += fire_dam(creature, monap_ptr->damage, monap_ptr->ddesc, false);
         update_smart_learn(creature, monap_ptr->m_idx, DRS_FIRE);
         break;
     }
@@ -450,7 +453,7 @@ void switch_monster_blow_to_player(CreatureEntity &creature, MonsterAttackPlayer
 
         monap_ptr->obvious = true;
         msg_print(_("全身が冷気で覆われた！", "You are covered with frost!"));
-        monap_ptr->get_damage += cold_dam(creature, monap_ptr->damage, monap_ptr->ddesc, false);
+        monap_ptr->total_damage += cold_dam(creature, monap_ptr->damage, monap_ptr->ddesc, false);
         update_smart_learn(creature, monap_ptr->m_idx, DRS_COLD);
         break;
     }
@@ -467,22 +470,22 @@ void switch_monster_blow_to_player(CreatureEntity &creature, MonsterAttackPlayer
         calc_blow_paralysis(creature, monap_ptr);
         break;
     case RaceBlowEffectType::LOSE_STR:
-        calc_blow_lose_strength(creature, monap_ptr);
+        calc_blow_lose_stat(creature, monap_ptr, A_STR);
         break;
     case RaceBlowEffectType::LOSE_INT:
-        calc_blow_lose_intelligence(creature, monap_ptr);
+        calc_blow_lose_stat(creature, monap_ptr, A_INT);
         break;
     case RaceBlowEffectType::LOSE_WIS:
-        calc_blow_lose_wisdom(creature, monap_ptr);
+        calc_blow_lose_stat(creature, monap_ptr, A_WIS);
         break;
     case RaceBlowEffectType::LOSE_DEX:
-        calc_blow_lose_dexterity(creature, monap_ptr);
+        calc_blow_lose_stat(creature, monap_ptr, A_DEX);
         break;
     case RaceBlowEffectType::LOSE_CON:
-        calc_blow_lose_constitution(creature, monap_ptr);
+        calc_blow_lose_stat(creature, monap_ptr, A_CON);
         break;
     case RaceBlowEffectType::LOSE_CHR:
-        calc_blow_lose_charisma(creature, monap_ptr);
+        calc_blow_lose_stat(creature, monap_ptr, A_CHR);
         break;
     case RaceBlowEffectType::LOSE_ALL:
         calc_blow_lose_all(creature, monap_ptr);
@@ -490,7 +493,7 @@ void switch_monster_blow_to_player(CreatureEntity &creature, MonsterAttackPlayer
     case RaceBlowEffectType::SHATTER: { /* AC軽減あり / Player armor reduces total damage */
         monap_ptr->obvious = true;
         monap_ptr->damage = reduce_damage_by_ac(monap_ptr->damage, monap_ptr->ac);
-        monap_ptr->get_damage += take_hit(creature, DAMAGE_ATTACK, monap_ptr->damage, monap_ptr->ddesc, monap_ptr->m_ptr->get_r_idx());
+        monap_ptr->total_damage += take_hit(creature, DAMAGE_ATTACK, monap_ptr->damage, monap_ptr->ddesc, monap_ptr->m_ptr->get_r_idx());
         if (monap_ptr->damage > 23 || monap_ptr->explode) {
             earthquake(creature, monap_ptr->m_ptr->get_position(), 8, monap_ptr->m_idx, monap_ptr->explode);
         }
@@ -525,7 +528,7 @@ void switch_monster_blow_to_player(CreatureEntity &creature, MonsterAttackPlayer
         calc_blow_inertia(creature, monap_ptr);
         break;
     case RaceBlowEffectType::STUN:
-        monap_ptr->get_damage += take_hit(creature, DAMAGE_ATTACK, monap_ptr->damage, monap_ptr->ddesc, monap_ptr->m_ptr->get_r_idx());
+        monap_ptr->total_damage += take_hit(creature, DAMAGE_ATTACK, monap_ptr->damage, monap_ptr->ddesc, monap_ptr->m_ptr->get_r_idx());
         if (creature.is_dead()) {
             break;
         }
@@ -542,7 +545,7 @@ void switch_monster_blow_to_player(CreatureEntity &creature, MonsterAttackPlayer
     case RaceBlowEffectType::CHAOS: {
         update_smart_learn(creature, monap_ptr->m_idx, DRS_CHAOS);
         monap_ptr->damage = monap_ptr->damage * calc_chaos_damage_rate(creature, CALC_RAND) / 100;
-        monap_ptr->get_damage += take_hit(creature, DAMAGE_ATTACK, monap_ptr->damage, monap_ptr->ddesc, monap_ptr->m_ptr->get_r_idx());
+        monap_ptr->total_damage += take_hit(creature, DAMAGE_ATTACK, monap_ptr->damage, monap_ptr->ddesc, monap_ptr->m_ptr->get_r_idx());
 
         const auto has_chaos_resist = creature.has_resist_chaos();
 
@@ -610,7 +613,7 @@ void switch_monster_blow_to_player(CreatureEntity &creature, MonsterAttackPlayer
     case RaceBlowEffectType::DEFECATE: { /* AC軽減あり / Player armor reduces total damage */
         monap_ptr->obvious = true;
         monap_ptr->damage = reduce_damage_by_ac(monap_ptr->damage, monap_ptr->ac);
-        monap_ptr->get_damage += take_hit(creature, DAMAGE_ATTACK, monap_ptr->damage, monap_ptr->ddesc, monap_ptr->m_ptr->get_r_idx());
+        monap_ptr->total_damage += take_hit(creature, DAMAGE_ATTACK, monap_ptr->damage, monap_ptr->ddesc, monap_ptr->m_ptr->get_r_idx());
         if (monap_ptr->damage * 2 > randint1(creature.hp)) {
             player_defecate(creature);
         }
@@ -618,7 +621,7 @@ void switch_monster_blow_to_player(CreatureEntity &creature, MonsterAttackPlayer
     }
 
     case RaceBlowEffectType::SANITY_BLAST: {
-        monap_ptr->get_damage += take_hit(creature, DAMAGE_ATTACK, monap_ptr->damage, monap_ptr->ddesc, monap_ptr->m_ptr->get_r_idx());
+        monap_ptr->total_damage += take_hit(creature, DAMAGE_ATTACK, monap_ptr->damage, monap_ptr->ddesc, monap_ptr->m_ptr->get_r_idx());
         if (creature.is_dead()) {
             break;
         }
@@ -628,7 +631,7 @@ void switch_monster_blow_to_player(CreatureEntity &creature, MonsterAttackPlayer
 
     case RaceBlowEffectType::GROIN_ATTACK: { /* AC軽減あり / Player armor reduces total damage */
         monap_ptr->damage = reduce_damage_by_ac(monap_ptr->damage, monap_ptr->ac);
-        monap_ptr->get_damage += take_hit(creature, DAMAGE_ATTACK, monap_ptr->damage, monap_ptr->ddesc, monap_ptr->m_ptr->get_r_idx());
+        monap_ptr->total_damage += take_hit(creature, DAMAGE_ATTACK, monap_ptr->damage, monap_ptr->ddesc, monap_ptr->m_ptr->get_r_idx());
         if (creature.is_dead()) {
             break;
         }
@@ -647,7 +650,7 @@ void switch_monster_blow_to_player(CreatureEntity &creature, MonsterAttackPlayer
     case RaceBlowEffectType::DESTROY_ASSHOLE: { /* AC軽減あり / Player armor reduces total damage */
         monap_ptr->obvious = true;
         monap_ptr->damage = reduce_damage_by_ac(monap_ptr->damage, monap_ptr->ac);
-        monap_ptr->get_damage += take_hit(creature, DAMAGE_ATTACK, monap_ptr->damage, monap_ptr->ddesc, monap_ptr->m_ptr->get_r_idx());
+        monap_ptr->total_damage += take_hit(creature, DAMAGE_ATTACK, monap_ptr->damage, monap_ptr->ddesc, monap_ptr->m_ptr->get_r_idx());
 
         // ダメージ量の最大HPに対する比率を計算
         int damage_ratio = (monap_ptr->damage * 100) / creature.maxhp;

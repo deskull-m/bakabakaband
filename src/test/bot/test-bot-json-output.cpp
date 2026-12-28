@@ -12,6 +12,7 @@
 #include "system/monrace/monrace-list.h"
 #include "test/system/monrace-records-test-access.h"
 #include "util/enum-converter.h"
+#include "view/observable-world.h"
 
 #include <doctest/doctest.h>
 #include <nlohmann/json.hpp>
@@ -28,6 +29,48 @@ TEST_CASE("make_bot_pet_row_json hides the race while hallucinating")
     monster.set_r_idx(static_cast<MonraceId>(1));
     CHECK(make_bot_pet_row_json(5, monster, false) == nlohmann::json{ { "index", 5 }, { "race_id", 1 }, { "name", "Test pet" } });
     CHECK(make_bot_pet_row_json(5, monster, true) == nlohmann::json{ { "index", 5 }, { "hallucinated", true } });
+}
+
+TEST_CASE("make_bot_visible_monster_json writes the observed creature")
+{
+    test::MonraceRecordsTestAccess monraces;
+    auto &monrace = MonraceList::get_instance().emplace(static_cast<MonraceId>(1));
+    monrace.name = LocalizedString("Test orc", "Test orc");
+
+    ObservedCreature observed;
+    observed.m_idx = 7;
+    observed.race_id = 1;
+    observed.health = ObservedHealth::BADLY_WOUNDED;
+    observed.flags = OBSERVED_CREATURE_ASLEEP | OBSERVED_CREATURE_FEARFUL | OBSERVED_CREATURE_FRIENDLY;
+    CHECK(make_bot_visible_monster_json(observed) == nlohmann::json{
+                                                         { "index", 7 },
+                                                         { "race_id", 1 },
+                                                         { "name", "Test orc" },
+                                                         { "health", "badly_wounded" },
+                                                         { "asleep", true },
+                                                         { "stunned", false },
+                                                         { "confused", false },
+                                                         { "fearful", true },
+                                                         { "friendly", true },
+                                                         { "pet", false },
+                                                     });
+
+    const std::pair<ObservedHealth, const char *> bands[] = {
+        { ObservedHealth::UNHURT, "unhurt" },
+        { ObservedHealth::LIGHTLY_WOUNDED, "lightly_wounded" },
+        { ObservedHealth::WOUNDED, "wounded" },
+        { ObservedHealth::ALMOST_DEAD, "almost_dead" },
+    };
+    for (const auto &[health, name] : bands) {
+        observed.health = health;
+        CHECK(make_bot_visible_monster_json(observed)["health"] == name);
+    }
+
+    // 幻覚中はワールドモデルが正体を伏せており、位置の手掛かりと敵か味方かだけを出す
+    ObservedCreature hallucinated;
+    hallucinated.m_idx = 7;
+    hallucinated.flags = OBSERVED_CREATURE_HALLUCINATED | OBSERVED_CREATURE_PET;
+    CHECK(make_bot_visible_monster_json(hallucinated) == nlohmann::json{ { "index", 7 }, { "hallucinated", true }, { "pet", true } });
 }
 
 TEST_CASE("find_bot_snapshot_field maps the snapshot keys to fields")

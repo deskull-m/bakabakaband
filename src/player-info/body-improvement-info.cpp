@@ -3,6 +3,7 @@
 #include "player/player-status-flags.h"
 #include "spell-realm/spells-crusade.h"
 #include "system/creature-entity.h"
+#include "util/bit-flags-calculator.h"
 
 /*!< @todo 並び順の都合で連番を付ける。まとめても良いならまとめてしまう予定 */
 void set_body_improvement_info_1(CreatureEntity &creature, self_info_type *self_ptr)
@@ -57,6 +58,10 @@ void set_body_improvement_info_2(CreatureEntity &creature, self_info_type *self_
 
     if (creature.can_see_invisible()) {
         self_ptr->info_list.emplace_back(_("あなたは透明なモンスターを見ることができる。", "You can see invisible creatures."));
+    }
+
+    if (any_bits(has_see_nocto(creature), FLAG_CAUSE_RACE)) {
+        self_ptr->info_list.emplace_back(_("あなたは暗闇を見通すことができる。", "You can see in the dark."));
     }
 
     if (creature.has_levitation()) {

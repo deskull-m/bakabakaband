@@ -5267,7 +5267,7 @@ if (md.leaves_corpse) {
 **死体の腐敗 (一定ターンで消える) は未実装**。現状はフロアのデータと同じ寿命で、
 1 フロアあたり最大 `MAX_FLOOR_CORPSES` 体まで積む。
 
-#### セーブデータ (v62 / v63)
+#### セーブデータ (v62 / v63 / v70)
 
 - 書込: `wr_saved_floor()` のモンスターの直後に件数 (u16) + 各死体の実体を
   `MonsterWriter` で書く (モンスターと完全に同形式)。**v63 から各死体の直後に
@@ -5275,6 +5275,8 @@ if (md.leaves_corpse) {
 - 読込: `rd_dungeon_object()` で `older_than(62)` なら死体なしで読む。
   `older_than(63)` (= v62) なら死体の所持品に入っている同種族の死体・骨のアイテムを
   取り出して `remains_sval` へ移す (v62 は亡骸をアイテムとして中に入れていた)。
+- **v70 から `remains_sval` の直後に `found` (bool) を書く**。`older_than(70)` なら、地形を覚えている
+  マス (`CAVE_MARK`) の死体だけを見つけたことにする。
 - **グリッドのチェイン (`Grid::corpse_idx` / `next_corpse_idx`) は保存しない。**
   死体の座標から組み直すので、添字の連続性に依存しない (`o_idx_list` / `m_idx` と同じ扱い)。
 - **死体の実体は `MonsterCorpse` の既定コンストラクタで `init_monster_profile()` を
@@ -5299,6 +5301,15 @@ if (md.leaves_corpse) {
   紛らわしかったため共通シンボルに改め、色で種族の手掛かりを残すようにした。何が倒れているかは上に乗ったときの「〜の死体がある。」で分かる。
   幻覚中はアイテムの幻覚シンボル (`image_object()`) を出す。
 - `display_autopick` 指定時は死体層を飛ばし、代わりに表示の対象になる持ち物を描く。
+
+**見つけていない死体は描かない** (Issue #10050)。`MonsterCorpse::found` が床のアイテムの `OmType::FOUND` にあたり、
+同じ規則で扱う。
+
+- 付くとき: マスが見えた (`note_spot()`) / アイテム感知 (`detect_objects_normal()`) / 啓蒙 (`wiz_lite()`) /
+  死体の上に乗った。消えるとき: 記憶を失った (`wiz_dark()`)。
+- 地図・「見る」・自動拾い表示 (`M`)・3D 表示は `FloorType::find_found_corpse()` か `found` で判定する。
+  **プレイヤーに死体を見せる処理を足すときは `Grid::has_corpse()` ではなくこちらを使うこと。**
+- ボットの `state` の `corpses` は検証用なので見つけていない死体も並べ、`found` を添える。
 
 #### 死体に関する既知の仕様
 
@@ -6691,7 +6702,7 @@ JSON 由来の定義シンボル `symbol_definition` は定義側に残り、プ
 旧 PlayerType / 旧 MonsterEntity に分かれていたセーブ/ロード処理を、
 `CreatureEntity` 基底フィールド単位で 1 箇所に統合していく方針。
 **本統合のフェーズは v54 まで** (フェーズ1=50 / 2=51 / 3=52 / 4=53 /
-E3=54)。**現在の `SAVEFILE_VERSION` は 69** で、v54 以降は本統合とは別件の
+E3=54)。**現在の `SAVEFILE_VERSION` は 70** で、v54 以降は本統合とは別件の
 拡張が占める (v57 = `ItemEntity::rightful_owner`、v58 = ターゲット/ペット攻撃対象の
 保存 (hengband#6069 相当)、v59 = モンスターのパーティ所属、v60 = 時限効果ダンプの
 件数前置、v66 = 種族変化の履歴の全種族対応、v69 = 保存内容は
