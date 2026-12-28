@@ -228,6 +228,7 @@ static void check_mind_class(CreatureEntity &creature, cm_type *cm_ptr)
     if ((cm_ptr->use_mind == MindKindType::KI) && (cm_ptr->n != 5) && get_current_ki(creature)) {
         msg_print(_("気が散ってしまった．．．", "Your improved Force has gone away..."));
         set_current_ki(creature, true, 0);
+        DeferredUpdateRequests::get_instance().set_flag(StatusRecalculatingFlag::BONUS);
     }
 
     if (randint1(100) >= (cm_ptr->chance / 2)) {

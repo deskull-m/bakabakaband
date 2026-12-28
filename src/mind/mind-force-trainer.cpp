@@ -142,7 +142,7 @@ bool set_tim_sh_force(CreatureEntity &creature, TIME_EFFECT v, bool do_dec)
 /*!
  * @brief 衝波
  * @param creature クリーチャーへの参照
- * @return 命中したらTRUE
+ * @return 方向の入力を取り消したらfalse、それ以外は命中しなくてもtrue
  */
 bool shock_power(CreatureEntity &creature)
 {
@@ -202,10 +202,11 @@ bool shock_power(CreatureEntity &creature)
 }
 
 /*!
- * @brief 練気術の発動 /
- * do_cmd_cast calls this function if the player's class is 'ForceTrainer'.
+ * @brief 練気術の発動
+ * @param creature クリーチャーへの参照
  * @param spell 発動する特殊技能のID
- * @return 処理を実行したらTRUE、キャンセルした場合FALSEを返す。
+ * @return 方向や対象の選択を取り消したらfalse、それ以外はtrue
+ * @details 技を使うと溜めた気は0に戻る。気を練って暴走しなかったときだけは溜めたままにする。
  */
 bool cast_force_spell(CreatureEntity &creature, MindForceTrainerType spell)
 {
@@ -263,7 +264,10 @@ bool cast_force_spell(CreatureEntity &creature, MindForceTrainerType spell)
         set_tim_sh_force(creature, randint1(plev / 2) + 15 + boost / 7, false);
         break;
     case MindForceTrainerType::SHOCK_POWER:
-        return shock_power(creature);
+        if (!shock_power(creature)) {
+            return false;
+        }
+
         break;
     case MindForceTrainerType::LARGE_FORCE_BALL: {
         const auto dir = get_aim_dir(creature);

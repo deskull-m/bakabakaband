@@ -2573,6 +2573,9 @@
     <ClCompile Include="..\..\src\object-enchant\others\apply-magic-others.cpp">
       <Filter>object-enchant\others</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\src\object-enchant\others\cursed-accessory-enchanter.cpp">
+      <Filter>object-enchant\others</Filter>
+    </ClCompile>
     <ClCompile Include="..\..\src\object-enchant\others\apply-magic-lite.cpp">
       <Filter>object-enchant\others</Filter>
     </ClCompile>
@@ -6065,6 +6068,9 @@
       <Filter>object-enchant\others</Filter>
     </ClInclude>
     <ClInclude Include="..\..\src\object-enchant\others\apply-magic-others.h">
+      <Filter>object-enchant\others</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\object-enchant\others\cursed-accessory-enchanter.h">
       <Filter>object-enchant\others</Filter>
     </ClInclude>
     <ClInclude Include="..\..\src\monster-race\race-visual-flags.h">

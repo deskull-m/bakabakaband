@@ -6,12 +6,14 @@
 #include "artifact/random-art-generator.h"
 #include "object-enchant/object-boost.h"
 #include "object-enchant/object-ego.h"
+#include "object-enchant/others/cursed-accessory-enchanter.h"
 #include "object-enchant/special-object-flags.h"
 #include "object-enchant/trc-types.h"
 #include "sv-definition/sv-ring-types.h"
 #include "system/baseitem/baseitem-definition.h"
 #include "system/creature-entity.h"
 #include "system/item-entity.h"
+#include <array>
 
 /*
  * @brief コンストラクタ
@@ -491,53 +493,12 @@ void RingEnchanter::give_high_ego_index()
 
 void RingEnchanter::give_cursed()
 {
-    if (this->o_ptr->to_h > 0) {
-        this->o_ptr->to_h = 0 - this->o_ptr->to_h;
-    }
-
-    if (this->o_ptr->to_d > 0) {
-        this->o_ptr->to_d = 0 - this->o_ptr->to_d;
-    }
-
-    if (this->o_ptr->to_a > 0) {
-        this->o_ptr->to_a = 0 - this->o_ptr->to_a;
-    }
-
-    if (this->o_ptr->pval > 0) {
-        this->o_ptr->pval = 0 - this->o_ptr->pval;
-    }
-
-    this->o_ptr->art_flags.clear();
-    while (!this->o_ptr->is_ego()) {
-        const auto &baseitem = this->o_ptr->get_baseitem();
-        switch (randint1(5)) {
-        case 1:
-            if (baseitem.flags.has(TR_DRAIN_EXP)) {
-                break;
-            }
-            this->o_ptr->ego_idx = EgoType::RING_DRAIN_EXP;
-            break;
-        case 2:
-            this->o_ptr->ego_idx = EgoType::RING_NO_MELEE;
-            break;
-        case 3:
-            if (baseitem.flags.has(TR_AGGRAVATE)) {
-                break;
-            }
-            this->o_ptr->ego_idx = EgoType::RING_AGGRAVATE;
-            break;
-        case 4:
-            if (baseitem.flags.has(TR_TY_CURSE)) {
-                break;
-            }
-            this->o_ptr->ego_idx = EgoType::RING_TY_CURSE;
-            break;
-        case 5:
-            this->o_ptr->ego_idx = EgoType::RING_ALBINO;
-            break;
-        }
-    }
-
-    this->o_ptr->ident.set(IdentificationFlag::BROKEN);
-    this->o_ptr->curse_flags.set({ CurseTraitType::CURSED, CurseTraitType::HEAVY_CURSE });
+    constexpr std::array candidates{
+        CursedEgoCandidate{ EgoType::RING_DRAIN_EXP, TR_DRAIN_EXP },
+        CursedEgoCandidate{ EgoType::RING_NO_MELEE, tl::nullopt },
+        CursedEgoCandidate{ EgoType::RING_AGGRAVATE, TR_AGGRAVATE },
+        CursedEgoCandidate{ EgoType::RING_TY_CURSE, TR_TY_CURSE },
+        CursedEgoCandidate{ EgoType::RING_ALBINO, tl::nullopt },
+    };
+    CursedAccessoryEnchanter::enchant(*this->o_ptr, candidates);
 }
