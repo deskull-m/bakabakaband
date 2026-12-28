@@ -742,7 +742,11 @@ Original32 を選んでいる間は、3D の地図ビュー (`dungeon_view_3d.gd
 - **ダンジョンごとの材質の組**: `terrain.by_dungeon` で `texture` を差し替える。いまの組は
   火山 = 玄武岩 (`basalt`) の壁と火山灰 (`ash`) の床、森 = 苔むした岩 (`mossy_rock`)、雪原 = 雪 (`snow`)、
   砂漠 = 砂 (`sand`)、ガラスの城 = ガラス (`glass`)。ほかに氷・アスファルト・コンクリート・生体の床と壁を
-  地形のタグ・フラグで割り当てている。どれも CC0 の素材が入るまでは生成テクスチャで描く。
+  地形のタグ・フラグで割り当てている。
+- **同梱している CC0 の素材**: [Poly Haven](https://polyhaven.com/) の PBR の組 16 種を 512×512 に縮めて入れてある
+  (`wall` / `basalt` / `floor` / `dirt` / `ash` / `snow` / `sand` / `brick` / `wood_wall` / `mossy_rock` / `grass` /
+  `concrete` / `asphalt` / `plaster` / `permanent` / `rubble`、計 5 MB)。氷・ガラス・鉱脈・液体・扉・階段・木・生体は
+  合う素材が無いので生成テクスチャのまま。素材を入れた名前の生成テクスチャも、組が読めないときの予備として残している。
 - **出典**: 素材ファイルはすべて `godot_project/assets/CREDITS.md` に載せる (入手元・作者・ライセンス・取得日・加工)。
   載っていないファイルがあると CI (`tools/godot/check-asset-credits.py`) が失敗する。入れてよいのは CC0 の素材と
   生成したものだけ。

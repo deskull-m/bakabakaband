@@ -14,8 +14,75 @@
 
 ## CC0 の素材
 
+Poly Haven の素材はすべて CC0 です (Poly Haven の利用規約)。各素材のページでも CC0 であることを確かめました。
+同じ名前の生成テクスチャ (下の表) は、PBR の組が読めないときの予備として残しています。
+
 | ファイル | 入手元 | 作者 | ライセンス | 取得日 | 加工 |
 |---|---|---|---|---|---|
+| `textures/terrain/wall/albedo.jpg` | [Poly Haven: Rock Wall 10](https://polyhaven.com/a/rock_wall_10) (diff 1k) | Amal Kumar | CC0 | 2026-12-28 | 512×512 に縮小 |
+| `textures/terrain/wall/normal.jpg` | [Poly Haven: Rock Wall 10](https://polyhaven.com/a/rock_wall_10) (nor_gl 1k) | Amal Kumar | CC0 | 2026-12-28 | 512×512 に縮小 |
+| `textures/terrain/wall/roughness.jpg` | [Poly Haven: Rock Wall 10](https://polyhaven.com/a/rock_wall_10) (rough 1k) | Amal Kumar | CC0 | 2026-12-28 | 512×512 に縮小・グレースケール |
+| `textures/terrain/wall/ao.jpg` | [Poly Haven: Rock Wall 10](https://polyhaven.com/a/rock_wall_10) (ao 1k) | Amal Kumar | CC0 | 2026-12-28 | 512×512 に縮小・グレースケール |
+| `textures/terrain/basalt/albedo.jpg` | [Poly Haven: Dark Rock 02](https://polyhaven.com/a/dark_rock_02) (diff 1k) | Amal Kumar | CC0 | 2026-12-28 | 512×512 に縮小 |
+| `textures/terrain/basalt/normal.jpg` | [Poly Haven: Dark Rock 02](https://polyhaven.com/a/dark_rock_02) (nor_gl 1k) | Amal Kumar | CC0 | 2026-12-28 | 512×512 に縮小 |
+| `textures/terrain/basalt/roughness.jpg` | [Poly Haven: Dark Rock 02](https://polyhaven.com/a/dark_rock_02) (rough 1k) | Amal Kumar | CC0 | 2026-12-28 | 512×512 に縮小・グレースケール |
+| `textures/terrain/basalt/ao.jpg` | [Poly Haven: Dark Rock 02](https://polyhaven.com/a/dark_rock_02) (ao 1k) | Amal Kumar | CC0 | 2026-12-28 | 512×512 に縮小・グレースケール |
+| `textures/terrain/floor/albedo.jpg` | [Poly Haven: Stone Tiles 02](https://polyhaven.com/a/stone_tiles_02) (diff 1k) | Charlotte Baglioni | CC0 | 2026-12-28 | 512×512 に縮小 |
+| `textures/terrain/floor/normal.jpg` | [Poly Haven: Stone Tiles 02](https://polyhaven.com/a/stone_tiles_02) (nor_gl 1k) | Charlotte Baglioni | CC0 | 2026-12-28 | 512×512 に縮小 |
+| `textures/terrain/floor/roughness.jpg` | [Poly Haven: Stone Tiles 02](https://polyhaven.com/a/stone_tiles_02) (rough 1k) | Charlotte Baglioni | CC0 | 2026-12-28 | 512×512 に縮小・グレースケール |
+| `textures/terrain/floor/ao.jpg` | [Poly Haven: Stone Tiles 02](https://polyhaven.com/a/stone_tiles_02) (ao 1k) | Charlotte Baglioni | CC0 | 2026-12-28 | 512×512 に縮小・グレースケール |
+| `textures/terrain/dirt/albedo.jpg` | [Poly Haven: Brown Mud](https://polyhaven.com/a/brown_mud) (diff 1k) | Rob Tuytel | CC0 | 2026-12-28 | 512×512 に縮小 |
+| `textures/terrain/dirt/normal.jpg` | [Poly Haven: Brown Mud](https://polyhaven.com/a/brown_mud) (nor_gl 1k) | Rob Tuytel | CC0 | 2026-12-28 | 512×512 に縮小 |
+| `textures/terrain/dirt/roughness.jpg` | [Poly Haven: Brown Mud](https://polyhaven.com/a/brown_mud) (rough 1k) | Rob Tuytel | CC0 | 2026-12-28 | 512×512 に縮小・グレースケール |
+| `textures/terrain/dirt/ao.jpg` | [Poly Haven: Brown Mud](https://polyhaven.com/a/brown_mud) (ao 1k) | Rob Tuytel | CC0 | 2026-12-28 | 512×512 に縮小・グレースケール |
+| `textures/terrain/ash/albedo.jpg` | [Poly Haven: Rock Ground](https://polyhaven.com/a/rock_ground) (diff 1k) | Rob Tuytel | CC0 | 2026-12-28 | 512×512 に縮小 |
+| `textures/terrain/ash/normal.jpg` | [Poly Haven: Rock Ground](https://polyhaven.com/a/rock_ground) (nor_gl 1k) | Rob Tuytel | CC0 | 2026-12-28 | 512×512 に縮小 |
+| `textures/terrain/ash/roughness.jpg` | [Poly Haven: Rock Ground](https://polyhaven.com/a/rock_ground) (rough 1k) | Rob Tuytel | CC0 | 2026-12-28 | 512×512 に縮小・グレースケール |
+| `textures/terrain/ash/ao.jpg` | [Poly Haven: Rock Ground](https://polyhaven.com/a/rock_ground) (ao 1k) | Rob Tuytel | CC0 | 2026-12-28 | 512×512 に縮小・グレースケール |
+| `textures/terrain/snow/albedo.jpg` | [Poly Haven: Snow 02](https://polyhaven.com/a/snow_02) (diff 1k) | Rob Tuytel | CC0 | 2026-12-28 | 512×512 に縮小 |
+| `textures/terrain/snow/normal.jpg` | [Poly Haven: Snow 02](https://polyhaven.com/a/snow_02) (nor_gl 1k) | Rob Tuytel | CC0 | 2026-12-28 | 512×512 に縮小 |
+| `textures/terrain/snow/roughness.jpg` | [Poly Haven: Snow 02](https://polyhaven.com/a/snow_02) (rough 1k) | Rob Tuytel | CC0 | 2026-12-28 | 512×512 に縮小・グレースケール |
+| `textures/terrain/snow/ao.jpg` | [Poly Haven: Snow 02](https://polyhaven.com/a/snow_02) (ao 1k) | Rob Tuytel | CC0 | 2026-12-28 | 512×512 に縮小・グレースケール |
+| `textures/terrain/sand/albedo.jpg` | [Poly Haven: Sand 01](https://polyhaven.com/a/sand_01) (diff 1k) | Rob Tuytel | CC0 | 2026-12-28 | 512×512 に縮小 |
+| `textures/terrain/sand/normal.jpg` | [Poly Haven: Sand 01](https://polyhaven.com/a/sand_01) (nor_gl 1k) | Rob Tuytel | CC0 | 2026-12-28 | 512×512 に縮小 |
+| `textures/terrain/sand/roughness.jpg` | [Poly Haven: Sand 01](https://polyhaven.com/a/sand_01) (rough 1k) | Rob Tuytel | CC0 | 2026-12-28 | 512×512 に縮小・グレースケール |
+| `textures/terrain/sand/ao.jpg` | [Poly Haven: Sand 01](https://polyhaven.com/a/sand_01) (ao 1k) | Rob Tuytel | CC0 | 2026-12-28 | 512×512 に縮小・グレースケール |
+| `textures/terrain/brick/albedo.jpg` | [Poly Haven: Brick Wall 02](https://polyhaven.com/a/brick_wall_02) (diff 1k) | Dimitrios Savva | CC0 | 2026-12-28 | 512×512 に縮小 |
+| `textures/terrain/brick/normal.jpg` | [Poly Haven: Brick Wall 02](https://polyhaven.com/a/brick_wall_02) (nor_gl 1k) | Dimitrios Savva | CC0 | 2026-12-28 | 512×512 に縮小 |
+| `textures/terrain/brick/roughness.jpg` | [Poly Haven: Brick Wall 02](https://polyhaven.com/a/brick_wall_02) (rough 1k) | Dimitrios Savva | CC0 | 2026-12-28 | 512×512 に縮小・グレースケール |
+| `textures/terrain/brick/ao.jpg` | [Poly Haven: Brick Wall 02](https://polyhaven.com/a/brick_wall_02) (ao 1k) | Dimitrios Savva | CC0 | 2026-12-28 | 512×512 に縮小・グレースケール |
+| `textures/terrain/wood_wall/albedo.jpg` | [Poly Haven: Brown Planks 03](https://polyhaven.com/a/brown_planks_03) (diff 1k) | Rob Tuytel | CC0 | 2026-12-28 | 512×512 に縮小 |
+| `textures/terrain/wood_wall/normal.jpg` | [Poly Haven: Brown Planks 03](https://polyhaven.com/a/brown_planks_03) (nor_gl 1k) | Rob Tuytel | CC0 | 2026-12-28 | 512×512 に縮小 |
+| `textures/terrain/wood_wall/roughness.jpg` | [Poly Haven: Brown Planks 03](https://polyhaven.com/a/brown_planks_03) (rough 1k) | Rob Tuytel | CC0 | 2026-12-28 | 512×512 に縮小・グレースケール |
+| `textures/terrain/wood_wall/ao.jpg` | [Poly Haven: Brown Planks 03](https://polyhaven.com/a/brown_planks_03) (ao 1k) | Rob Tuytel | CC0 | 2026-12-28 | 512×512 に縮小・グレースケール |
+| `textures/terrain/mossy_rock/albedo.jpg` | [Poly Haven: Mossy Rock](https://polyhaven.com/a/mossy_rock) (diff 1k) | Rob Tuytel | CC0 | 2026-12-28 | 512×512 に縮小 |
+| `textures/terrain/mossy_rock/normal.jpg` | [Poly Haven: Mossy Rock](https://polyhaven.com/a/mossy_rock) (nor_gl 1k) | Rob Tuytel | CC0 | 2026-12-28 | 512×512 に縮小 |
+| `textures/terrain/mossy_rock/roughness.jpg` | [Poly Haven: Mossy Rock](https://polyhaven.com/a/mossy_rock) (rough 1k) | Rob Tuytel | CC0 | 2026-12-28 | 512×512 に縮小・グレースケール |
+| `textures/terrain/mossy_rock/ao.jpg` | [Poly Haven: Mossy Rock](https://polyhaven.com/a/mossy_rock) (ao 1k) | Rob Tuytel | CC0 | 2026-12-28 | 512×512 に縮小・グレースケール |
+| `textures/terrain/grass/albedo.jpg` | [Poly Haven: Leafy Grass](https://polyhaven.com/a/leafy_grass) (diff 1k) | Charlotte Baglioni | CC0 | 2026-12-28 | 512×512 に縮小 |
+| `textures/terrain/grass/normal.jpg` | [Poly Haven: Leafy Grass](https://polyhaven.com/a/leafy_grass) (nor_gl 1k) | Charlotte Baglioni | CC0 | 2026-12-28 | 512×512 に縮小 |
+| `textures/terrain/grass/roughness.jpg` | [Poly Haven: Leafy Grass](https://polyhaven.com/a/leafy_grass) (rough 1k) | Charlotte Baglioni | CC0 | 2026-12-28 | 512×512 に縮小・グレースケール |
+| `textures/terrain/grass/ao.jpg` | [Poly Haven: Leafy Grass](https://polyhaven.com/a/leafy_grass) (ao 1k) | Charlotte Baglioni | CC0 | 2026-12-28 | 512×512 に縮小・グレースケール |
+| `textures/terrain/concrete/albedo.jpg` | [Poly Haven: Concrete Floor 02](https://polyhaven.com/a/concrete_floor_02) (diff 1k) | Rob Tuytel | CC0 | 2026-12-28 | 512×512 に縮小 |
+| `textures/terrain/concrete/normal.jpg` | [Poly Haven: Concrete Floor 02](https://polyhaven.com/a/concrete_floor_02) (nor_gl 1k) | Rob Tuytel | CC0 | 2026-12-28 | 512×512 に縮小 |
+| `textures/terrain/concrete/roughness.jpg` | [Poly Haven: Concrete Floor 02](https://polyhaven.com/a/concrete_floor_02) (rough 1k) | Rob Tuytel | CC0 | 2026-12-28 | 512×512 に縮小・グレースケール |
+| `textures/terrain/concrete/ao.jpg` | [Poly Haven: Concrete Floor 02](https://polyhaven.com/a/concrete_floor_02) (ao 1k) | Rob Tuytel | CC0 | 2026-12-28 | 512×512 に縮小・グレースケール |
+| `textures/terrain/asphalt/albedo.jpg` | [Poly Haven: Asphalt 02](https://polyhaven.com/a/asphalt_02) (diff 1k) | Rob Tuytel | CC0 | 2026-12-28 | 512×512 に縮小 |
+| `textures/terrain/asphalt/normal.jpg` | [Poly Haven: Asphalt 02](https://polyhaven.com/a/asphalt_02) (nor_gl 1k) | Rob Tuytel | CC0 | 2026-12-28 | 512×512 に縮小 |
+| `textures/terrain/asphalt/roughness.jpg` | [Poly Haven: Asphalt 02](https://polyhaven.com/a/asphalt_02) (rough 1k) | Rob Tuytel | CC0 | 2026-12-28 | 512×512 に縮小・グレースケール |
+| `textures/terrain/asphalt/ao.jpg` | [Poly Haven: Asphalt 02](https://polyhaven.com/a/asphalt_02) (ao 1k) | Rob Tuytel | CC0 | 2026-12-28 | 512×512 に縮小・グレースケール |
+| `textures/terrain/plaster/albedo.jpg` | [Poly Haven: Plastered Wall](https://polyhaven.com/a/plastered_wall) (diff 1k) | Amal Kumar | CC0 | 2026-12-28 | 512×512 に縮小 |
+| `textures/terrain/plaster/normal.jpg` | [Poly Haven: Plastered Wall](https://polyhaven.com/a/plastered_wall) (nor_gl 1k) | Amal Kumar | CC0 | 2026-12-28 | 512×512 に縮小 |
+| `textures/terrain/plaster/roughness.jpg` | [Poly Haven: Plastered Wall](https://polyhaven.com/a/plastered_wall) (rough 1k) | Amal Kumar | CC0 | 2026-12-28 | 512×512 に縮小・グレースケール |
+| `textures/terrain/plaster/ao.jpg` | [Poly Haven: Plastered Wall](https://polyhaven.com/a/plastered_wall) (ao 1k) | Amal Kumar | CC0 | 2026-12-28 | 512×512 に縮小・グレースケール |
+| `textures/terrain/permanent/albedo.jpg` | [Poly Haven: Castle Wall Slates](https://polyhaven.com/a/castle_wall_slates) (diff 1k) | Rob Tuytel | CC0 | 2026-12-28 | 512×512 に縮小 |
+| `textures/terrain/permanent/normal.jpg` | [Poly Haven: Castle Wall Slates](https://polyhaven.com/a/castle_wall_slates) (nor_gl 1k) | Rob Tuytel | CC0 | 2026-12-28 | 512×512 に縮小 |
+| `textures/terrain/permanent/roughness.jpg` | [Poly Haven: Castle Wall Slates](https://polyhaven.com/a/castle_wall_slates) (rough 1k) | Rob Tuytel | CC0 | 2026-12-28 | 512×512 に縮小・グレースケール |
+| `textures/terrain/permanent/ao.jpg` | [Poly Haven: Castle Wall Slates](https://polyhaven.com/a/castle_wall_slates) (ao 1k) | Rob Tuytel | CC0 | 2026-12-28 | 512×512 に縮小・グレースケール |
+| `textures/terrain/rubble/albedo.jpg` | [Poly Haven: Gray Rocks](https://polyhaven.com/a/gray_rocks) (diff 1k) | Dimitrios Savva | CC0 | 2026-12-28 | 512×512 に縮小 |
+| `textures/terrain/rubble/normal.jpg` | [Poly Haven: Gray Rocks](https://polyhaven.com/a/gray_rocks) (nor_gl 1k) | Dimitrios Savva | CC0 | 2026-12-28 | 512×512 に縮小 |
+| `textures/terrain/rubble/roughness.jpg` | [Poly Haven: Gray Rocks](https://polyhaven.com/a/gray_rocks) (rough 1k) | Dimitrios Savva | CC0 | 2026-12-28 | 512×512 に縮小・グレースケール |
+| `textures/terrain/rubble/ao.jpg` | [Poly Haven: Gray Rocks](https://polyhaven.com/a/gray_rocks) (ao 1k) | Dimitrios Savva | CC0 | 2026-12-28 | 512×512 に縮小・グレースケール |
 
 ## 生成した素材
 

@@ -140,8 +140,11 @@ func _initialize() -> void:
 		cases.append([[name, source["kind"] != "missing", Materials.load_image(source["files"].get("albedo", "")) != null], [name, true, true]])
 	cases.append([texture_names.size() >= 10, true])
 	# 材質 (#10051 段階 4): 出どころの順番 (PBR の組 → 生成テクスチャ → fallback)、層の組み立て、法線・色合い
-	cases.append([Materials.resolve_source("zz_none", { "zz_none": { "fallback": "wall" } }).get("name"), "wall"])
-	cases.append([Materials.resolve_source("zz_none", { "zz_none": { "fallback": "wall" } }).get("kind"), "generated"])
+	cases.append([Materials.resolve_source("zz_none", { "zz_none": { "fallback": "door" } }).get("name"), "door"])
+	cases.append([Materials.resolve_source("zz_none", { "zz_none": { "fallback": "door" } }).get("kind"), "generated"])
+	# 同梱した CC0 の PBR の組 (assets/CREDITS.md) は 4 枚とも揃っている
+	var wall_source := Materials.resolve_source("wall", {})
+	cases.append([[wall_source["kind"], wall_source["files"].keys().size()], ["pbr", 4]])
 	cases.append([Materials.resolve_source("zz_a", { "zz_a": { "fallback": "zz_b" }, "zz_b": { "fallback": "zz_a" } }).get("kind"), "missing"])
 	cases.append([Materials.resolve_source("wall", { "wall": { "fallback": "floor" } }).get("name"), "wall"])
 	var pbr_dir := "user://material-check/"
