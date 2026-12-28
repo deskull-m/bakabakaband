@@ -215,7 +215,7 @@ void return_belongings_to_revived(CreatureEntity &creature, MonsterCorpse &corps
 
 /*!
  * @brief 足元に遺された死体 (MonsterCorpse) への効果処理
- * @return 何か一つでも効力が見えたら true
+ * @return 何か一つでも効力が見えたら true。死者復活は見えなくても、死体が蘇るか灰になれば true
  * @details 床の亡骸は MonsterCorpse だけが表すので、床のアイテムとは別に処理する。
  *          **壊れるかの判定と死者復活の確率は床の死体・骨のアイテムと同じ**にしてある
  *          (死体・骨のアイテムに見立てて judge_item_destruction() に通す)。
@@ -250,6 +250,9 @@ bool affect_corpses(CreatureEntity &creature, MONSTER_IDX src_idx, const Pos2D &
             } else {
                 note = _("灰になった。", " becomes dust.");
             }
+
+            // 見つけていない死体でも効果は現れている (メッセージは出さない). 床の遺物アイテムと同じ扱い.
+            is_affected = true;
         } else {
             const auto judge = judge_item_destruction(remains, typ);
             if (!judge.do_kill || judge.ignore) {
