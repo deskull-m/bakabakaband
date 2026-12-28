@@ -96,12 +96,8 @@ ProcessSetup::ProcessSetup(const HINSTANCE startup_instance)
  */
 void ProcessSetup::prepare_locale() const
 {
-#ifdef UTF8
     // C ランタイムのナローの文字列 (ctype・mbstowcs など) も内部の文字コードの UTF-8 にする (言語と地域は旧版と同じく日本)
     const auto startup_locale = StartupLocale(true);
-#else
-    const auto startup_locale = StartupLocale(false);
-#endif
     const auto preferred_failed = setlocale(LC_ALL, startup_locale.preferred().data()) == nullptr;
     if (startup_locale.fallback_needed(preferred_failed)) {
         setlocale(LC_ALL, startup_locale.fallback().data());
@@ -141,7 +137,7 @@ public:
  */
 tl::optional<int> StartupRefusal::refuse_unsupported_code_page()
 {
-#if defined(JP) && defined(UTF8)
+#ifdef JP
     // 内部の文字コードを UTF-8 にした構成だけで確かめる。既定の Shift_JIS の構成は、コードページが 932 で動く。
     // ANSI のコードページを UTF-8 にするマニフェストは Windows 10 1903 より前では効かず、
     // ファイル名や A 版の API の文字列を取り違えるので、起動しない

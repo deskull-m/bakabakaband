@@ -155,9 +155,7 @@ TEST_CASE("term_win::append_text concatenates single-byte characters")
 
 #ifdef JP
 namespace {
-#ifdef UTF8
 constexpr std::string_view KANJI_A = "\xe4\xba\x9c"; //!< 亜
-#endif
 
 //! 現行のストレージの持ち方 (全角文字は左のマスが文字全体・右のマスが続きの印 + 属性の左右の印) で1行に文字を書く
 void put_cells(term_win &win, int y, std::string_view s)

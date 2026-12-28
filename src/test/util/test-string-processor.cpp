@@ -44,15 +44,9 @@ std::string cat(const Args &...args)
     return result;
 }
 
-#if defined(JP) && defined(SJIS)
-constexpr std::string_view KANJI_KAN = "\x8a\xbf"; //!< 漢
-constexpr std::string_view KANJI_JI = "\x8e\x9a"; //!< 字
-#elif defined(UTF8)
+#ifdef JP
 constexpr std::string_view KANJI_KAN = "\xe6\xbc\xa2"; //!< 漢 (UTF-8)
 constexpr std::string_view KANJI_JI = "\xe5\xad\x97"; //!< 字 (UTF-8)
-#elif defined(JP)
-constexpr std::string_view KANJI_KAN = "\xb4\xc1"; //!< 漢
-constexpr std::string_view KANJI_JI = "\xbb\xfa"; //!< 字
 #endif
 
 #if defined(JP) && defined(SJIS)

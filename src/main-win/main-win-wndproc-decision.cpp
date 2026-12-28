@@ -97,17 +97,12 @@ SpecialKeyChord::Keys SpecialKeyChord::keys() const
  */
 Utf16KeyUnit Utf16KeyDecoder::take(char16_t unit, bool drop)
 {
-#ifdef UTF8
     const auto previous_high = this->pending_high;
     this->pending_high = 0;
-#else
-    (void)this->pending_high;
-#endif
     if (drop) {
         return {};
     }
 
-#ifdef UTF8
     if (unit >= 0xD800 && unit <= 0xDBFF) {
         this->pending_high = unit;
         Utf16KeyUnit held;
@@ -125,7 +120,6 @@ Utf16KeyUnit Utf16KeyDecoder::take(char16_t unit, bool drop)
         }
         return {};
     }
-#endif
     Utf16KeyUnit encoded;
     encoded.action = Utf16KeyUnit::Action::Encode;
     encoded.first = unit;

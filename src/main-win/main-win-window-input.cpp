@@ -201,7 +201,6 @@ void WindowKeyInput::on_char(const WCHAR unit)
 void WindowClipboard::copy_selection(const HWND hwnd, const CellRange &selected)
 {
     const auto text = selected_text(selected);
-#ifdef UTF8
     // CF_TEXT はシステムのロケールのコードページ (日本語の Windows では CP932) で読まれるので、UTF-16 にして渡す
     constexpr auto clipboard_format = CF_UNICODETEXT;
     to_wchar wide_text(text);
@@ -209,10 +208,6 @@ void WindowClipboard::copy_selection(const HWND hwnd, const CellRange &selected)
         return;
     }
     const std::wstring_view clipboard_text(wide_text.wc_str());
-#else
-    constexpr auto clipboard_format = CF_TEXT;
-    const std::string_view clipboard_text(text);
-#endif
     if (!write_clipboard(hwnd, clipboard_format, clipboard_text)) {
         return;
     }

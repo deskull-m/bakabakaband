@@ -30,7 +30,5 @@ private:
     static AngbandIni instance;
 
     std::filesystem::path path; //!< ANGBAND.INI のフルパス
-#ifdef UTF8
     bool utf16 = false; //!< ini を UTF-16LE にできたか。できなければ、BOM の無い ini に UTF-8 を書き込んで CP932 と混ぜないよう、設定を保存しない
-#endif
 };
