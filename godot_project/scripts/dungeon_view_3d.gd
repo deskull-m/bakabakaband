@@ -226,17 +226,30 @@ func _load_terrain_textures() -> void:
 	_terrain_material.set_shader_parameter("terrain_textures", array)
 
 
-## 見た目の定義 (terrain.by_shape / by_tag) で使われているテクスチャの名前 (重複なし、出てきた順)
+## 見た目の定義で使われているテクスチャの名前 (重複なし、出てきた順)。
+## terrain の by_shape / by_tag / by_flag と、場面 (by_dungeon / by_floor_kind) の中の同じ節を見る
 static func collect_texture_names(definitions: Dictionary) -> Array[String]:
 	var names: Array[String] = []
 	var terrain: Variant = definitions.get("terrain", {})
 	if not (terrain is Dictionary):
 		return names
-	for section in ["by_shape", "by_tag"]:
-		var table: Variant = terrain.get(section, {})
-		if not (table is Dictionary):
-			continue
-		for entry in table.values():
+	var owners: Array = [terrain]
+	for scene_section in ["by_dungeon", "by_floor_kind"]:
+		var scenes: Variant = terrain.get(scene_section, {})
+		if scenes is Dictionary:
+			for scene in scenes.values():
+				if scene is Dictionary:
+					owners.append(scene)
+	for owner: Dictionary in owners:
+		var entries: Array = []
+		for section in ["by_shape", "by_tag"]:
+			var table: Variant = owner.get(section, {})
+			if table is Dictionary:
+				entries.append_array(table.values())
+		var rules: Variant = owner.get("by_flag", [])
+		if rules is Array:
+			entries.append_array(rules)
+		for entry in entries:
 			if entry is Dictionary and entry.has("texture"):
 				var name := str(entry["texture"])
 				if name != "" and not names.has(name):
@@ -554,6 +567,15 @@ func _pull() -> void:
 			changes = game.get_world_snapshot_changes(0)
 			if changes.is_empty():
 				return
+	# ダンジョン・フロアの種類が変わったら、地形の見た目 (場面ごとの定義) を全体で決め直す
+	if catalog._dungeons.is_empty():
+		catalog.set_dungeon_catalog(game.get_dungeon_catalog())
+	if catalog.set_floor_context(int(changes.get("dungeon_id", 0)), str(changes.get("floor_kind", ""))):
+		_terrain_visual_cache.clear()
+		if not changes["full"]:
+			changes = game.get_world_snapshot_changes(0)
+			if changes.is_empty():
+				return
 	var start := Time.get_ticks_usec()
 	var blind: bool = changes.get("player_blind", false)
 	var blind_changed := blind != _blind
@@ -707,7 +729,8 @@ func _terrain_visual(terrain_id: int) -> Array:
 	if placed_kind == KIND_PLANE:
 		color = color * (TEXTURED_PLANE_BRIGHTNESS if layer > 0 else PLANE_BRIGHTNESS)
 		color.a = 1.0
-	cached = [placed_kind, Basis().scaled(Vector3(s, height, s)), height, color, layer, glyph, glyph_color]
+	var sink: float = visual.get("sink", 0.0)
+	cached = [placed_kind, Basis().scaled(Vector3(s, height, s)), height, color, layer, glyph, glyph_color, sink]
 	_terrain_visual_cache[terrain_id] = cached
 	return cached
 
@@ -728,7 +751,7 @@ func _compute_grid(i: int) -> Array:
 		return [KIND_BOX, Transform3D(visual[1], center + Vector3(0, float(visual[2]) / 2.0, 0)), color, visual[4], visual[5], glyph_color, float(visual[2]) + TERRAIN_GLYPH_HEIGHT, -1]
 	if kind == KIND_GLYPH:
 		return [KIND_GLYPH, HIDDEN, color, 0, visual[5], glyph_color, TERRAIN_GLYPH_HEIGHT, -1]
-	return [KIND_PLANE, Transform3D(Basis(), center), color, visual[4], visual[5], glyph_color, TERRAIN_GLYPH_HEIGHT, -1]
+	return [KIND_PLANE, Transform3D(Basis(), center - Vector3(0, visual[7], 0)), color, visual[4], visual[5], glyph_color, TERRAIN_GLYPH_HEIGHT, -1]
 
 
 ## タイルを貼る地形: 箱は箱のまま、それ以外 (板・文字で描く地形) は床の板にしてタイルを貼る。
@@ -737,7 +760,7 @@ func _compute_tiled_grid(i: int, visual: Array, tile: int) -> Array:
 	var center := Vector3((i % _width) + 0.5, 0.0, (i / _width) + 0.5)
 	if visual[0] == KIND_BOX:
 		return [KIND_BOX, Transform3D(visual[1], center + Vector3(0, float(visual[2]) / 2.0, 0)), TILE_TERRAIN_COLOR, 0, "", Color.BLACK, 0.0, tile]
-	return [KIND_PLANE, Transform3D(Basis(), center), TILE_TERRAIN_COLOR, 0, "", Color.BLACK, 0.0, tile]
+	return [KIND_PLANE, Transform3D(Basis(), center - Vector3(0, visual[7], 0)), TILE_TERRAIN_COLOR, 0, "", Color.BLACK, 0.0, tile]
 
 
 ## グリッドの地形のタイルの番号 (タイル表示中でない・タイルが無ければ -1)

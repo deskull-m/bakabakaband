@@ -1,9 +1,13 @@
 #include "view/observable-world.h"
+#include "dungeon/dungeon-flag-types.h"
 #include "effect/effect-characteristics.h"
 #include "monster-race/race-brightness-flags.h"
 #include "monster/monster-flag-types.h"
 #include "system/angband-system.h"
 #include "system/creature-entity.h"
+#include "system/dungeon/dungeon-definition.h"
+#include "system/dungeon/dungeon-list.h"
+#include "system/dungeon/quest-definition.h"
 #include "system/enums/terrain/terrain-characteristics.h"
 #include "system/floor/floor-info.h"
 #include "system/grid-type-definition.h"
@@ -17,10 +21,180 @@
 #include "view/display-map.h"
 #include "view/map-info-cache.h"
 #include "world/world.h"
+#include <utility>
 
 const ObservedGrid &ObservableWorld::get_grid(const Pos2D &pos) const
 {
     return this->grids.at(static_cast<size_t>(pos.y * this->width + pos.x));
+}
+
+namespace {
+/*!
+ * @brief 見た目に関わる地形フラグと、外部へ渡す名前 (TerrainDefinitions.jsonc のトークンと同じ綴り)
+ * @details 名前の綴りは単体テストでトークン表と突き合わせている
+ */
+const std::vector<std::pair<TerrainCharacteristics, std::string_view>> &visual_terrain_traits()
+{
+    static const std::vector<std::pair<TerrainCharacteristics, std::string_view>> traits = {
+        { TerrainCharacteristics::LOS, "LOS" },
+        { TerrainCharacteristics::PROJECTION, "PROJECTION" },
+        { TerrainCharacteristics::MOVE, "MOVE" },
+        { TerrainCharacteristics::FLOOR, "FLOOR" },
+        { TerrainCharacteristics::WALL, "WALL" },
+        { TerrainCharacteristics::PERMANENT, "PERMANENT" },
+        { TerrainCharacteristics::GLOW, "GLOW" },
+        { TerrainCharacteristics::GLASS, "GLASS" },
+        { TerrainCharacteristics::STONE, "STONE" },
+        { TerrainCharacteristics::TUNNEL, "TUNNEL" },
+        { TerrainCharacteristics::MAY_HAVE_GOLD, "MAY_HAVE_GOLD" },
+        { TerrainCharacteristics::HAS_GOLD, "HAS_GOLD" },
+        { TerrainCharacteristics::HAS_ITEM, "HAS_ITEM" },
+        { TerrainCharacteristics::WATER, "WATER" },
+        { TerrainCharacteristics::LAVA, "LAVA" },
+        { TerrainCharacteristics::SHALLOW, "SHALLOW" },
+        { TerrainCharacteristics::DEEP, "DEEP" },
+        { TerrainCharacteristics::POISON_PUDDLE, "POISON_PUDDLE" },
+        { TerrainCharacteristics::ACID_PUDDLE, "ACID_PUDDLE" },
+        { TerrainCharacteristics::COLD_PUDDLE, "COLD_PUDDLE" },
+        { TerrainCharacteristics::ELEC_PUDDLE, "ELEC_PUDDLE" },
+        { TerrainCharacteristics::DUNG_POOL, "DUNG_POOL" },
+        { TerrainCharacteristics::PLASMA, "PLASMA" },
+        { TerrainCharacteristics::ICE, "ICE" },
+        { TerrainCharacteristics::TREE, "TREE" },
+        { TerrainCharacteristics::PLANT, "PLANT" },
+        { TerrainCharacteristics::THORN, "THORN" },
+        { TerrainCharacteristics::MOUNTAIN, "MOUNTAIN" },
+        { TerrainCharacteristics::DOOR, "DOOR" },
+        { TerrainCharacteristics::STAIRS, "STAIRS" },
+        { TerrainCharacteristics::SHAFT, "SHAFT" },
+        { TerrainCharacteristics::TRAP, "TRAP" },
+        { TerrainCharacteristics::STORE, "STORE" },
+        { TerrainCharacteristics::BLDG, "BLDG" },
+        { TerrainCharacteristics::ENTRANCE, "ENTRANCE" },
+        { TerrainCharacteristics::TOWN, "TOWN" },
+        { TerrainCharacteristics::QUEST_ENTER, "QUEST_ENTER" },
+        { TerrainCharacteristics::QUEST_EXIT, "QUEST_EXIT" },
+        { TerrainCharacteristics::PATTERN, "PATTERN" },
+        { TerrainCharacteristics::MIRROR, "MIRROR" },
+        { TerrainCharacteristics::VOID, "VOID" },
+        { TerrainCharacteristics::CHAOS_TAINTED, "CHAOS_TAINTED" },
+        { TerrainCharacteristics::TENTACLE, "TENTACLE" },
+        { TerrainCharacteristics::SPIDER_SILK_NET, "SPIDER_SILK_NET" },
+        { TerrainCharacteristics::PORTAL, "PORTAL" },
+        { TerrainCharacteristics::RAILWAY, "RAILWAY" },
+        { TerrainCharacteristics::ANTI_MAGIC, "ANTI_MAGIC" },
+        { TerrainCharacteristics::ANTI_MELEE, "ANTI_MELEE" },
+    };
+    return traits;
+}
+
+/*!
+ * @brief 雰囲気に関わるダンジョンのフラグと、外部へ渡す名前 (DungeonDefinitions.jsonc のトークンと同じ綴り)
+ */
+const std::vector<std::pair<DungeonFeatureType, std::string_view>> &atmosphere_dungeon_traits()
+{
+    static const std::vector<std::pair<DungeonFeatureType, std::string_view>> traits = {
+        { DungeonFeatureType::ALWAYS_LIGHT, "ALWAYS_LIGHT" },
+        { DungeonFeatureType::DARKNESS, "DARKNESS" },
+        { DungeonFeatureType::ARTIFICIAL, "ARTIFICIAL" },
+        { DungeonFeatureType::CAVE, "CAVE" },
+        { DungeonFeatureType::CAVERN, "CAVERN" },
+        { DungeonFeatureType::MAZE, "MAZE" },
+        { DungeonFeatureType::ARENA, "ARENA" },
+        { DungeonFeatureType::NO_ROOM, "NO_ROOM" },
+        { DungeonFeatureType::NO_CAVE, "NO_CAVE" },
+        { DungeonFeatureType::NO_DOORS, "NO_DOORS" },
+        { DungeonFeatureType::DESTROY, "DESTROY" },
+        { DungeonFeatureType::GLASS_ROOM, "GLASS_ROOM" },
+        { DungeonFeatureType::GLASS_DOOR, "GLASS_DOOR" },
+        { DungeonFeatureType::CURTAIN, "CURTAIN" },
+        { DungeonFeatureType::WATERWAY, "WATERWAY" },
+        { DungeonFeatureType::ARTIFICIAL_RIVER, "ARTIFICIAL_RIVER" },
+        { DungeonFeatureType::NO_MAGIC, "NO_MAGIC" },
+        { DungeonFeatureType::NO_MELEE, "NO_MELEE" },
+    };
+    return traits;
+}
+
+template <typename Pairs>
+std::vector<std::string_view> collect_trait_names(const Pairs &pairs)
+{
+    std::vector<std::string_view> names;
+    names.reserve(pairs.size());
+    for (const auto &[_, name] : pairs) {
+        names.push_back(name);
+    }
+    return names;
+}
+
+/*!
+ * @brief フロアの種類を決める
+ */
+ObservedFloorKind decide_observed_floor_kind(const CreatureEntity &player, const FloorType &floor, bool is_wild_mode)
+{
+    if (is_wild_mode) {
+        return ObservedFloorKind::WILDERNESS_MAP;
+    }
+    if (floor.inside_arena || AngbandSystem::get_instance().is_phase_out()) {
+        return ObservedFloorKind::ARENA;
+    }
+    if (floor.is_in_quest() && QuestType::is_fixed(floor.quest_number)) {
+        return ObservedFloorKind::QUEST;
+    }
+    if (floor.is_underground()) {
+        return ObservedFloorKind::DUNGEON;
+    }
+    return player.get_town_num() != 0 ? ObservedFloorKind::TOWN : ObservedFloorKind::WILDERNESS;
+}
+}
+
+std::string_view describe_observed_floor_kind(ObservedFloorKind kind)
+{
+    switch (kind) {
+    case ObservedFloorKind::DUNGEON:
+        return "DUNGEON";
+    case ObservedFloorKind::TOWN:
+        return "TOWN";
+    case ObservedFloorKind::WILDERNESS:
+        return "WILDERNESS";
+    case ObservedFloorKind::WILDERNESS_MAP:
+        return "WILDERNESS_MAP";
+    case ObservedFloorKind::QUEST:
+        return "QUEST";
+    case ObservedFloorKind::ARENA:
+        return "ARENA";
+    case ObservedFloorKind::UNKNOWN:
+    default:
+        return "UNKNOWN";
+    }
+}
+
+const std::vector<std::string_view> &get_visual_terrain_trait_names()
+{
+    static const auto names = collect_trait_names(visual_terrain_traits());
+    return names;
+}
+
+const std::vector<std::string_view> &get_atmosphere_dungeon_trait_names()
+{
+    static const auto names = collect_trait_names(atmosphere_dungeon_traits());
+    return names;
+}
+
+std::vector<std::string_view> describe_terrain_traits(short terrain_id)
+{
+    std::vector<std::string_view> names;
+    if (terrain_id < 0) {
+        return names;
+    }
+
+    const auto &flags = TerrainList::get_instance().get_terrain(terrain_id).flags;
+    for (const auto &[flag, name] : visual_terrain_traits()) {
+        if (flags.has(flag)) {
+            names.push_back(name);
+        }
+    }
+    return names;
 }
 
 /*!
@@ -299,6 +473,7 @@ ObservableWorld build_observable_world_header(CreatureEntity &player)
     world.dungeon_id = static_cast<short>(enum2i(floor.dungeon_id));
     world.dun_level = static_cast<short>(floor.dun_level);
     world.is_wild_mode = AngbandWorld::get_instance().is_wild_mode();
+    world.floor_kind = decide_observed_floor_kind(player, floor, world.is_wild_mode);
     world.player_pos = player.get_position();
     world.player_light_radius = player.get_cur_lite();
     world.player_blind = player.is_blind();
@@ -354,6 +529,29 @@ std::vector<TerrainCatalogEntry> build_terrain_catalog()
         const auto &symbol = terrain.symbol_definitions[F_LIT_STANDARD];
         entry.symbol_char = symbol.character;
         entry.symbol_color = symbol.color;
+        entry.traits = describe_terrain_traits(id);
+        catalog.push_back(std::move(entry));
+    }
+
+    return catalog;
+}
+
+/*!
+ * @brief 全ダンジョンの一覧を作る
+ */
+std::vector<DungeonCatalogEntry> build_dungeon_catalog()
+{
+    std::vector<DungeonCatalogEntry> catalog;
+    for (const auto &[dungeon_id, dungeon] : DungeonList::get_instance()) {
+        DungeonCatalogEntry entry;
+        entry.id = static_cast<short>(enum2i(dungeon_id));
+        entry.tag = dungeon->tag;
+        entry.name = dungeon->name;
+        for (const auto &[flag, name] : atmosphere_dungeon_traits()) {
+            if (dungeon->flags.has(flag)) {
+                entry.traits.push_back(name);
+            }
+        }
         catalog.push_back(std::move(entry));
     }
 

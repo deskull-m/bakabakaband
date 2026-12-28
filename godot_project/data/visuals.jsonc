@@ -1,7 +1,10 @@
 // 3D 表示などの見た目の定義 (#9297)
 //
 // 解決の順番 (scripts/visual_catalog.gd):
-//   地形:     terrain.by_tag[地形のタグ] → terrain.by_shape[形状] → 文字のビルボード
+//   地形:     場面.by_tag → terrain.by_tag → 場面.by_flag → terrain.by_flag → 場面.by_shape → terrain.by_shape
+//             → 文字のビルボード。「場面」はダンジョンの階なら terrain.by_dungeon[ダンジョンのタグ]、
+//             それ以外は terrain.by_floor_kind[TOWN / WILDERNESS / WILDERNESS_MAP / QUEST / ARENA] (#10051)。
+//             "inherit": true の定義は、その下の候補の上に重ねる (色だけ変える等)
 //   クリーチャー: monsters.by_race[種族 ID] → monsters.by_symbol[文字] → 文字のビルボード
 //   床アイテム: items.by_tval[種別の番号] → 文字のビルボード
 // どれにも当てはまらなければ、端末と同じ文字・色のビルボードになる (定義が空でも全て描ける)。
@@ -14,6 +17,14 @@
 //   "color":  色 ("#rrggbb")。無ければ端末の色
 //   "shape":  "box" (箱) / "plane" (床の板) / "none" (置かない)。mesh も sprite も無いときの形
 //   "overlay_glyph": true なら箱・板の上に端末の文字のビルボードも立てる (罠など、文字で見分ける地形)
+//   "sink":   床より下げる量 (グリッド = 1.0。液体の水面など)
+//   "emission" / "emission_color": 発光の強さと色 (溶岩など。描画は段階 3 から)
+//   "light":  光源 { "radius", "color", "energy" } (光る地形。描画は段階 3 から)
+//   "material": 材質のパラメータ (ラフネス・透明度など。描画は段階 3〜4 から)
+//   "variants": メッシュの候補 (座標とダンジョン ID のハッシュで選ぶ。描画は段階 3 から)
+//   "inherit": true なら、この定義に書いた項目だけを下の候補に重ねる
+//   by_flag の 1 件には "when" (すべて持つ地形フラグ) と "unless" (持たない地形フラグ) を書く。
+//   地形フラグの名前は TerrainDefinitions.jsonc の flags と同じ (見た目に関わるものだけが Godot に届く)
 //   "texture": 箱・板に貼るテクスチャの名前 (assets/textures/terrain/<名前>.png、128x128)。
 //             色はテクスチャに端末の地形の色を掛けて付くので、テクスチャは明暗の模様だけでよい。
 //             tools/godot/gen-terrain-textures.py が生成する
@@ -52,8 +63,52 @@
       "GRASS": { "shape": "plane", "texture": "grass" },
       "FLOWER": { "shape": "plane", "texture": "grass" },
       "DIRT": { "shape": "plane", "texture": "dirt" },
-      "FLAGSTONE": { "shape": "plane", "texture": "permanent" }
-    }
+      "FLAGSTONE": { "shape": "plane", "texture": "permanent" },
+      "SNOW_FIELD": { "shape": "plane", "texture": "plaster", "color": "#e6edf2" }
+    },
+    // 地形フラグごとの既定 (上から順に見て、最初に合った 1 件)
+    "by_flag": [
+      { "when": ["LAVA", "DEEP"], "shape": "plane", "texture": "liquid", "sink": 0.1, "emission": 2.0, "emission_color": "#ff5a10",
+        "light": { "radius": 1, "color": "#ff7a30", "energy": 0.8 } },
+      { "when": ["LAVA"], "shape": "plane", "texture": "liquid", "sink": 0.04, "emission": 1.0, "emission_color": "#ff6a1a" },
+      { "when": ["WATER", "DEEP"], "shape": "plane", "texture": "liquid", "sink": 0.12 },
+      { "when": ["WATER"], "shape": "plane", "texture": "liquid", "sink": 0.05 },
+      { "when": ["POISON_PUDDLE"], "shape": "plane", "texture": "liquid", "sink": 0.05 },
+      { "when": ["ACID_PUDDLE"], "shape": "plane", "texture": "liquid", "sink": 0.05 },
+      { "when": ["ICE"], "unless": ["MOVE"], "shape": "box", "height": 1.0, "texture": "plaster", "color": "#cfe6f2",
+        "material": { "roughness": 0.15 } },
+      { "when": ["GLASS", "WALL"], "shape": "box", "height": 1.0, "texture": "plaster", "material": { "transparency": 0.45, "roughness": 0.05 } },
+      { "when": ["GLASS", "FLOOR"], "shape": "plane", "texture": "permanent", "material": { "roughness": 0.05 } },
+      { "when": ["MOUNTAIN"], "shape": "box", "height": 1.6, "texture": "wall" }
+    ],
+    // ダンジョン (DungeonDefinitions.jsonc の tag) ごとの上書き。中に by_tag / by_flag / by_shape を書ける
+    "by_dungeon": {
+      // 鉄獄は既定の見た目のまま (他のダンジョンの土台)
+      "ANGBAND": {},
+      "VOLCANO": {
+        "by_tag": {
+          "GRANITE": { "inherit": true, "color": "#4b403b" },
+          "DIRT": { "inherit": true, "color": "#5e4b3c" }
+        }
+      },
+      "FOREST": {
+        "by_tag": {
+          "GRANITE": { "inherit": true, "color": "#5b6650" }
+        }
+      },
+      "SNOW_FIELD": {
+        "by_shape": {
+          "WALL": { "inherit": true, "color": "#dfe7ee" }
+        }
+      },
+      "GLASS_CASTLE": {
+        "by_shape": {
+          "FLOOR": { "inherit": true, "color": "#bcd8e6" }
+        }
+      }
+    },
+    // ダンジョン以外のフロアの種類 (TOWN / WILDERNESS / WILDERNESS_MAP / QUEST / ARENA) ごとの上書き
+    "by_floor_kind": {}
   },
   "monsters": {
     // 表示の文字ごとの既定 (例: 竜は大きく)

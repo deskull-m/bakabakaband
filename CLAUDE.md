@@ -7049,6 +7049,11 @@ godot --path godot_project
   タイルを Original32 にしている間は、地形にタイルを貼り、クリーチャー・プレイヤーはタイルの立像、
   床アイテムは寝かせたタイルで描く (スナップショットの `tiles` / `tile` / `player_tile`。
   詳細は `docs/godot-interface.md` の「3D ビューでのタイル」)。
+  地形の見た目は `godot_project/data/visuals.jsonc` で、ダンジョンのタグ (`by_dungeon`)・フロアの種類 (`by_floor_kind`)・
+  地形フラグ (`by_flag`) ごとに変えられる (#10051。解決の順番は `docs/godot-interface.md` の「ダンジョン・地形フラグごとの見た目」)。
+  Godot に届く地形フラグ・ダンジョンのフラグの一覧は `src/view/observable-world.cpp` の `visual_terrain_traits()` /
+  `atmosphere_dungeon_traits()` で、**同じ一覧を `tools/godot/terrain-inventory.py` も持つ**ので、足すときは両方を直し、
+  `python3 tools/godot/terrain-inventory.py` で `docs/godot-terrain-inventory.md` を作り直すこと (CI が `--check` で確かめる)。
 
 ### 新職業「踊り子」(DANCER) — 変愚 #6314 マージ
 
