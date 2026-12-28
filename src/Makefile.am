@@ -1493,6 +1493,7 @@ hengband_test_SOURCES = \
 	test/mind/test-mind-priest.cpp \
 	\
 	test/mspell/mspell-attack/test-mspell-ball.cpp \
+	test/mspell/test-mspell-damage-calculator.cpp \
 	test/mspell/test-mspell-projection-table.cpp \
 	\
 	test/object-enchant/test-item-feeling.cpp \
