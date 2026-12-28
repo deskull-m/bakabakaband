@@ -551,11 +551,12 @@ static void effect_damage_makes_teleport(CreatureEntity &creature, EffectMonster
 
     em_ptr->note = _("が消え去った！", " disappears!");
 
-    if (em_ptr->is_monster()) {
+    const auto by_player = em_ptr->is_player();
+    if (by_player) {
         chg_virtue(creature, Virtue::VALOUR, -1);
     }
 
-    teleport_flags tflag = i2enum<teleport_flags>((em_ptr->is_monster() ? TELEPORT_DEC_VALOUR : TELEPORT_SPONTANEOUS) | TELEPORT_PASSIVE);
+    teleport_flags tflag = i2enum<teleport_flags>((by_player ? TELEPORT_DEC_VALOUR : TELEPORT_SPONTANEOUS) | TELEPORT_PASSIVE);
     teleport_away(creature, em_ptr->g_ptr->m_idx, em_ptr->do_dist, tflag);
 
     em_ptr->y = em_ptr->m_ptr->y;
