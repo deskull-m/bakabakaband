@@ -1,6 +1,7 @@
 #include "view/observable-world.h"
 #include "effect/effect-characteristics.h"
 #include "monster-race/race-brightness-flags.h"
+#include "monster/monster-flag-types.h"
 #include "system/angband-system.h"
 #include "system/creature-entity.h"
 #include "system/enums/terrain/terrain-characteristics.h"
@@ -181,7 +182,7 @@ ObservedGrid observe_grid(CreatureEntity &player, const Pos2D &pos, bool with_sy
 
 namespace {
 
-ObservedCreature observe_creature(const CreatureEntity &player, short m_idx, const CreatureEntity &monster)
+ObservedCreature observe_visible_creature(const CreatureEntity &player, short m_idx, const CreatureEntity &monster)
 {
     ObservedCreature observed;
     observed.display_id = monster.get_display_id();
@@ -193,6 +194,15 @@ ObservedCreature observe_creature(const CreatureEntity &player, short m_idx, con
     }
     if (player.get_riding() == m_idx) {
         observed.flags |= OBSERVED_CREATURE_RIDDEN;
+    }
+    if (player.get_floor()->get_grid(observed.pos).is_view()) {
+        observed.flags |= OBSERVED_CREATURE_ON_VIEW_GRID;
+    }
+    if (monster.has_temporary_flag(MonsterTemporaryFlagType::ESP)) {
+        observed.flags |= OBSERVED_CREATURE_SENSED_BY_ESP;
+    }
+    if (monster.has_constant_flag(MonsterConstantFlagType::MARK)) {
+        observed.flags |= OBSERVED_CREATURE_DETECTED;
     }
 
     // 幻覚中は何かがいることと、敵か味方かしか分からない (端末版の地図・ボット出力と同じ)
@@ -235,7 +245,7 @@ ObservedCreature observe_creature(const CreatureEntity &player, short m_idx, con
 /*!
  * @brief 見えているクリーチャーの観測結果を作る
  */
-std::vector<ObservedCreature> observe_creatures(CreatureEntity &player)
+std::vector<ObservedCreature> observe_creatures(const CreatureEntity &player)
 {
     std::vector<ObservedCreature> creatures;
     const auto &floor = *player.get_floor();
@@ -245,10 +255,29 @@ std::vector<ObservedCreature> observe_creatures(CreatureEntity &player)
             continue;
         }
 
-        creatures.push_back(observe_creature(player, m_idx, monster));
+        creatures.push_back(observe_visible_creature(player, m_idx, monster));
     }
 
     return creatures;
+}
+
+/*!
+ * @brief m_idx のクリーチャーの観測結果を作る
+ * @return 見えていなければ無効値
+ */
+tl::optional<ObservedCreature> observe_creature(const CreatureEntity &player, short m_idx)
+{
+    const auto &floor = *player.get_floor();
+    if ((m_idx <= 0) || (m_idx >= floor.m_max)) {
+        return tl::nullopt;
+    }
+
+    const auto &monster = floor.m_list[m_idx];
+    if (!monster.is_valid() || !monster.is_visible_on_map()) {
+        return tl::nullopt;
+    }
+
+    return observe_visible_creature(player, m_idx, monster);
 }
 
 /*!

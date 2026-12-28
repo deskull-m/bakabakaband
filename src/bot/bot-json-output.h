@@ -12,6 +12,7 @@
 class CreatureEntity;
 class PlayerType;
 class StoreScreen;
+struct ObservedCreature;
 struct PlayerKnownFlags;
 enum class MonraceId : short;
 
@@ -92,6 +93,7 @@ enum class BotKnowledgeCategory {
 std::string to_json_utf8(std::string_view str);
 nlohmann::json make_message_history_json(int count);
 nlohmann::json make_bot_pet_row_json(int index, const CreatureEntity &monster, bool is_hallucinated);
+nlohmann::json make_bot_visible_monster_json(const ObservedCreature &observed);
 nlohmann::json make_bot_player_ability_sources_json(const PlayerKnownFlags &flags);
 BotSnapshotFields make_all_bot_snapshot_fields();
 tl::optional<BotSnapshotField> find_bot_snapshot_field(std::string_view name);
