@@ -283,6 +283,7 @@ static bool heal_leaper(CreatureEntity &creature, EffectMonster *em_ptr)
  * @return モンスターが死んだらTRUE、生きていたらFALSE
  * @details
  * em_ptr->do_fearによる恐怖メッセージもここで表示。
+ * 与えた恐怖は同じ攻撃のダメージで消えることがあるので、ダメージの後も恐怖しているときだけ表示する。
  */
 static bool deal_effect_damage_from_player(CreatureEntity &creature, EffectMonster *em_ptr)
 {
@@ -310,7 +311,8 @@ static bool deal_effect_damage_from_player(CreatureEntity &creature, EffectMonst
         anger_monster(creature, *em_ptr->m_ptr);
     }
 
-    if ((fear || em_ptr->do_fear) && em_ptr->seen) {
+    const auto is_fearful = em_ptr->m_ptr->is_fearful();
+    if ((fear || em_ptr->do_fear) && is_fearful && em_ptr->seen) {
         sound(SoundKind::FLEE);
         msg_print(_("{}は恐怖して逃げ出した！", "{} flees in terror!"), str_upcase_first(em_ptr->m_name));
     }
