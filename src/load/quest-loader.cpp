@@ -10,8 +10,11 @@
 #include "system/dungeon/quest-definition.h"
 #include "system/floor/floor-info.h"
 #include "system/floor/town-list.h"
+#include "system/inner-game-data.h"
 #include "system/monrace/monrace-definition.h"
 #include "util/enum-converter.h"
+#include "view/display-messages.h"
+#include "world/world.h"
 #include <fmt/format.h>
 
 errr load_town(void)
@@ -138,4 +141,33 @@ void analyze_quests(CreatureEntity &creature, const uint16_t max_quests_load, co
             }
         }
     }
+}
+
+/*!
+ * @brief メル子くんを倒したのに勝利者になっていないセーブデータかを調べる
+ * @param status メル子くんのクエストの状態
+ * @param is_winner 既に勝利者か否か
+ * @return 勝利者にするべきか否か
+ * @details 勝利者は死ぬと資格を失い、復活しても戻らない。それを取り戻させないよう、不具合を直す前の版 (69 未満) だけを対象にする.
+ */
+bool should_restore_winner(QuestStatusType status, bool is_winner)
+{
+    return loading_savefile_version_is_older_than(69) && !is_winner && (status == QuestStatusType::FINISHED);
+}
+
+/*!
+ * @brief メル子くんを倒しても勝利者にならない不具合のあった版のセーブデータを、勝利者にする
+ * @param creature クリーチャーへの参照
+ */
+void restore_winner_by_melko_quest(CreatureEntity &creature)
+{
+    auto &world = AngbandWorld::get_instance();
+    if (!should_restore_winner(QuestList::get_instance().get_quest(QuestId::MELKO).status, world.total_winner > 0)) {
+        return;
+    }
+
+    world.total_winner = true;
+    InnerGameData::get_instance().add_winner_class(creature.pclass);
+    msg_print(_("メル子くんを倒した功績が認められ、あなたは＊勝利者＊になった！", "Your victory over Melko has been recognized. You are a *WINNER*!"));
+    msg_erase();
 }

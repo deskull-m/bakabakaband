@@ -4,10 +4,12 @@
  * 調査 (probe_lore()) で思い出にオーラが記録されること、
  * 闘技場の強さ (calc_power()) が大きな値でもあふれないこと、
  * 打撃を見た回数 (get_seen_blows()) がプレイヤーの枠でも呼ぶたびに消えないこと、
- * テレポートが必ず効かないかの判定 (is_teleport_immune()) を検証する。
+ * テレポートが必ず効かないかの判定 (is_teleport_immune())、
+ * ラスボスがメル子くんだけであること (is_last_boss()) を検証する。
  */
 
 #include "system/creature-entity.h"
+#include "system/enums/monrace/monrace-id.h"
 #include "system/monrace/monrace-definition.h"
 #include "test/system/monrace-records-test-access.h"
 
@@ -165,4 +167,17 @@ TEST_CASE("MonraceDefinition::get_seen_blows() keeps its size between calls even
 
     monrace.get_seen_blows().resize(4);
     CHECK_EQ(monrace.get_seen_blows().size(), 4);
+}
+
+TEST_CASE("MonraceDefinition::is_last_boss() is true only for Melko")
+{
+    // 上流のラスボスは『混沌のサーペント』だが、本作では50階のメル子くん (上流のマージで戻さないこと)
+    MonraceDefinition monrace;
+    monrace.idx = MonraceId::MELKO;
+    CHECK(monrace.is_last_boss());
+
+    for (const auto monrace_id : { MonraceId::PLAYER, MonraceId::OBERON, MonraceId::MORGOTH, MonraceId::SERPENT }) {
+        monrace.idx = monrace_id;
+        CHECK_FALSE(monrace.is_last_boss());
+    }
 }

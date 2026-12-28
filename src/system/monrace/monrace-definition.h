@@ -412,6 +412,7 @@ public:
     const MonraceDefinition &get_next() const;
     std::shared_ptr<const MonraceDefinition> get_next_shared() const;
     bool is_bounty(bool unachieved_only) const;
+    bool is_last_boss() const;
     int64_t calc_power() const;
     int calc_figurine_value() const;
     int calc_capture_value() const;

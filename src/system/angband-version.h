@@ -92,6 +92,10 @@ constexpr std::string_view VARIANT_NAME("Bakabaka");
  * 67: クエストの標的アライアンス (QuestType::target_alliance) を保存。KILL_ANY_LEVEL
  *     (アライアンス討伐クエスト) で使う。実行中クエストブロックの r_idx の直後に s32b で
  *     書く。読込は older_than(67) なら AllianceType::NONE とする。
+ * 68: 踊り子の職業固有データ (dancer_data_type) を保存 (hengband#6314 相当)。
+ * 69: 保存する内容は 68 と同じ。メル子くんを倒しても勝利者にならない不具合のあった版の
+ *     セーブデータを、最初に読み込んだときに 1 回だけ救済するために上げた
+ *     (restore_winner_by_melko_quest())。勝利者は死ぬと資格を失うので、毎回は判定しない。
  *
  * **採番の衝突に注意**: 作業ブランチごとに独立して番号を進めると、同じ番号で
  * 別フォーマットのセーブデータが 2 種類生まれ、どちらのビルドでも読めなくなる
@@ -99,7 +103,7 @@ constexpr std::string_view VARIANT_NAME("Bakabaka");
  * **バージョンを上げる前に必ず develop の最新を取り込み、この一覧の末尾に
  * 追記すること。**
  */
-constexpr uint32_t SAVEFILE_VERSION = 68;
+constexpr uint32_t SAVEFILE_VERSION = 69;
 
 /*!
  * @brief バージョンが開発版が安定版かを返す(廃止予定)
