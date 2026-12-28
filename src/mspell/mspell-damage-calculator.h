@@ -1,3 +1,8 @@
+/*!
+ * @file mspell-damage-calculator.h
+ * @brief モンスターの使う呪文の威力の計算の宣言
+ */
+
 #pragma once
 
 #include "system/angband.h"
@@ -17,6 +22,9 @@ enum spell_flag_type {
 enum class MonsterAbilityType;
 enum class MonraceId : int16_t;
 class CreatureEntity;
+class Dice;
+int monspell_damage_base(
+    int target_hp, MonsterAbilityType ms_type, int hp, int rlev, bool powerful, const Dice &shoot_dice, int shoot_base, int TYPE);
 int monspell_damage(CreatureEntity &creature, MonsterAbilityType ms_type, MONSTER_IDX m_idx, int TYPE);
 int monspell_race_damage(CreatureEntity &creature, MonsterAbilityType ms_type, MonraceId r_idx, int TYPE);
 int monspell_bluemage_damage(CreatureEntity &creature, MonsterAbilityType ms_type, PLAYER_LEVEL plev, int TYPE);
