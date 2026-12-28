@@ -381,7 +381,8 @@ Original32 を選んでいる間は、3D の地図ビュー (`dungeon_view_3d.gd
   - クリーチャーは `is_visible_on_map()` が真のものだけ。視界内か感知のみかは
     `OBSERVED_CREATURE_IN_VIEW` で区別する
   - クリーチャーのフラグには、いるグリッドが視界内か (`ON_VIEW_GRID`)、テレパシーで感知したか
-    (`SENSED_BY_ESP`)、感知の魔法で見つけたか (`DETECTED`) も載る
+    (`SENSED_BY_ESP`)、位置を記憶しているか (`DETECTED`。モンスターの `MARK` フラグ。感知の魔法のほか、
+    闘技場の入場等でも立つので、感知の魔法で見つけた証拠にはならない) も載る
   - 幻覚中はクリーチャーの種族・体力・状態を伏せる (ボット出力と同じ)
 - **ボットの state 出力も同じモデルから作る** (#10040)。`visible_monsters` / `detected_monsters` と
   注視 (`look`) の `monster` は `observe_creatures()` / `observe_creature()` の結果を JSON にしたもの

@@ -105,7 +105,7 @@ enum ObservedCreatureFlag : uint16_t {
     OBSERVED_CREATURE_RIDDEN = 1U << 8, //!< プレイヤーが騎乗している
     OBSERVED_CREATURE_ON_VIEW_GRID = 1U << 9, //!< いるグリッドが視界内 (CAVE_VIEW)。IN_VIEW と違い、感知しただけの個体でも立つ
     OBSERVED_CREATURE_SENSED_BY_ESP = 1U << 10, //!< テレパシーで感知している
-    OBSERVED_CREATURE_DETECTED = 1U << 11, //!< 感知の魔法で見つけている
+    OBSERVED_CREATURE_DETECTED = 1U << 11, //!< 位置を記憶している (MonsterConstantFlagType::MARK)。感知の魔法のほか、闘技場の入場等でも立つ
 };
 
 /*!
