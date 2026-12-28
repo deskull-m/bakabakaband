@@ -136,6 +136,77 @@ func _initialize() -> void:
 		var image := DungeonView.load_texture_image(DungeonView.TERRAIN_TEXTURE_DIR + name + ".png")
 		cases.append([[name, image != null and image.get_size() == Vector2i(DungeonView.TERRAIN_TEXTURE_SIZE, DungeonView.TERRAIN_TEXTURE_SIZE)], [name, true]])
 	cases.append([texture_names.size() >= 10, true])
+	# 場面 (ダンジョン・フロアの種類) と地形フラグによる解決 (#10051)
+	var scene_vc := VisualCatalog.new()
+	scene_vc.definitions = VisualCatalog.parse_jsonc("""{ "terrain": {
+		"by_shape": { "WALL": { "shape": "box", "texture": "wall", "height": 1.0 }, "FLOOR": { "shape": "plane", "texture": "floor" } },
+		"by_tag": { "RUBBLE": { "shape": "box", "height": 0.5 } },
+		"by_flag": [
+			{ "when": ["LAVA", "DEEP"], "shape": "plane", "sink": 0.1, "emission": 2.0, "emission_color": "#ff0000", "light": { "radius": 1 } },
+			{ "when": ["LAVA"], "shape": "plane", "sink": 0.04 },
+			{ "when": ["ICE"], "unless": ["MOVE"], "shape": "box", "texture": "ice" } ],
+		"by_dungeon": { "VOLCANO": {
+			"by_tag": { "RUBBLE": { "shape": "box", "height": 0.3 } },
+			"by_flag": [ { "when": ["LAVA"], "inherit": true, "color": "#112233" } ],
+			"by_shape": { "WALL": { "inherit": true, "color": "#445566" } } } },
+		"by_floor_kind": { "TOWN": { "by_shape": { "FLOOR": { "shape": "plane", "texture": "flagstone" } } } } } }""")
+	scene_vc.set_terrain_catalog([
+		{ "id": 1, "tag": "GRANITE", "shape": 2, "symbol": "#", "symbol_color": 1, "traits": PackedStringArray(["WALL"]) },
+		{ "id": 2, "tag": "DEEP_LAVA", "shape": 7, "symbol": "~", "symbol_color": 3, "traits": PackedStringArray(["MOVE", "LAVA", "DEEP", "GLOW"]) },
+		{ "id": 3, "tag": "SHALLOW_LAVA", "shape": 7, "symbol": "~", "symbol_color": 3, "traits": PackedStringArray(["MOVE", "LAVA", "SHALLOW"]) },
+		{ "id": 4, "tag": "RUBBLE", "shape": 11, "symbol": ":", "symbol_color": 1, "traits": PackedStringArray([]) },
+		{ "id": 5, "tag": "ICE_WALL", "shape": 11, "symbol": "#", "symbol_color": 1, "traits": PackedStringArray(["ICE"]) },
+		{ "id": 6, "tag": "ICE_FLOOR", "shape": 1, "symbol": ".", "symbol_color": 1, "traits": PackedStringArray(["ICE", "MOVE", "FLOOR"]) },
+		{ "id": 7, "tag": "FLOOR", "shape": 1, "symbol": ".", "symbol_color": 1, "traits": PackedStringArray(["MOVE", "FLOOR"]) },
+	])
+	scene_vc.set_dungeon_catalog([{ "id": 8, "tag": "VOLCANO", "traits": PackedStringArray(["CAVE"]) }, { "id": 1, "tag": "ANGBAND" }])
+	# 場面が無いときは全体の定義だけ
+	var deep := scene_vc.resolve_terrain(2)
+	cases.append([[deep["source"], deep["sink"], deep["emission"], deep["emission_color"], deep["light"]], ["by_flag", 0.1, 2.0, Color.html("#ff0000"), { "radius": 1.0 }]])
+	cases.append([[scene_vc.resolve_terrain(3)["sink"], scene_vc.resolve_terrain(3)["emission"]], [0.04, 0.0]])
+	cases.append([[scene_vc.resolve_terrain(5)["texture"], scene_vc.resolve_terrain(6)["source"]], ["ice", "by_shape"]])
+	cases.append([scene_vc.resolve_terrain(4)["height"], 0.5])
+	# 火山の階: 場面の定義が優先され、inherit は下の候補に重なる
+	cases.append([scene_vc.set_floor_context(8, "DUNGEON"), true])
+	cases.append([scene_vc.set_floor_context(8, "DUNGEON"), false])
+	cases.append([scene_vc.scene_name(), "by_dungeon.VOLCANO"])
+	cases.append([scene_vc.resolve_terrain(4)["height"], 0.3])
+	var volcano_wall := scene_vc.resolve_terrain(1)
+	cases.append([[volcano_wall["source"], volcano_wall["kind"], volcano_wall["texture"], volcano_wall["color"]], ["by_dungeon.by_shape", "box", "wall", Color.html("#445566")]])
+	var volcano_lava := scene_vc.resolve_terrain(2)
+	cases.append([[volcano_lava["source"], volcano_lava["sink"], volcano_lava["color"], volcano_lava["emission_color"]], ["by_dungeon.by_flag", 0.1, Color.html("#112233"), Color.html("#ff0000")]])
+	# 定義の無いダンジョン・ダンジョン以外のフロア
+	scene_vc.set_floor_context(1, "DUNGEON")
+	cases.append([[scene_vc.scene_name(), scene_vc.resolve_terrain(1)["source"]], ["by_dungeon.ANGBAND", "by_shape"]])
+	scene_vc.set_floor_context(0, "TOWN")
+	cases.append([[scene_vc.scene_name(), scene_vc.resolve_terrain(7)["texture"]], ["by_floor_kind.TOWN", "flagstone"]])
+	scene_vc.set_floor_context(99, "DUNGEON")
+	cases.append([scene_vc.scene_name(), ""])
+	# 実際の定義: ガラスの城のガラスの床は全体の by_flag の上に場面の色が重なる
+	var real_vc := VisualCatalog.new()
+	cases.append([real_vc.load_definitions(), true])
+	real_vc.set_terrain_catalog([
+		{ "id": 1, "tag": "GLASS_FLOOR", "shape": 1, "symbol": ".", "symbol_color": 1, "traits": PackedStringArray(["MOVE", "FLOOR", "GLASS"]) },
+		{ "id": 2, "tag": "FLOOR", "shape": 1, "symbol": ".", "symbol_color": 1, "traits": PackedStringArray(["MOVE", "FLOOR"]) },
+	])
+	real_vc.set_dungeon_catalog([{ "id": 20, "tag": "GLASS_CASTLE" }])
+	real_vc.set_floor_context(20, "DUNGEON")
+	var glass_floor := real_vc.resolve_terrain(1)
+	cases.append([[glass_floor["source"], glass_floor["texture"], glass_floor["color"]], ["by_dungeon.by_flag", "permanent", Color.html("#bcd8e6")]])
+	cases.append([real_vc.resolve_terrain(2)["color"], Color.html("#bcd8e6")])
+	cases.append([VisualCatalog.matches_traits({ "when": [] }, ["A"]), false])
+	cases.append([VisualCatalog.matches_traits({ "when": ["A", "B"] }, ["A"]), false])
+	cases.append([VisualCatalog.matches_traits({ "when": ["A"], "unless": ["B"] }, ["A", "B"]), false])
+	# 座標のハッシュは決まった値で、候補を偏りなく選ぶ
+	cases.append([VisualCatalog.position_hash(3, 4, 8), VisualCatalog.position_hash(3, 4, 8)])
+	cases.append([VisualCatalog.position_hash(3, 4, 8) >= 0, true])
+	var picked := {}
+	for y in 16:
+		for x in 16:
+			picked[VisualCatalog.pick_variant(["a", "b", "c"], x, y, 8)] = true
+	cases.append([picked.size(), 3])
+	cases.append([VisualCatalog.pick_variant([], 1, 2), ""])
+	cases.append([DungeonView.collect_texture_names(scene_vc.definitions), ["wall", "floor", "ice", "flagstone"]])
 	# 端末の矩形を格子の行に直す (全角の右半分 0 は前の字の幅、色は下位 4 ビット)
 	var region_lines := SheetView.region_to_lines({ "cols": 4, "rows": 2,
 		"chars": PackedInt32Array([0x8150, 0, 65, 32, 32, 32, 32, 32]), "colors": PackedByteArray([0x11, 0x21, 3, 0, 0, 0, 0, 0]) })

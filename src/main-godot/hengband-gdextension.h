@@ -172,6 +172,7 @@ public:
 
     /// 最新のワールドスナップショットを Dictionary で返す (無ければ空)
     /// キー: version, floor_version, full (= true), width, height, dungeon_id, dun_level, is_wild_mode,
+    ///       floor_kind (ObservedFloorKind の名前: DUNGEON / TOWN / WILDERNESS / WILDERNESS_MAP / QUEST / ARENA / UNKNOWN),
     ///       player_x, player_y, player_light_radius, player_blind, player_hallucinated,
     ///       terrain (PackedInt32Array, 未知は -1), shapes (PackedByteArray, ObservedTerrainShape),
     ///       flags (PackedByteArray, ObservedGridFlag), symbols (PackedByteArray, 1 グリッド 4 バイト),
@@ -187,8 +188,13 @@ public:
     godot::Dictionary get_world_snapshot_changes(int64_t since_version);
 
     /// 全地形の一覧を返す (#9297、見た目の定義を地形のタグで書くため)。ゲーム開始前は空
-    /// 各要素: {id, tag, name, shape (ObservedTerrainShape), symbol (定義上の文字), symbol_color}
+    /// 各要素: {id, tag, name, shape (ObservedTerrainShape), symbol (定義上の文字), symbol_color,
+    ///         traits (PackedStringArray, 見た目に関わる地形フラグの名前)}
     godot::Array get_terrain_catalog();
+
+    /// 全ダンジョンの一覧を返す (#10051、見た目の定義をダンジョンのタグで書くため)。ゲーム開始前は空
+    /// 各要素: {id, tag, name, traits (PackedStringArray, 雰囲気に関わるダンジョンのフラグの名前)}
+    godot::Array get_dungeon_catalog();
 
     /// 端末の色 (TERM_COLOR) を Godot の Color にする (ビルボードの文字の色用)
     godot::Color get_term_color(int color_idx) const;

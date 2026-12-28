@@ -396,6 +396,8 @@ Original32 を選んでいる間は、3D の地図ビュー (`dungeon_view_3d.gd
 - 各グリッドの表示シンボル (`symbols`、1 グリッド 4 バイト: 前景色・前景文字・
   背景色・背景文字) は `map_info()` の結果そのもの。タイル表示中はタイルの
   行・列になるので、2D タイルセットをビルボードに流用できる。
+- `floor_kind` はフロアの種類 (`ObservedFloorKind` の名前: `DUNGEON` / `TOWN` / `WILDERNESS` /
+  `WILDERNESS_MAP` / `QUEST` / `ARENA` / `UNKNOWN`)。見た目の場面を選ぶのに使う (#10051)。変わったら全体を送り直す。
 - 形状 (`shapes`) は `ObservedTerrainShape` (床・壁・扉・階段・液体・木・入口・見つけた罠等)。
   地形フラグから C++ 側で分類するので、GDScript は地形定義を持たなくてよい。
 - 動作確認用に **Ctrl+Shift+M** でデバッグ用ミニマップ
@@ -514,9 +516,10 @@ Original32 を選んでいる間は、3D の地図ビュー (`dungeon_view_3d.gd
 
 | 要素 | 場所 | 内容 |
 |---|---|---|
-| 定義ファイル | `godot_project/data/visuals.jsonc` | `terrain.by_tag` (地形の `key`) / `terrain.by_shape` (形状の名前) / `monsters.by_race` (種族 ID) / `monsters.by_symbol` (文字) / `items.by_tval` (種別)。1 件は `mesh` / `sprite` / `shape` (`box`・`plane`・`none`) / `scale` / `height` / `color` / `texture` / `overlay_glyph` (箱・板の上に端末の文字も立てる。見つけた罠 `TRAP` で使う) |
-| 解決 | `godot_project/scripts/visual_catalog.gd` | 地形: by_tag → by_shape → 文字。クリーチャー: by_race → by_symbol → 文字。床アイテム: by_tval → 文字。幻覚中のクリーチャーは `?`。JSONC (コメント・末尾のカンマ) を読む |
-| 地形の一覧 | `HengbandGame.get_terrain_catalog()` (`build_terrain_catalog()`) | 地形 ID → タグ・名前・形状・定義上の文字と色。定義ファイルを地形のタグで書けるようにするため |
+| 定義ファイル | `godot_project/data/visuals.jsonc` | `terrain.by_tag` (地形の `key`) / `terrain.by_flag` (地形フラグの条件、配列) / `terrain.by_shape` (形状の名前) / `terrain.by_dungeon` (ダンジョンのタグごとの上書き) / `terrain.by_floor_kind` (フロアの種類ごとの上書き) / `monsters.by_race` (種族 ID) / `monsters.by_symbol` (文字) / `items.by_tval` (種別)。1 件は `mesh` / `sprite` / `shape` (`box`・`plane`・`none`) / `scale` / `height` / `color` / `texture` / `overlay_glyph` (箱・板の上に端末の文字も立てる。見つけた罠 `TRAP` で使う) / `sink` / `emission` / `emission_color` / `light` / `material` / `variants` / `inherit` |
+| 解決 | `godot_project/scripts/visual_catalog.gd` | 地形: 場面の by_tag → by_tag → 場面の by_flag → by_flag → 場面の by_shape → by_shape → 文字 (下記)。クリーチャー: by_race → by_symbol → 文字。床アイテム: by_tval → 文字。幻覚中のクリーチャーは `?`。JSONC (コメント・末尾のカンマ) を読む |
+| 地形の一覧 | `HengbandGame.get_terrain_catalog()` (`build_terrain_catalog()`) | 地形 ID → タグ・名前・形状・定義上の文字と色・見た目に関わる地形フラグの名前 (`traits`)。定義ファイルを地形のタグ・フラグで書けるようにするため |
+| ダンジョンの一覧 | `HengbandGame.get_dungeon_catalog()` (`build_dungeon_catalog()`) | ダンジョン ID → タグ・名前・雰囲気に関わるフラグの名前 (`traits`)。定義ファイルをダンジョンのタグで書けるようにするため (#10051) |
 | クリーチャー・床アイテム | スナップショットの `creatures[].symbol` / `symbol_color`、`object_tvals` / `object_symbols` (床アイテム自身の色・文字。地図の前景は上に乗ったプレイヤー等の `@` になるので使わない) | 見かけの種族の定義上の文字 (タイル表示の設定に依らない)。幻覚中は伏せる |
 | 色 | `HengbandGame.get_term_color(index)` | 端末の色の番号 → Color |
 | タイル | `VisualCatalog.tile_region(row, col, cell_size)` | タイル表示中は `symbols` の色・文字がタイルの行・列になるので、既存の 2D タイルセットをビルボードのテクスチャに流用できる |
@@ -524,6 +527,29 @@ Original32 を選んでいる間は、3D の地図ビュー (`dungeon_view_3d.gd
 - 実測 (地下 1 階): 地形の一覧 345 件、既知のグリッド 449 件・見えているクリーチャー 19 体・
   床アイテム 5 個の見た目がすべて決まる (`tools/godot/visual-catalog-runtime-check.gd`)。
 - 定義の解決の確認は `tools/godot/gdscript-unit-check.gd` に含む (CI でも実行)。
+
+### ダンジョン・地形フラグごとの見た目 (#10051 の段階 1〜2)
+
+同じ地形でもダンジョンごとに見た目を変え、地形のタグを 1 つずつ書かなくても地形フラグで見た目を決められるようにした。
+
+- **場面**: スナップショットの `dungeon_id` と `floor_kind` (`ObservedFloorKind` の名前) から決める。
+  ダンジョンの階 (`DUNGEON`、ランダムクエストの階を含む) なら `terrain.by_dungeon[ダンジョンのタグ]`、
+  それ以外 (`TOWN` / `WILDERNESS` / `WILDERNESS_MAP` / `QUEST` (固定クエスト) / `ARENA`) なら
+  `terrain.by_floor_kind[種類]`。場面の中にも `by_tag` / `by_flag` / `by_shape` を書ける。
+  タグの無いダンジョン (迷宮) は場面を持たず、全体の定義で描く。
+- **解決の順番**: 場面の `by_tag` → `by_tag` → 場面の `by_flag` → `by_flag` → 場面の `by_shape` → `by_shape` → 文字。
+  見つかった定義が `"inherit": true` なら、その下の候補の上に重ねる (例: 火山の岩壁は色だけ変え、形とテクスチャは全体の定義のまま)。
+- **`by_flag`**: 配列で、上から順に見て最初に合った 1 件を使う。1 件は `"when"` (すべて持つ地形フラグ) と
+  `"unless"` (1 つも持たない地形フラグ) を書く。地形フラグの名前は `TerrainDefinitions.jsonc` の `flags` と同じ綴りで、
+  見た目に関わるものだけが Godot に届く (`get_visual_terrain_trait_names()`。綴りは C++ の単体テストでトークン表と突き合わせている)。
+  トークンの別名 `HURT_ROCK` は本来の名前 `STONE` で届く。上り・下りの階段 (`LESS` / `MORE`) はフラグとしては届かない
+  (階段は `STAIRS` と、形状の `STAIRS_UP` / `STAIRS_DOWN` で見分ける)。
+- **新しい項目**: `sink` (床より下げる量。液体の水面。0.5 以下にすること。マウスでのグリッドの選択がこの範囲までしか下げた面を見ない) は描画に使う。`emission` / `emission_color` / `light` /
+  `material` / `variants` は解決して結果に載せるだけで、描画は段階 3 から。
+  `variants` は `VisualCatalog.pick_variant()` で座標とダンジョン ID のハッシュ (`position_hash()`) から選ぶ。ゲームの乱数は使わない。
+- 場面が変わったら (`set_floor_context()` が真)、地形の見た目のキャッシュを捨てて全体を作り直す。
+- 地形とダンジョンの一覧 (分類・フラグ・どの定義で見た目が決まるか) は `docs/godot-terrain-inventory.md`。
+  `tools/godot/terrain-inventory.py` が定義ファイルから作る (`--check` で最新か確かめる)。
 
 ## 3D の地図ビュー (最小構成、#9298)
 

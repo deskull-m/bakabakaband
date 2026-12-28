@@ -160,6 +160,16 @@ static godot::String sys_string_to_godot(const std::string &s)
 }
 
 /// GodotPlayerStatusSnapshot の各フィールドを Dictionary に変換するヘルパー
+/// 地形・ダンジョンのフラグの名前 (ASCII) を PackedStringArray にする
+static godot::PackedStringArray to_packed_string_array(const std::vector<std::string_view> &names)
+{
+    godot::PackedStringArray array;
+    for (const auto name : names) {
+        array.push_back(godot::String::utf8(name.data(), static_cast<int>(name.size())));
+    }
+    return array;
+}
+
 static godot::Dictionary snapshot_to_dict(const GodotPlayerStatusSnapshot &s)
 {
     godot::Dictionary d;
@@ -643,6 +653,8 @@ godot::Dictionary make_world_snapshot_dict(const GodotWorldSnapshot &snapshot, c
     d["dungeon_id"] = world.dungeon_id;
     d["dun_level"] = world.dun_level;
     d["is_wild_mode"] = world.is_wild_mode;
+    const auto floor_kind = describe_observed_floor_kind(world.floor_kind);
+    d["floor_kind"] = godot::String::utf8(floor_kind.data(), static_cast<int>(floor_kind.size()));
     d["player_x"] = world.player_pos.x;
     d["player_y"] = world.player_pos.y;
     d["player_light_radius"] = world.player_light_radius;
@@ -753,6 +765,25 @@ godot::Array HengbandGame::get_terrain_catalog()
         d["shape"] = static_cast<int>(entry.shape);
         d["symbol"] = entry.symbol_char != 0 ? godot::String::chr(static_cast<char32_t>(static_cast<unsigned char>(entry.symbol_char))) : godot::String();
         d["symbol_color"] = entry.symbol_color;
+        d["traits"] = to_packed_string_array(entry.traits);
+        array.push_back(d);
+    }
+    return array;
+}
+
+godot::Array HengbandGame::get_dungeon_catalog()
+{
+    godot::Array array;
+    if (!is_game_started()) {
+        return array;
+    }
+
+    for (const auto &entry : build_dungeon_catalog()) {
+        godot::Dictionary d;
+        d["id"] = entry.id;
+        d["tag"] = godot::String::utf8(entry.tag.c_str());
+        d["name"] = sys_string_to_godot(entry.name);
+        d["traits"] = to_packed_string_array(entry.traits);
         array.push_back(d);
     }
     return array;
@@ -1337,6 +1368,9 @@ void HengbandGame::_bind_methods()
     ClassDB::bind_method(
         D_METHOD("get_terrain_catalog"),
         &HengbandGame::get_terrain_catalog);
+    ClassDB::bind_method(
+        D_METHOD("get_dungeon_catalog"),
+        &HengbandGame::get_dungeon_catalog);
     ClassDB::bind_method(
         D_METHOD("get_term_color", "color_idx"),
         &HengbandGame::get_term_color);
