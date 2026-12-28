@@ -808,6 +808,7 @@ libhengband_a_SOURCES = \
 	object-enchant/others/apply-magic-lite.cpp object-enchant/others/apply-magic-lite.h \
 	object-enchant/others/apply-magic-ring.cpp object-enchant/others/apply-magic-ring.h \
 	object-enchant/others/apply-magic-others.cpp object-enchant/others/apply-magic-others.h \
+	object-enchant/others/cursed-accessory-enchanter.cpp object-enchant/others/cursed-accessory-enchanter.h \
 	\
 	object-enchant/protector/abstract-protector-enchanter.cpp object-enchant/protector/abstract-protector-enchanter.h \
 	object-enchant/protector/apply-magic-armor.cpp object-enchant/protector/apply-magic-armor.h \
@@ -1496,6 +1497,7 @@ hengband_test_SOURCES = \
 	test/mspell/test-mspell-damage-calculator.cpp \
 	test/mspell/test-mspell-projection-table.cpp \
 	\
+	test/object-enchant/others/test-cursed-accessory-enchanter.cpp \
 	test/object-enchant/test-item-feeling.cpp \
 	\
 	test/object-hook/test-hook-weapon.cpp \

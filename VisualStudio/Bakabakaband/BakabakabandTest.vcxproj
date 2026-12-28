@@ -165,6 +165,7 @@
     <ClCompile Include="..\..\src\test\room\test-vault-transformation.cpp" />
     <ClCompile Include="..\..\src\test\floor\test-floor-events.cpp" />
     <ClCompile Include="..\..\src\test\floor\test-object-allocator.cpp" />
+    <ClCompile Include="..\..\src\test\object-enchant\others\test-cursed-accessory-enchanter.cpp" />
     <ClCompile Include="..\..\src\test\object-enchant\test-item-feeling.cpp" />
     <ClCompile Include="..\..\src\test\object-hook\test-hook-weapon.cpp" />
     <ClCompile Include="..\..\src\test\object-use\quaff\test-quaff-execution.cpp" />
