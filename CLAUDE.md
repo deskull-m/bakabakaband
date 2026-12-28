@@ -129,14 +129,16 @@ CI だけで落ちるパターンがある。以下は実際に踏んだもの�
 Unix 系・Windows 版とも UTF-8 だけで、**これまで仮に選べた EUC-JP・Shift_JIS のビルド構成と
 その専用 CI ジョブ (`build_test_japanese_euc_internal` / MSVC の `Debug-SJIS`) は撤去済み**
 (段階7 第1弾・hengband#6192 相当)。`--disable-utf8-internal` / `/p:BakabakabandUtf8Internal=false`
-/ `-fexec-charset=euc-jp-ms` / `nkf` (旧 `src/gcc-wrap`) も廃止し、日本語版は `JP` と `UTF8` を
-無条件に定義する。**ただし本体コード・テスト・ヘッダにはまだ `#ifdef EUC` / `#ifdef SJIS` の
-分岐と `UTF8` マクロが残っており、その撤去は後続 (本体 = hengband#6193 / テスト = #6194 /
-マクロ = #6195) で行う**。文字コードに関わるコード (多バイト文字処理・テストが期待するバイト列) を
-変えたら、UTF-8 の既定構成で確かめること (EUC-JP・Shift_JIS ではもうビルドできない)。
+/ `-fexec-charset=euc-jp-ms` / `nkf` (旧 `src/gcc-wrap`) も廃止した。**本体コード・テスト・ヘッダに
+残っていた `#ifdef EUC` / `#ifdef SJIS` の分岐と `UTF8` マクロも撤去済み** (本体 = hengband#6193 /
+テスト = #6194 / マクロ = #6195 相当)。日本語版は `JP` のみを無条件に定義し、`UTF8` マクロは
+もう存在しない (JP ⟹ UTF8 だったので `defined(UTF8)` は全て `defined(JP)` へ畳んだ)。文字コードに
+関わるコード (多バイト文字処理・テストが期待するバイト列) を変えたら、UTF-8 の既定構成で確かめること
+(EUC-JP・Shift_JIS ではもうビルドできない)。
 
 **Windows 版の日本語版は内部文字コードが UTF-8** (hengband#6186 / #6189 相当)。日本語版は
-`JP;UTF8` を定義して文字列リテラルを UTF-8 のままビルドし (英語版はこれまでどおり Shift_JIS)、
+`JP` を定義して文字列リテラルを UTF-8 のままビルドし (`UTF8` マクロは #6195 で撤去済み。MSVC の
+実行文字セットは英語版・日本語版とも `/execution-charset:utf-8`)、
 exe と ini はリポジトリのトップの `Bakabakaband.exe` / `Bakabakaband.INI`、中間ファイルとテストの
 出力先は `<構成>`。日本語版 (`$(BakabakabandJapanese)`) では
 `utf8-code-page.manifest` が ANSI コードページを UTF-8 にする。これは
@@ -147,12 +149,13 @@ exe と ini はリポジトリのトップの `Bakabakaband.exe` / `Bakabakaband
 サロゲートペア対応) とクリップボード (CF_UNICODETEXT) も UTF-8 構成に対応済み。
 `src/main-win/` は Windows 専用で g++/clang/GDExtension ではビルドされないため、
 これらの検証は MSVC CI のみ。**MSVC CI は UTF-8 の `Debug` 構成だけをビルド・テストする**
-(旧 `Debug-SJIS` 行列は段階7 第1弾・hengband#6192 相当で撤去済み)。`#ifdef SJIS` の残る Windows
-コード (MultiByteToWideChar での旧文字コードとの変換・描画・ini ファイル等) は、マクロ撤去
-(hengband#6195 相当) までは死にコードとして残る。
+(旧 `Debug-SJIS` 行列は段階7 第1弾・hengband#6192 相当で撤去済み)。かつて `#ifdef SJIS` /
+`#ifdef UTF8` で分岐していた Windows コード (MultiByteToWideChar での文字コード変換・描画・
+ini ファイル等) は、マクロ撤去 (hengband#6195 相当) で UTF-8 経路へ一本化済み。
 **起動時のロケールとコードページの判定は `StartupLocale` / `CodePageFailure`
-(`main-win-startup-plan`) が決め、`ProcessSetup` / `StartupRefusal` が `#ifdef UTF8` で
-使い分ける** (hengband#6317 相当)。`main-win.cpp` にはエントリポイントだけがあり、起動の順は
+(`main-win-startup-plan`) が決める** (hengband#6317 相当)。`UTF8` マクロ撤去後は
+`ProcessSetup::prepare_locale()` が常に `StartupLocale(true)`、コードページ判定
+`StartupRefusal::refuse_unsupported_code_page()` は `#ifdef JP` の日本語版専用。`main-win.cpp` にはエントリポイントだけがあり、起動の順は
 `StartupSchedule`、各段階を実行するクラス (`ProcessSetup` 等) は `main-win-game-main.cpp` にある。
 ウィンドウ手続き (`main-win-wndproc.cpp`) はメッセージの振り分けと終了処理だけを持ち、キー入力・
 マウス選択・クリップボードは `main-win-window-input`、寸法・描画・BGM・サブウィンドウの表示は
