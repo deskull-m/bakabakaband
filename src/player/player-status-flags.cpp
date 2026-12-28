@@ -1247,6 +1247,17 @@ BIT_FLAGS has_sustain_chr(CreatureEntity &creature)
     return result;
 }
 
+/*!
+ * @brief 指定した能力値を維持している要因を返す
+ * @param creature クリーチャーへの参照
+ * @param stat 能力値の種類 (A_STR から A_CHR まで)
+ * @return 維持している要因のフラグ。維持していなければ 0
+ */
+BIT_FLAGS has_sustain_stat(CreatureEntity &creature, int stat)
+{
+    return get_player_flags(creature, TR_SUST_STATUS_LIST[stat]);
+}
+
 BIT_FLAGS has_levitation(CreatureEntity &creature)
 {
     BIT_FLAGS result = common_cause_flags(creature, TR_LEVITATION);
