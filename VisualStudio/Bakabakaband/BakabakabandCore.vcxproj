@@ -717,6 +717,7 @@
     <ClCompile Include="..\..\src\racial\racial-vampire.cpp" />
     <ClCompile Include="..\..\src\object-enchant\protector\apply-magic-armor.cpp" />
     <ClCompile Include="..\..\src\object-enchant\others\apply-magic-others.cpp" />
+    <ClCompile Include="..\..\src\object-enchant\others\cursed-accessory-enchanter.cpp" />
     <ClCompile Include="..\..\src\object-enchant\weapon\apply-magic-bow.cpp" />
     <ClCompile Include="..\..\src\object-enchant\item-magic-applier.cpp" />
     <ClCompile Include="..\..\src\player\eldritch-horror.cpp" />
@@ -1745,6 +1746,7 @@
     <ClInclude Include="..\..\src\object-enchant\enchanter-base.h" />
     <ClInclude Include="..\..\src\object-enchant\protector\apply-magic-armor.h" />
     <ClInclude Include="..\..\src\object-enchant\others\apply-magic-others.h" />
+    <ClInclude Include="..\..\src\object-enchant\others\cursed-accessory-enchanter.h" />
     <ClInclude Include="..\..\src\object-enchant\weapon\apply-magic-bow.h" />
     <ClInclude Include="..\..\src\object-enchant\item-magic-applier.h" />
     <ClInclude Include="..\..\src\player\eldritch-horror.h" />
