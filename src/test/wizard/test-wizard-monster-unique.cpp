@@ -62,19 +62,19 @@ TEST_CASE("UniqueMonsterCandidate::restore_separated_survivor: 分離先が生�
 TEST_CASE("UniqueMonsterCandidate::failure: 候補一覧から 1 体も置けない理由を決める")
 {
     // 配置可能が 1 つでもあれば抽選前 (NOT_SELECTED)。
-    constexpr std::array with_placeable = { UniqueCandidateStatus::OUT_OF_RANGE, UniqueCandidateStatus::DEAD, UniqueCandidateStatus::PLACEABLE };
+    constexpr auto with_placeable = std::to_array({ UniqueCandidateStatus::OUT_OF_RANGE, UniqueCandidateStatus::DEAD, UniqueCandidateStatus::PLACEABLE });
     CHECK(UniqueMonsterCandidate::failure(std::span<const UniqueCandidateStatus>(with_placeable)) == UniqueRollFailure::NOT_SELECTED);
 
     // 配置可能が無く「既にいる」があれば ALREADY_PRESENT を優先する。
-    constexpr std::array present_over_dead = { UniqueCandidateStatus::DEAD, UniqueCandidateStatus::ALREADY_PRESENT, UniqueCandidateStatus::OUT_OF_RANGE };
+    constexpr auto present_over_dead = std::to_array({ UniqueCandidateStatus::DEAD, UniqueCandidateStatus::ALREADY_PRESENT, UniqueCandidateStatus::OUT_OF_RANGE });
     CHECK(UniqueMonsterCandidate::failure(std::span<const UniqueCandidateStatus>(present_over_dead)) == UniqueRollFailure::ALREADY_PRESENT);
 
     // 範囲内が全て死亡なら ALL_DEFEATED。
-    constexpr std::array all_dead = { UniqueCandidateStatus::DEAD, UniqueCandidateStatus::OUT_OF_RANGE };
+    constexpr auto all_dead = std::to_array({ UniqueCandidateStatus::DEAD, UniqueCandidateStatus::OUT_OF_RANGE });
     CHECK(UniqueMonsterCandidate::failure(std::span<const UniqueCandidateStatus>(all_dead)) == UniqueRollFailure::ALL_DEFEATED);
 
     // 範囲外しか無い、または空なら NONE_IN_RANGE。
-    constexpr std::array only_out_of_range = { UniqueCandidateStatus::OUT_OF_RANGE };
+    constexpr auto only_out_of_range = std::to_array({ UniqueCandidateStatus::OUT_OF_RANGE });
     CHECK(UniqueMonsterCandidate::failure(std::span<const UniqueCandidateStatus>(only_out_of_range)) == UniqueRollFailure::NONE_IN_RANGE);
     CHECK(UniqueMonsterCandidate::failure(std::span<const UniqueCandidateStatus>()) == UniqueRollFailure::NONE_IN_RANGE);
 }
