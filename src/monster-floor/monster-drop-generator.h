@@ -10,7 +10,19 @@
 
 class CreatureEntity;
 class ItemEntity;
+class MonraceDefinition;
 class MonraceDropKind;
+
+/*!
+ * @brief 一般ドロップの個数を決める
+ * @param monster ドロップ品を持たせる対象モンスター
+ * @param monrace 対象モンスターの種族定義
+ * @param inside_arena アリーナの中か
+ * @return ドロップの個数
+ * @details 種族のドロップ個数フラグの合計に、サンタと化した個体は 3d3 個を加える。
+ *          クローン・ペット・アリーナ・増殖種の倒しすぎは、サンタの分も含めて 0 個になる。
+ */
+int decide_drop_numbers(const CreatureEntity &monster, const MonraceDefinition &monrace, bool inside_arena);
 
 /*!
  * @brief モンスターの一般ドロップ品 (drop_flags に基づくアイテム/金) を

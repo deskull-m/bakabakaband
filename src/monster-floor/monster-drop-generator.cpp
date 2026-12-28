@@ -62,46 +62,6 @@ BIT_FLAGS decide_drop_quality_mode(const MonraceDefinition &monrace)
 }
 
 /*!
- * @brief drop_flags からドロップ個数を決める
- * @details monster_death() 時の decide_drop_numbers() と同等。生成時点で
- *          確定しているクローン/ペット/アリーナ等の抑制条件も反映する。
- */
-int decide_drop_numbers(const CreatureEntity &monster, const MonraceDefinition &monrace, bool inside_arena)
-{
-    int drop_numbers = 0;
-    if (monrace.drop_flags.has(MonsterDropType::DROP_60) && evaluate_percent(60)) {
-        drop_numbers++;
-    }
-    if (monrace.drop_flags.has(MonsterDropType::DROP_90) && evaluate_percent(90)) {
-        drop_numbers++;
-    }
-    if (monrace.drop_flags.has(MonsterDropType::DROP_1D2)) {
-        drop_numbers += Dice::roll(1, 2);
-    }
-    if (monrace.drop_flags.has(MonsterDropType::DROP_2D2)) {
-        drop_numbers += Dice::roll(2, 2);
-    }
-    if (monrace.drop_flags.has(MonsterDropType::DROP_3D2)) {
-        drop_numbers += Dice::roll(3, 2);
-    }
-    if (monrace.drop_flags.has(MonsterDropType::DROP_4D2)) {
-        drop_numbers += Dice::roll(4, 2);
-    }
-
-    const auto cloned = monster.has_constant_flag(MonsterConstantFlagType::CLONED);
-    if (cloned && monrace.kind_flags.has_not(MonsterKindType::UNIQUE)) {
-        drop_numbers = 0;
-    }
-    if (monster.is_pet() || AngbandSystem::get_instance().is_phase_out() || inside_arena) {
-        drop_numbers = 0;
-    }
-    if (monrace.misc_flags.has(MonsterMiscType::MULTIPLY) && (monrace.get_kills_this_game() > 1024)) {
-        drop_numbers = 0;
-    }
-    return drop_numbers;
-}
-
-/*!
  * @brief 武装モンスターのレベル帯ごとの近接武器候補
  * @details 先頭から順に `monrace.level >= min_level` で最初に一致した段を使い、
  *          その候補から 1 つを等確率で選ぶ。格が上がるほど上等な得物になる。
@@ -815,6 +775,46 @@ int16_t give_drop_item_to_monster(CreatureEntity &monster, ItemEntity &item)
 
     return monster.acquire_item(item);
 }
+}
+
+int decide_drop_numbers(const CreatureEntity &monster, const MonraceDefinition &monrace, bool inside_arena)
+{
+    int drop_numbers = 0;
+    if (monrace.drop_flags.has(MonsterDropType::DROP_60) && evaluate_percent(60)) {
+        drop_numbers++;
+    }
+    if (monrace.drop_flags.has(MonsterDropType::DROP_90) && evaluate_percent(90)) {
+        drop_numbers++;
+    }
+    if (monrace.drop_flags.has(MonsterDropType::DROP_1D2)) {
+        drop_numbers += Dice::roll(1, 2);
+    }
+    if (monrace.drop_flags.has(MonsterDropType::DROP_2D2)) {
+        drop_numbers += Dice::roll(2, 2);
+    }
+    if (monrace.drop_flags.has(MonsterDropType::DROP_3D2)) {
+        drop_numbers += Dice::roll(3, 2);
+    }
+    if (monrace.drop_flags.has(MonsterDropType::DROP_4D2)) {
+        drop_numbers += Dice::roll(4, 2);
+    }
+
+    // サンタと化した個体は、種族のドロップ指定に依らずプレゼントを余分に持っている
+    if (monster.is_santa()) {
+        drop_numbers += Dice::roll(3, 3);
+    }
+
+    const auto cloned = monster.has_constant_flag(MonsterConstantFlagType::CLONED);
+    if (cloned && monrace.kind_flags.has_not(MonsterKindType::UNIQUE)) {
+        drop_numbers = 0;
+    }
+    if (monster.is_pet() || AngbandSystem::get_instance().is_phase_out() || inside_arena) {
+        drop_numbers = 0;
+    }
+    if (monrace.misc_flags.has(MonsterMiscType::MULTIPLY) && (monrace.get_kills_this_game() > 1024)) {
+        drop_numbers = 0;
+    }
+    return drop_numbers;
 }
 
 void generate_monster_drop_items(CreatureEntity &player, CreatureEntity &monster)
