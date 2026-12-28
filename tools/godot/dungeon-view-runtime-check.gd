@@ -101,6 +101,37 @@ func _process(_delta: float) -> bool:
 				var want := expected_counts()
 				check("instances match the snapshot", got["boxes"] == want["boxes"] and got["planes"] == want["planes"] and got["creatures"] == want["creatures"] and got["items"] == want["items"] and got["terrain_glyphs"] == want["terrain_glyphs"], "got=%s want=%s" % [got, want])
 				print("full build %.1f ms" % view.last_full_build_ms)
+				# マウスでの選択: 板の面 (液体は sink だけ下げてある) の中心を指すと、そのグリッドが選ばれる
+				var picked := 0
+				var sunk := 0
+				var pick_misses: Array = []
+				var viewport_rect := Rect2(Vector2.ZERO, view.get_viewport().get_visible_rect().size)
+				for i in view._grid_kind.size():
+					if view._grid_kind[i] != view.KIND_PLANE:
+						continue
+					var grid := Vector2i(i % view._width, i / view._width)
+					var sink: float = view.grid_sink(i)
+					# 中心と、縁の近くの 4 点 (面を下げた分のずれは縁で出る)
+					# 縁の隣の面が高ければ、縁はその面に隠れて見えない (隣が選ばれるのが正しい) ので数えない
+					for offset: Vector2 in [Vector2(0.5, 0.5), Vector2(0.5, 0.03), Vector2(0.5, 0.97), Vector2(0.03, 0.5), Vector2(0.97, 0.5)]:
+						var side := Vector2i(roundi(offset.x * 2.0 - 1.0), roundi(offset.y * 2.0 - 1.0))
+						var neighbor := grid + side
+						if side != Vector2i.ZERO and neighbor.x >= 0 and neighbor.y >= 0 and neighbor.x < view._width and neighbor.y < view._height:
+							if view.grid_sink(neighbor.y * view._width + neighbor.x) < sink:
+								continue
+						var surface := Vector3(grid.x + offset.x, -sink, grid.y + offset.y)
+						if view._camera.is_position_behind(surface):
+							continue
+						var screen: Vector2 = view._camera.unproject_position(surface)
+						if not viewport_rect.has_point(screen):
+							continue
+						picked += 1
+						if sink > 0.0:
+							sunk += 1
+						var got_grid: Vector2i = view.pick_floor(screen)
+						if got_grid != grid:
+							pick_misses.append("%s->%s" % [grid, got_grid])
+				check("picking selects the grid under the cursor", picked > 0 and pick_misses.is_empty(), "picked=%d sunk=%d misses=%s" % [picked, sunk, pick_misses.slice(0, 5)])
 				# 光源 (#9299): プレイヤーの光の届く範囲は光源の半径に合わせる
 				var snap: Dictionary = game.get_world_snapshot()
 				var radius: int = snap["player_light_radius"]

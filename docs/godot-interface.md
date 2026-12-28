@@ -542,8 +542,9 @@ Original32 を選んでいる間は、3D の地図ビュー (`dungeon_view_3d.gd
 - **`by_flag`**: 配列で、上から順に見て最初に合った 1 件を使う。1 件は `"when"` (すべて持つ地形フラグ) と
   `"unless"` (1 つも持たない地形フラグ) を書く。地形フラグの名前は `TerrainDefinitions.jsonc` の `flags` と同じ綴りで、
   見た目に関わるものだけが Godot に届く (`get_visual_terrain_trait_names()`。綴りは C++ の単体テストでトークン表と突き合わせている)。
-  トークンの別名 (`LESS` / `MORE` / `HURT_ROCK`) は本来の名前 (`UP_STAIRS` / `DOWN_STAIRS` / `STONE`) で届く。
-- **新しい項目**: `sink` (床より下げる量。液体の水面) は描画に使う。`emission` / `emission_color` / `light` /
+  トークンの別名 `HURT_ROCK` は本来の名前 `STONE` で届く。上り・下りの階段 (`LESS` / `MORE`) はフラグとしては届かない
+  (階段は `STAIRS` と、形状の `STAIRS_UP` / `STAIRS_DOWN` で見分ける)。
+- **新しい項目**: `sink` (床より下げる量。液体の水面。0.5 以下にすること。マウスでのグリッドの選択がこの範囲までしか下げた面を見ない) は描画に使う。`emission` / `emission_color` / `light` /
   `material` / `variants` は解決して結果に載せるだけで、描画は段階 3 から。
   `variants` は `VisualCatalog.pick_variant()` で座標とダンジョン ID のハッシュ (`position_hash()`) から選ぶ。ゲームの乱数は使わない。
 - 場面が変わったら (`set_floor_context()` が真)、地形の見た目のキャッシュを捨てて全体を作り直す。

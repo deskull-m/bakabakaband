@@ -182,6 +182,18 @@ func _initialize() -> void:
 	cases.append([[scene_vc.scene_name(), scene_vc.resolve_terrain(7)["texture"]], ["by_floor_kind.TOWN", "flagstone"]])
 	scene_vc.set_floor_context(99, "DUNGEON")
 	cases.append([scene_vc.scene_name(), ""])
+	# 実際の定義: ガラスの城のガラスの床は全体の by_flag の上に場面の色が重なる
+	var real_vc := VisualCatalog.new()
+	cases.append([real_vc.load_definitions(), true])
+	real_vc.set_terrain_catalog([
+		{ "id": 1, "tag": "GLASS_FLOOR", "shape": 1, "symbol": ".", "symbol_color": 1, "traits": PackedStringArray(["MOVE", "FLOOR", "GLASS"]) },
+		{ "id": 2, "tag": "FLOOR", "shape": 1, "symbol": ".", "symbol_color": 1, "traits": PackedStringArray(["MOVE", "FLOOR"]) },
+	])
+	real_vc.set_dungeon_catalog([{ "id": 20, "tag": "GLASS_CASTLE" }])
+	real_vc.set_floor_context(20, "DUNGEON")
+	var glass_floor := real_vc.resolve_terrain(1)
+	cases.append([[glass_floor["source"], glass_floor["texture"], glass_floor["color"]], ["by_dungeon.by_flag", "permanent", Color.html("#bcd8e6")]])
+	cases.append([real_vc.resolve_terrain(2)["color"], Color.html("#bcd8e6")])
 	cases.append([VisualCatalog.matches_traits({ "when": [] }, ["A"]), false])
 	cases.append([VisualCatalog.matches_traits({ "when": ["A", "B"] }, ["A"]), false])
 	cases.append([VisualCatalog.matches_traits({ "when": ["A"], "unless": ["B"] }, ["A", "B"]), false])

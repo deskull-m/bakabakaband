@@ -255,7 +255,11 @@ def tile_list(tiles: list[dict]) -> str:
         rate = int(tile.get("rate", 0))
         if rate > 0:
             rates[tile["terrain"]] = rates.get(tile["terrain"], 0) + rate
-    return " / ".join(f"`{name}` {rate}%" for name, rate in rates.items())
+    total = sum(rates.values())
+    if total <= 0:
+        return ""
+    # rate は重み (ProbabilityTable が合計で割る) なので、割合に直して出す
+    return " / ".join(f"`{name}` {rate * 100 / total:.1f}%" for name, rate in rates.items())
 
 
 def build_dungeon_section(dungeons: list[dict]) -> list[str]:

@@ -981,18 +981,53 @@ func _gui_input(event: InputEvent) -> void:
 
 
 ## 画面上の点を床の高さ (y = 0) の平面に投影してフロアの座標を求める。外れたら (-1, -1)
+## 選択で考える面の下げ幅の上限 (visuals.jsonc の sink はこれ以下にすること)
+const MAX_PICK_SINK := 0.5
+
+
 func pick_floor(screen_pos: Vector2) -> Vector2i:
 	var from := _camera.project_ray_origin(screen_pos)
 	var dir := _camera.project_ray_normal(screen_pos)
 	if absf(dir.y) < 0.0001:
 		return Vector2i(-1, -1)
-	var t := -from.y / dir.y
-	if t < 0:
+	# 液体の板は sink だけ下げて置くので、高さ 0 との交点の周りで、各グリッドの面と交わる最初のグリッドを選ぶ
+	var t_top := -from.y / dir.y
+	var t_bottom := (-MAX_PICK_SINK - from.y) / dir.y
+	if maxf(t_top, t_bottom) < 0:
 		return Vector2i(-1, -1)
-	var pos := InputIntents.world_to_floor(from + dir * t)
-	if pos.x < 0 or pos.y < 0 or pos.x >= _width or pos.y >= _height:
-		return Vector2i(-1, -1)
-	return pos
+	var t_begin := maxf(minf(t_top, t_bottom), 0.0)
+	var t_end := maxf(t_top, t_bottom)
+	var horizontal := Vector2(dir.x, dir.z).length()
+	var steps := 1
+	if horizontal > 0.0001:
+		steps = clampi(int(ceil((t_end - t_begin) * horizontal / 0.25)) + 1, 1, 64)
+	var best := Vector2i(-1, -1)
+	var best_t := INF
+	var tried := {}
+	for step in range(steps + 1):
+		var cell := InputIntents.world_to_floor(from + dir * lerpf(t_begin, t_end, float(step) / float(steps)))
+		for dy in range(-1, 2):
+			for dx in range(-1, 2):
+				var pos := cell + Vector2i(dx, dy)
+				if tried.has(pos) or pos.x < 0 or pos.y < 0 or pos.x >= _width or pos.y >= _height:
+					continue
+				tried[pos] = true
+				var t := (-grid_sink(pos.y * _width + pos.x) - from.y) / dir.y
+				if t < 0 or t >= best_t or InputIntents.world_to_floor(from + dir * t) != pos:
+					continue
+				best = pos
+				best_t = t
+	return best
+
+
+## グリッドの面の下げ幅 (板で描く地形の sink。それ以外は 0)
+func grid_sink(i: int) -> float:
+	if i < 0 or i >= _terrain.size():
+		return 0.0
+	var visual := _terrain_visual(_terrain[i])
+	if visual[0] != KIND_PLANE:
+		return 0.0
+	return float(visual[7])
 
 
 ## カメラの向き (input_intents.gd の rotate_direction に渡す)

@@ -66,8 +66,11 @@ func _process(_delta: float) -> bool:
 	var dump_path := OS.get_environment("HB_CATALOG_DUMP")
 	if dump_path != "":
 		var dump := FileAccess.open(dump_path, FileAccess.WRITE)
-		dump.store_string(JSON.stringify({ "terrains": catalog, "dungeons": dungeons }))
-		dump.close()
+		if dump == null:
+			push_warning("HB_CATALOG_DUMP を開けない: %s" % error_string(FileAccess.get_open_error()))
+		else:
+			dump.store_string(JSON.stringify({ "terrains": catalog, "dungeons": dungeons }))
+			dump.close()
 	var terrain: PackedInt32Array = s["terrain"]
 	var tvals: PackedByteArray = s["object_tvals"]
 	var symbols: PackedByteArray = s["symbols"]

@@ -102,6 +102,10 @@
         }
       },
       "GLASS_CASTLE": {
+        // ガラスの床は全体の by_flag (GLASS + FLOOR) が by_shape より先に当たるので、ここでも by_flag で色を足す
+        "by_flag": [
+          { "when": ["GLASS", "FLOOR"], "inherit": true, "color": "#bcd8e6" }
+        ],
         "by_shape": {
           "FLOOR": { "inherit": true, "color": "#bcd8e6" }
         }
