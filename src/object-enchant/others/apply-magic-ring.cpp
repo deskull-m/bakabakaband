@@ -12,7 +12,6 @@
 #include "system/baseitem/baseitem-definition.h"
 #include "system/creature-entity.h"
 #include "system/item-entity.h"
-#include "util/bit-flags-calculator.h"
 
 /*
  * @brief コンストラクタ
@@ -508,6 +507,7 @@ void RingEnchanter::give_cursed()
         this->o_ptr->pval = 0 - this->o_ptr->pval;
     }
 
+    this->o_ptr->art_flags.clear();
     while (!this->o_ptr->is_ego()) {
         const auto &baseitem = this->o_ptr->get_baseitem();
         switch (randint1(5)) {
