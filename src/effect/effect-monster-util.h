@@ -40,6 +40,7 @@ public:
     bool see_s_msg;
 
     Grid *g_ptr;
+    short m_idx; //!< 対象モンスターのフロア内の番号。変身すると変わる。対象が別の座標へ移ると g_ptr->m_idx とは食い違う
     CreatureEntity *m_ptr;
     CreatureEntity *m_caster_ptr;
     std::shared_ptr<MonraceDefinition> monrace;
