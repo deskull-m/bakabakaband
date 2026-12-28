@@ -102,6 +102,22 @@ TEST_CASE("Floor corpse container")
         REQUIRE(collect_corpses_at(floor, pos2).size() == 1);
     }
 
+    SUBCASE("Only corpses the player has found are reported")
+    {
+        const Pos2D pos(4, 5);
+        const auto older = push_corpse_at(floor, pos, i2enum<MonraceId>(11));
+        const auto newer = push_corpse_at(floor, pos, i2enum<MonraceId>(22));
+        REQUIRE(floor.find_found_corpse(pos) == nullptr);
+        REQUIRE(floor.find_found_corpse(Pos2D(1, 1)) == nullptr);
+
+        // 新しい死体がまだ見つかっていなければ、その下の見つけた死体を返す
+        floor.get_corpse(older).found = true;
+        REQUIRE(floor.find_found_corpse(pos) == &floor.get_corpse(older));
+
+        floor.get_corpse(newer).found = true;
+        REQUIRE(floor.find_found_corpse(pos) == &floor.get_corpse(newer));
+    }
+
     SUBCASE("Positions outside the floor are rejected instead of throwing")
     {
         REQUIRE(collect_corpses_at(floor, Pos2D(-1, -1)).empty());

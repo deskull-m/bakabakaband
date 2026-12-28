@@ -259,7 +259,7 @@ bool affect_corpses(CreatureEntity &creature, MONSTER_IDX src_idx, const Pos2D &
             note = judge.note_kill;
         }
 
-        if (known && note) {
+        if (known && corpse.found && note) {
             msg_print(_("{}は{}", "The {}{}"), corpse_name, note);
             is_affected = true;
         }

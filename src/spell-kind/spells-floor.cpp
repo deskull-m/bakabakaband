@@ -29,6 +29,7 @@
 #include "system/dungeon/quest-definition.h"
 #include "system/enums/terrain/terrain-tag.h"
 #include "system/floor/floor-info.h"
+#include "system/floor/monster-corpse.h"
 #include "system/grid-type-definition.h"
 #include "system/item-entity.h"
 #include "system/monrace/monrace-definition.h"
@@ -36,6 +37,7 @@
 #include "system/terrain/terrain-list.h"
 #include "view/display-messages.h"
 #include "world/world-collapsion.h"
+#include <ranges>
 
 /*
  * @brief 啓蒙/陽光召喚処理
@@ -54,6 +56,10 @@ void wiz_lite(CreatureEntity &creature, bool ninja)
             continue;
         }
         item_ptr->marked.set(OmType::FOUND);
+    }
+
+    for (const auto &corpse_ptr : floor.corpses | std::views::drop(1)) {
+        corpse_ptr->found = true;
     }
 
     /* Scan all normal grids */
@@ -135,6 +141,10 @@ void wiz_dark(CreatureEntity &creature)
         /* Forget the object */
         // 意図としては OmType::TOUCHED を維持しつつ OmType::FOUND を消す事と思われるが一応元のロジックを維持しておく
         item_ptr->marked &= { OmType::TOUCHED };
+    }
+
+    for (const auto &corpse_ptr : floor.corpses | std::views::drop(1)) {
+        corpse_ptr->found = false;
     }
 
     /* Forget travel route when we have forgotten map */

@@ -131,7 +131,7 @@ ObservedGrid observe_grid(CreatureEntity &player, const Pos2D &pos, bool with_sy
 
         // 端末版の地図は地形の分からないグリッドの死体も描くが、
         // 3D 表示では地形と切り離して置くことになるので、地形が分かるグリッドに限る
-        if (grid.has_corpse()) {
+        if (floor.find_found_corpse(pos) != nullptr) {
             observed.flags |= OBSERVED_GRID_CORPSE;
         }
     }

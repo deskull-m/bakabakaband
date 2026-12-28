@@ -282,7 +282,15 @@ errr rd_saved_floor(CreatureEntity &creature, saved_floor_type *sf_ptr)
         }
 
         const auto pos = loaded.get_position();
-        if (!loaded.is_valid() || !floor.contains(pos, FloorBoundary::OUTER_WALL_INCLUSIVE)) {
+        const auto is_position_valid = floor.contains(pos, FloorBoundary::OUTER_WALL_INCLUSIVE);
+        if (loading_savefile_version_is_older_than(70)) {
+            // 見つけたかを保存していなかったので、地形を覚えているマスの死体だけを見つけたことにする
+            loaded.found = is_position_valid && floor.get_grid(pos).is_mark();
+        } else {
+            loaded.found = rd_bool();
+        }
+
+        if (!loaded.is_valid() || !is_position_valid) {
             continue;
         }
 

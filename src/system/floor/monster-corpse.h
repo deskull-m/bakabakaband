@@ -31,6 +31,7 @@ public:
     CreatureEntity body; //!< 死亡時点のモンスター実体 (所持品を含む)
     short next_corpse_idx = 0; //!< 同一グリッドの次の死体 (0 で終端)
     int remains_sval; //!< 亡骸の形 (SV_CORPSE = 死体 / SV_SKELETON = 骨)
+    bool found = false; //!< プレイヤーが見つけたか (床のアイテムの OmType::FOUND にあたる。偽なら地図や「見る」に出さない)
     bool released = false; //!< フロアから取り除かれ、添字を再利用してよい状態か
 
     bool is_valid() const;
