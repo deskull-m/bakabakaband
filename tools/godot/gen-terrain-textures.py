@@ -179,6 +179,86 @@ def plaster() -> np.ndarray:
     return 0.7 + 0.2 * fbm(141)
 
 
+def basalt() -> np.ndarray:
+    # 玄武岩: 黒っぽく、柱状節理のような角ばった割れ目と細かい気泡
+    points = np.random.default_rng(151).random((14, 2)) * SIZE
+    d1 = np.full((SIZE, SIZE), 1e9)
+    d2 = np.full((SIZE, SIZE), 1e9)
+    for py, px in points:
+        for oy in (-SIZE, 0, SIZE):
+            for ox in (-SIZE, 0, SIZE):
+                d = np.maximum(np.abs(yy - py - oy), np.abs(xx - px - ox)) * 0.6 + np.hypot(yy - py - oy, xx - px - ox) * 0.4
+                d2 = np.where(d < d1, d1, np.minimum(d2, d))
+                d1 = np.minimum(d1, d)
+    crack = np.clip((d2 - d1) / 3.0, 0.0, 1.0)
+    pores = (noise(1.2, 152) > 0.78) * 0.12
+    return (0.22 + 0.25 * fbm(153)) * (0.45 + 0.55 * crack) - pores + 0.05
+
+
+def ash() -> np.ndarray:
+    # 火山灰: 細かくざらついた明るめの粉と、ところどころの燃え殻
+    grit = np.random.default_rng(161).random((SIZE, SIZE))
+    cinder = (noise(2.0, 162) > 0.82) * 0.25
+    return 0.5 + 0.2 * fbm(163) + 0.12 * (grit - 0.5) - cinder
+
+
+def snow() -> np.ndarray:
+    # 雪: 明るく、吹き溜まりのゆるい起伏と細かいきらめき
+    sparkle = (np.random.default_rng(171).random((SIZE, SIZE)) > 0.985) * 0.08
+    return 0.78 + 0.14 * noise(28, 172) + 0.05 * noise(4, 173) + sparkle
+
+
+def ice() -> np.ndarray:
+    # 氷: なめらかで、白い亀裂と閉じ込められた気泡
+    crack = np.abs(noise(10, 181) - 0.5) < 0.012
+    crack2 = np.abs(noise(16, 182) - 0.5) < 0.008
+    bubbles = (noise(1.0, 183) > 0.86) * 0.08
+    return 0.68 + 0.12 * noise(30, 184) + 0.22 * (crack | crack2) + bubbles
+
+
+def glass() -> np.ndarray:
+    # ガラス: ほぼ無地に、継ぎ目の枠と淡いゆらぎ
+    frame = (np.minimum(xx % 64, 64 - xx % 64) < 1.5) | (np.minimum(yy % 64, 64 - yy % 64) < 1.5)
+    return np.where(frame, 0.55, 0.85 + 0.08 * noise(40, 191) + 0.04 * noise(6, 192))
+
+
+def sand() -> np.ndarray:
+    # 砂: 風紋と細かい粒
+    ripple = 0.5 + 0.5 * np.sin((yy + noise(30, 201) * 18) * 2 * np.pi * 6 / SIZE)
+    grain = np.random.default_rng(202).random((SIZE, SIZE))
+    return 0.6 + 0.12 * ripple + 0.1 * (grain - 0.5) + 0.08 * noise(10, 203)
+
+
+def asphalt() -> np.ndarray:
+    # アスファルト: 暗い地に明るい骨材の粒と細いひび
+    grain = np.random.default_rng(211).random((SIZE, SIZE))
+    aggregate = (grain > 0.9) * 0.18
+    crack = (np.abs(noise(12, 212) - 0.5) < 0.006) * 0.12
+    return 0.25 + 0.1 * fbm(213) + aggregate - crack
+
+
+def organic() -> np.ndarray:
+    # 生体の床: 脈打つ管と湿った膜
+    vein = np.abs(noise(14, 221) - 0.5)
+    tubes = np.clip(1.0 - vein / 0.06, 0.0, 1.0)
+    cells = 0.5 + 0.5 * np.sin(noise(3, 222) * 40)
+    return 0.35 + 0.2 * fbm(223) + 0.25 * tubes + 0.08 * cells
+
+
+def mossy_rock() -> np.ndarray:
+    # 苔むした岩: 岩肌の窪みに苔の柔らかい塊
+    rock = wall()
+    moss = np.clip((noise(10, 231) - 0.45) * 4.0, 0.0, 1.0)
+    return rock * (1.0 - 0.35 * moss) + moss * (0.45 + 0.15 * noise(1.5, 232))
+
+
+def concrete() -> np.ndarray:
+    # コンクリート: 打ちっぱなしの板の継ぎ目と小さな穴
+    seam = (np.minimum(yy % 64, 64 - yy % 64) < 1.0) * 0.12
+    holes = (noise(0.8, 241) > 0.9) * 0.15
+    return 0.62 + 0.12 * fbm(242) - seam - holes
+
+
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     textures = {
@@ -197,6 +277,17 @@ def main() -> None:
         "rubble": rubble(),
         "tree": tree(),
         "plaster": plaster(),
+        # ダンジョンごとの材質 (#10051 段階 4。CC0 の素材が入るまでの代わり)
+        "basalt": basalt(),
+        "ash": ash(),
+        "snow": snow(),
+        "ice": ice(),
+        "glass": glass(),
+        "sand": sand(),
+        "asphalt": asphalt(),
+        "organic": organic(),
+        "mossy_rock": mossy_rock(),
+        "concrete": concrete(),
     }
     for name, value in textures.items():
         save(name, value)

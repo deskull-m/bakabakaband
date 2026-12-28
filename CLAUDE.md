@@ -7058,6 +7058,12 @@ godot --path godot_project
   定義の `"form"` で選ぶ (#10051 段階 3。詳細は `docs/godot-interface.md` の「地形の形」)。見た目の変化は座標のハッシュで決め、
   ゲームの乱数は使わない。全体を作り直すときはプレイヤーの近くだけを形で描き、残りはフレームごとに描き直すので、
   3D の確認で数を比べる前には `flush_pending_forms()` を呼ぶこと。
+  地形の材質は `godot_project/scripts/terrain_materials.gd` (#10051 段階 4。詳細は `docs/godot-interface.md` の「地形のテクスチャと材質」)。
+  `texture` の名前は `assets/textures/terrain/<名前>/albedo.*` (CC0 の PBR の組) → `<名前>.png` (生成テクスチャ) →
+  `materials[名前].fallback` の順に探す。**`godot_project/assets/` に素材を足したら `godot_project/assets/CREDITS.md` に出典を書くこと**
+  (載っていないと CI の `tools/godot/check-asset-credits.py` が落ちる。CC0 と生成したもの以外は入れない)。
+  `main.gd` はシグナルをつなぎ終えてから `start_game()` でゲームのスレッドを動かす。`_ready()` の途中で動かすと、
+  つなぐ前の処理が遅いとき (材質の読込など) に画面の更新を取りこぼし、空の画面のまま止まる。
 
 ### 新職業「踊り子」(DANCER) — 変愚 #6314 マージ
 
