@@ -1,3 +1,8 @@
+/*!
+ * @file monster-attack-lose.cpp
+ * @brief 病気や能力低下を与えるモンスターの打撃の処理
+ */
+
 #include "monster-attack/monster-attack-lose.h"
 #include "mind/mind-mirror-master.h"
 #include "monster-attack/monster-attack-player.h"
@@ -57,7 +62,7 @@ void calc_blow_disease(CreatureEntity &creature, MonsterAttackPlayer *monap_ptr)
 void calc_blow_lose_strength(CreatureEntity &creature, MonsterAttackPlayer *monap_ptr)
 {
     if (has_sustain_str(creature)) {
-        monap_ptr->get_damage = monap_ptr->get_damage * (randint1(4) + 4) / 9;
+        monap_ptr->damage = monap_ptr->damage * (randint1(4) + 4) / 9;
     }
 
     monap_ptr->get_damage += take_hit(creature, DAMAGE_ATTACK, monap_ptr->damage, monap_ptr->ddesc);
@@ -78,7 +83,7 @@ void calc_blow_lose_strength(CreatureEntity &creature, MonsterAttackPlayer *mona
 void calc_blow_lose_intelligence(CreatureEntity &creature, MonsterAttackPlayer *monap_ptr)
 {
     if (has_sustain_int(creature)) {
-        monap_ptr->get_damage = monap_ptr->get_damage * (randint1(4) + 4) / 9;
+        monap_ptr->damage = monap_ptr->damage * (randint1(4) + 4) / 9;
     }
 
     monap_ptr->get_damage += take_hit(creature, DAMAGE_ATTACK, monap_ptr->damage, monap_ptr->ddesc);
@@ -99,7 +104,7 @@ void calc_blow_lose_intelligence(CreatureEntity &creature, MonsterAttackPlayer *
 void calc_blow_lose_wisdom(CreatureEntity &creature, MonsterAttackPlayer *monap_ptr)
 {
     if (has_sustain_wis(creature)) {
-        monap_ptr->get_damage = monap_ptr->get_damage * (randint1(4) + 4) / 9;
+        monap_ptr->damage = monap_ptr->damage * (randint1(4) + 4) / 9;
     }
 
     monap_ptr->get_damage += take_hit(creature, DAMAGE_ATTACK, monap_ptr->damage, monap_ptr->ddesc);
@@ -120,7 +125,7 @@ void calc_blow_lose_wisdom(CreatureEntity &creature, MonsterAttackPlayer *monap_
 void calc_blow_lose_dexterity(CreatureEntity &creature, MonsterAttackPlayer *monap_ptr)
 {
     if (has_sustain_dex(creature)) {
-        monap_ptr->get_damage = monap_ptr->get_damage * (randint1(4) + 4) / 9;
+        monap_ptr->damage = monap_ptr->damage * (randint1(4) + 4) / 9;
     }
 
     monap_ptr->get_damage += take_hit(creature, DAMAGE_ATTACK, monap_ptr->damage, monap_ptr->ddesc);
@@ -141,7 +146,7 @@ void calc_blow_lose_dexterity(CreatureEntity &creature, MonsterAttackPlayer *mon
 void calc_blow_lose_constitution(CreatureEntity &creature, MonsterAttackPlayer *monap_ptr)
 {
     if (has_sustain_con(creature)) {
-        monap_ptr->get_damage = monap_ptr->get_damage * (randint1(4) + 4) / 9;
+        monap_ptr->damage = monap_ptr->damage * (randint1(4) + 4) / 9;
     }
 
     monap_ptr->get_damage += take_hit(creature, DAMAGE_ATTACK, monap_ptr->damage, monap_ptr->ddesc);
@@ -162,7 +167,7 @@ void calc_blow_lose_constitution(CreatureEntity &creature, MonsterAttackPlayer *
 void calc_blow_lose_charisma(CreatureEntity &creature, MonsterAttackPlayer *monap_ptr)
 {
     if (has_sustain_chr(creature)) {
-        monap_ptr->get_damage = monap_ptr->get_damage * (randint1(4) + 4) / 9;
+        monap_ptr->damage = monap_ptr->damage * (randint1(4) + 4) / 9;
     }
 
     monap_ptr->get_damage += take_hit(creature, DAMAGE_ATTACK, monap_ptr->damage, monap_ptr->ddesc);
