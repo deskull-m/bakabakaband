@@ -7,6 +7,7 @@ const VisualCatalog = preload("res://scripts/visual_catalog.gd")
 const ItemWindow = preload("res://scripts/item_window.gd")
 const DungeonView = preload("res://scripts/dungeon_view_3d.gd")
 const SheetView = preload("res://scripts/character_sheet_view.gd")
+const Forms = preload("res://scripts/terrain_forms.gd")
 func _initialize() -> void:
 	var ok := true
 	var cases := [
@@ -207,6 +208,62 @@ func _initialize() -> void:
 	cases.append([picked.size(), 3])
 	cases.append([VisualCatalog.pick_variant([], 1, 2), ""])
 	cases.append([DungeonView.collect_texture_names(scene_vc.definitions), ["wall", "floor", "ice", "flagstone"]])
+	# 地形の形 (#10051 段階 3): 壁の側面は外を向き、外に出た角だけを落とす
+	var wall_none := Forms.wall_mesh(0.28, 0.0, 0).surface_get_arrays(0)
+	var wall_all := Forms.wall_mesh(0.28, 0.0, Forms.NORTH | Forms.EAST | Forms.SOUTH | Forms.WEST).surface_get_arrays(0)
+	cases.append([_outward_ratio(wall_none), 1.0])
+	cases.append([_outward_ratio(wall_all), 1.0])
+	cases.append([_outward_ratio(Forms.get_mesh("door_slab").surface_get_arrays(0)), 1.0])
+	cases.append([_outward_ratio(Forms.get_mesh("tree_trunk").surface_get_arrays(0)), 1.0])
+	var blob := Forms.Builder.new()
+	var blob_rng := RandomNumberGenerator.new()
+	blob_rng.seed = 5
+	Forms._blob(blob, blob_rng, Vector3(0, 0.3, 0), Vector3(0.3, 0.2, 0.3), 0.15)
+	cases.append([_outward_ratio(blob.commit().surface_get_arrays(0)), 1.0])
+	cases.append([_corner_cut(wall_none), false])
+	cases.append([_corner_cut(wall_all), true])
+	cases.append([_corner_cut(Forms.wall_mesh(0.28, 0.0, Forms.NORTH | Forms.EAST).surface_get_arrays(0)), true])
+	cases.append([_corner_cut(Forms.wall_mesh(0.28, 0.0, Forms.NORTH).surface_get_arrays(0)), false])
+	# すべてのメッシュのキーが作れる
+	var keys := ["liquid_plane", "tree_trunk", "canopy_conifer", "door_frame", "door_slab", "stairs_up_steps", "stairs_down_rim",
+		"stairs_down_well", "stairs_down_steps", "entrance_frame", "entrance_doorway", "entrance_awning", "wall_rock_5", "wall_glass_0"]
+	for v in Forms.VARIANT_COUNT:
+		keys.append_array(["canopy_round_%d" % v, "grass_%d" % v, "thorn_%d" % v, "flower_stems_%d" % v, "flower_heads_%d" % v, "rubble_%d" % v, "rubble_small_%d" % v])
+	var missing := keys.filter(func(k: String) -> bool: return Forms.get_mesh(k) == null)
+	cases.append([missing, []])
+	cases.append([Forms.get_mesh("wall_unknown_0"), null])
+	# 置き方: 壁は作りと外に面した向きでメッシュを選び、人工物なら石積みになる
+	var ctx := { "pos": Vector2i(3, 4), "hash": 0, "exposed": Forms.SOUTH, "solid": Forms.EAST | Forms.WEST, "height": 1.0, "artificial": false }
+	cases.append([Forms.place("wall", { "style": "auto" }, ctx)[0][0], "wall_rock_4"])
+	ctx["artificial"] = true
+	cases.append([Forms.place("wall", { "style": "auto" }, ctx)[0][0], "wall_masonry_4"])
+	cases.append([Forms.wall_style({ "style": "glass", "material": { "transparency": 0.45 } }, false)["alpha"], 0.55])
+	# 液体は sink だけ下げ、足元の床は敷かない
+	var liquid: Array = Forms.place("liquid", { "sink": 0.1 }, ctx)
+	cases.append([[liquid[0][0], is_equal_approx(liquid[0][1].origin.y, -0.1), Forms.has_ground("liquid", {})], ["liquid_plane", true, false]])
+	# 扉は隣の壁 (東西) に渡す。南北の壁なら 90 度回す。開いた扉は板を回し、壊れた扉は床に倒す
+	var door: Array = Forms.place("door", { "state": "closed" }, ctx)
+	cases.append([[door[0][0], door[1][0], door[0][1].basis.x.is_equal_approx(Vector3.RIGHT)], ["door_frame", "door_slab", true]])
+	ctx["solid"] = Forms.NORTH | Forms.SOUTH
+	cases.append([Forms.place("door", { "state": "closed" }, ctx)[0][1].basis.x.is_equal_approx(Vector3(0, 0, -1)), true])
+	var open_slab: Transform3D = Forms.place("door", { "state": "open" }, ctx)[1][1]
+	var broken_slab: Transform3D = Forms.place("door", { "state": "broken" }, ctx)[1][1]
+	cases.append([[absf(open_slab.basis.y.y - 1.0) < 0.001, absf(broken_slab.basis.y.y) < 0.001], [true, true]])
+	# 階段: 上りは段だけ、下りは縁・穴・段で、足元の床は敷かない
+	cases.append([Forms.place("stairs", { "direction": "up" }, ctx).map(func(p: Array) -> String: return p[0]), ["stairs_up_steps"]])
+	cases.append([Forms.place("stairs", { "direction": "down" }, ctx).map(func(p: Array) -> String: return p[0]), ["stairs_down_rim", "stairs_down_well", "stairs_down_steps"]])
+	cases.append([Forms.has_ground("stairs", { "direction": "down" }), false])
+	# 草むらは density の割合のグリッドにだけ置く (座標のハッシュで決まる)
+	var placed_tufts := 0
+	for y in 20:
+		for x in 20:
+			ctx["hash"] = VisualCatalog.position_hash(x, y, 7)
+			if not Forms.place("grass", { "density": 0.35 }, ctx).is_empty():
+				placed_tufts += 1
+	cases.append([placed_tufts > 80 and placed_tufts < 200, true])
+	ctx["hash"] = 12345
+	cases.append([Forms.place("tree", {}, ctx), Forms.place("tree", {}, ctx)])
+	cases.append([Forms.place("flower", {}, ctx).map(func(p: Array) -> String: return p[2]), ["ground_plant", "main"]])
 	# 端末の矩形を格子の行に直す (全角の右半分 0 は前の字の幅、色は下位 4 ビット)
 	var region_lines := SheetView.region_to_lines({ "cols": 4, "rows": 2,
 		"chars": PackedInt32Array([0x8150, 0, 65, 32, 32, 32, 32, 32]), "colors": PackedByteArray([0x11, 0x21, 3, 0, 0, 0, 0, 0]) })
@@ -240,3 +297,29 @@ func _initialize() -> void:
 			print("NG ", c)
 	print("RESULT: ", "OK" if ok else "NG")
 	quit(0 if ok else 1)
+
+
+## 三角形の面の法線のうち、メッシュの重心から外を向くものの割合 (凸に近い形の確認用)
+static func _outward_ratio(arrays: Array) -> float:
+	var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var center := Vector3.ZERO
+	for v in vertices:
+		center += v
+	center /= vertices.size()
+	var outward := 0
+	var faces := vertices.size() / 3
+	for f in faces:
+		var a := vertices[f * 3]
+		var b := vertices[f * 3 + 1]
+		var c := vertices[f * 3 + 2]
+		if Forms.face_normal(a, b, c).dot((a + b + c) / 3.0 - center) > -0.0001:
+			outward += 1
+	return float(outward) / faces
+
+
+## 壁のメッシュの北東の角 (0.5, -0.5) が落とされているか
+static func _corner_cut(arrays: Array) -> bool:
+	for v: Vector3 in arrays[Mesh.ARRAY_VERTEX]:
+		if v.y < 0.01 and v.x > 0.49 and v.z < -0.49:
+			return false
+	return true

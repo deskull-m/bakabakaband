@@ -61,13 +61,13 @@
 | 壁 | 47 | 10 | 10 | 27 | 0 |
 | 床 | 35 | 3 | 2 | 30 | 0 |
 | 液体 | 17 | 0 | 17 | 0 | 0 |
-| 植物 | 8 | 2 | 0 | 6 | 0 |
-| 扉 | 82 | 0 | 0 | 82 | 0 |
+| 植物 | 8 | 4 | 0 | 4 | 0 |
+| 扉 | 82 | 1 | 0 | 81 | 0 |
 | 階段 | 12 | 0 | 0 | 12 | 0 |
 | 店・入口 | 0 | 0 | 0 | 0 | 0 |
 | 罠 | 29 | 0 | 0 | 29 | 0 |
-| その他 | 63 | 1 | 4 | 58 | 0 |
-| 計 | 293 | 16 | 33 | 244 | 0 |
+| その他 | 63 | 3 | 4 | 56 | 0 |
+| 計 | 293 | 21 | 33 | 239 | 0 |
 
 ### 見た目に関わる地形フラグの数
 
@@ -242,10 +242,10 @@
 |---|---|---|---|---|---|
 | 89 | `GRASS` | 草地 | TREE | `FLOOR` `PLANT` | by_tag |
 | 93 | `FLOWER` | 花 | TREE | `FLOOR` `PLANT` | by_tag |
-| 94 | `BRAKE` | 草むら | TREE | `FLOOR` `PLANT` | by_shape |
+| 94 | `BRAKE` | 草むら | TREE | `FLOOR` `PLANT` | by_tag |
 | 96 | `TREE` | 木 | TREE | `TREE` `PLANT` | by_shape |
 | 254 | `ORGANIC_FLOOR` | 生体の床 | TREE | `FLOOR` `PLANT` | by_shape |
-| 262 | `LARGE_TREE` | 大木 | TREE | `TREE` `PLANT` | by_shape |
+| 262 | `LARGE_TREE` | 大木 | TREE | `TREE` `PLANT` | by_tag |
 | 267 | `LARGE_MUSHROOM` | 巨大キノコ | TREE | `TREE` `PLANT` | by_shape |
 | 275 | `PALM_TREE` | ヤシの木 | TREE | `TREE` `PLANT` | by_shape |
 
@@ -254,7 +254,7 @@
 | ID | タグ | 名前 | 形状 | 見た目に関わるフラグ | 見た目の出どころ |
 |---|---|---|---|---|---|
 | 4 | `OPEN_DOOR` | 開いたドア | DOOR_OPEN | `DOOR` | by_shape |
-| 5 | `BROKEN_DOOR` | 壊れたドア | DOOR_OPEN | `DOOR` | by_shape |
+| 5 | `BROKEN_DOOR` | 壊れたドア | DOOR_OPEN | `DOOR` | by_tag |
 | 32 | `CLOSED_DOOR` | ドア | DOOR_CLOSED | `STONE` `DOOR` | by_shape |
 | 33 | `LOCKED_DOOR_1` | 鍵のかかったドア | DOOR_CLOSED | `STONE` `DOOR` | by_shape |
 | 34 | `LOCKED_DOOR_2` | 鍵のかかったドア | DOOR_CLOSED | `STONE` `DOOR` | by_shape |
@@ -420,7 +420,7 @@
 | 192 | `TOWN` | 街 | OTHER_PASSABLE | `PERMANENT` `TOWN` | by_shape |
 | 195 | `MIRROR` | 鏡 | OTHER_PASSABLE | `MIRROR` | by_shape |
 | 196 | `UNDETECTED` | 未知の地形 (未感知) | OTHER_OBSTACLE |  | by_shape |
-| 222 | `RUBBLE_ON_SHALLOW_WATER` | 岩石 | OTHER_OBSTACLE | `STONE` `HAS_ITEM` | by_shape |
+| 222 | `RUBBLE_ON_SHALLOW_WATER` | 岩石 | OTHER_OBSTACLE | `STONE` `HAS_ITEM` | by_tag |
 | 227 | `HEAVY_COLD_ZONE` | 極低温帯 | OTHER_PASSABLE | `DEEP` `COLD_PUDDLE` | by_shape |
 | 228 | `COLD_ZONE` | 低温帯 | OTHER_PASSABLE | `SHALLOW` `COLD_PUDDLE` | by_shape |
 | 229 | `HEAVY_ELECTRICAL_ZONE` | 高圧帯電帯 | OTHER_PASSABLE | `GLOW` `DEEP` `ELEC_PUDDLE` | by_shape |
@@ -456,6 +456,6 @@
 | 321 | `CAMP_ENCLOSURE` | 陣幕 | OTHER_OBSTACLE | `STONE` `HAS_ITEM` | by_shape |
 | 322 | `COLORLESS_FOG` | 色のない霧 | OTHER_PASSABLE | `PERMANENT` | by_shape |
 | 324 | `LAMPPOST` | 街灯 | OTHER_OBSTACLE | `GLOW` `HAS_ITEM` | by_shape |
-| 332 | `RUBBLE_ON_DEEP_WATER` | 岩石 | OTHER_OBSTACLE | `STONE` `HAS_ITEM` | by_shape |
+| 332 | `RUBBLE_ON_DEEP_WATER` | 岩石 | OTHER_OBSTACLE | `STONE` `HAS_ITEM` | by_tag |
 | 338 | `SUMMONING_CIRCLE` | 召喚陣 | OTHER_PASSABLE | `GLOW` | by_shape |
 | 339 | `COLLAPSED_ORGANIC_WALL` | 崩れた生体壁 | OTHER_PASSABLE | `STONE` `HAS_ITEM` | by_shape |

@@ -7054,6 +7054,10 @@ godot --path godot_project
   Godot に届く地形フラグ・ダンジョンのフラグの一覧は `src/view/observable-world.cpp` の `visual_terrain_traits()` /
   `atmosphere_dungeon_traits()` で、**同じ一覧を `tools/godot/terrain-inventory.py` も持つ**ので、足すときは両方を直し、
   `python3 tools/godot/terrain-inventory.py` で `docs/godot-terrain-inventory.md` を作り直すこと (CI が `--check` で確かめる)。
+  地形の形 (壁のオートタイル・液体・植物・扉・階段・瓦礫) は `godot_project/scripts/terrain_forms.gd` が手続きで作るローポリのメッシュで、
+  定義の `"form"` で選ぶ (#10051 段階 3。詳細は `docs/godot-interface.md` の「地形の形」)。見た目の変化は座標のハッシュで決め、
+  ゲームの乱数は使わない。全体を作り直すときはプレイヤーの近くだけを形で描き、残りはフレームごとに描き直すので、
+  3D の確認で数を比べる前には `flush_pending_forms()` を呼ぶこと。
 
 ### 新職業「踊り子」(DANCER) — 変愚 #6314 マージ
 

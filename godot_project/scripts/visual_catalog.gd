@@ -25,6 +25,7 @@ extends RefCounted
 ##
 ## resolve_*() の戻り値 (Dictionary):
 ##   kind:   "mesh" / "sprite" / "box" / "plane" / "glyph" / "none"
+##   form:   形の名前 (terrain_forms.gd、"" なら無し)。params: 解決した定義そのもの (形ごとの項目を読む)
 ##   mesh / sprite: リソースのパス (kind が mesh / sprite のとき)
 ##   variants: mesh の候補のパスの配列 (座標で選ぶ。pick_variant())。無ければ []
 ##   glyph:  文字 (String)。glyph_color: 端末の色の番号
@@ -168,6 +169,19 @@ func scene_for(dungeon_id: int, floor_kind: String) -> Array:
 	return ["by_floor_kind", floor_kind]
 
 
+## いまのフロアが人工物か (ダンジョンの ARTIFICIAL、または街・固定クエスト・闘技場)。
+## 壁の作り "auto" が石積みになるか岩肌になるかを決める
+func is_artificial_floor() -> bool:
+	if _scene[0] == "by_floor_kind":
+		return _scene[1] in ["TOWN", "QUEST", "ARENA"]
+	if _scene[0] != "by_dungeon":
+		return false
+	for entry: Dictionary in _dungeons.values():
+		if entry.get("tag", "") == _scene[1]:
+			return "ARTIFICIAL" in Array(entry.get("traits", PackedStringArray()))
+	return false
+
+
 ## いまの場面の名前 (確認・表示用)。場面が無ければ ""
 func scene_name() -> String:
 	return "" if _scene[0] == "" else "%s.%s" % [_scene[0], _scene[1]]
@@ -212,6 +226,9 @@ func _build(entry: Dictionary, source: String, glyph: String, glyph_color: int) 
 		result["emission_color"] = Color.html(entry["emission_color"])
 	else:
 		result["emission_color"] = result["color"]
+	# 形 (#10051 段階 3、terrain_forms.gd)。shape はタイル表示などで形を使わないときの代わりの形
+	result["form"] = str(entry.get("form", ""))
+	result["params"] = entry
 	if entry.has("mesh"):
 		result["kind"] = "mesh"
 		result["mesh"] = entry["mesh"]
@@ -220,6 +237,8 @@ func _build(entry: Dictionary, source: String, glyph: String, glyph_color: int) 
 		result["sprite"] = entry["sprite"]
 	elif entry.has("shape"):
 		result["kind"] = entry["shape"]
+	elif result["form"] != "":
+		result["kind"] = "plane"
 	return result
 
 
