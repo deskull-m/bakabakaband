@@ -258,6 +258,7 @@ static void update_bonuses(CreatureEntity &creature)
     /* Save the old vision stuff */
     const auto old_perception = creature.capture_perception_flags();
     BIT_FLAGS old_lite_flags = creature.get_lite_flags();
+    const auto old_see_nocto = creature.has_see_nocto();
     int16_t old_speed = static_cast<int16_t>(creature.get_speed());
 
     ARMOUR_CLASS old_dis_ac = creature.get_dis_ac();
@@ -371,6 +372,12 @@ static void update_bonuses(CreatureEntity &creature)
     // 光源を持たないときの明るさ (cur_lite) は発光で決まる
     if (creature.get_lite_flags() != old_lite_flags) {
         dur.set_flag(StatusRecalculatingFlag::TORCH);
+    }
+
+    // 暗視の有無で見える範囲が変わるので、視界と明るさの印をいったん消して計算し直す
+    if (creature.has_see_nocto() != old_see_nocto) {
+        dur.request_monster_update_and_map_redrawing();
+        dur.request_sight_recalculation();
     }
 
     if (creature.get_speed() != old_speed) {

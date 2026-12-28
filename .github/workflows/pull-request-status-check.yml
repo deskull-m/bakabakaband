@@ -127,3 +127,9 @@ jobs:
 
       - name: Test JSONC validation
         run: python -m unittest discover -s .github/scripts -p 'test_validate_json.py'
+
+      - name: Check the Godot terrain inventory is up to date (docs/godot-terrain-inventory.md)
+        run: python tools/godot/terrain-inventory.py --check
+
+      - name: Check every Godot asset file is listed in godot_project/assets/CREDITS.md
+        run: python tools/godot/check-asset-credits.py

@@ -6,12 +6,14 @@
 #include "artifact/random-art-generator.h"
 #include "object-enchant/object-boost.h"
 #include "object-enchant/object-ego.h"
+#include "object-enchant/others/cursed-accessory-enchanter.h"
 #include "object-enchant/special-object-flags.h"
 #include "object-enchant/trc-types.h"
 #include "sv-definition/sv-amulet-types.h"
 #include "system/baseitem/baseitem-definition.h"
 #include "system/creature-entity.h"
 #include "system/item-entity.h"
+#include <array>
 
 /*
  * @brief コンストラクタ
@@ -331,56 +333,12 @@ void AmuletEnchanter::give_high_ego_index()
 
 void AmuletEnchanter::give_cursed()
 {
-    if (this->o_ptr->to_h > 0) {
-        this->o_ptr->to_h = 0 - this->o_ptr->to_h;
-    }
-
-    if (this->o_ptr->to_d > 0) {
-        this->o_ptr->to_d = 0 - this->o_ptr->to_d;
-    }
-
-    if (this->o_ptr->to_a > 0) {
-        this->o_ptr->to_a = 0 - this->o_ptr->to_a;
-    }
-
-    if (this->o_ptr->pval > 0) {
-        this->o_ptr->pval = 0 - this->o_ptr->pval;
-    }
-
-    this->o_ptr->art_flags.clear();
-    while (!this->o_ptr->is_ego()) {
-        const auto &baseitem = this->o_ptr->get_baseitem();
-        switch (randint1(5)) {
-        case 1:
-            if (baseitem.flags.has(TR_DRAIN_EXP)) {
-                break;
-            }
-
-            this->o_ptr->ego_idx = EgoType::AMU_DRAIN_EXP;
-            break;
-        case 2:
-            this->o_ptr->ego_idx = EgoType::AMU_FOOL;
-            break;
-        case 3:
-            if (baseitem.flags.has(TR_AGGRAVATE)) {
-                break;
-            }
-
-            this->o_ptr->ego_idx = EgoType::AMU_AGGRAVATE;
-            break;
-        case 4:
-            if (baseitem.flags.has(TR_TY_CURSE)) {
-                break;
-            }
-
-            this->o_ptr->ego_idx = EgoType::AMU_TY_CURSE;
-            break;
-        case 5:
-            this->o_ptr->ego_idx = EgoType::AMU_NAIVETY;
-            break;
-        }
-    }
-
-    this->o_ptr->ident.set(IdentificationFlag::BROKEN);
-    this->o_ptr->curse_flags.set({ CurseTraitType::CURSED, CurseTraitType::HEAVY_CURSE });
+    constexpr std::array candidates{
+        CursedEgoCandidate{ EgoType::AMU_DRAIN_EXP, TR_DRAIN_EXP },
+        CursedEgoCandidate{ EgoType::AMU_FOOL, tl::nullopt },
+        CursedEgoCandidate{ EgoType::AMU_AGGRAVATE, TR_AGGRAVATE },
+        CursedEgoCandidate{ EgoType::AMU_TY_CURSE, TR_TY_CURSE },
+        CursedEgoCandidate{ EgoType::AMU_NAIVETY, tl::nullopt },
+    };
+    CursedAccessoryEnchanter::enchant(*this->o_ptr, candidates);
 }

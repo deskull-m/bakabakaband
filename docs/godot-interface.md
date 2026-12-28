@@ -396,6 +396,8 @@ Original32 を選んでいる間は、3D の地図ビュー (`dungeon_view_3d.gd
 - 各グリッドの表示シンボル (`symbols`、1 グリッド 4 バイト: 前景色・前景文字・
   背景色・背景文字) は `map_info()` の結果そのもの。タイル表示中はタイルの
   行・列になるので、2D タイルセットをビルボードに流用できる。
+- `floor_kind` はフロアの種類 (`ObservedFloorKind` の名前: `DUNGEON` / `TOWN` / `WILDERNESS` /
+  `WILDERNESS_MAP` / `QUEST` / `ARENA` / `UNKNOWN`)。見た目の場面を選ぶのに使う (#10051)。変わったら全体を送り直す。
 - 形状 (`shapes`) は `ObservedTerrainShape` (床・壁・扉・階段・液体・木・入口・見つけた罠等)。
   地形フラグから C++ 側で分類するので、GDScript は地形定義を持たなくてよい。
 - 動作確認用に **Ctrl+Shift+M** でデバッグ用ミニマップ
@@ -514,9 +516,10 @@ Original32 を選んでいる間は、3D の地図ビュー (`dungeon_view_3d.gd
 
 | 要素 | 場所 | 内容 |
 |---|---|---|
-| 定義ファイル | `godot_project/data/visuals.jsonc` | `terrain.by_tag` (地形の `key`) / `terrain.by_shape` (形状の名前) / `monsters.by_race` (種族 ID) / `monsters.by_symbol` (文字) / `items.by_tval` (種別)。1 件は `mesh` / `sprite` / `shape` (`box`・`plane`・`none`) / `scale` / `height` / `color` / `texture` / `overlay_glyph` (箱・板の上に端末の文字も立てる。見つけた罠 `TRAP` で使う) |
-| 解決 | `godot_project/scripts/visual_catalog.gd` | 地形: by_tag → by_shape → 文字。クリーチャー: by_race → by_symbol → 文字。床アイテム: by_tval → 文字。幻覚中のクリーチャーは `?`。JSONC (コメント・末尾のカンマ) を読む |
-| 地形の一覧 | `HengbandGame.get_terrain_catalog()` (`build_terrain_catalog()`) | 地形 ID → タグ・名前・形状・定義上の文字と色。定義ファイルを地形のタグで書けるようにするため |
+| 定義ファイル | `godot_project/data/visuals.jsonc` | `terrain.by_tag` (地形の `key`) / `terrain.by_flag` (地形フラグの条件、配列) / `terrain.by_shape` (形状の名前) / `terrain.by_dungeon` (ダンジョンのタグごとの上書き) / `terrain.by_floor_kind` (フロアの種類ごとの上書き) / `monsters.by_race` (種族 ID) / `monsters.by_symbol` (文字) / `items.by_tval` (種別)。1 件は `mesh` / `sprite` / `shape` (`box`・`plane`・`none`) / `scale` / `height` / `color` / `texture` / `overlay_glyph` (箱・板の上に端末の文字も立てる。見つけた罠 `TRAP` で使う) / `sink` / `emission` / `emission_color` / `light` / `material` / `variants` / `inherit` |
+| 解決 | `godot_project/scripts/visual_catalog.gd` | 地形: 場面の by_tag → by_tag → 場面の by_flag → by_flag → 場面の by_shape → by_shape → 文字 (下記)。クリーチャー: by_race → by_symbol → 文字。床アイテム: by_tval → 文字。幻覚中のクリーチャーは `?`。JSONC (コメント・末尾のカンマ) を読む |
+| 地形の一覧 | `HengbandGame.get_terrain_catalog()` (`build_terrain_catalog()`) | 地形 ID → タグ・名前・形状・定義上の文字と色・見た目に関わる地形フラグの名前 (`traits`)。定義ファイルを地形のタグ・フラグで書けるようにするため |
+| ダンジョンの一覧 | `HengbandGame.get_dungeon_catalog()` (`build_dungeon_catalog()`) | ダンジョン ID → タグ・名前・雰囲気に関わるフラグの名前 (`traits`)。定義ファイルをダンジョンのタグで書けるようにするため (#10051) |
 | クリーチャー・床アイテム | スナップショットの `creatures[].symbol` / `symbol_color`、`object_tvals` / `object_symbols` (床アイテム自身の色・文字。地図の前景は上に乗ったプレイヤー等の `@` になるので使わない) | 見かけの種族の定義上の文字 (タイル表示の設定に依らない)。幻覚中は伏せる |
 | 色 | `HengbandGame.get_term_color(index)` | 端末の色の番号 → Color |
 | タイル | `VisualCatalog.tile_region(row, col, cell_size)` | タイル表示中は `symbols` の色・文字がタイルの行・列になるので、既存の 2D タイルセットをビルボードのテクスチャに流用できる |
@@ -524,6 +527,63 @@ Original32 を選んでいる間は、3D の地図ビュー (`dungeon_view_3d.gd
 - 実測 (地下 1 階): 地形の一覧 345 件、既知のグリッド 449 件・見えているクリーチャー 19 体・
   床アイテム 5 個の見た目がすべて決まる (`tools/godot/visual-catalog-runtime-check.gd`)。
 - 定義の解決の確認は `tools/godot/gdscript-unit-check.gd` に含む (CI でも実行)。
+
+### ダンジョン・地形フラグごとの見た目 (#10051 の段階 1〜2)
+
+同じ地形でもダンジョンごとに見た目を変え、地形のタグを 1 つずつ書かなくても地形フラグで見た目を決められるようにした。
+
+- **場面**: スナップショットの `dungeon_id` と `floor_kind` (`ObservedFloorKind` の名前) から決める。
+  ダンジョンの階 (`DUNGEON`、ランダムクエストの階を含む) なら `terrain.by_dungeon[ダンジョンのタグ]`、
+  それ以外 (`TOWN` / `WILDERNESS` / `WILDERNESS_MAP` / `QUEST` (固定クエスト) / `ARENA`) なら
+  `terrain.by_floor_kind[種類]`。場面の中にも `by_tag` / `by_flag` / `by_shape` を書ける。
+  タグの無いダンジョン (迷宮) は場面を持たず、全体の定義で描く。
+- **解決の順番**: 場面の `by_tag` → `by_tag` → 場面の `by_flag` → `by_flag` → 場面の `by_shape` → `by_shape` → 文字。
+  見つかった定義が `"inherit": true` なら、その下の候補の上に重ねる (例: 火山の岩壁は色だけ変え、形とテクスチャは全体の定義のまま)。
+- **`by_flag`**: 配列で、上から順に見て最初に合った 1 件を使う。1 件は `"when"` (すべて持つ地形フラグ) と
+  `"unless"` (1 つも持たない地形フラグ) を書く。地形フラグの名前は `TerrainDefinitions.jsonc` の `flags` と同じ綴りで、
+  見た目に関わるものだけが Godot に届く (`get_visual_terrain_trait_names()`。綴りは C++ の単体テストでトークン表と突き合わせている)。
+  トークンの別名 `HURT_ROCK` は本来の名前 `STONE` で届く。上り・下りの階段 (`LESS` / `MORE`) はフラグとしては届かない
+  (階段は `STAIRS` と、形状の `STAIRS_UP` / `STAIRS_DOWN` で見分ける)。
+- **新しい項目**: `sink` (床より下げる量。液体の水面。0.5 以下にすること。マウスでのグリッドの選択がこの範囲までしか下げた面を見ない)。
+  `emission` / `emission_color` / `light` / `material` は段階 3 の形 (下の節) で描く。`variants` は解決して結果に載せるだけ。
+  `variants` は `VisualCatalog.pick_variant()` で座標とダンジョン ID のハッシュ (`position_hash()`) から選ぶ。ゲームの乱数は使わない。
+- 場面が変わったら (`set_floor_context()` が真)、地形の見た目のキャッシュを捨てて全体を作り直す。
+- 地形とダンジョンの一覧 (分類・フラグ・どの定義で見た目が決まるか) は `docs/godot-terrain-inventory.md`。
+  `tools/godot/terrain-inventory.py` が定義ファイルから作る (`--check` で最新か確かめる)。
+
+### 地形の形 (#10051 の段階 3)
+
+箱と板だけだった地形を、手続きで作るローポリのメッシュ (`scripts/terrain_forms.gd`) で描くようにした。
+外部の素材は使わない (CC0 の素材は段階 4 で材質として足す)。定義の `"form"` で形を選び、`shape` はタイル表示など
+形を使わないときの代わりの形として残す。
+
+| 形 (`form`) | 作り | 主な項目 |
+|---|---|---|
+| `wall` | 足元の四角形の、外に面した 2 辺に挟まれた角を落とす (隣のグリッドを見るオートタイル。4 辺とも外なら八角の柱)。岩肌は上へ細らせ、シェーダーで頂点を座標のノイズで崩す。高さは座標のハッシュでばらつかせる | `style` (`rock` / `masonry` / `brick` / `wood` / `glass` / `ice` / `auto`)、`streak` (1 = 鉱脈の筋、2 = 財宝入り)、`height_jitter` |
+| `liquid` | 床より `sink` だけ下げた水面。波と流れ (`terrain_liquid.gdshader`)。深い液体は暗く濃く。溶岩は冷えた殻と光る流れ | `deep`、`liquid_kind` (`lava`)、`emission`、`light` |
+| `tree` | 六角の幹と、崩した正二十面体を重ねた丸い樹冠 (3 種) か、円錐を重ねた針葉樹 | `size`、`canopy` (`round` / `conifer` / `auto`) |
+| `grass` / `flower` / `thorn` | 細い三角形の葉の束 (3 種)。花は茎の先に頭を付ける | `density` (置くグリッドの割合) |
+| `door` | 枠と扉板。隣の壁が東西なら東西に、南北なら南北に渡す。開いた扉は板を蝶番で回し、壊れた扉は床に倒す | `state` (`closed` / `open` / `broken`) |
+| `stairs` | 上りは壁を背に上がる段。下りは穴 (縁・内壁・底) と降りる段 | `direction` (`up` / `down`) |
+| `entrance` | 枠・暗い戸口・日除け。通れる隣の方を向く | |
+| `rubble` | 崩した塊を積んだ山 (3 種) | `size` (`small`) |
+
+- **置き方**: 1 グリッドの部品は `TerrainForms.place()` が `[メッシュのキー, 変換, 色の役割]` で返す。色の役割は
+  `main` (地形の色) / `ground` (足元の床) / `trunk` / `frame` / `dark` / `accent` / `ground_plant` で、`<役割>_color` で変えられる。
+  足元に床を敷く形は `ground_texture` / `ground_color` で床を決める。向き・大きさ・候補は座標とダンジョン ID のハッシュで決め、
+  ゲームの乱数は使わない。
+- **壁の作り `auto`**: ダンジョンが `ARTIFICIAL`、または街・固定クエスト・闘技場なら石積み (`masonry`)、それ以外は岩肌 (`rock`)。
+- **知らないグリッドは形に漏らさない**: 壁のつながり・扉の向き・床の境目は、知っているグリッドだけを見て決める。
+- **床の板**: `relief` で凹凸を付け (グリッドの縁で 0 にして隣とつなぐ)、違う地形と接する辺の近くを暗くして境目をなじませる。
+- **描き方**: 足元の床は板の MultiMesh、部品はメッシュと材質の組ごとの MultiMesh (`FormLayer`。グリッド → 置き場所を
+  覚え、差分では変わったグリッドだけを書き換える)。差分では変わったグリッドの隣も描き直す。
+- **光る地形**: `light` を持つ視界内のグリッドのうち、プレイヤーに近いものから互いに離して最大 12 個に光を置く。
+  発光 (`emission`) は視界内のグリッドだけ。
+- **全体を作り直すとき**: プレイヤーから 20 グリッドの内だけを形で描き、外は箱・板で描いておく。外はプレイヤーに近い順に
+  フレームごとに 4 ms まで形に描き直す (242×242 の街を一度に形で作ると 1 秒を超えて止まるため)。確認・撮影では
+  `flush_pending_forms()` で描き終えてから数える。実測 (全体を作り直す時間): 街 242×242 で 228 ms → 368 ms、
+  ダンジョン (火山・森・雪原・ガラスの城・鉄獄) で 23〜49 ms。
+- タイル表示中は形を使わず、従来どおり `shape` の箱・板にタイルを貼る。
 
 ## 3D の地図ビュー (最小構成、#9298)
 
@@ -653,26 +713,45 @@ Original32 を選んでいる間は、3D の地図ビュー (`dungeon_view_3d.gd
 - 確認: `tools/godot/dungeon-view-runtime-check.gd` (持ち物を開いても 3D のまま、窓の中身が端末の
   矩形と一致、キャラクター情報では端末に戻る)。
 
-### 地形のテクスチャ
+### 地形のテクスチャと材質 (#10051 の段階 4)
 
-壁・扉・床などの箱と板には、`data/visuals.jsonc` の `texture` で指定したテクスチャを貼る
-(形状ごとの既定 `by_shape` と、地形のタグごとの上書き `by_tag`。永久壁・岩脈・煉瓦・木の壁・
-瓦礫・草・土などを分けている)。
+壁・扉・床などの箱・板・形には、`data/visuals.jsonc` の `texture` で指定した**材質**を貼る
+(形状ごとの既定 `by_shape`、地形のタグごとの上書き `by_tag`、地形フラグの `by_flag`、場面ごとの上書き)。
 
 ![テクスチャを貼った 3D の地図ビュー (寄り)](images/godot-dungeon-view-textured.png)
 
-- **テクスチャ**: `godot_project/assets/textures/terrain/<名前>.png` (128x128、継ぎ目なし、
-  グレースケール)。`tools/godot/gen-terrain-textures.py` (numpy / Pillow、乱数の種は固定) で
-  生成したもので、外部の素材は使っていない。差し替えるときは同じ大きさの PNG を置けばよい。
-- **色**: テクスチャに端末の地形の色と明るさの段階 (#9299) を掛けるので、溶岩の赤・水の青・
-  記憶だけのグリッドの暗さなどは従来どおり。テクスチャ自体は明暗の模様だけを持つ。
-- **描き方**: `shaders/terrain.gdshader`。テクスチャは `Texture2DArray` にまとめ、
-  インスタンスごとの層を MultiMesh のカスタムデータで選ぶ (描画呼び出しは箱・板の 2 つのまま)。
-  UV はワールド座標から作るので 1 グリッド = テクスチャ 1 枚で、箱の大きさに依らず模様の縮尺が揃い、
-  隣り合う壁の模様もつながる。
-- テクスチャは `Image.load_png_from_buffer()` で直接読む (インポートを通さない)。
+- **材質の探し方** (`scripts/terrain_materials.gd`): 名前ごとに次の順で探す。
+  1. `godot_project/assets/textures/terrain/<名前>/albedo.(png|webp|jpg)` … CC0 の PBR の素材。
+     同じフォルダの `normal` / `roughness` / `ao` があれば使う。法線は OpenGL の向き (緑が上)。
+  2. `godot_project/assets/textures/terrain/<名前>.png` … `tools/godot/gen-terrain-textures.py`
+     (numpy / Pillow、乱数の種は固定) が作る 128×128 の明暗の模様。
+  3. `visuals.jsonc` の `materials[名前].fallback` に書いた別の材質 (1 からやり直す)。
+  どれも無ければ警告を出して無地で描く。素材を置けば定義を書き換えずに差し替わる。
+- **3 枚の層**: アルベド・法線・ORM (R = 遮蔽、G = 粗さ) を同じ層の並びの `Texture2DArray` にまとめ、
+  インスタンスごとの層を MultiMesh のカスタムデータで選ぶ。層の大きさは使う素材の中で一番大きいもの
+  (512 まで) にそろえる。法線のファイルが無い材質は、アルベドの明暗を高さとみなして読込時に作る
+  (端は反対側とつなぐ)。粗さは ORM の G と壁の作りの粗さの小さい方 (ガラス・氷は素材に依らず滑らか)。
+- **色**: 生成テクスチャには端末の地形の色と明るさの段階 (#9299) をそのまま掛ける。写真の素材は
+  `materials[名前].tint` (既定 0.35) で端末の色に寄せる量を減らし、素材自身の色を残す (色合いの補正に留める)。
+  明るさの段階は従来どおり効く。
+- **トライプラナーの投影** (`shaders/terrain_common.gdshaderinc`): UV はワールド座標から作り
+  (1 グリッド = テクスチャ 1 枚。箱の大きさに依らず模様の縮尺が揃い、隣り合う壁の模様もつながる)、
+  x / y / z の 3 方向から投影して面の向きで混ぜる。角を落とした壁・崩した岩肌の斜めの面でも模様が
+  引き伸ばされない。法線マップも 3 方向それぞれで面に沿って足す。タイル表示 (Original32) は従来どおり
+  面の向きで 1 方向だけを使う。
+- **ダンジョンごとの材質の組**: `terrain.by_dungeon` で `texture` を差し替える。いまの組は
+  火山 = 玄武岩 (`basalt`) の壁と火山灰 (`ash`) の床、森 = 苔むした岩 (`mossy_rock`)、雪原 = 雪 (`snow`)、
+  砂漠 = 砂 (`sand`)、ガラスの城 = ガラス (`glass`)。ほかに氷・アスファルト・コンクリート・生体の床と壁を
+  地形のタグ・フラグで割り当てている。
+- **同梱している CC0 の素材**: [Poly Haven](https://polyhaven.com/) の PBR の組 16 種を 512×512 に縮めて入れてある
+  (`wall` / `basalt` / `floor` / `dirt` / `ash` / `snow` / `sand` / `brick` / `wood_wall` / `mossy_rock` / `grass` /
+  `concrete` / `asphalt` / `plaster` / `permanent` / `rubble`、計 5 MB)。氷・ガラス・鉱脈・液体・扉・階段・木・生体は
+  合う素材が無いので生成テクスチャのまま。素材を入れた名前の生成テクスチャも、組が読めないときの予備として残している。
+- **出典**: 素材ファイルはすべて `godot_project/assets/CREDITS.md` に載せる (入手元・作者・ライセンス・取得日・加工)。
+  載っていないファイルがあると CI (`tools/godot/check-asset-credits.py`) が失敗する。入れてよいのは CC0 の素材と
+  生成したものだけ。
+- テクスチャは `Image.load_*_from_buffer()` で直接読む (インポートを通さない)。
   書き出し (export) するときは `assets/textures/*` をリソース以外のファイルとして含めること。
-  読めないテクスチャは警告を出して無地で描く。
 
 ### 視界・光源・記憶の表現 (#9299)
 

@@ -152,6 +152,7 @@
     <ClCompile Include="..\..\src\test\market\test-loot-notoriety.cpp" />
     <ClCompile Include="..\..\src\test\mind\test-mind-priest.cpp" />
     <ClCompile Include="..\..\src\test\mspell\mspell-attack\test-mspell-ball.cpp" />
+    <ClCompile Include="..\..\src\test\mspell\test-mspell-damage-calculator.cpp" />
     <ClCompile Include="..\..\src\test\mspell\test-mspell-projection-table.cpp" />
     <ClCompile Include="..\..\src\test\monster-attack\test-monster-attack-table.cpp" />
     <ClCompile Include="..\..\src\test\monster-floor\test-monster-corpse.cpp" />
@@ -164,6 +165,7 @@
     <ClCompile Include="..\..\src\test\room\test-vault-transformation.cpp" />
     <ClCompile Include="..\..\src\test\floor\test-floor-events.cpp" />
     <ClCompile Include="..\..\src\test\floor\test-object-allocator.cpp" />
+    <ClCompile Include="..\..\src\test\object-enchant\others\test-cursed-accessory-enchanter.cpp" />
     <ClCompile Include="..\..\src\test\object-enchant\test-item-feeling.cpp" />
     <ClCompile Include="..\..\src\test\object-hook\test-hook-weapon.cpp" />
     <ClCompile Include="..\..\src\test\object-use\quaff\test-quaff-execution.cpp" />
@@ -173,6 +175,7 @@
     <ClCompile Include="..\..\src\test\object\test-object-value-calc.cpp" />
     <ClCompile Include="..\..\src\test\player-status\test-player-speed.cpp" />
     <ClCompile Include="..\..\src\test\player-status\test-player-status-base.cpp" />
+    <ClCompile Include="..\..\src\test\player\test-eldritch-horror.cpp" />
     <ClCompile Include="..\..\src\test\player\test-personality-sex-restriction.cpp" />
     <ClCompile Include="..\..\src\test\player\test-player-realm.cpp" />
     <ClCompile Include="..\..\src\test\player\test-player-skill.cpp" />
@@ -187,6 +190,7 @@
     <ClCompile Include="..\..\src\test\save\test-item-writer.cpp" />
     <ClCompile Include="..\..\src\test\spell\test-magic-aptitude.cpp" />
     <ClCompile Include="..\..\src\test\spell\test-spell-info.cpp" />
+    <ClCompile Include="..\..\src\test\spell-realm\test-spells-death.cpp" />
     <ClCompile Include="..\..\src\test\spell-realm\test-spells-hex.cpp" />
     <ClCompile Include="..\..\src\test\system\test-building-type-definition.cpp" />
     <ClCompile Include="..\..\src\test\system\test-dungeon-record.cpp" />

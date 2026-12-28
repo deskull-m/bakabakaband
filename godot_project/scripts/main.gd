@@ -97,13 +97,6 @@ func _ready() -> void:
 	# レイアウト確定後にグリッドをフィット（1フレーム後に実行）
 	_fit_main_term.call_deferred()
 
-	print("Hengband: lib_path = ", _lib_path)
-	print("Hengband: save_path = ", GameState.save_path)
-	game.start_game(_lib_path, GameState.save_path)
-
-	# 起動時にタイル設定を適用する
-	_apply_tiles(game)
-
 	# StatusPanel に HengbandGame シグナルを接続する
 	var status_panel := $StatusLayer/StatusPanel
 	if status_panel and status_panel.has_method("connect_to_game"):
@@ -145,6 +138,15 @@ func _ready() -> void:
 	debug_layer.add_child(minimap)
 	minimap.setup(game, view_switcher)
 	world_minimap = minimap
+
+	# ゲームのスレッドは、シグナルをつなぎ終えてから動かす (間の処理が遅いと、つなぐ前に送られた
+	# 画面の更新を取りこぼして空の画面のまま止まるため)
+	print("Hengband: lib_path = ", _lib_path)
+	print("Hengband: save_path = ", GameState.save_path)
+	game.start_game(_lib_path, GameState.save_path)
+
+	# 起動時にタイル設定を適用する
+	_apply_tiles(game)
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_CLOSE_REQUEST:

@@ -54,6 +54,20 @@ void decide_exorcism(CreatureEntity &creature, player_attack_type *pa_ptr)
 }
 
 /*!
+ * @brief 死神の手で、生命のあるモンスターから吸血できるか判定する
+ * @param creature クリーチャーへの参照
+ * @param pa_ptr 直接攻撃構造体への参照ポインタ
+ */
+void decide_reaper_hand(CreatureEntity &creature, player_attack_type *pa_ptr)
+{
+    if (creature.get_timed_effect(CreatureTimedEffect::TIM_REAPER_HAND) <= 0) {
+        return;
+    }
+
+    pa_ptr->can_drain |= pa_ptr->m_ptr->has_living_flag();
+}
+
+/*!
  * @brief 吸血量を計算する
  * @param pa_ptr 直接攻撃構造体への参照ポインタ
  */

@@ -49,12 +49,18 @@ func expected_counts() -> Dictionary:
 	var flags: PackedByteArray = s["flags"]
 	var boxes := 0
 	var planes := 0
+	var forms := 0
 	var items := 0
 	var terrain_glyphs := 0
+	vc.set_dungeon_catalog(game.get_dungeon_catalog())
+	vc.set_floor_context(int(s["dungeon_id"]), str(s.get("floor_kind", "")))
+	var tiles: bool = view._use_tiles
 	for i in terrain.size():
 		var visual := vc.resolve_terrain(terrain[i])
 		var kind: String = visual["kind"]
-		if kind == "box":
+		if kind != "none" and visual.get("form", "") != "" and not tiles:
+			forms += 1
+		elif kind == "box":
 			boxes += 1
 		elif kind == "glyph":
 			terrain_glyphs += 1
@@ -65,7 +71,7 @@ func expected_counts() -> Dictionary:
 		# 見つけた床アイテムは地形を知らないグリッドにも描く
 		if (flags[i] & 8) != 0:
 			items += 1
-	return { "boxes": boxes, "planes": planes, "creatures": s["creatures"].size(), "items": items, "terrain_glyphs": terrain_glyphs, "player": Vector2i(s["player_x"], s["player_y"]) }
+	return { "boxes": boxes, "planes": planes, "forms": forms, "creatures": s["creatures"].size(), "items": items, "terrain_glyphs": terrain_glyphs, "player": Vector2i(s["player_x"], s["player_y"]) }
 
 
 func _process(_delta: float) -> bool:
@@ -97,10 +103,42 @@ func _process(_delta: float) -> bool:
 				for line in sidebar._view._lines:
 					sidebar_text += "".join(line["chars"]) + "\n"
 				check("status sidebar shown with the map", sidebar.visible and sidebar_text.contains("HP"), sidebar_text.replace("\n", " | "))
+				view.flush_pending_forms()
 				var got: Dictionary = view.count_instances()
 				var want := expected_counts()
-				check("instances match the snapshot", got["boxes"] == want["boxes"] and got["planes"] == want["planes"] and got["creatures"] == want["creatures"] and got["items"] == want["items"] and got["terrain_glyphs"] == want["terrain_glyphs"], "got=%s want=%s" % [got, want])
+				check("instances match the snapshot", got["boxes"] == want["boxes"] and got["planes"] == want["planes"] and got["forms"] == want["forms"] and got["creatures"] == want["creatures"] and got["items"] == want["items"] and got["terrain_glyphs"] == want["terrain_glyphs"], "got=%s want=%s" % [got, want])
 				print("full build %.1f ms" % view.last_full_build_ms)
+				# マウスでの選択: 板の面 (液体は sink だけ下げてある) の中心を指すと、そのグリッドが選ばれる
+				var picked := 0
+				var sunk := 0
+				var pick_misses: Array = []
+				var viewport_rect := Rect2(Vector2.ZERO, view.get_viewport().get_visible_rect().size)
+				for i in view._grid_kind.size():
+					if not view.is_flat_surface(i):
+						continue
+					var grid := Vector2i(i % view._width, i / view._width)
+					var sink: float = view.grid_sink(i)
+					# 中心と、縁の近くの 4 点 (面を下げた分のずれは縁で出る)
+					# 縁の隣の面が高ければ、縁はその面に隠れて見えない (隣が選ばれるのが正しい) ので数えない
+					for offset: Vector2 in [Vector2(0.5, 0.5), Vector2(0.5, 0.03), Vector2(0.5, 0.97), Vector2(0.03, 0.5), Vector2(0.97, 0.5)]:
+						var side := Vector2i(roundi(offset.x * 2.0 - 1.0), roundi(offset.y * 2.0 - 1.0))
+						var neighbor := grid + side
+						if side != Vector2i.ZERO and neighbor.x >= 0 and neighbor.y >= 0 and neighbor.x < view._width and neighbor.y < view._height:
+							if view.grid_sink(neighbor.y * view._width + neighbor.x) < sink:
+								continue
+						var surface := Vector3(grid.x + offset.x, -sink, grid.y + offset.y)
+						if view._camera.is_position_behind(surface):
+							continue
+						var screen: Vector2 = view._camera.unproject_position(surface)
+						if not viewport_rect.has_point(screen):
+							continue
+						picked += 1
+						if sink > 0.0:
+							sunk += 1
+						var got_grid: Vector2i = view.pick_floor(screen)
+						if got_grid != grid:
+							pick_misses.append("%s->%s" % [grid, got_grid])
+				check("picking selects the grid under the cursor", picked > 0 and pick_misses.is_empty(), "picked=%d sunk=%d misses=%s" % [picked, sunk, pick_misses.slice(0, 5)])
 				# 光源 (#9299): プレイヤーの光の届く範囲は光源の半径に合わせる
 				var snap: Dictionary = game.get_world_snapshot()
 				var radius: int = snap["player_light_radius"]
@@ -186,8 +224,9 @@ func _process(_delta: float) -> bool:
 		game.walk(6)
 	if phase == 1 and phase_frame == 300:
 		var want := expected_counts()
+		view.flush_pending_forms()
 		var got: Dictionary = view.count_instances()
-		check("instances still match after moving", got["boxes"] == want["boxes"] and got["planes"] == want["planes"] and got["creatures"] == want["creatures"], "got=%s want=%s" % [got, want])
+		check("instances still match after moving", got["boxes"] == want["boxes"] and got["planes"] == want["planes"] and got["forms"] == want["forms"] and got["creatures"] == want["creatures"], "got=%s want=%s" % [got, want])
 		var label_pos: Vector3 = view._player_token.position
 		check("player token follows", Vector2i(int(floor(label_pos.x)), int(floor(label_pos.z))) == want["player"], "label=%s player=%s start=%s" % [label_pos, want["player"], start_player])
 		# クリーチャーとプレイヤーは立体の文字 (影を落とす) と足元の円で描く

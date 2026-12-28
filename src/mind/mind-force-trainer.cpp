@@ -15,7 +15,6 @@
 #include "monster-floor/monster-summon.h"
 #include "monster-floor/place-monster-types.h"
 #include "monster/monster-describer.h"
-#include "monster/monster-status.h"
 #include "monster/monster-util.h"
 #include "pet/pet-util.h"
 #include "player-base/player-class.h"
@@ -24,6 +23,7 @@
 #include "player/player-damage.h"
 #include "spell-kind/spells-launcher.h"
 #include "spell-kind/spells-lite.h"
+#include "spell/spells-status.h"
 #include "spell/summon-types.h"
 #include "status/temporary-resistance.h"
 #include "status/timed-effect-setter.h"
@@ -34,10 +34,7 @@
 #include "system/grid-type-definition.h"
 #include "system/monrace/monrace-definition.h"
 #include "target/projection-path-calculator.h"
-#include "target/target-checker.h"
 #include "target/target-getter.h"
-#include "target/target-setter.h"
-#include "target/target-types.h"
 #include "util/string-processor.h"
 #include "view/display-messages.h"
 #include "world/world.h"
@@ -145,7 +142,7 @@ bool set_tim_sh_force(CreatureEntity &creature, TIME_EFFECT v, bool do_dec)
 /*!
  * @brief 衝波
  * @param creature クリーチャーへの参照
- * @return 命中したらTRUE
+ * @return 方向の入力を取り消したらfalse、それ以外は命中しなくてもtrue
  */
 bool shock_power(CreatureEntity &creature)
 {
@@ -205,10 +202,11 @@ bool shock_power(CreatureEntity &creature)
 }
 
 /*!
- * @brief 練気術の発動 /
- * do_cmd_cast calls this function if the player's class is 'ForceTrainer'.
+ * @brief 練気術の発動
+ * @param creature クリーチャーへの参照
  * @param spell 発動する特殊技能のID
- * @return 処理を実行したらTRUE、キャンセルした場合FALSEを返す。
+ * @return 方向や対象の選択を取り消したらfalse、それ以外はtrue
+ * @details 技を使うと溜めた気は0に戻る。気を練って暴走しなかったときだけは溜めたままにする。
  */
 bool cast_force_spell(CreatureEntity &creature, MindForceTrainerType spell)
 {
@@ -266,7 +264,10 @@ bool cast_force_spell(CreatureEntity &creature, MindForceTrainerType spell)
         set_tim_sh_force(creature, randint1(plev / 2) + 15 + boost / 7, false);
         break;
     case MindForceTrainerType::SHOCK_POWER:
-        return shock_power(creature);
+        if (!shock_power(creature)) {
+            return false;
+        }
+
         break;
     case MindForceTrainerType::LARGE_FORCE_BALL: {
         const auto dir = get_aim_dir(creature);
@@ -277,24 +278,12 @@ bool cast_force_spell(CreatureEntity &creature, MindForceTrainerType spell)
         fire_ball(creature, AttributeType::MISSILE, dir, Dice::roll(10, 6) + plev * 3 / 2 + boost * 3 / 5, (plev < 30) ? 2 : 3);
         break;
     }
-    case MindForceTrainerType::DISPEL_MAGIC: {
-        const auto pos = target_set(creature, TARGET_KILL).get_position();
-        if (!pos) {
+    case MindForceTrainerType::DISPEL_MAGIC:
+        if (!dispel_target_monster(creature)) {
             return false;
         }
 
-        const auto &floor = *creature.get_floor();
-        const auto &grid = floor.get_grid(*pos);
-        const auto m_idx = grid.m_idx;
-        const auto p_pos = creature.get_position();
-        const auto is_projectable = projectable(floor, p_pos, *pos);
-        if ((m_idx == 0) || !grid.has_los() || !is_projectable) {
-            break;
-        }
-
-        dispel_monster_status(creature, m_idx);
         break;
-    }
     case MindForceTrainerType::SUMMON_GHOST: {
         bool success = false;
         for (int i = 0; i < 1 + boost / 100; i++) {

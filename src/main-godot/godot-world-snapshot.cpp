@@ -75,7 +75,7 @@ GodotWorldSnapshot g_last;
 
 bool is_same_floor(const ObservableWorld &a, const ObservableWorld &b)
 {
-    return (a.width == b.width) && (a.height == b.height) && (a.dungeon_id == b.dungeon_id) && (a.dun_level == b.dun_level) && (a.is_wild_mode == b.is_wild_mode);
+    return (a.width == b.width) && (a.height == b.height) && (a.dungeon_id == b.dungeon_id) && (a.dun_level == b.dun_level) && (a.is_wild_mode == b.is_wild_mode) && (a.floor_kind == b.floor_kind);
 }
 
 void verify_against_full_build(PlayerType &player, const ObservableWorld &world)

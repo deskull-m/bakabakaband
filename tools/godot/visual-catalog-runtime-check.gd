@@ -8,6 +8,9 @@ extends SceneTree
 ## 地形の一覧を取り、ワールドスナップショットの既知のグリッド・見えているクリーチャー・床アイテムの
 ## すべてについて見た目が決まること (どれも "none" や空の文字にならないこと) を確かめ、
 ## 定義のどこから決まったかを数える。
+## ダンジョンの一覧とフロアの種類 (#10051) も取り、場面を決めて同じように解決する。
+## 環境変数 HB_CATALOG_DUMP にファイルのパスを渡すと、地形とダンジョンの一覧を JSON で書き出す
+## (tools/godot/terrain-inventory.py の分類と突き合わせるため)。
 
 const VisualCatalog = preload("res://scripts/visual_catalog.gd")
 
@@ -56,7 +59,18 @@ func _process(_delta: float) -> bool:
 	var loaded := vc.load_definitions()
 	vc.set_terrain_catalog(catalog)
 	vc.set_color_provider(game.get_term_color)
+	var dungeons: Array = game.get_dungeon_catalog()
+	vc.set_dungeon_catalog(dungeons)
 	var s: Dictionary = game.get_world_snapshot()
+	vc.set_floor_context(int(s["dungeon_id"]), str(s.get("floor_kind", "")))
+	var dump_path := OS.get_environment("HB_CATALOG_DUMP")
+	if dump_path != "":
+		var dump := FileAccess.open(dump_path, FileAccess.WRITE)
+		if dump == null:
+			push_warning("HB_CATALOG_DUMP を開けない: %s" % error_string(FileAccess.get_open_error()))
+		else:
+			dump.store_string(JSON.stringify({ "terrains": catalog, "dungeons": dungeons }))
+			dump.close()
 	var terrain: PackedInt32Array = s["terrain"]
 	var tvals: PackedByteArray = s["object_tvals"]
 	var symbols: PackedByteArray = s["symbols"]
@@ -84,10 +98,12 @@ func _process(_delta: float) -> bool:
 			items += 1
 			if v["glyph"] == "":
 				bad += 1
-	print("definitions loaded=%s terrains in catalog=%d" % [loaded, catalog.size()])
+	print("definitions loaded=%s terrains in catalog=%d dungeons in catalog=%d" % [loaded, catalog.size(), dungeons.size()])
+	print("floor kind=%s dungeon_id=%d dun_level=%d scene=%s" % [s.get("floor_kind", ""), s["dungeon_id"], s["dun_level"], vc.scene_name()])
 	print("terrain sources=%s kinds=%s" % [sources, kinds])
 	print("creatures=%d sources=%s  floor items=%d" % [s["creatures"].size(), creature_sources, items])
 	print("sample terrain[1]=%s  color(4)=%s" % [catalog[1], game.get_term_color(4)])
-	print("RESULT: ", "OK" if loaded and bad == 0 and catalog.size() > 0 else "NG (%d unresolved)" % bad)
+	var catalogs_ok: bool = dungeons.size() > 0 and str(s.get("floor_kind", "")) not in ["", "UNKNOWN"] and catalog[1].has("traits")
+	print("RESULT: ", "OK" if loaded and bad == 0 and catalog.size() > 0 and catalogs_ok else "NG (%d unresolved, catalogs_ok=%s)" % [bad, catalogs_ok])
 	OS.kill(OS.get_process_id())
 	return true

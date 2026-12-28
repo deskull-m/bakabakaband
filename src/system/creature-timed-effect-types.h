@@ -87,5 +87,11 @@ enum class CreatureTimedEffect {
     WORD_RECALL, /*!< 帰還のカウントダウン / Word of Recall counter */
     ALTER_REALITY, /*!< 現実改変のカウントダウン / Alter Reality counter */
 
+    // --- プレイヤー専用：暗黒領域系 (hengband#6389 相当) ---
+    TIM_NIGHT_SIGHT, /*!< 時限の暗視 / Timed night sight */
+    TIM_RES_HORROR, /*!< 時限のエルドリッチホラーへの耐性 / Timed eldritch horror resistance */
+    TIM_SH_DARK, /*!< 時限の暗黒のオーラ / Timed dark aura */
+    TIM_REAPER_HAND, /*!< 時限の死神の手 / Timed reaper's hand */
+
     MAX,
 };

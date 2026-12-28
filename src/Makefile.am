@@ -808,6 +808,7 @@ libhengband_a_SOURCES = \
 	object-enchant/others/apply-magic-lite.cpp object-enchant/others/apply-magic-lite.h \
 	object-enchant/others/apply-magic-ring.cpp object-enchant/others/apply-magic-ring.h \
 	object-enchant/others/apply-magic-others.cpp object-enchant/others/apply-magic-others.h \
+	object-enchant/others/cursed-accessory-enchanter.cpp object-enchant/others/cursed-accessory-enchanter.h \
 	\
 	object-enchant/protector/abstract-protector-enchanter.cpp object-enchant/protector/abstract-protector-enchanter.h \
 	object-enchant/protector/apply-magic-armor.cpp object-enchant/protector/apply-magic-armor.h \
@@ -1073,6 +1074,7 @@ libhengband_a_SOURCES = \
 	spell-realm/spells-chaos.cpp spell-realm/spells-chaos.h \
 	spell-realm/spells-craft.cpp spell-realm/spells-craft.h \
 	spell-realm/spells-crusade.cpp spell-realm/spells-crusade.h \
+	spell-realm/spells-death.cpp spell-realm/spells-death.h \
 	spell-realm/spells-demon.cpp spell-realm/spells-demon.h \
 	spell-realm/spells-hex.cpp spell-realm/spells-hex.h \
 	spell-realm/spells-nature.cpp spell-realm/spells-nature.h \
@@ -1492,8 +1494,10 @@ hengband_test_SOURCES = \
 	test/mind/test-mind-priest.cpp \
 	\
 	test/mspell/mspell-attack/test-mspell-ball.cpp \
+	test/mspell/test-mspell-damage-calculator.cpp \
 	test/mspell/test-mspell-projection-table.cpp \
 	\
+	test/object-enchant/others/test-cursed-accessory-enchanter.cpp \
 	test/object-enchant/test-item-feeling.cpp \
 	\
 	test/object-hook/test-hook-weapon.cpp \
@@ -1508,6 +1512,7 @@ hengband_test_SOURCES = \
 	test/player-status/test-player-speed.cpp \
 	test/player-status/test-player-status-base.cpp \
 	\
+	test/player/test-eldritch-horror.cpp \
 	test/player/test-personality-sex-restriction.cpp \
 	test/player/test-player-realm.cpp \
 	test/player/test-player-skill.cpp \
@@ -1523,6 +1528,7 @@ hengband_test_SOURCES = \
 	test/spell/test-magic-aptitude.cpp \
 	test/spell/test-spell-info.cpp \
 	\
+	test/spell-realm/test-spells-death.cpp \
 	test/spell-realm/test-spells-hex.cpp \
 	\
 	test/status/test-timed-effect-setter.cpp \

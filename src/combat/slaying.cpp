@@ -17,6 +17,7 @@
 #include "realm/realm-hex-numbers.h"
 #include "specific-object/torch.h"
 #include "spell-realm/spells-crusade.h"
+#include "spell-realm/spells-death.h"
 #include "spell-realm/spells-hex.h"
 #include "sv-definition/sv-weapon-types.h"
 #include "system/creature-entity.h"
@@ -373,6 +374,11 @@ int calc_attack_damage_with_slay(CreatureEntity &creature, ItemEntity *o_ptr, in
     case ItemKindType::DIGGING:
     case ItemKindType::LITE: {
         mult = mult_slaying(creature, mult, flags, target, SlayingAttackType::MELEE);
+
+        // 生命のあるモンスターには種族フラグが無いので、種族スレイの表とは別に倍率を比べる
+        if ((creature.get_timed_effect(CreatureTimedEffect::TIM_REAPER_HAND) > 0) && target.has_living_flag()) {
+            mult = std::max(mult, DeathRealmEffect::get_reaper_hand_multiplier(creature.get_level()));
+        }
 
         mult = mult_brand(creature, mult, flags, target, SlayingAttackType::MELEE);
 

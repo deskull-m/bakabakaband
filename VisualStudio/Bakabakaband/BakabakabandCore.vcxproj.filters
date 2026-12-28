@@ -949,6 +949,9 @@
     <ClCompile Include="..\..\src\spell-realm\spells-crusade.cpp">
       <Filter>spell-realm</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\src\spell-realm\spells-death.cpp">
+      <Filter>spell-realm</Filter>
+    </ClCompile>
     <ClCompile Include="..\..\src\spell-realm\spells-hex.cpp">
       <Filter>spell-realm</Filter>
     </ClCompile>
@@ -2570,6 +2573,9 @@
     <ClCompile Include="..\..\src\object-enchant\others\apply-magic-others.cpp">
       <Filter>object-enchant\others</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\src\object-enchant\others\cursed-accessory-enchanter.cpp">
+      <Filter>object-enchant\others</Filter>
+    </ClCompile>
     <ClCompile Include="..\..\src\object-enchant\others\apply-magic-lite.cpp">
       <Filter>object-enchant\others</Filter>
     </ClCompile>
@@ -4153,6 +4159,9 @@
       <Filter>mind</Filter>
     </ClInclude>
     <ClInclude Include="..\..\src\spell-realm\spells-crusade.h">
+      <Filter>spell-realm</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\spell-realm\spells-death.h">
       <Filter>spell-realm</Filter>
     </ClInclude>
     <ClInclude Include="..\..\src\spell-realm\spells-hex.h">
@@ -6059,6 +6068,9 @@
       <Filter>object-enchant\others</Filter>
     </ClInclude>
     <ClInclude Include="..\..\src\object-enchant\others\apply-magic-others.h">
+      <Filter>object-enchant\others</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\object-enchant\others\cursed-accessory-enchanter.h">
       <Filter>object-enchant\others</Filter>
     </ClInclude>
     <ClInclude Include="..\..\src\monster-race\race-visual-flags.h">

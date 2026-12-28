@@ -489,6 +489,7 @@ static void apply_actual_attack(
     pa_ptr->magical_effect = select_magical_brand_effect(creature, pa_ptr);
     decide_blood_sucking(creature, pa_ptr);
     decide_exorcism(creature, pa_ptr);
+    decide_reaper_hand(creature, pa_ptr);
 
     bool vorpal_cut = (pa_ptr->flags.has(TR_VORPAL) || SpellHex(creature).is_spelling_specific(HEX_RUNESWORD)) && (randint1(vorpal_chance * 3 / 2) == 1) && !is_zantetsu_nullified;
     calc_attack_damage(creature, pa_ptr, do_quake, vorpal_cut, vorpal_chance);

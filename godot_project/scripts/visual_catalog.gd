@@ -1,22 +1,43 @@
 extends RefCounted
 
-## 見た目の定義 (data/visuals.jsonc) を読み、地形・クリーチャー・床アイテムの見た目を決める (#9297)
+## 見た目の定義 (data/visuals.jsonc) を読み、地形・クリーチャー・床アイテムの見た目を決める (#9297, #10051)
 ##
 ## 解決の順番:
-##   地形:        terrain.by_tag[タグ] → terrain.by_shape[形状] → 文字のビルボード
+##   地形:  上から順に見て、最初に見つかった定義を使う。「場面」はいまのフロアに合わせて
+##          terrain.by_dungeon[ダンジョンのタグ] (ダンジョンの階) か terrain.by_floor_kind[フロアの種類]
+##          (街・荒野・固定クエスト・闘技場・広域マップ) のどちらか。
+##            1. 場面.by_tag[地形のタグ]
+##            2. terrain.by_tag[地形のタグ]
+##            3. 場面.by_flag (条件に合う最初の 1 件)
+##            4. terrain.by_flag (条件に合う最初の 1 件)
+##            5. 場面.by_shape[形状]
+##            6. terrain.by_shape[形状]
+##            7. 文字のビルボード
+##          見つかった定義が "inherit": true なら、その下の候補の上に重ねる (指定した項目だけを変える)。
 ##   クリーチャー: monsters.by_race[種族 ID] → monsters.by_symbol[文字] → 文字のビルボード
 ##   床アイテム:  items.by_tval[種別] → 文字のビルボード
 ## 見つかった定義に mesh も sprite も shape も無ければ、文字のビルボードにその他の指定 (scale 等) を重ねる。
 ## 定義ファイルが無い・空でも、すべて端末と同じ文字・色のビルボードで描ける。
 ##
+## by_flag は配列で、1 件は { "when": [地形フラグの名前...], "unless": [...], その他の指定 }。
+## 地形フラグの名前は HengbandGame.get_terrain_catalog() の traits (TerrainDefinitions.jsonc の flags と同じ綴り)。
+## when の名前をすべて持ち、unless の名前を 1 つも持たない地形に合う。
+##
 ## resolve_*() の戻り値 (Dictionary):
 ##   kind:   "mesh" / "sprite" / "box" / "plane" / "glyph" / "none"
+##   form:   形の名前 (terrain_forms.gd、"" なら無し)。params: 解決した定義そのもの (形ごとの項目を読む)
 ##   mesh / sprite: リソースのパス (kind が mesh / sprite のとき)
+##   variants: mesh の候補のパスの配列 (座標で選ぶ。pick_variant())。無ければ []
 ##   glyph:  文字 (String)。glyph_color: 端末の色の番号
 ##   scale / height: 数値。color: Color (定義に無ければ端末の色から)
+##   sink:   床より下げる量 (グリッド = 1.0。液体の水面など)。既定 0
 ##   texture: 箱・板に貼るテクスチャの名前 (assets/textures/terrain/<名前>.png)。無ければ ""
+##   material: 材質のパラメータ (Dictionary、シェーダーへ渡す)。無ければ {}
+##   emission: 発光の強さ (既定 0)。emission_color: 発光の色 (無ければ color)
+##   light:  光源 { "radius": グリッド数, "color": "#rrggbb", "energy": 数値 }。無ければ {}
 ##   overlay_glyph: 箱・板の上に端末の文字のビルボードも立てるか (罠など、文字で見分ける地形)
-##   source: どの定義から決まったか ("by_tag" / "by_shape" / "by_race" / "by_symbol" / "by_tval" / "fallback")
+##   source: どの定義から決まったか ("by_tag" / "by_flag" / "by_shape" / "by_dungeon.by_tag" /
+##           "by_floor_kind.by_shape" ... / "by_race" / "by_symbol" / "by_tval" / "fallback")
 
 const DEFAULT_PATH := "res://data/visuals.jsonc"
 
@@ -28,6 +49,10 @@ var load_error: String = ""
 
 ## get_terrain_catalog() の結果 (id → Dictionary)
 var _terrains: Dictionary = {}
+## get_dungeon_catalog() の結果 (id → Dictionary)
+var _dungeons: Dictionary = {}
+## いまの場面: [節の名前 ("by_dungeon" / "by_floor_kind" / ""), キー]
+var _scene: Array = ["", ""]
 ## 端末の色の番号 → Color (HengbandGame.get_term_color)
 var _color_provider: Callable = Callable()
 
@@ -117,6 +142,51 @@ func set_terrain_catalog(catalog: Array) -> void:
 		_terrains[int(entry["id"])] = entry
 
 
+## ダンジョンの一覧 (HengbandGame.get_dungeon_catalog()) を覚える
+func set_dungeon_catalog(catalog: Array) -> void:
+	_dungeons = {}
+	for entry: Dictionary in catalog:
+		_dungeons[int(entry["id"])] = entry
+
+
+## いまのフロアを伝える (スナップショットの dungeon_id / floor_kind)。場面が変わったら真を返す
+## (呼び出し側は地形の見た目のキャッシュを捨てること)
+func set_floor_context(dungeon_id: int, floor_kind: String) -> bool:
+	var scene := scene_for(dungeon_id, floor_kind)
+	if scene == _scene:
+		return false
+	_scene = scene
+	return true
+
+
+## フロアから場面を決める: ダンジョンの階はダンジョンのタグ、それ以外はフロアの種類
+func scene_for(dungeon_id: int, floor_kind: String) -> Array:
+	if floor_kind == "DUNGEON":
+		var tag: String = _dungeons.get(dungeon_id, {}).get("tag", "")
+		return ["by_dungeon", tag] if tag != "" else ["", ""]
+	if floor_kind == "" or floor_kind == "UNKNOWN":
+		return ["", ""]
+	return ["by_floor_kind", floor_kind]
+
+
+## いまのフロアが人工物か (ダンジョンの ARTIFICIAL、または街・固定クエスト・闘技場)。
+## 壁の作り "auto" が石積みになるか岩肌になるかを決める
+func is_artificial_floor() -> bool:
+	if _scene[0] == "by_floor_kind":
+		return _scene[1] in ["TOWN", "QUEST", "ARENA"]
+	if _scene[0] != "by_dungeon":
+		return false
+	for entry: Dictionary in _dungeons.values():
+		if entry.get("tag", "") == _scene[1]:
+			return "ARTIFICIAL" in Array(entry.get("traits", PackedStringArray()))
+	return false
+
+
+## いまの場面の名前 (確認・表示用)。場面が無ければ ""
+func scene_name() -> String:
+	return "" if _scene[0] == "" else "%s.%s" % [_scene[0], _scene[1]]
+
+
 ## 端末の色の番号を Color にする関数を与える (HengbandGame.get_term_color など)
 func set_color_provider(provider: Callable) -> void:
 	_color_provider = provider
@@ -146,7 +216,19 @@ func _build(entry: Dictionary, source: String, glyph: String, glyph_color: int) 
 		"source": source,
 		"texture": str(entry.get("texture", "")),
 		"overlay_glyph": bool(entry.get("overlay_glyph", false)),
+		"sink": float(entry.get("sink", 0.0)),
+		"material": entry.get("material", {}) if entry.get("material", {}) is Dictionary else {},
+		"emission": float(entry.get("emission", 0.0)),
+		"light": entry.get("light", {}) if entry.get("light", {}) is Dictionary else {},
+		"variants": entry.get("variants", []) if entry.get("variants", []) is Array else [],
 	}
+	if entry.has("emission_color"):
+		result["emission_color"] = Color.html(entry["emission_color"])
+	else:
+		result["emission_color"] = result["color"]
+	# 形 (#10051 段階 3、terrain_forms.gd)。shape はタイル表示などで形を使わないときの代わりの形
+	result["form"] = str(entry.get("form", ""))
+	result["params"] = entry
 	if entry.has("mesh"):
 		result["kind"] = "mesh"
 		result["mesh"] = entry["mesh"]
@@ -155,6 +237,8 @@ func _build(entry: Dictionary, source: String, glyph: String, glyph_color: int) 
 		result["sprite"] = entry["sprite"]
 	elif entry.has("shape"):
 		result["kind"] = entry["shape"]
+	elif result["form"] != "":
+		result["kind"] = "plane"
 	return result
 
 
@@ -165,16 +249,103 @@ func resolve_terrain(terrain_id: int, fallback_glyph: String = "", fallback_colo
 	var info: Dictionary = _terrains.get(terrain_id, {})
 	var glyph: String = info.get("symbol", fallback_glyph)
 	var color: int = info.get("symbol_color", fallback_color)
+	var candidates := terrain_candidates(info)
+	if candidates.is_empty():
+		return _build({}, "fallback", glyph, color)
+	# "inherit": true の定義は、その下の候補の上に重ねる
+	var merged: Dictionary = {}
+	var source: String = candidates[0][0]
+	for candidate: Array in candidates:
+		var entry: Dictionary = candidate[1]
+		for key in entry:
+			if key != "inherit" and not merged.has(key):
+				merged[key] = entry[key]
+		if not bool(entry.get("inherit", false)):
+			break
+	return _build(merged, source, glyph, color)
+
+
+## 地形 1 件に合う定義を、優先する順に [出どころ, 定義] の配列で返す (resolve_terrain の解決の順番)
+func terrain_candidates(info: Dictionary) -> Array:
 	var tag: String = info.get("tag", "")
-	var by_tag := _section("terrain", "by_tag")
-	if tag != "" and by_tag.has(tag):
-		return _build(by_tag[tag], "by_tag", glyph, color)
+	var traits: Array = Array(info.get("traits", PackedStringArray()))
 	var shape: int = info.get("shape", 0)
 	var shape_name: String = SHAPE_NAMES[shape] if shape < SHAPE_NAMES.size() else ""
-	var by_shape := _section("terrain", "by_shape")
-	if by_shape.has(shape_name):
-		return _build(by_shape[shape_name], "by_shape", glyph, color)
-	return _build({}, "fallback", glyph, color)
+	var scene := _scene_section()
+	var scene_prefix: String = _scene[0] + "."
+	var global: Dictionary = definitions.get("terrain", {}) if definitions.get("terrain", {}) is Dictionary else {}
+	var candidates: Array = []
+	_append_keyed(candidates, scene, "by_tag", tag, scene_prefix)
+	_append_keyed(candidates, global, "by_tag", tag, "")
+	_append_flag_match(candidates, scene, traits, scene_prefix)
+	_append_flag_match(candidates, global, traits, "")
+	_append_keyed(candidates, scene, "by_shape", shape_name, scene_prefix)
+	_append_keyed(candidates, global, "by_shape", shape_name, "")
+	return candidates
+
+
+## いまの場面の定義 (terrain.by_dungeon[タグ] / terrain.by_floor_kind[種類])。無ければ {}
+func _scene_section() -> Dictionary:
+	if _scene[0] == "":
+		return {}
+	var table := _section("terrain", _scene[0])
+	var scene: Variant = table.get(_scene[1], {})
+	return scene if scene is Dictionary else {}
+
+
+static func _append_keyed(candidates: Array, owner: Dictionary, section: String, key: String, prefix: String) -> void:
+	if key == "":
+		return
+	var table: Variant = owner.get(section, {})
+	if table is Dictionary and table.has(key) and table[key] is Dictionary:
+		candidates.append([prefix + section, table[key]])
+
+
+static func _append_flag_match(candidates: Array, owner: Dictionary, traits: Array, prefix: String) -> void:
+	var rules: Variant = owner.get("by_flag", [])
+	if not (rules is Array):
+		return
+	for rule: Variant in rules:
+		if rule is Dictionary and matches_traits(rule, traits):
+			var entry: Dictionary = rule.duplicate()
+			entry.erase("when")
+			entry.erase("unless")
+			candidates.append([prefix + "by_flag", entry])
+			return
+
+
+## by_flag の 1 件が地形フラグの一覧に合うか (when をすべて持ち、unless を 1 つも持たない)
+static func matches_traits(rule: Dictionary, traits: Array) -> bool:
+	var when: Variant = rule.get("when", [])
+	var unless: Variant = rule.get("unless", [])
+	if not (when is Array) or (when as Array).is_empty():
+		return false
+	for name: Variant in when:
+		if not traits.has(str(name)):
+			return false
+	if unless is Array:
+		for name: Variant in unless:
+			if traits.has(str(name)):
+				return false
+	return true
+
+
+## 座標とダンジョン ID から決まる 0 以上の整数 (見た目の変化に使う。ゲームの乱数は使わない)
+static func position_hash(x: int, y: int, salt: int = 0) -> int:
+	var h := (x * 73856093) ^ (y * 19349663) ^ (salt * 83492791)
+	h &= 0xFFFFFFFF
+	h = ((h >> 16) ^ h) * 0x45d9f3b
+	h &= 0xFFFFFFFF
+	h = ((h >> 16) ^ h) * 0x45d9f3b
+	h &= 0xFFFFFFFF
+	return (h >> 16) ^ h
+
+
+## 候補 (variants) から座標で 1 つ選ぶ。候補が無ければ ""
+static func pick_variant(variants: Array, x: int, y: int, salt: int = 0) -> String:
+	if variants.is_empty():
+		return ""
+	return str(variants[position_hash(x, y, salt) % variants.size()])
 
 
 ## クリーチャーの見た目を決める (creature: スナップショットの creatures の 1 件)

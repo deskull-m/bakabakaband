@@ -724,6 +724,22 @@ void print_status(CreatureEntity &creature)
         ADD_BAR_FLAG(BAR_IMMDARK);
     }
 
+    if (creature.get_timed_effect(CreatureTimedEffect::TIM_NIGHT_SIGHT)) {
+        ADD_BAR_FLAG(BAR_NIGHTSIGHT);
+    }
+
+    if (creature.get_timed_effect(CreatureTimedEffect::TIM_RES_HORROR)) {
+        ADD_BAR_FLAG(BAR_RESHORROR);
+    }
+
+    if (creature.get_timed_effect(CreatureTimedEffect::TIM_SH_DARK)) {
+        ADD_BAR_FLAG(BAR_SHDARK);
+    }
+
+    if (creature.get_timed_effect(CreatureTimedEffect::TIM_REAPER_HAND)) {
+        ADD_BAR_FLAG(BAR_REAPER);
+    }
+
     add_hex_status_flags(creature, bar_flags);
     TERM_LEN col = 0, num = 0;
     for (int i = 0; stat_bars[i].sstr; i++) {
