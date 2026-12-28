@@ -8,6 +8,7 @@ class Direction;
 class ItemEntity;
 class CreatureEntity;
 bool heal_monster(CreatureEntity &creature, const Direction &dir, int dam);
+bool dispel_target_monster(CreatureEntity &creature);
 bool speed_monster(CreatureEntity &creature, const Direction &dir, int power);
 bool slow_monster(CreatureEntity &creature, const Direction &dir, int power);
 bool sleep_monster(CreatureEntity &creature, const Direction &dir, int power);
