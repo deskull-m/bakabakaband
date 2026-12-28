@@ -90,6 +90,8 @@ enum class ObservedHealth : uint8_t {
 
 /*!
  * @brief クリーチャーの観測フラグ (ビット)
+ * @details 値は外部 (Godot・ボット出力) へそのまま渡すため、追加は空きビットに限る。
+ * 幻覚中も立つのは IN_VIEW / HALLUCINATED / PET / RIDDEN / ON_VIEW_GRID / SENSED_BY_ESP / DETECTED だけ。
  */
 enum ObservedCreatureFlag : uint16_t {
     OBSERVED_CREATURE_IN_VIEW = 1U << 0, //!< 視界内で直接見えている (感知のみなら偽)
@@ -101,6 +103,9 @@ enum ObservedCreatureFlag : uint16_t {
     OBSERVED_CREATURE_PET = 1U << 6,
     OBSERVED_CREATURE_FRIENDLY = 1U << 7,
     OBSERVED_CREATURE_RIDDEN = 1U << 8, //!< プレイヤーが騎乗している
+    OBSERVED_CREATURE_ON_VIEW_GRID = 1U << 9, //!< いるグリッドが視界内 (CAVE_VIEW)。IN_VIEW と違い、感知しただけの個体でも立つ
+    OBSERVED_CREATURE_SENSED_BY_ESP = 1U << 10, //!< テレパシーで感知している
+    OBSERVED_CREATURE_DETECTED = 1U << 11, //!< 感知の魔法で見つけている
 };
 
 /*!
@@ -152,7 +157,10 @@ ObservableWorld build_observable_world_header(CreatureEntity &player);
 ObservedGrid observe_grid(CreatureEntity &player, const Pos2D &pos, bool with_symbols = true);
 
 /// 見えているクリーチャーの観測結果を作る
-std::vector<ObservedCreature> observe_creatures(CreatureEntity &player);
+std::vector<ObservedCreature> observe_creatures(const CreatureEntity &player);
+
+/// m_idx のクリーチャーの観測結果を作る。見えていなければ (is_visible_on_map() が偽なら) 無効値
+tl::optional<ObservedCreature> observe_creature(const CreatureEntity &player, short m_idx);
 
 /*!
  * @brief プレイヤーからターゲットのマスまでの射線 (ボルト・矢の軌跡の目安)
