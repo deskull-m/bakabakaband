@@ -495,15 +495,19 @@ static int16_t sweep_footing_items(CreatureEntity &creature, GridExamination *ge
 }
 
 /*!
- * @brief グリッドに遺された死体を新しい順に説明する
+ * @brief グリッドに遺された死体のうち、見つけたものを新しい順に説明する
  * @return 続けて地形などを説明するなら CONTINUOUS_DESCRIPTION、打ち切るなら入力キー
  */
 static short describe_corpses(CreatureEntity &creature, GridExamination *ge_ptr)
 {
     const auto &floor = *creature.get_floor();
     for (const auto corpse_idx : collect_corpses_at(floor, ge_ptr->get_position())) {
-        ge_ptr->boring = false;
         const auto &corpse = floor.get_corpse(corpse_idx);
+        if (!corpse.found) {
+            continue;
+        }
+
+        ge_ptr->boring = false;
         const auto loot_count = corpse.count_belongings();
         const auto loot = (loot_count > 0) ? fmt::format(_("(戦利品{}つ)", " ({} pieces of loot)"), loot_count) : std::string();
         const auto name = corpse.describe() + loot;

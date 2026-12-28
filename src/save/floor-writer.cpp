@@ -170,6 +170,7 @@ void wr_saved_floor(CreatureEntity &creature, saved_floor_type *sf_ptr)
         const auto &corpse = floor.get_corpse(corpse_idx);
         MonsterWriter(corpse.body).write_to_savedata();
         wr_byte(static_cast<byte>(corpse.remains_sval));
+        wr_bool(corpse.found);
     }
 
     // 匂いの付いたグリッドは足跡のまわりだけなので、付いているものだけを書く (セーブファイルバージョン 65 以降)。

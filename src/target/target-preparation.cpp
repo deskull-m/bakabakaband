@@ -90,8 +90,7 @@ static bool target_set_accept(CreatureEntity &creature, const Pos2D &pos)
         }
     }
 
-    // 死体は地図に常に描かれるので、描かれているものを調べられるようにする
-    if (grid.has_corpse()) {
+    if (floor.find_found_corpse(pos) != nullptr) {
         return true;
     }
 

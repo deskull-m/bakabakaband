@@ -363,6 +363,11 @@ DisplaySymbolPair map_info(CreatureEntity &creature, const MapVisibilityContext 
     if (display_autopick.any() && !is_item_drawn) {
         for (auto corpse_idx = grid.corpse_idx; (corpse_idx > 0) && !is_item_drawn;) {
             const auto &corpse = floor.get_corpse(corpse_idx);
+            corpse_idx = corpse.next_corpse_idx;
+            if (!corpse.found) {
+                continue;
+            }
+
             for (const auto &item_ptr : corpse.body.inventory) {
                 if (item_ptr && item_ptr->is_valid() && matches_display_autopick(*item_ptr)) {
                     draw_item(*item_ptr);
@@ -370,8 +375,6 @@ DisplaySymbolPair map_info(CreatureEntity &creature, const MapVisibilityContext 
                     break;
                 }
             }
-
-            corpse_idx = corpse.next_corpse_idx;
         }
     }
 
@@ -379,9 +382,10 @@ DisplaySymbolPair map_info(CreatureEntity &creature, const MapVisibilityContext 
     // シンボルは種族に依らず共通の '~' とし、生きているモンスターと見間違えないようにする。
     // 色は元のモンスターの色に合わせ、何が倒れているかの手掛かりにする
     // (タイル表示の種族は色がタイル番号を表すため暗い灰色で代用する)。
-    if (grid.has_corpse() && display_autopick.none()) {
-        const auto &corpse = floor.get_corpse(grid.corpse_idx);
-        const auto &monrace_corpse = MonraceList::get_instance().get_monrace(corpse.body.get_r_idx());
+    // 床のアイテムと同じく、見つけた死体だけを描く。
+    const auto *found_corpse = display_autopick.none() ? floor.find_found_corpse(pos) : nullptr;
+    if (found_corpse != nullptr) {
+        const auto &monrace_corpse = MonraceList::get_instance().get_monrace(found_corpse->body.get_r_idx());
         const auto symbol_corpse = MonraceConfigs::get_instance().get_symbol(monrace_corpse.idx);
         const auto color_corpse = symbol_corpse.is_ascii_graphics() ? symbol_corpse.color : static_cast<uint8_t>(TERM_L_DARK);
         symbol_pair.symbol_foreground = { color_corpse, '~' };

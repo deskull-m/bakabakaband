@@ -776,6 +776,25 @@ const MonsterCorpse &FloorType::get_corpse(short corpse_idx) const
     return *this->corpses.at(corpse_idx);
 }
 
+/*!
+ * @brief 指定したグリッドにある、プレイヤーが見つけた死体のうち最も新しいものを返す
+ * @param pos 階の中の座標
+ * @return 見つけた死体へのポインタ。無ければ nullptr
+ */
+const MonsterCorpse *FloorType::find_found_corpse(const Pos2D &pos) const
+{
+    for (auto corpse_idx = this->get_grid(pos).corpse_idx; corpse_idx > 0;) {
+        const auto &corpse = this->get_corpse(corpse_idx);
+        if (corpse.found) {
+            return &corpse;
+        }
+
+        corpse_idx = corpse.next_corpse_idx;
+    }
+
+    return nullptr;
+}
+
 short FloorType::pop_empty_index_item()
 {
     if (this->o_list.size() < MAX_FLOOR_ITEMS) {

@@ -6,6 +6,7 @@
 #include "system/angband-version.h"
 #include "system/enums/monrace/monrace-id.h"
 #include "system/floor/floor-info.h"
+#include "system/floor/monster-corpse.h"
 #include "system/grid-type-definition.h"
 #include "system/monrace/monrace-definition.h"
 #include "system/monrace/monrace-list.h"
@@ -139,4 +140,64 @@ TEST_CASE("Scent trails round-trip through a saved floor")
     // 匂いを付けていないマスは 0 のまま
     CHECK(loaded_floor.get_grid({ 0, 0 }).when == 0);
     CHECK(loaded_floor.get_grid({ 5, 5 }).when == 0);
+}
+
+TEST_CASE("Whether a corpse has been found round-trips through a saved floor")
+{
+    auto &monraces = MonraceList::get_instance();
+    monraces.emplace(MonraceId::PLAYER);
+    monraces.emplace(MonraceId::FILTHY_URCHIN);
+
+    auto floor_ptr = std::make_unique<FloorType>();
+    auto &floor = *floor_ptr;
+    PlayerType player;
+    player.set_floor(&floor);
+    floor.width = 5;
+    floor.height = 5;
+    floor.o_list.resize(1);
+    floor.m_max = 1;
+    floor.m_cnt = 0;
+
+    const Pos2D pos_found{ 1, 1 };
+    const Pos2D pos_unfound{ 2, 3 };
+    for (const auto &[pos, found] : { std::pair{ pos_found, true }, std::pair{ pos_unfound, false } }) {
+        const auto corpse_idx = floor.pop_empty_index_corpse();
+        auto &corpse = floor.get_corpse(corpse_idx);
+        corpse.body.set_r_idx(MonraceId::FILTHY_URCHIN);
+        corpse.body.set_ap_r_idx(MonraceId::FILTHY_URCHIN);
+        corpse.body.set_position(pos);
+        corpse.found = found;
+        floor.get_grid(pos).corpse_idx = corpse_idx;
+    }
+
+    std::stringstream file;
+    const auto restore_io = test::preserve_save_io();
+    const auto restore_version = test::scoped_restore(loading_savefile_version);
+    auto &system = AngbandSystem::get_instance();
+    const auto restore_system_version = util::make_finalizer([&system, old_version = system.get_version()] { system.set_version(old_version); });
+
+    saving_savefile = &file;
+    save_xor_byte = 0;
+    v_stamp = x_stamp = 0;
+    wr_saved_floor(player, nullptr);
+
+    auto loaded_floor_ptr = std::make_unique<FloorType>();
+    auto &loaded_floor = *loaded_floor_ptr;
+    PlayerType loaded_player;
+    loaded_player.set_floor(&loaded_floor);
+    loaded_floor.width = 5;
+    loaded_floor.height = 5;
+    loaded_floor.o_list.resize(1);
+
+    loading_savefile = &file;
+    load_xor_byte = 0;
+    v_check = x_check = 0;
+    loading_savefile_version = SAVEFILE_VERSION;
+    system.set_version({ H_VER_MAJOR, H_VER_MINOR, H_VER_PATCH, H_VER_EXTRA });
+    REQUIRE(rd_saved_floor(loaded_player, nullptr) == 0);
+
+    CHECK(loaded_floor.get_grid(pos_found).has_corpse());
+    CHECK(loaded_floor.find_found_corpse(pos_found) != nullptr);
+    CHECK(loaded_floor.get_grid(pos_unfound).has_corpse());
+    CHECK(loaded_floor.find_found_corpse(pos_unfound) == nullptr);
 }

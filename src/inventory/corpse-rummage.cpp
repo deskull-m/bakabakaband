@@ -245,6 +245,11 @@ bool rummage_corpses_here(CreatureEntity &creature, bool pickup)
         return false;
     }
 
+    // 暗闇や盲目で見えていなくても、足元の死体には触れて気付く
+    for (const auto corpse_idx : corpse_indices) {
+        floor.get_corpse(corpse_idx).found = true;
+    }
+
     if (!pickup) {
         for (const auto corpse_idx : corpse_indices) {
             msg_print(describe_corpse_on_floor(floor.get_corpse(corpse_idx)));
