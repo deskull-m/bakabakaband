@@ -8,8 +8,8 @@
 
 #include "spell-realm/spells-death.h"
 #include "status/timed-effect-setter.h"
-#include "system/creature-timed-effect-types.h"
 #include "system/creature-entity.h"
+#include "system/creature-timed-effect-types.h"
 #include <algorithm>
 #include <limits>
 
