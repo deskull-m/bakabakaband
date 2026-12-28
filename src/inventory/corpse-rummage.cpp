@@ -50,7 +50,7 @@ std::vector<int> collect_item_slots(const MonsterCorpse &corpse)
 
 /*!
  * @brief 足元の死体を伝える文を作る
- * @details 漁って取り出せる品 (金銭を含む) の数を添える。1 つも無ければ「めぼしいもののない」と添える。
+ * @details 漁って取り出せる品の数を添える。1 つも無ければ「めぼしいもののない」と添える。
  *          数はスタック単位で数える (漁る一覧の行数と一致する)。
  */
 std::string describe_corpse_on_floor(const MonsterCorpse &corpse)
@@ -90,35 +90,46 @@ void sense_corpse_belongings(MonsterCorpse &corpse)
 }
 
 /*!
- * @brief 死体から 1 品を取り出してプレイヤーの所持品へ移す
- * @return 取り出せたらtrue
- */
-/*!
- * @brief 死体から金銭を取り出して所持金に加える
+ * @brief 死体から金銭を 1 品取り出して所持金に加える
  * @details 床の金銭を拾う処理 (py_pickup_all_golds_on_floor()) と同じく、ザックには入れず所持金へ換算する。
  *          金銭は所有権を刻印しない (monster-drop-generator.cpp) ので、略奪品の記録は行わない。
+ *          死体の上に乗るだけで必ず取るので、死体を漁った記録 (悪行) も残さない。
  */
 void take_gold_from_corpse(CreatureEntity &creature, ItemEntity &held)
 {
     const auto value = held.pval;
     const auto item_name = describe_flavor(creature, held, 0);
-    const auto number = held.number;
     creature.add_au(value);
     held.wipe();
     msg_print(_(" ${} の価値がある{}を見つけた。", "You have found {} gold pieces worth of {}."), value, item_name);
     sound(SoundKind::SELL);
     DeferredUpdateRequests::get_instance().request_gold_redrawing();
-    record_rummaged_corpse_item(creature, number);
 }
 
+/*!
+ * @brief 死体の持つ金銭を全て取り出して所持金に加える
+ */
+void take_all_golds_from_corpse(CreatureEntity &creature, MonsterCorpse &corpse)
+{
+    for (const auto slot : collect_item_slots(corpse)) {
+        auto &held = *corpse.body.inventory[slot];
+        if (held.bi_key.tval() != ItemKindType::GOLD) {
+            continue;
+        }
+
+        disturb(creature, false, false);
+        take_gold_from_corpse(creature, held);
+    }
+}
+
+/*!
+ * @brief 死体から 1 品を取り出してプレイヤーの所持品へ移す
+ * @return 取り出せたらtrue
+ * @details 金銭は死体の上に乗った時点で take_all_golds_from_corpse() が取り出しているので、ここには来ない。
+ */
 bool take_item_from_corpse(CreatureEntity &creature, MonsterCorpse &corpse, int slot_in_corpse)
 {
     auto &held = *corpse.body.inventory[slot_in_corpse];
-    if (held.bi_key.tval() == ItemKindType::GOLD) {
-        take_gold_from_corpse(creature, held);
-        return true;
-    }
-
     const auto taken = held.clone();
     const auto item_name = describe_flavor(creature, taken, 0);
     if (!creature.can_store_item(taken)) {
@@ -305,8 +316,9 @@ static void destroy_corpse_item_by_autopick(CreatureEntity &creature, ItemEntity
 /*!
  * @brief 足元に遺された死体の中身を自動拾いの設定に従って取り出す
  * @details 床のアイテムの自動拾い (autopick_pickup_items()) と同じく、移動のたびに carry() から呼ばれる。
- *          自動拾い (AUTOPICK) の対象になる品だけを確認なしで取り出す。確認付きの自動拾い
- *          (QUERY_AUTOPICK)・自動破壊・金銭は対象外で、従来どおり死体を漁って扱う。
+ *          金銭は床の金銭と同じく、設定に依らず常に取り出して所持金に加える。
+ *          それ以外は自動拾い (AUTOPICK) の対象になる品だけを確認なしで取り出す。確認付きの自動拾い
+ *          (QUERY_AUTOPICK) は対象外で、死体を漁って扱う。
  *          自動拾いの規則で装備品の感触 ({高級品} 等) を見られるよう、照合の前に死体の持ち物を
  *          簡易鑑定する (死体を開けたときと同じ処理)。
  *          品を 1 つでも取り出した死体は、手で漁ったときと同じく漁った記録 (悪行) を残す。
@@ -316,6 +328,7 @@ void autopick_rummage_corpses_here(CreatureEntity &creature)
     auto &floor = *creature.get_floor();
     for (const auto corpse_idx : collect_corpses_at(floor, creature.get_position())) {
         auto &corpse = floor.get_corpse(corpse_idx);
+        take_all_golds_from_corpse(creature, corpse);
         sense_corpse_belongings(corpse);
         auto recorded = false;
         for (const auto slot : collect_item_slots(corpse)) {
