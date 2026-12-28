@@ -1028,6 +1028,8 @@ BIT_FLAGS has_reflect(CreatureEntity &creature)
  *          原則として暗がりで目が利くものとして種族由来の暗視を持つ。
  *          モンスターは光源を持たずに暗いダンジョンで暮らしているため、
  *          モンスターとしてプレイした際に暗がりで何も見えないのは不自然であるため。
+ *          さらに吸血鬼の種族も種族由来の暗視を持つ。変身していない吸血鬼と、
+ *          吸血鬼に変身している間だけで、吸血鬼がほかの姿に変身している間は持たない。
  */
 BIT_FLAGS has_see_nocto(CreatureEntity &creature)
 {
@@ -1037,6 +1039,13 @@ BIT_FLAGS has_see_nocto(CreatureEntity &creature)
     }
 
     if (creature.get_r_idx() != MonraceId::PLAYER) {
+        result |= FLAG_CAUSE_RACE;
+        return result;
+    }
+
+    const auto mimic_form = creature.get_mimic_form();
+    const auto is_vampire_race = (mimic_form == MimicKindType::NONE) && (creature.get_prace() == PlayerRaceType::VAMPIRE);
+    if (is_vampire_race || (mimic_form == MimicKindType::VAMPIRE)) {
         result |= FLAG_CAUSE_RACE;
     }
 
@@ -1946,7 +1955,7 @@ bool has_two_handed_weapons(CreatureEntity &creature)
 BIT_FLAGS has_lite(CreatureEntity &creature)
 {
     BIT_FLAGS result = 0L;
-    // ここで判定する発光のうち、忍者が得ないのはマンチキンの性格と吸血鬼 (種族・変身の表で除いている) の分だけ
+    // ここで判定する発光のうち、忍者が得ないのはマンチキンの性格の分だけ
     if ((creature.ppersonality == PERSONALITY_MUNCHKIN) && !CreatureClass(creature).equals(PlayerClassType::NINJA)) {
         result |= FLAG_CAUSE_PERSONALITY;
     }
