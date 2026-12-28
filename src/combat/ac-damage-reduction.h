@@ -1,9 +1,11 @@
 /*!
  * @file ac-damage-reduction.h
- * @brief AC による打撃のダメージの軽減
+ * @brief AC による打撃のダメージの軽減と、痛恨の一撃のダメージの計算
  */
 
 #pragma once
+
+#include <algorithm>
 
 //! AC がこの値まではダメージの AC/250 を直線的に軽減する (最大で 6 割軽減)。
 constexpr int AC_LINEAR_REDUCTION_THRESHOLD = 150;
@@ -54,4 +56,16 @@ constexpr int reduce_damage_by_high_ac(int damage, int ac)
     }
 
     return damage * AC_LINEAR_REDUCTION_THRESHOLD / ac;
+}
+
+/*!
+ * @brief モンスターの打撃が痛恨の一撃になったときのダメージを返す
+ * @param damage 軽減する前のダメージ
+ * @param ac 打撃を受ける側の AC
+ * @return 痛恨の一撃のダメージ
+ * @details AC で軽減したダメージの 2 倍。AC が高くても、軽減する前のダメージは下回らない。
+ */
+constexpr int calc_superhurt_damage(int damage, int ac)
+{
+    return std::max(damage, reduce_damage_by_ac(damage, ac) * 2);
 }
