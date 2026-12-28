@@ -259,6 +259,7 @@ void process_monk_attack(CreatureEntity &creature, player_attack_type *pa_ptr)
     int special_effect = process_monk_additional_effect(pa_ptr, &stun_effect);
     WEIGHT weight = calc_monk_attack_weight(creature);
     pa_ptr->attack_damage = critical_norm(creature, creature.get_level() * weight, min_level, pa_ptr->attack_damage, creature.get_to_h(0), HISSATSU_NONE);
+    pa_ptr->drain_result = pa_ptr->attack_damage;
     process_attack_vital_spot(creature, pa_ptr, &stun_effect, &resist_stun, special_effect);
     print_stun_effect(creature, pa_ptr, stun_effect, resist_stun);
 }
