@@ -107,6 +107,7 @@ BIT_FLAGS has_sustain_wis(CreatureEntity &creature);
 BIT_FLAGS has_sustain_dex(CreatureEntity &creature);
 BIT_FLAGS has_sustain_con(CreatureEntity &creature);
 BIT_FLAGS has_sustain_chr(CreatureEntity &creature);
+BIT_FLAGS has_sustain_stat(CreatureEntity &creature, int stat);
 BIT_FLAGS has_levitation(CreatureEntity &creature);
 bool has_can_swim(CreatureEntity &creature);
 BIT_FLAGS has_slow_digest(CreatureEntity &creature);

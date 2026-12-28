@@ -33,7 +33,7 @@ void calc_blow_disease(CreatureEntity &creature, MonsterAttackPlayer *monap_ptr)
         monap_ptr->damage = monap_ptr->damage * (randint1(4) + 4) / 9;
     }
 
-    monap_ptr->get_damage += take_hit(creature, DAMAGE_ATTACK, monap_ptr->damage, monap_ptr->ddesc);
+    monap_ptr->total_damage += take_hit(creature, DAMAGE_ATTACK, monap_ptr->damage, monap_ptr->ddesc);
     if (creature.is_dead() || check_multishadow(creature)) {
         return;
     }
@@ -55,127 +55,23 @@ void calc_blow_disease(CreatureEntity &creature, MonsterAttackPlayer *monap_ptr)
 }
 
 /*!
- * @brief 腕力低下ダメージを計算する (維持があれば、(1d4 + 4) / 9になる)
+ * @brief 能力値を 1 つ下げる打撃のダメージを計算する (維持があれば、(1d4 + 4) / 9になる)
  * @param creature クリーチャーへの参照
  * @param monap_ptr モンスターからプレイヤーへの直接攻撃構造体への参照ポインタ
+ * @param stat 下げる能力値の種類
  */
-void calc_blow_lose_strength(CreatureEntity &creature, MonsterAttackPlayer *monap_ptr)
+void calc_blow_lose_stat(CreatureEntity &creature, MonsterAttackPlayer *monap_ptr, int stat)
 {
-    if (has_sustain_str(creature)) {
+    if (has_sustain_stat(creature, stat)) {
         monap_ptr->damage = monap_ptr->damage * (randint1(4) + 4) / 9;
     }
 
-    monap_ptr->get_damage += take_hit(creature, DAMAGE_ATTACK, monap_ptr->damage, monap_ptr->ddesc);
+    monap_ptr->total_damage += take_hit(creature, DAMAGE_ATTACK, monap_ptr->damage, monap_ptr->ddesc);
     if (creature.is_dead() || check_multishadow(creature)) {
         return;
     }
 
-    if (do_dec_stat(creature, A_STR)) {
-        monap_ptr->obvious = true;
-    }
-}
-
-/*!
- * @brief 知能低下ダメージを計算する (維持があれば、(1d4 + 4) / 9になる)
- * @param creature クリーチャーへの参照
- * @param monap_ptr モンスターからプレイヤーへの直接攻撃構造体への参照ポインタ
- */
-void calc_blow_lose_intelligence(CreatureEntity &creature, MonsterAttackPlayer *monap_ptr)
-{
-    if (has_sustain_int(creature)) {
-        monap_ptr->damage = monap_ptr->damage * (randint1(4) + 4) / 9;
-    }
-
-    monap_ptr->get_damage += take_hit(creature, DAMAGE_ATTACK, monap_ptr->damage, monap_ptr->ddesc);
-    if (creature.is_dead() || check_multishadow(creature)) {
-        return;
-    }
-
-    if (do_dec_stat(creature, A_INT)) {
-        monap_ptr->obvious = true;
-    }
-}
-
-/*!
- * @brief 賢さ低下ダメージを計算する (維持があれば、(1d4 + 4) / 9になる)
- * @param creature クリーチャーへの参照
- * @param monap_ptr モンスターからプレイヤーへの直接攻撃構造体への参照ポインタ
- */
-void calc_blow_lose_wisdom(CreatureEntity &creature, MonsterAttackPlayer *monap_ptr)
-{
-    if (has_sustain_wis(creature)) {
-        monap_ptr->damage = monap_ptr->damage * (randint1(4) + 4) / 9;
-    }
-
-    monap_ptr->get_damage += take_hit(creature, DAMAGE_ATTACK, monap_ptr->damage, monap_ptr->ddesc);
-    if (creature.is_dead() || check_multishadow(creature)) {
-        return;
-    }
-
-    if (do_dec_stat(creature, A_WIS)) {
-        monap_ptr->obvious = true;
-    }
-}
-
-/*!
- * @brief 器用低下ダメージを計算する (維持があれば、(1d4 + 4) / 9になる)
- * @param creature クリーチャーへの参照
- * @param monap_ptr モンスターからプレイヤーへの直接攻撃構造体への参照ポインタ
- */
-void calc_blow_lose_dexterity(CreatureEntity &creature, MonsterAttackPlayer *monap_ptr)
-{
-    if (has_sustain_dex(creature)) {
-        monap_ptr->damage = monap_ptr->damage * (randint1(4) + 4) / 9;
-    }
-
-    monap_ptr->get_damage += take_hit(creature, DAMAGE_ATTACK, monap_ptr->damage, monap_ptr->ddesc);
-    if (creature.is_dead() || check_multishadow(creature)) {
-        return;
-    }
-
-    if (do_dec_stat(creature, A_DEX)) {
-        monap_ptr->obvious = true;
-    }
-}
-
-/*!
- * @brief 耐久低下ダメージを計算する (維持があれば、(1d4 + 4) / 9になる)
- * @param creature クリーチャーへの参照
- * @param monap_ptr モンスターからプレイヤーへの直接攻撃構造体への参照ポインタ
- */
-void calc_blow_lose_constitution(CreatureEntity &creature, MonsterAttackPlayer *monap_ptr)
-{
-    if (has_sustain_con(creature)) {
-        monap_ptr->damage = monap_ptr->damage * (randint1(4) + 4) / 9;
-    }
-
-    monap_ptr->get_damage += take_hit(creature, DAMAGE_ATTACK, monap_ptr->damage, monap_ptr->ddesc);
-    if (creature.is_dead() || check_multishadow(creature)) {
-        return;
-    }
-
-    if (do_dec_stat(creature, A_CON)) {
-        monap_ptr->obvious = true;
-    }
-}
-
-/*!
- * @brief 魅力低下ダメージを計算する (維持があれば、(1d4 + 4) / 9になる)
- * @param creature クリーチャーへの参照
- * @param monap_ptr モンスターからプレイヤーへの直接攻撃構造体への参照ポインタ
- */
-void calc_blow_lose_charisma(CreatureEntity &creature, MonsterAttackPlayer *monap_ptr)
-{
-    if (has_sustain_chr(creature)) {
-        monap_ptr->damage = monap_ptr->damage * (randint1(4) + 4) / 9;
-    }
-
-    monap_ptr->get_damage += take_hit(creature, DAMAGE_ATTACK, monap_ptr->damage, monap_ptr->ddesc);
-    if (creature.is_dead() || check_multishadow(creature)) {
-        return;
-    }
-
-    if (do_dec_stat(creature, A_CHR)) {
+    if (do_dec_stat(creature, stat)) {
         monap_ptr->obvious = true;
     }
 }
@@ -188,32 +84,14 @@ void calc_blow_lose_charisma(CreatureEntity &creature, MonsterAttackPlayer *mona
 void calc_blow_lose_all(CreatureEntity &creature, MonsterAttackPlayer *monap_ptr)
 {
     int damage_ratio = 100;
-    if (has_sustain_str(creature)) {
-        damage_ratio -= 3;
-    }
-
-    if (has_sustain_int(creature)) {
-        damage_ratio -= 3;
-    }
-
-    if (has_sustain_wis(creature)) {
-        damage_ratio -= 3;
-    }
-
-    if (has_sustain_dex(creature)) {
-        damage_ratio -= 3;
-    }
-
-    if (has_sustain_con(creature)) {
-        damage_ratio -= 3;
-    }
-
-    if (has_sustain_chr(creature)) {
-        damage_ratio -= 3;
+    for (int stat = A_STR; stat < A_MAX; stat++) {
+        if (has_sustain_stat(creature, stat)) {
+            damage_ratio -= 3;
+        }
     }
 
     monap_ptr->damage = monap_ptr->damage * damage_ratio / 100;
-    monap_ptr->get_damage += take_hit(creature, DAMAGE_ATTACK, monap_ptr->damage, monap_ptr->ddesc);
+    monap_ptr->total_damage += take_hit(creature, DAMAGE_ATTACK, monap_ptr->damage, monap_ptr->ddesc);
     if (creature.is_dead() || check_multishadow(creature)) {
         return;
     }
