@@ -1,4 +1,5 @@
 /*!
+ * @file store.cpp
  * @brief 店の処理 / Store commands
  */
 
@@ -7,13 +8,10 @@
 #include "flavor/flavor-describer.h"
 #include "game-option/birth-options.h"
 #include "io/command-repeater.h"
-#include "locale/japanese.h"
 #include "main/sound-of-music.h"
 #include "object-enchant/item-apply-magic.h"
 #include "object-enchant/item-magic-applier.h"
 #include "object-enchant/special-object-flags.h"
-#include "object/object-stack.h"
-#include "object/object-value.h"
 #include "object/tval-types.h"
 #include "perception/identification.h"
 #include "store/articles-on-sale.h"
@@ -23,7 +21,6 @@
 #include "store/store-screen.h"
 #include "store/store-util.h"
 #include "sv-definition/sv-lite-types.h"
-#include "sv-definition/sv-scroll-types.h"
 #include "system/baseitem/baseitem-list.h"
 #include "system/creature-entity.h"
 #include "system/floor/floor-info.h"
@@ -290,7 +287,7 @@ static void store_create(CreatureEntity &creature, size_t town_num, Store &store
             continue;
         }
 
-        const auto pvals = store.collect_same_magic_device_pvals(*q_ptr);
+        const auto pvals = store.collect_same_staff_pvals(*q_ptr);
         if (pvals.size() >= 2) {
             auto pval = rand_choice(pvals);
             q_ptr->pval = pval;
