@@ -7,6 +7,7 @@
 #include "player/player-history.h"
 #include "system/angband.h"
 #include "system/system-variables.h"
+#include <ranges>
 
 /*!
  * @brief クイックスタート情報を読み込む / Load quick start data
@@ -39,7 +40,7 @@ void load_quick_start(void)
     // 50 件で保存されているため、その件数だけ読み込む (残りは 0 のまま)。
     constexpr int OLD_PY_MAX_LEVEL = 50;
     const int hp_count = loading_savefile_version_is_older_than(49) ? OLD_PY_MAX_LEVEL : PY_MAX_LEVEL;
-    for (int i = 0; i < hp_count; i++) {
+    for (const auto i : std::views::iota(0, hp_count)) {
         previous_char.hp_table[i] = rd_s16b();
     }
 
