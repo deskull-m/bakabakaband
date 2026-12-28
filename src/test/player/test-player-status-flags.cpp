@@ -113,4 +113,13 @@ TEST_CASE("has_see_nocto is granted to ninjas and to monster species")
         player.pclass = PlayerClassType::NINJA;
         CHECK(has_see_nocto(player) == (FLAG_CAUSE_RACE | FLAG_CAUSE_CLASS));
     }
+
+    SUBCASE("the timed night sight grants noctovision")
+    {
+        player.pclass = PlayerClassType::WARRIOR;
+        player.set_timed_effect(CreatureTimedEffect::TIM_NIGHT_SIGHT, 1);
+        CHECK(has_see_nocto(player) == FLAG_CAUSE_MAGIC_TIME_EFFECT);
+        player.pclass = PlayerClassType::NINJA;
+        CHECK(has_see_nocto(player) == (FLAG_CAUSE_CLASS | FLAG_CAUSE_MAGIC_TIME_EFFECT));
+    }
 }

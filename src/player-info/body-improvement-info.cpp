@@ -185,4 +185,21 @@ void set_body_improvement_info_5(CreatureEntity &creature, self_info_type *self_
         }
         self_ptr->info_list.emplace_back(_("あなたはアンデッドのエネルギーを吸い取る。", "You drain energy from undead."));
     }
+
+    if (creature.get_timed_effect(CreatureTimedEffect::TIM_NIGHT_SIGHT) > 0) {
+        self_ptr->info_list.emplace_back(_("あなたは暗闇を見通すことができる。", "You can see in the dark."));
+    }
+
+    if (creature.get_timed_effect(CreatureTimedEffect::TIM_RES_HORROR) > 0) {
+        self_ptr->info_list.emplace_back(_("あなたは狂気を誘う姿に抵抗することがある。", "You sometimes resist sanity-blasting sights."));
+    }
+
+    if (creature.get_timed_effect(CreatureTimedEffect::TIM_SH_DARK) > 0) {
+        self_ptr->info_list.emplace_back(_("あなたは暗黒のオーラに包まれている。", "You are surrounded with a dark aura."));
+    }
+
+    if (creature.get_timed_effect(CreatureTimedEffect::TIM_REAPER_HAND) > 0) {
+        self_ptr->info_list.emplace_back(_("あなたは生命のあるモンスターに対して強い力を発揮する。", "You strike at living monsters with extra force."));
+        self_ptr->info_list.emplace_back(_("あなたは生命のあるモンスターの生命力を吸い取る。", "You drain life from living monsters."));
+    }
 }

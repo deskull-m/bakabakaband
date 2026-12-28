@@ -15,6 +15,7 @@
 #include "realm/realm-song-numbers.h"
 #include "spell-realm/spells-craft.h"
 #include "spell-realm/spells-crusade.h"
+#include "spell-realm/spells-death.h"
 #include "spell-realm/spells-demon.h"
 #include "spell-realm/spells-hex.h"
 #include "spell-realm/spells-song.h"
@@ -82,6 +83,10 @@ static void dispel_player(CreatureEntity &creature)
     (void)set_tim_emission(creature, 0, true);
     (void)set_tim_exorcism(creature, 0, true);
     (void)set_tim_imm_dark(creature, 0, true);
+    (void)DeathRealmEffect::set_night_sight(creature, 0, true);
+    (void)DeathRealmEffect::set_horror_resistance(creature, 0, true);
+    (void)DeathRealmEffect::set_dark_aura(creature, 0, true);
+    (void)DeathRealmEffect::set_reaper_hand(creature, 0, true);
 
     if (creature.has_special_attack(ATTACK_CONFUSE)) {
         creature.remove_special_attack(ATTACK_CONFUSE);

@@ -1028,12 +1028,17 @@ BIT_FLAGS has_reflect(CreatureEntity &creature)
  *          原則として暗がりで目が利くものとして種族由来の暗視を持つ。
  *          モンスターは光源を持たずに暗いダンジョンで暮らしているため、
  *          モンスターとしてプレイした際に暗がりで何も見えないのは不自然であるため。
+ *          さらに暗黒領域の時限の暗視 (TIM_NIGHT_SIGHT) でも持つ。
  */
 BIT_FLAGS has_see_nocto(CreatureEntity &creature)
 {
     BIT_FLAGS result = FLAG_CAUSE_NONE;
     if (CreatureClass(creature).equals(PlayerClassType::NINJA)) {
         result |= FLAG_CAUSE_CLASS;
+    }
+
+    if (creature.get_timed_effect(CreatureTimedEffect::TIM_NIGHT_SIGHT) > 0) {
+        result |= FLAG_CAUSE_MAGIC_TIME_EFFECT;
     }
 
     if (creature.get_r_idx() != MonraceId::PLAYER) {

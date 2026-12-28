@@ -96,6 +96,11 @@ void reset_tim_flags(CreatureEntity &creature)
     creature.set_timed_effect(CreatureTimedEffect::WORD_RECALL, 0);
     creature.set_timed_effect(CreatureTimedEffect::ALTER_REALITY, 0);
 
+    creature.set_timed_effect(CreatureTimedEffect::TIM_NIGHT_SIGHT, 0);
+    creature.set_timed_effect(CreatureTimedEffect::TIM_RES_HORROR, 0);
+    creature.set_timed_effect(CreatureTimedEffect::TIM_SH_DARK, 0);
+    creature.set_timed_effect(CreatureTimedEffect::TIM_REAPER_HAND, 0);
+
     // 非 CreatureTimedEffect のリセット
     creature.set_sutemi(false);
     creature.set_counter(false);
