@@ -1073,6 +1073,7 @@ libhengband_a_SOURCES = \
 	spell-realm/spells-chaos.cpp spell-realm/spells-chaos.h \
 	spell-realm/spells-craft.cpp spell-realm/spells-craft.h \
 	spell-realm/spells-crusade.cpp spell-realm/spells-crusade.h \
+	spell-realm/spells-death.cpp spell-realm/spells-death.h \
 	spell-realm/spells-demon.cpp spell-realm/spells-demon.h \
 	spell-realm/spells-hex.cpp spell-realm/spells-hex.h \
 	spell-realm/spells-nature.cpp spell-realm/spells-nature.h \
@@ -1508,6 +1509,7 @@ hengband_test_SOURCES = \
 	test/player-status/test-player-speed.cpp \
 	test/player-status/test-player-status-base.cpp \
 	\
+	test/player/test-eldritch-horror.cpp \
 	test/player/test-personality-sex-restriction.cpp \
 	test/player/test-player-realm.cpp \
 	test/player/test-player-skill.cpp \
@@ -1523,6 +1525,7 @@ hengband_test_SOURCES = \
 	test/spell/test-magic-aptitude.cpp \
 	test/spell/test-spell-info.cpp \
 	\
+	test/spell-realm/test-spells-death.cpp \
 	test/spell-realm/test-spells-hex.cpp \
 	\
 	test/status/test-timed-effect-setter.cpp \

@@ -1028,7 +1028,8 @@ BIT_FLAGS has_reflect(CreatureEntity &creature)
  *          原則として暗がりで目が利くものとして種族由来の暗視を持つ。
  *          モンスターは光源を持たずに暗いダンジョンで暮らしているため、
  *          モンスターとしてプレイした際に暗がりで何も見えないのは不自然であるため。
- *          さらに吸血鬼の種族も種族由来の暗視を持つ。変身していない吸血鬼と、
+ *          さらに暗黒領域の時限の暗視 (TIM_NIGHT_SIGHT) でも持つ。
+ *          吸血鬼の種族も種族由来の暗視を持つ。変身していない吸血鬼と、
  *          吸血鬼に変身している間だけで、吸血鬼がほかの姿に変身している間は持たない。
  */
 BIT_FLAGS has_see_nocto(CreatureEntity &creature)
@@ -1036,6 +1037,10 @@ BIT_FLAGS has_see_nocto(CreatureEntity &creature)
     BIT_FLAGS result = FLAG_CAUSE_NONE;
     if (CreatureClass(creature).equals(PlayerClassType::NINJA)) {
         result |= FLAG_CAUSE_CLASS;
+    }
+
+    if (creature.get_timed_effect(CreatureTimedEffect::TIM_NIGHT_SIGHT) > 0) {
+        result |= FLAG_CAUSE_MAGIC_TIME_EFFECT;
     }
 
     if (creature.get_r_idx() != MonraceId::PLAYER) {

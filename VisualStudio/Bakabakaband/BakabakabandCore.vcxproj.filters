@@ -949,6 +949,9 @@
     <ClCompile Include="..\..\src\spell-realm\spells-crusade.cpp">
       <Filter>spell-realm</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\src\spell-realm\spells-death.cpp">
+      <Filter>spell-realm</Filter>
+    </ClCompile>
     <ClCompile Include="..\..\src\spell-realm\spells-hex.cpp">
       <Filter>spell-realm</Filter>
     </ClCompile>
@@ -4153,6 +4156,9 @@
       <Filter>mind</Filter>
     </ClInclude>
     <ClInclude Include="..\..\src\spell-realm\spells-crusade.h">
+      <Filter>spell-realm</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\spell-realm\spells-death.h">
       <Filter>spell-realm</Filter>
     </ClInclude>
     <ClInclude Include="..\..\src\spell-realm\spells-hex.h">

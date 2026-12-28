@@ -392,6 +392,7 @@
     <ClCompile Include="..\..\src\test\player-status\test-player-status-base.cpp">
       <Filter>player-status</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\src\test\player\test-eldritch-horror.cpp" />
     <ClCompile Include="..\..\src\test\player\test-personality-sex-restriction.cpp" />
     <ClCompile Include="..\..\src\test\player\test-player-realm.cpp" />
     <ClCompile Include="..\..\src\test\player\test-player-status-flags.cpp" />
@@ -426,6 +427,9 @@
     </ClCompile>
     <ClCompile Include="..\..\src\test\spell\test-spell-info.cpp">
       <Filter>spell</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\test\spell-realm\test-spells-death.cpp">
+      <Filter>spell-realm</Filter>
     </ClCompile>
     <ClCompile Include="..\..\src\test\spell-realm\test-spells-hex.cpp">
       <Filter>spell-realm</Filter>

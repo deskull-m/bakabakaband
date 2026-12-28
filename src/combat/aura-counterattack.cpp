@@ -18,6 +18,7 @@
 #include "player/player-status-flags.h"
 #include "realm/realm-hex-numbers.h"
 #include "spell-kind/spells-teleport.h"
+#include "spell-realm/spells-death.h"
 #include "spell-realm/spells-hex.h"
 #include "system/creature-entity.h"
 #include "system/floor/floor-info.h"
@@ -138,6 +139,26 @@ static void aura_holy_by_monster_attack(CreatureEntity &creature, MonsterAttackP
     }
 }
 
+/*!
+ * @brief 暗黒のオーラで、暗黒耐性を持たないモンスターに反撃する
+ * @param creature クリーチャーへの参照
+ * @param monap_ptr モンスターからの直接攻撃の情報
+ */
+static void aura_dark_by_monster_attack(CreatureEntity &creature, MonsterAttackPlayer *monap_ptr)
+{
+    if (!creature.get_timed_effect(CreatureTimedEffect::TIM_SH_DARK) || !monap_ptr->alive || creature.is_dead()) {
+        return;
+    }
+
+    if (is_immune_to_aura(creature, monap_ptr, { MonsterResistanceType::RESIST_ALL, MonsterResistanceType::RESIST_DARK })) {
+        return;
+    }
+
+    const auto dam = DeathRealmEffect::get_dark_aura_dice(creature.get_level()).roll();
+    const auto message = fmt::format(_("{}は暗黒のオーラで傷ついた！", "{} is injured by the dark aura!"), str_upcase_first(monap_ptr->m_name));
+    damage_by_aura(creature, monap_ptr, dam, message, AttributeType::DARK, _("は倒れた。", " is destroyed."));
+}
+
 static void aura_shadow_by_monster_attack(CreatureEntity &creature, MonsterAttackPlayer *monap_ptr)
 {
     if (!SpellHex(creature).is_spelling_specific(HEX_SHADOW_CLOAK) || !monap_ptr->alive || creature.is_dead()) {
@@ -210,6 +231,7 @@ void process_aura_counterattack(CreatureEntity &creature, MonsterAttackPlayer *m
 
     aura_shards_by_monster_attack(creature, monap_ptr);
     aura_holy_by_monster_attack(creature, monap_ptr);
+    aura_dark_by_monster_attack(creature, monap_ptr);
     if (creature.get_timed_effect(CreatureTimedEffect::TIM_SH_TOUKI)) {
         aura_by_monster_attack(creature, monap_ptr, { MonsterResistanceType::RESIST_ALL }, _("{}が鋭い闘気のオーラで傷ついた！", "{} is injured by the Force"),
             AttributeType::MANA, _("は倒れた。", " is destroyed."));
