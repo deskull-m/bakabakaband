@@ -322,7 +322,7 @@ ProcessResult effect_monster_domination(CreatureEntity &creature, EffectMonster 
     const auto is_no_confusion = em_ptr->monrace->resistance_flags.has(MonsterResistanceType::NO_CONF);
     if (is_unique || is_questor || is_no_confusion || (em_ptr->monrace->level > randint1((em_ptr->dam - 10) < 1 ? 1 : (em_ptr->dam - 10)) + 10)) {
         if ((em_ptr->monrace->resistance_flags.has(MonsterResistanceType::NO_CONF)) && is_original_ap_and_seen(creature, *em_ptr->m_ptr)) {
-            em_ptr->monrace->r_resistance_flags.set(MonsterResistanceType::NO_CONF);
+            em_ptr->monrace->get_known_resistances().set(MonsterResistanceType::NO_CONF);
         }
 
         em_ptr->do_conf = 0;
@@ -381,7 +381,7 @@ static bool effect_monster_crusade_domination(CreatureEntity &creature, EffectMo
     set_pet(creature, *em_ptr->m_ptr);
     (void)set_monster_fast(*creature.get_floor(), em_ptr->g_ptr->m_idx, em_ptr->m_ptr->get_remaining_acceleration() + 100);
     if (is_original_ap_and_seen(creature, *em_ptr->m_ptr)) {
-        em_ptr->monrace->r_kind_flags.set(MonsterKindType::GOOD);
+        em_ptr->monrace->get_known_creature_kinds().set(MonsterKindType::GOOD);
     }
 
     return true;
@@ -401,7 +401,7 @@ ProcessResult effect_monster_crusade(CreatureEntity &creature, EffectMonster *em
     if (em_ptr->monrace->resistance_flags.has_not(MonsterResistanceType::NO_FEAR)) {
         em_ptr->do_fear = randint1(90) + 10;
     } else if (is_original_ap_and_seen(creature, *em_ptr->m_ptr)) {
-        em_ptr->monrace->r_resistance_flags.set(MonsterResistanceType::NO_FEAR);
+        em_ptr->monrace->get_known_resistances().set(MonsterResistanceType::NO_FEAR);
     }
 
     em_ptr->dam = 0;

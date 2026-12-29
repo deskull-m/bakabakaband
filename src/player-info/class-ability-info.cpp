@@ -1,3 +1,8 @@
+/*!
+ * @file class-ability-info.cpp
+ * @brief 自己分析で表示する職業による能力の判定
+ */
+
 #include "player-info/class-ability-info.h"
 #include "player-info/self-info-util.h"
 #include "player/player-realm.h"

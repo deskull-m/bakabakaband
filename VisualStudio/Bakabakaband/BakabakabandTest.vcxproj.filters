@@ -61,6 +61,12 @@
     <Filter Include="main">
       <UniqueIdentifier>{74de122d-b988-57b6-b73f-44f6c457da10}</UniqueIdentifier>
     </Filter>
+    <Filter Include="main-unix">
+      <UniqueIdentifier>{cd9ecb23-b373-5940-97e3-fbec78538803}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="main-win">
+      <UniqueIdentifier>{2425b4a7-7611-44c9-9a57-cc22b20d2e1e}</UniqueIdentifier>
+    </Filter>
     <Filter Include="market">
       <UniqueIdentifier>{3a7c9e51-2b64-4d18-9f0a-5c1e8b4d7a32}</UniqueIdentifier>
     </Filter>
@@ -131,6 +137,7 @@
   <ItemGroup>
     <ClCompile Include="..\..\src\stdafx.cpp" />
     <ClCompile Include="..\..\src\test\test-main.cpp" />
+    <ClCompile Include="..\..\src\test\player-info\test-dancer-beat-calculator.cpp" />
     <ClCompile Include="..\..\src\test\view\test-display-lore.cpp" />
     <ClCompile Include="..\..\src\test\view\test-display-util.cpp" />
     <ClCompile Include="..\..\src\test\view\test-map-info-cache.cpp" />
@@ -150,6 +157,9 @@
     <ClCompile Include="..\..\src\test\world\test-world-revive-turn.cpp">
       <Filter>world</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\src\test\world\test-world-collapsion.cpp">
+      <Filter>world</Filter>
+    </ClCompile>
     <ClCompile Include="..\..\src\test\test-win-stubs.cpp" />
     <ClCompile Include="..\..\src\test\artifact\test-random-art-characteristics.cpp">
       <Filter>artifact</Filter>
@@ -158,6 +168,9 @@
       <Filter>autopick</Filter>
     </ClCompile>
     <ClCompile Include="..\..\src\test\birth\test-history-editor.cpp">
+      <Filter>birth</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\test\birth\test-history-table.cpp">
       <Filter>birth</Filter>
     </ClCompile>
     <ClCompile Include="..\..\src\test\bot\test-bot-json-output.cpp">
@@ -274,6 +287,54 @@
     <ClCompile Include="..\..\src\test\lore\test-monster-lore-snapshot.cpp">
       <Filter>lore</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\src\test\main-unix\test-x11-font-choice.cpp">
+      <Filter>main-unix</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\test\main-unix\test-x11-font-size.cpp">
+      <Filter>main-unix</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\test\main-unix\test-x11-settings-menu.cpp">
+      <Filter>main-unix</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\test\main-unix\test-x11-settings.cpp">
+      <Filter>main-unix</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\test\main-win\test-main-win-preference.cpp">
+      <Filter>main-win</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\test\main-win\test-main-win-game-start-plan.cpp">
+      <Filter>main-win</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\test\main-win\test-main-win-keyboard.cpp">
+      <Filter>main-win</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\test\main-win\test-main-win-lib-directory.cpp">
+      <Filter>main-win</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\test\main-win\test-main-win-module-path.cpp">
+      <Filter>main-win</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\test\main-win\test-main-win-plog-quit-plan.cpp">
+      <Filter>main-win</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\test\main-win\test-main-win-startup-plan.cpp">
+      <Filter>main-win</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\test\main-win\test-main-win-startup-schedule.cpp">
+      <Filter>main-win</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\test\main-win\test-main-win-window-creation.cpp">
+      <Filter>main-win</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\test\main-win\test-main-win-macro-key.cpp">
+      <Filter>main-win</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\test\main-win\test-main-win-wndproc-decision.cpp">
+      <Filter>main-win</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\test\main-win\test-commandline-win.cpp">
+      <Filter>main-win</Filter>
+    </ClCompile>
     <ClCompile Include="..\..\src\test\main\test-cfg-reader.cpp">
       <Filter>main</Filter>
     </ClCompile>
@@ -284,6 +345,12 @@
       <Filter>main</Filter>
     </ClCompile>
     <ClCompile Include="..\..\src\test\market\test-building-craft-fix.cpp">
+      <Filter>market</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\test\market\test-building-craft-soul.cpp">
+      <Filter>market</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\test\market\test-building-personality.cpp">
       <Filter>market</Filter>
     </ClCompile>
     <ClCompile Include="..\..\src\test\market\test-building-recharger.cpp">
@@ -297,6 +364,9 @@
     </ClCompile>
     <ClCompile Include="..\..\src\test\mspell\mspell-attack\test-mspell-ball.cpp">
       <Filter>mspell\mspell-attack</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\test\mspell\test-mspell-damage-calculator.cpp">
+      <Filter>mspell</Filter>
     </ClCompile>
     <ClCompile Include="..\..\src\test\mspell\test-mspell-projection-table.cpp">
       <Filter>mspell</Filter>
@@ -325,6 +395,7 @@
     <ClCompile Include="..\..\src\test\player-status\test-player-status-base.cpp">
       <Filter>player-status</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\src\test\player\test-eldritch-horror.cpp" />
     <ClCompile Include="..\..\src\test\player\test-personality-sex-restriction.cpp" />
     <ClCompile Include="..\..\src\test\player\test-player-realm.cpp" />
     <ClCompile Include="..\..\src\test\player\test-player-status-flags.cpp" />
@@ -360,6 +431,9 @@
     <ClCompile Include="..\..\src\test\spell\test-spell-info.cpp">
       <Filter>spell</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\src\test\spell-realm\test-spells-death.cpp">
+      <Filter>spell-realm</Filter>
+    </ClCompile>
     <ClCompile Include="..\..\src\test\spell-realm\test-spells-hex.cpp">
       <Filter>spell-realm</Filter>
     </ClCompile>
@@ -367,6 +441,12 @@
       <Filter>system</Filter>
     </ClCompile>
     <ClCompile Include="..\..\src\test\system\test-item-entity.cpp">
+      <Filter>system</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\test\system\test-full-body-armor.cpp">
+      <Filter>system</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\test\system\test-creature-old-races.cpp">
       <Filter>system</Filter>
     </ClCompile>
     <ClCompile Include="..\..\src\test\system\test-building-type-definition.cpp">
@@ -387,6 +467,9 @@
     <ClCompile Include="..\..\src\test\system\floor\test-floor-info.cpp">
       <Filter>system\floor</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\src\test\system\monrace\test-monrace-config.cpp">
+      <Filter>system\monrace</Filter>
+    </ClCompile>
     <ClCompile Include="..\..\src\test\system\monrace\test-monrace-definition.cpp">
       <Filter>system\monrace</Filter>
     </ClCompile>
@@ -403,6 +486,9 @@
       <Filter>term</Filter>
     </ClCompile>
     <ClCompile Include="..\..\src\test\term\test-z-term.cpp">
+      <Filter>term</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\test\term\test-z-util.cpp">
       <Filter>term</Filter>
     </ClCompile>
     <ClCompile Include="..\..\src\test\timed-effect\test-player-cut.cpp">

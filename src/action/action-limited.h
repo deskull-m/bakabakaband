@@ -6,6 +6,7 @@
 
 class CreatureEntity;
 bool cmd_limit_cast(CreatureEntity &creature);
+bool cmd_limit_anti_magic_terrain(const CreatureEntity &creature);
 bool cmd_limit_arena(const CreatureEntity &creature);
 bool cmd_limit_time_walk(CreatureEntity &creature);
 bool cmd_limit_blind(CreatureEntity &creature);

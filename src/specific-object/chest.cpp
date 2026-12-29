@@ -1,4 +1,5 @@
 #include "specific-object/chest.h"
+#include "combat/ac-damage-reduction.h"
 #include "effect/attribute-types.h"
 #include "floor/floor-object.h"
 #include "grid/grid.h"
@@ -131,14 +132,14 @@ void Chest::fire_trap(const Pos2D &pos, short item_idx)
     /* Lose strength */
     if (trap.has(ChestTrapType::LOSE_STR)) {
         msg_print(_("仕掛けられていた小さな針に刺されてしまった！", "A small needle has pricked you!"));
-        take_hit(*this->creature_ptr, DAMAGE_NOESCAPE, Dice::roll(1, 4), _("毒針", "a poison needle"));
+        take_hit(*this->creature_ptr, DAMAGE_NOESCAPE, reduce_damage_by_ac(Dice::roll(1, 4), this->creature_ptr->get_ac()), _("毒針", "a poison needle"));
         (void)do_dec_stat(*this->creature_ptr, A_STR);
     }
 
     /* Lose constitution */
     if (trap.has(ChestTrapType::LOSE_CON)) {
         msg_print(_("仕掛けられていた小さな針に刺されてしまった！", "A small needle has pricked you!"));
-        take_hit(*this->creature_ptr, DAMAGE_NOESCAPE, Dice::roll(1, 4), _("毒針", "a poison needle"));
+        take_hit(*this->creature_ptr, DAMAGE_NOESCAPE, reduce_damage_by_ac(Dice::roll(1, 4), this->creature_ptr->get_ac()), _("毒針", "a poison needle"));
         (void)do_dec_stat(*this->creature_ptr, A_CON);
     }
 
@@ -296,7 +297,7 @@ void Chest::fire_trap(const Pos2D &pos, short item_idx)
         o_ptr->pval = 0;
         DeferredUpdateRequests::get_instance().request_floor_item_lists_redrawing();
         sound(SoundKind::EXPLODE);
-        take_hit(*this->creature_ptr, DAMAGE_ATTACK, Dice::roll(5, 8), _("爆発する箱", "an exploding chest"));
+        take_hit(*this->creature_ptr, DAMAGE_ATTACK, reduce_damage_by_ac(Dice::roll(5, 8), this->creature_ptr->get_ac()), _("爆発する箱", "an exploding chest"));
     }
     /* Scatter contents. */
     if ((trap.has(ChestTrapType::SCATTER)) && o_ptr->is_valid()) {

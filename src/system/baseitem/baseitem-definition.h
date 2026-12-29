@@ -1,7 +1,5 @@
 /*!
  * @brief ベースアイテムの定義
- * @date 2024/11/16
- * @author deskull, Hourier
  */
 
 #pragma once
@@ -73,7 +71,7 @@ public:
     void init_color(uint8_t color);
     void init_character(char character);
 
-    PERCENTAGE broken_rate; /*!< 発動破損率 */
+    PERCENTAGE broken_rate{}; /*!< 発動に成功するたびに壊れる確率 [%] */
 
 private:
     DisplaySymbol symbol_definition; //!< 定義上のシンボル (色/文字).

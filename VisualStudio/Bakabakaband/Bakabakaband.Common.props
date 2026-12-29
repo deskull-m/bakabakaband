@@ -14,7 +14,9 @@
       <ExceptionHandling>SyncCThrow</ExceptionHandling>
       <PrecompiledHeader>Use</PrecompiledHeader>
       <ForcedIncludeFiles>stdafx.h</ForcedIncludeFiles>
-      <AdditionalOptions>/source-charset:utf-8 /execution-charset:shift-jis %(AdditionalOptions)</AdditionalOptions>
+      <!-- 日本語版は文字列リテラルを UTF-8 のままにする (Issue #6140)。英語版はこれまでどおり Shift_JIS で変換する -->
+      <AdditionalOptions Condition="'$(BakabakabandJapanese)'=='true'">/source-charset:utf-8 /execution-charset:utf-8 %(AdditionalOptions)</AdditionalOptions>
+      <AdditionalOptions Condition="'$(BakabakabandJapanese)'!='true'">/source-charset:utf-8 /execution-charset:utf-8 %(AdditionalOptions)</AdditionalOptions>
       <StructMemberAlignment>16Bytes</StructMemberAlignment>
       <MultiProcessorCompilation>true</MultiProcessorCompilation>
       <WarningLevel>EnableAllWarnings</WarningLevel>
@@ -25,10 +27,10 @@
       <ExternalWarningLevel>TurnOffAllWarnings</ExternalWarningLevel>
       <DisableAnalyzeExternal>true</DisableAnalyzeExternal>
 
-      <!-- JP;SJIS は日本語版のみ、WIN_DEBUG はデバッグ構成のみ -->
-      <PreprocessorDefinitions Condition="'$(BakabakabandDebugBuild)'=='true' and '$(BakabakabandJapanese)'=='true'">WINDOWS;_CRT_SECURE_NO_WARNINGS;WIN32;HAVE_STDINT_H;WORLD_SCORE;JP;SJIS;WIN_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <!-- JP;WORLD_SCORE は日本語版のみ、WIN_DEBUG はデバッグ構成のみ -->
+      <PreprocessorDefinitions Condition="'$(BakabakabandDebugBuild)'=='true' and '$(BakabakabandJapanese)'=='true'">WINDOWS;_CRT_SECURE_NO_WARNINGS;WIN32;HAVE_STDINT_H;WORLD_SCORE;JP;WIN_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <PreprocessorDefinitions Condition="'$(BakabakabandDebugBuild)'=='true' and '$(BakabakabandJapanese)'!='true'">WINDOWS;_CRT_SECURE_NO_WARNINGS;WIN32;HAVE_STDINT_H;WORLD_SCORE;WIN_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
-      <PreprocessorDefinitions Condition="'$(BakabakabandDebugBuild)'!='true' and '$(BakabakabandJapanese)'=='true'">WINDOWS;_CRT_SECURE_NO_WARNINGS;WIN32;HAVE_STDINT_H;WORLD_SCORE;JP;SJIS;NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <PreprocessorDefinitions Condition="'$(BakabakabandDebugBuild)'!='true' and '$(BakabakabandJapanese)'=='true'">WINDOWS;_CRT_SECURE_NO_WARNINGS;WIN32;HAVE_STDINT_H;WORLD_SCORE;JP;NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <PreprocessorDefinitions Condition="'$(BakabakabandDebugBuild)'!='true' and '$(BakabakabandJapanese)'!='true'">WINDOWS;_CRT_SECURE_NO_WARNINGS;WIN32;HAVE_STDINT_H;WORLD_SCORE;NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
 
       <DisableSpecificWarnings Condition="'$(BakabakabandDebugBuild)'=='true'">4061;4062;4127;4244;4255;4365;4514;4668;4710;4820;4996;4774;5045;5264;%(DisableSpecificWarnings)</DisableSpecificWarnings>
@@ -59,6 +61,10 @@
       <EnableCOMDATFolding Condition="'$(BakabakabandDebugBuild)'!='true'">true</EnableCOMDATFolding>
       <LinkTimeCodeGeneration Condition="'$(BakabakabandDebugBuild)'!='true'">UseFastLinkTimeCodeGeneration</LinkTimeCodeGeneration>
     </Link>
+    <!-- 日本語版では、ナローの文字列を扱う API (A 版の API、std::filesystem::path の変換、fopen など) のコードページを UTF-8 にする -->
+    <Manifest Condition="'$(BakabakabandJapanese)'=='true'">
+      <AdditionalManifestFiles>$(MSBuildThisFileDirectory)utf8-code-page.manifest;%(AdditionalManifestFiles)</AdditionalManifestFiles>
+    </Manifest>
     <ResourceCompile Condition="'$(BakabakabandJapanese)'=='true'">
       <Culture>0x0411</Culture>
       <PreprocessorDefinitions>JP</PreprocessorDefinitions>

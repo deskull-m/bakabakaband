@@ -185,6 +185,11 @@ static bool restrict_monster_to_dungeon(const DungeonDefinition &dungeon, int fl
     return true;
 }
 
+bool is_monrace_on_dungeon_bias(const DungeonDefinition &dungeon, int floor_level, MonraceId monrace_id)
+{
+    return restrict_monster_to_dungeon(dungeon, floor_level, monrace_id);
+}
+
 static bool do_hook(CreatureEntity &creature, MonraceHook hook, MonraceId monrace_id)
 {
     const auto &monraces = MonraceList::get_instance();

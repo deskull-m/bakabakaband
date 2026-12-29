@@ -1,7 +1,5 @@
 /*!
  * @brief モンスターから直接攻撃を受けた時に、プレイヤーのオーラダメージで反撃する処理
- * @date 2020/05/31
- * @author Hourier
  */
 
 #include "combat/aura-counterattack.h"
@@ -20,6 +18,7 @@
 #include "player/player-status-flags.h"
 #include "realm/realm-hex-numbers.h"
 #include "spell-kind/spells-teleport.h"
+#include "spell-realm/spells-death.h"
 #include "spell-realm/spells-hex.h"
 #include "system/creature-entity.h"
 #include "system/floor/floor-info.h"
@@ -49,7 +48,7 @@ static bool is_immune_to_aura(CreatureEntity &creature, MonsterAttackPlayer *mon
     }
 
     if (is_original_ap_and_seen(creature, *monap_ptr->m_ptr)) {
-        monrace.r_resistance_flags.set(monrace.resistance_flags & immune_mask);
+        monrace.get_known_resistances().set(monrace.resistance_flags & immune_mask);
     }
 
     return true;
@@ -136,8 +135,28 @@ static void aura_holy_by_monster_attack(CreatureEntity &creature, MonsterAttackP
     }
 
     if (is_original_ap_and_seen(creature, *monap_ptr->m_ptr)) {
-        monrace.r_kind_flags.set(MonsterKindType::EVIL);
+        monrace.get_known_creature_kinds().set(MonsterKindType::EVIL);
     }
+}
+
+/*!
+ * @brief 暗黒のオーラで、暗黒耐性を持たないモンスターに反撃する
+ * @param creature クリーチャーへの参照
+ * @param monap_ptr モンスターからの直接攻撃の情報
+ */
+static void aura_dark_by_monster_attack(CreatureEntity &creature, MonsterAttackPlayer *monap_ptr)
+{
+    if (!creature.get_timed_effect(CreatureTimedEffect::TIM_SH_DARK) || !monap_ptr->alive || creature.is_dead()) {
+        return;
+    }
+
+    if (is_immune_to_aura(creature, monap_ptr, { MonsterResistanceType::RESIST_ALL, MonsterResistanceType::RESIST_DARK })) {
+        return;
+    }
+
+    const auto dam = DeathRealmEffect::get_dark_aura_dice(creature.get_level()).roll();
+    const auto message = fmt::format(_("{}は暗黒のオーラで傷ついた！", "{} is injured by the dark aura!"), str_upcase_first(monap_ptr->m_name));
+    damage_by_aura(creature, monap_ptr, dam, message, AttributeType::DARK, _("は倒れた。", " is destroyed."));
 }
 
 static void aura_shadow_by_monster_attack(CreatureEntity &creature, MonsterAttackPlayer *monap_ptr)
@@ -182,7 +201,7 @@ static void aura_shadow_by_monster_attack(CreatureEntity &creature, MonsterAttac
 
     /* Some cursed armours gives an extra effect */
     for (int j = 0; j < TABLE_SIZE; j++) {
-        o_armed_ptr = creature.inventory[table[j].slot].get();
+        o_armed_ptr = creature.inventory[creature.resolve_armor_slot(table[j].slot)].get();
         if (o_armed_ptr->is_valid() && o_armed_ptr->is_cursed() && o_armed_ptr->is_protector()) {
             project(creature, 0, 0, monap_ptr->m_ptr->y, monap_ptr->m_ptr->x, (creature.get_level() * 2), table[j].type, flg);
         }
@@ -212,6 +231,7 @@ void process_aura_counterattack(CreatureEntity &creature, MonsterAttackPlayer *m
 
     aura_shards_by_monster_attack(creature, monap_ptr);
     aura_holy_by_monster_attack(creature, monap_ptr);
+    aura_dark_by_monster_attack(creature, monap_ptr);
     if (creature.get_timed_effect(CreatureTimedEffect::TIM_SH_TOUKI)) {
         aura_by_monster_attack(creature, monap_ptr, { MonsterResistanceType::RESIST_ALL }, _("{}が鋭い闘気のオーラで傷ついた！", "{} is injured by the Force"),
             AttributeType::MANA, _("は倒れた。", " is destroyed."));

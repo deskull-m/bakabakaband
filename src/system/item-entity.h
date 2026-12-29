@@ -3,8 +3,6 @@
 /*
  * @file item-entity.h
  * @brief アイテム定義の構造体とエンティティ処理定義
- * @author Hourier
- * @date 2021/05/02
  */
 
 #include "monster/monster-flag-types.h"
@@ -130,6 +128,7 @@ public:
     bool is_convertible() const;
     bool is_lance() const;
     bool is_protector() const;
+    bool is_full_body_armor() const;
     bool can_be_aura_protector() const;
     bool is_rare() const;
     bool is_ego() const;
@@ -177,6 +176,7 @@ public:
     bool is_inscribed() const;
     std::vector<ActivationType>::const_iterator find_activation_info() const;
     bool has_activation() const;
+    int get_activation_broken_rate() const;
     bool has_bias() const;
     bool is_bounty() const;
     bool is_target_of(QuestId quest_id) const;

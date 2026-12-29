@@ -50,6 +50,7 @@ enum class QuestId : short {
     CLONE = 33, /*<! クローン地獄 */
     DUMP_WITNESS = 34, /*<! もの言えぬ証人 */
     MELKO = 35, /*!< メル子くんわからせ */
+    TUTORIAL = 38, /*!< チュートリアル */
     RANDOM_QUEST1 = 40, /*<! ランダムクエストを割り当てるクエストIDの開始値 */
     RANDOM_QUEST2 = 41,
     RANDOM_QUEST3 = 42,
@@ -85,7 +86,7 @@ enum class QuestStatusType : short {
 enum class QuestKindType : short {
     NONE = 0, /*!< ダミー、クエストではない */
     KILL_LEVEL = 1, /*!< クエスト目的: 特定のユニークモンスターを倒す */
-    KILL_ANY_LEVEL = 2, /*!< クエスト目的: イベント受託時点でランダムで選ばれた特定のユニークモンスターを倒す */
+    KILL_ANY_LEVEL = 2, /*!< クエスト目的: 標的アライアンス(target_alliance)の構成員をどの階でも特定数倒し、そのアライアンスの戦力指数を削る */
     FIND_ARTIFACT = 3, /*!< クエスト目的: 特定のアーティファクトを発見する */
     FIND_EXIT = 4, /*!< クエスト目的: 脱出する */
     KILL_NUMBER = 5, /*!< クエスト目的: モンスターを無差別に特定数倒す */
@@ -100,6 +101,7 @@ enum class QuestKindType : short {
 enum class DungeonId;
 enum class FixedArtifactId : short;
 enum class MonraceId : int16_t;
+enum class AllianceType : int;
 class ArtifactType;
 class BaseitemKey;
 class MonraceDefinition;
@@ -113,6 +115,7 @@ public:
     std::string name = ""; /*!< クエスト名 / Quest name */
     DEPTH level = 0; /*!< 処理階層 / Dungeon level */
     MonraceId r_idx{}; /*!< クエスト対象のモンスターID / Monster race */
+    AllianceType target_alliance{}; /*!< KILL_ANY_LEVEL(アライアンス討伐)の標的アライアンス / Target alliance for subjugation quest */
 
     MONSTER_NUMBER cur_num = 0; /*!< 撃破したモンスターの数 / Number killed */
     MONSTER_NUMBER max_num = 0; /*!< 求められるモンスターの撃破数 / Number required */

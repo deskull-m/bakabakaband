@@ -5,6 +5,7 @@
 class EffectMonster;
 class CreatureEntity;
 ProcessResult effect_monster_nothing(EffectMonster *em_ptr);
+ProcessResult effect_monster_explosion(EffectMonster *em_ptr);
 ProcessResult effect_monster_acid(CreatureEntity &creature, EffectMonster *em_ptr);
 ProcessResult effect_monster_elec(CreatureEntity &creature, EffectMonster *em_ptr);
 ProcessResult effect_monster_fire(CreatureEntity &creature, EffectMonster *em_ptr);

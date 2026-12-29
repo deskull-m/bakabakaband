@@ -68,15 +68,15 @@ bool TargetSorter::compare_importance(const FloorType &floor, const Pos2D &pos_a
             return false;
         }
 
-        if (!appearent_monrace1.r_tkills && appearent_monrace2.r_tkills) {
+        if (!appearent_monrace1.get_kills_all_games() && appearent_monrace2.get_kills_all_games()) {
             return true;
         }
 
-        if (appearent_monrace1.r_tkills && !appearent_monrace2.r_tkills) {
+        if (appearent_monrace1.get_kills_all_games() && !appearent_monrace2.get_kills_all_games()) {
             return false;
         }
 
-        if (appearent_monrace1.r_tkills && appearent_monrace2.r_tkills) {
+        if (appearent_monrace1.get_kills_all_games() && appearent_monrace2.get_kills_all_games()) {
             const auto order_level = appearent_monrace1.order_level(appearent_monrace2);
             if (order_level) {
                 return *order_level;
@@ -98,6 +98,13 @@ bool TargetSorter::compare_importance(const FloorType &floor, const Pos2D &pos_a
 
     if (grid1.o_idx_list.empty() && !grid2.o_idx_list.empty()) {
         return false;
+    }
+
+    // 見つけていない死体の有無が選ぶ順番から分からないように、見つけた死体だけを見る
+    const auto has_found_corpse1 = floor.find_found_corpse(pos_a) != nullptr;
+    const auto has_found_corpse2 = floor.find_found_corpse(pos_b) != nullptr;
+    if (has_found_corpse1 != has_found_corpse2) {
+        return has_found_corpse1;
     }
 
     const auto &terrain_a = grid1.get_terrain();

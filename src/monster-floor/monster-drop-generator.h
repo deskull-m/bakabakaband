@@ -10,7 +10,19 @@
 
 class CreatureEntity;
 class ItemEntity;
+class MonraceDefinition;
 class MonraceDropKind;
+
+/*!
+ * @brief 一般ドロップの個数を決める
+ * @param monster ドロップ品を持たせる対象モンスター
+ * @param monrace 対象モンスターの種族定義
+ * @param inside_arena アリーナの中か
+ * @return ドロップの個数
+ * @details 種族のドロップ個数フラグの合計に、サンタと化した個体は 3d3 個を加える。
+ *          クローン・ペット・アリーナ・増殖種の倒しすぎは、サンタの分も含めて 0 個になる。
+ */
+int decide_drop_numbers(const CreatureEntity &monster, const MonraceDefinition &monrace, bool inside_arena);
 
 /*!
  * @brief モンスターの一般ドロップ品 (drop_flags に基づくアイテム/金) を
@@ -74,6 +86,15 @@ void equip_ranged_monster_initial_bow(CreatureEntity &monster);
 void equip_spellcaster_monster_initial_robe(CreatureEntity &monster);
 
 /*!
+ * @brief KARATEKA フラグを持つモンスターに道着を着せる。
+ * @param monster 対象モンスター
+ * @details 種族レベルや文明水準に依らず常に道着を与える。体構造的に胴体防具を
+ *          着られない個体、`equip_kind` 等で既に胴体が埋まっている個体、
+ *          NINJA を兼ねる個体は対象外。
+ */
+void equip_karateka_monster_keikogi(CreatureEntity &monster);
+
+/*!
  * @brief 種族の武装度 (`MonraceDefinition::get_armament_level()`) を予算として
  *        モンスターの装備スロットを埋める。
  * @param monster 対象モンスター
@@ -83,8 +104,8 @@ void equip_spellcaster_monster_initial_robe(CreatureEntity &monster);
  *          予算は残りスロット数で等分して割り当て、余りは次のスロットへ繰り越す
  *          ため、武装度が高いほど全身が上等になる。
  *          役割装備 (SOLDIER / WARRIOR の近接武器、ARCHER / RANGER の弓、
- *          MAGE の軽装) で既に埋まったスロットはそのまま残し、その価値を予算から
- *          差し引くため二重取りにならない。よって**役割装備の 3 関数より後**、
+ *          MAGE の軽装、KARATEKA の道着) で既に埋まったスロットはそのまま残し、その価値を予算から
+ *          差し引くため二重取りにならない。よって**役割装備の 4 関数より後**、
  *          一般ドロップ (`generate_monster_drop_items`) より前に呼ぶこと。
  *          **モンスターの装備は AC (`CreatureEntity::get_ac()`) と近接ダメージ
  *          (`calc_weapon_melee_damage`) に反映される**ため、これは装備可能な体構造を

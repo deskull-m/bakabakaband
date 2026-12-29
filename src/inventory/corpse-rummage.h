@@ -8,3 +8,4 @@
 class CreatureEntity;
 
 bool rummage_corpses_here(CreatureEntity &creature, bool pickup);
+void autopick_rummage_corpses_here(CreatureEntity &creature);

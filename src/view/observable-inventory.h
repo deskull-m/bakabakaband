@@ -44,6 +44,7 @@ struct ObservedEquipmentSlot {
     char label = 0;
     std::string slot_name; //!< 部位の名前 (mention_use())
     bool can_equip = true; //!< 体構造で装備できる部位か
+    bool is_covered = false; //!< 全身鎧に覆われている部位か (品は体の部位にある)
     bool has_item = false;
     ObservedItem item; //!< has_item のときだけ有効
 

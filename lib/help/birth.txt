@@ -206,6 +206,16 @@ with exactly same race, class, stat, background and etc. as your last
 character.
 
 
+***** <Tutorial>
+=== Tutorial ===
+
+Once your character is decided, you will be asked whether you want to
+start with the tutorial or not.  If you answer 'y', the game starts in
+a training ground instead of the town.  Step on the messages carved on
+the floor to learn the basics.  Reaching the exit completes the quest
+and takes you to the town.
+
+
 ***** <PrimaryStats>
 === Primary Statistics ===
 

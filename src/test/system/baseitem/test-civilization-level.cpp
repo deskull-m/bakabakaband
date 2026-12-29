@@ -82,3 +82,30 @@ TEST_CASE("is_civilization_usable is unrestricted when either side is NONE")
 
     CHECK(is_civilization_usable(CivilizationLevel::NONE, CivilizationLevel::NONE));
 }
+
+TEST_CASE("Civilization preference order starts at the same era and steps down")
+{
+    // 同じ時代を最優先し、1 段ずつ古い時代へ下りて石器で終わる (#9876)。
+    const auto &levels = all_levels();
+    for (auto i = 0U; i < levels.size(); i++) {
+        const auto order = get_civilization_preference_order(levels[i]);
+        REQUIRE(order.size() == i + 1);
+        CHECK(order.front() == levels[i]);
+        CHECK(order.back() == CivilizationLevel::STONE);
+        for (auto j = 1U; j < order.size(); j++) {
+            CHECK(order[j] < order[j - 1]);
+        }
+
+        // 新しい時代の品は含めない (「以下なら可」と同じ範囲)
+        for (const auto level : order) {
+            CHECK(is_civilization_usable(level, levels[i]));
+        }
+    }
+}
+
+TEST_CASE("Civilization preference order is empty for creatures without an era")
+{
+    // 空は「時代で絞らない」の意味。文明に属さない存在は従来どおり全候補から選ぶ。
+    CHECK(get_civilization_preference_order(CivilizationLevel::NONE).empty());
+    CHECK(get_civilization_preference_order(CivilizationLevel::MAX).empty());
+}

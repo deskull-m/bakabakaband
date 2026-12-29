@@ -1,7 +1,5 @@
 /*!
  * @brief 地形の時間経過処理実装
- * @author Hourier
- * @date 2025/10/05
  */
 
 #include "terrain/terrain-processor.h"

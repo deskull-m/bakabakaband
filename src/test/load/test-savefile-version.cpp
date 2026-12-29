@@ -7,6 +7,8 @@
  */
 
 #include "load/load-util.h"
+#include "load/quest-loader.h"
+#include "system/dungeon/quest-definition.h"
 #include "test/scoped-restore.h"
 #include <cstdint>
 #include <doctest/doctest.h>
@@ -41,4 +43,18 @@ TEST_CASE("loading_savefile_version_is_older_than handles the representable extr
     loading_savefile_version = max_version;
     CHECK_FALSE(loading_savefile_version_is_older_than(max_version));
     CHECK_FALSE(loading_savefile_version_is_older_than(0));
+}
+
+TEST_CASE("should_restore_winner rescues only old savefiles whose Melko quest is finished")
+{
+    const auto restore = test::scoped_restore(loading_savefile_version);
+
+    loading_savefile_version = 68;
+    CHECK(should_restore_winner(QuestStatusType::FINISHED, false));
+    CHECK_FALSE(should_restore_winner(QuestStatusType::FINISHED, true)); // 既に勝利者
+    CHECK_FALSE(should_restore_winner(QuestStatusType::TAKEN, false)); // まだ倒していない
+
+    // 直した後の版では、勝利の後に死んで資格を失ったデータを勝利者に戻さない
+    loading_savefile_version = 69;
+    CHECK_FALSE(should_restore_winner(QuestStatusType::FINISHED, false));
 }

@@ -1,3 +1,8 @@
+/*!
+ * @file player-damage.cpp
+ * @brief プレイヤーへのダメージの処理
+ */
+
 #include "player/player-damage.h"
 #include "autopick/autopick-pref-processor.h"
 #include "avatar/avatar.h"
@@ -39,6 +44,7 @@
 #include "object/object-broken.h"
 #include "object/object-kind-hook.h"
 #include "player-base/player-class.h"
+#include "player-base/player-dancer.h"
 #include "player-base/player-race.h"
 #include "player-info/class-info.h"
 #include "player-info/race-types.h"
@@ -105,7 +111,7 @@ static bool acid_minus_ac(CreatureEntity &creature)
         INVEN_FEET,
     };
 
-    const auto slot = rand_choice(candidates);
+    const auto slot = creature.resolve_armor_slot(rand_choice(candidates));
     auto &item = *creature.inventory[slot];
     if (!item.is_valid() || !item.is_protector()) {
         return false;
@@ -422,6 +428,10 @@ int take_hit(CreatureEntity &creature, int damage_type, int damage, std::string_
         flush();
     }
 
+    if ((damage_type != DAMAGE_USELIFE) && (damage_type != DAMAGE_LOSELIFE)) {
+        PlayerDancer(creature).on_damaged(damage);
+    }
+
     if (world.is_wild_mode() && !creature.is_leaving() && (creature.hp < std::max(hp_warning_threshold, creature.maxhp / 5))) {
         change_wild_mode(creature, false);
     }
@@ -573,7 +583,7 @@ void PlayerType::on_death(std::string_view cause)
             place = _("アリーナ", "in the Arena");
         } else if (!floor.is_underground()) {
             place = _("地上", "on the surface");
-        } else if (inside_quest(q_idx) && (QuestType::is_fixed(q_idx) && !((q_idx == QuestId::OBERON) || (q_idx == QuestId::SERPENT)))) {
+        } else if (inside_quest(q_idx) && (QuestType::is_fixed(q_idx) && (q_idx != QuestId::MELKO))) {
             place = _("クエスト", "in a quest");
         } else {
             place = fmt::format(_("{}階", "on level {}"), floor.dun_level);
@@ -780,7 +790,7 @@ static void process_aura_damage(const CreatureEntity &source, CreatureEntity &cr
     (*dam_func)(creature, aura_damage, monster_desc(creature, source, MD_WRONGDOER_NAME).data(), true);
     // 種族由来 (native) オーラのみ思い出フラグを記録する (mutation 由来は monrace 固有でないため記録しない)
     if (has_native_aura && is_original_ap_and_seen(creature, source)) {
-        monrace.r_aura_flags.set(aura_flag);
+        monrace.get_known_auras().set(aura_flag);
     }
 
     handle_stuff(creature);

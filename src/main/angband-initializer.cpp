@@ -1,8 +1,6 @@
 /*!
  * @file angband-initializer.cpp
  * @brief 馬鹿馬鹿蛮怒のシステム初期化
- * @date 2014/01/28
- * @author
  * <pre>
  * Copyright (c) 1997 Ben Harrison, James E. Wilson, Robert A. Koeneke
  * This software may be copied and distributed for educational, research,
@@ -31,6 +29,7 @@
 #include "system/dungeon/dungeon-definition.h"
 #include "system/dungeon/quest-definition.h"
 #include "system/floor/town-list.h"
+#include "system/monrace/monrace-configs.h"
 #include "system/monrace/monrace-definition.h"
 #include "system/monrace/monrace-list.h"
 #include "system/monrace/monrace-records.h"
@@ -43,6 +42,7 @@
 #include "world/world.h"
 #include <exception>
 #include <fmt/format.h>
+#include <string>
 #include <string_view>
 #include <time.h>
 #ifdef WINDOWS
@@ -116,14 +116,29 @@ static void init_angband_aux(const std::string &why)
 
 #ifdef WINDOWS
 /*!
+ * @brief タイトル画像のパスを返す
+ */
+static std::string get_title_image_path()
+{
+    return path_build(ANGBAND_DIR, "graphics/title.png").string();
+}
+
+/*!
+ * @brief タイトル画像を消す
+ * @details タイトル画面の間は画像を出し続けるので、ゲームを始めるときに呼ぶ
+ */
+void erase_title_image()
+{
+    unregister_png_image(get_title_image_path());
+}
+
+/*!
  * @brief タイトル記述
  * @param なし
  */
 static void put_title()
 {
-    // title.pngを描画リストに登録
-    const auto title_path = path_build(ANGBAND_DIR, "graphics/title.png");
-    (void)register_png_image(title_path.string(), PngVAlign::TOP, PngHAlign::CENTER, 0, -20);
+    (void)register_png_image(get_title_image_path(), PngVAlign::TOP, PngHAlign::CENTER, 0, -20);
     const auto title = AngbandSystem::get_instance().build_version_expression(VersionExpression::FULL);
     const auto col = (title.length() <= MAIN_TERM_MIN_COLS) ? (MAIN_TERM_MIN_COLS - title.length()) / 2 : 0;
     constexpr auto row_version_info = 3; //!< タイトル表記(行)
@@ -190,7 +205,7 @@ void init_angband(CreatureEntity &creature, bool no_term)
         init_terrains_info();
         init_feat_variables();
     } catch (const std::exception &e) {
-        quit(fmt::format("地形初期化不能: {}", e.what()));
+        quit(fmt::format(_("地形初期化不能: {}", "Cannot initialize terrains: {}"), e.what()));
     }
 
     init_note(_("[データの初期化中... (アイテム)]", "[Initializing arrays... (objects)]"));
@@ -208,6 +223,7 @@ void init_angband(CreatureEntity &creature, bool no_term)
     init_monrace_definitions();
     const auto monraces_size = MonraceList::get_instance().size();
     MonraceRecords::get_instance().initialize(monraces_size);
+    MonraceConfigs::get_instance().initialize();
     const auto error = BaseitemMonraceService::check_specific_drop_gold_flags_duplication();
     if (error) {
         quit(*error);
@@ -272,11 +288,4 @@ void init_angband(CreatureEntity &creature, bool no_term)
     process_pref_file(creature, std::string("pref-").append(ANGBAND_SYS).append(".prf"));
 
     init_note(_("[初期化終了]", "[Initialization complete]"));
-
-#ifdef WINDOWS
-    if (!no_term) {
-        const auto title_path = path_build(ANGBAND_DIR, "graphics/title.png");
-        unregister_png_image(title_path.string());
-    }
-#endif
 }

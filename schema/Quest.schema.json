@@ -304,6 +304,10 @@
         },
         "special": {
           "type": "integer"
+        },
+        "message": {
+          "$ref": "#/$defs/localizedText",
+          "description": "Message carved on the floor, shown when the player steps on the grid."
         }
       }
     },

@@ -1,7 +1,5 @@
 /*!
  * @brief レイシャルと突然変異の技能処理 / Racial powers (and mutations)
- * @date 2014/01/08
- * @author
  * Copyright (c) 1997 Ben Harrison, James E. Wilson, Robert A. Koeneke\n
  * This software may be copied and distributed for educational, research,\n
  * and not for profit purposes provided that this copyright and statement\n
@@ -28,6 +26,7 @@
 #include "melee/melee-postprocess.h"
 #include "mind/mind-archer.h"
 #include "mind/mind-cavalry.h"
+#include "mind/mind-dancer.h"
 #include "mind/mind-elementalist.h"
 #include "mind/mind-force-trainer.h"
 #include "mind/mind-hobbit.h"
@@ -244,6 +243,8 @@ bool switch_class_racial_execution(CreatureEntity &creature, const int32_t comma
 
         DeferredUpdateRequests::get_instance().set_flag(StatusRecalculatingFlag::BONUS);
         return true;
+    case PlayerClassType::DANCER:
+        return choose_dance(creature);
     case PlayerClassType::BLUE_MAGE:
         set_action(creature, creature.get_action() == ACTION_LEARN ? ACTION_NONE : ACTION_LEARN);
         PlayerEnergy(creature).reset_player_turn();
@@ -351,6 +352,26 @@ bool switch_race_racial_execution(CreatureEntity &creature, const int32_t comman
         (void)restore_all_status(creature);
         (void)restore_level(creature);
         return true;
+    case PlayerRaceType::CHOASIAN: {
+        if (command == -1) {
+            msg_print(_("あなたは歩き周り始めた。", "You start walking around. "));
+            reserve_alter_reality(creature, randint0(21) + 15);
+            return true;
+        }
+
+        if (command != -2) {
+            return true;
+        }
+
+        const auto dir = get_aim_dir(creature);
+        if (!dir) {
+            return false;
+        }
+
+        msg_print(_("あなたは「ログルス」を呼び出して解き放った！", "You summon the Logrus and unleash it!"));
+        (void)fire_ball(creature, AttributeType::CHAOS, dir, creature.get_level() * 6, 4);
+        return true;
+    }
     case PlayerRaceType::BARBARIAN:
         msg_print(_("うぉぉおお！", "Raaagh!"));
         (void)berserk(creature, 10 + randint1(creature.get_level()));
@@ -436,6 +457,7 @@ bool switch_race_racial_execution(CreatureEntity &creature, const int32_t comman
         return true;
     }
     case PlayerRaceType::DRACONIAN:
+    case PlayerRaceType::DRAGON:
         return draconian_breath(creature);
     case PlayerRaceType::MIND_FLAYER: {
         const auto dir = get_aim_dir(creature);

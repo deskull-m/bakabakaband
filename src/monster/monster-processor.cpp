@@ -1,7 +1,5 @@
 /*!
  * @brief モンスターの特殊技能とターン経過処理 (移動等)/ Monster spells and movement for passaging a turn
- * @date 2014/01/17
- * @author
  * Copyright (c) 1997 Ben Harrison, James E. Wilson, Robert A. Koeneke\n
  * This software may be copied and distributed for educational, research,\n
  * and not for profit purposes provided that this copyright and statement\n
@@ -31,6 +29,7 @@
 #include "melee/melee-postprocess.h"
 #include "melee/melee-spell.h"
 #include "monster-attack/monster-attack-player.h"
+#include "monster-floor/monster-death-recorder.h"
 #include "monster-floor/monster-direction.h"
 #include "monster-floor/monster-generator.h"
 #include "monster-floor/monster-move.h"
@@ -283,7 +282,7 @@ static bool monster_quaff_potion(CreatureEntity &creature, CreatureEntity &monst
 
     auto &potion = *monster.inventory[potion_slot];
     const auto sval = potion.bi_key.sval().value_or(0);
-    const auto potion_name = describe_flavor(creature, potion, OD_OMIT_PREFIX);
+    const auto potion_name = describe_flavor(creature, potion, OD_OMIT_PREFIX | OD_OMIT_LOOT_MARK);
     const auto m_name = monster_desc(creature, monster, MD_INDEF_VISIBLE);
     if (is_seen(creature, monster)) {
         msg_print(_("{}は{}を飲んだ。", "{} quaffs {}."), str_upcase_first(m_name), potion_name);
@@ -467,10 +466,17 @@ static bool monster_read_scroll(CreatureEntity &creature, CreatureEntity &monste
     }
 
     auto &scroll = *monster.inventory[scroll_slot];
-    const auto scroll_name = describe_flavor(creature, scroll, OD_OMIT_PREFIX);
+    const auto scroll_name = describe_flavor(creature, scroll, OD_OMIT_PREFIX | OD_OMIT_LOOT_MARK);
     const auto m_name = monster_desc(creature, monster, MD_INDEF_VISIBLE);
     if (is_seen(creature, monster)) {
         msg_print(_("{}は{}を読んだ。", "{} reads {}."), str_upcase_first(m_name), scroll_name);
+    }
+
+    // 効果でモンスター自身が消えると所持品も破棄されるので、効果を起こす前に消費する (#9966)
+    if (scroll.number > 1) {
+        scroll.number--;
+    } else {
+        scroll.wipe();
     }
 
     switch (action) {
@@ -494,12 +500,6 @@ static bool monster_read_scroll(CreatureEntity &creature, CreatureEntity &monste
         break;
     }
 
-    // 巻物を 1 個消費
-    if (scroll.number > 1) {
-        scroll.number--;
-    } else {
-        scroll.wipe();
-    }
     return true;
 }
 
@@ -675,7 +675,7 @@ static bool monster_use_wand_or_rod(CreatureEntity &creature, CreatureEntity &mo
 
     auto &device = *monster.inventory[device_slot];
     const auto sval = device.bi_key.sval().value_or(0);
-    const auto device_name = describe_flavor(creature, device, OD_OMIT_PREFIX);
+    const auto device_name = describe_flavor(creature, device, OD_OMIT_PREFIX | OD_OMIT_LOOT_MARK);
     const auto m_name = monster_desc(creature, monster, MD_INDEF_VISIBLE);
     const bool is_wand = device.bi_key.tval() == ItemKindType::WAND;
     if (is_seen(creature, monster)) {
@@ -684,6 +684,13 @@ static bool monster_use_wand_or_rod(CreatureEntity &creature, CreatureEntity &mo
         } else {
             msg_print(_("{}は{}を振った。", "{} zaps {}."), str_upcase_first(m_name), device_name);
         }
+    }
+
+    // 攻撃の反射や反撃でモンスター自身が消えると所持品も破棄されるので、効果を起こす前に消費する (#9966)
+    if (is_wand) {
+        device.pval--;
+    } else {
+        device.timeout += device.get_baseitem_pval();
     }
 
     auto heal = [&](int amount) {
@@ -771,7 +778,6 @@ static bool monster_use_wand_or_rod(CreatureEntity &creature, CreatureEntity &mo
             (void)multiply_monster(creature, m_idx, monster.get_r_idx(), true, PM_NO_PET);
             break;
         }
-        device.pval--;
     } else {
         // ロッド
         switch (sval) {
@@ -815,7 +821,6 @@ static bool monster_use_wand_or_rod(CreatureEntity &creature, CreatureEntity &mo
             fire_ball_at_player(AttributeType::COLD, 48, 2);
             break;
         }
-        device.timeout += device.get_baseitem_pval();
     }
     return true;
 }
@@ -946,13 +951,18 @@ void process_monster(CreatureEntity &creature, MONSTER_IDX m_idx)
 
     // [フェーズ C-1 拡張] 巻物使用 (テレポートで離脱)
     if (monster_read_scroll(creature, monster, m_idx)) {
-        // テレポートが成功すると monster はもう近くにいない可能性があるが、
-        // 後続のチェックは monster へのポインタ経由なので継続可能
+        // テレポート・レベル等で自身がフロアから消えたら、以降の行動は行わない (#9966)
+        if (!monster.is_valid()) {
+            return;
+        }
     }
 
     // [フェーズ C-1 拡張] 杖/ロッド使用 (自己回復/自己加速/状態回復/プレイヤー攻撃)
     if (monster_use_wand_or_rod(creature, monster, m_idx)) {
-        // 同上、ターン消費とは別に副次行動として処理
+        // 反射した攻撃等で自身が倒れることがある
+        if (!monster.is_valid()) {
+            return;
+        }
     }
 
     if (process_stalking(creature, m_idx)) {
@@ -979,6 +989,10 @@ void process_monster(CreatureEntity &creature, MONSTER_IDX m_idx)
     process_monster_spawn_zanki(creature, m_idx);
     process_monster_change_feat(creature, m_idx);
     process_special(creature, m_idx);
+    if (!monster.is_valid()) {
+        return; // 自滅した
+    }
+
     process_sound(creature, m_idx);
     process_speak(creature, m_idx, oy, ox, turn_flags_ptr->aware);
 
@@ -1176,8 +1190,8 @@ bool awake_monster(CreatureEntity &creature, MONSTER_IDX m_idx)
         msg_print(_("{}が目を覚ました。", "{} wakes up."), str_upcase_first(m_name));
     }
 
-    if (is_original_ap_and_seen(creature, monster) && (monrace.r_wake < MAX_UCHAR)) {
-        monrace.r_wake++;
+    if (is_original_ap_and_seen(creature, monster) && (monrace.get_woken_count() < MAX_UCHAR)) {
+        monrace.increment_woken_count();
     }
 
     return true;
@@ -1277,8 +1291,12 @@ void process_special(CreatureEntity &creature, MONSTER_IDX m_idx)
         project(creature, m_idx, 2, pos.y, pos.x, monrace.level + randint1(monrace.level), AttributeType::SHARDS,
             PROJECT_GRID | PROJECT_ITEM | PROJECT_KILL);
 
-        // モンスターを削除
-        delete_monster_idx(creature, m_idx);
+        // モンスターを削除 (誘爆で既に倒れていることがある)
+        if (monster.is_valid()) {
+            record_monster_death_by_others(creature, monster);
+            delete_monster_idx(creature, m_idx);
+        }
+
         return;
     }
 
@@ -1299,7 +1317,7 @@ void process_special(CreatureEntity &creature, MONSTER_IDX m_idx)
     }
 
     if (count && is_original_ap_and_seen(creature, monster)) {
-        monrace.r_ability_flags.set(MonsterAbilityType::SPECIAL);
+        monrace.get_known_abilities().set(MonsterAbilityType::SPECIAL);
     }
 }
 
@@ -1343,10 +1361,10 @@ bool decide_monster_multiplication(CreatureEntity &creature, MONSTER_IDX m_idx, 
     if ((k < 4) && (!k || !randint0(k * chance_reproduction))) {
         if (auto multiplied_m_idx = multiply_monster(creature, m_idx, monrace.idx, false, (monster.is_pet() ? PM_FORCE_PET : 0))) {
             if (creature.get_floor()->get_monster(*multiplied_m_idx).is_visible_on_map() && is_original_ap_and_seen(creature, monster)) {
-                monrace.r_misc_flags.set(MonsterMiscType::MULTIPLY);
+                monrace.get_known_other_traits().set(MonsterMiscType::MULTIPLY);
             }
             if (floor.get_monster(*multiplied_m_idx).is_visible_on_map() && is_original_ap_and_seen(creature, monster)) {
-                monrace.r_misc_flags.set(MonsterMiscType::MULTIPLY);
+                monrace.get_known_other_traits().set(MonsterMiscType::MULTIPLY);
             }
             return true;
         }
@@ -1382,7 +1400,7 @@ void process_monster_spawn_zanki(CreatureEntity &creature, MONSTER_IDX m_idx)
 {
     CreatureEntity *m_ptr = &creature.get_floor()->get_monster(m_idx);
     MonraceDefinition *r_ptr = &MonraceList::get_instance().get_monrace(m_ptr->get_r_idx());
-    if (r_ptr->level < 30 || !r_ptr->kind_flags.has(MonsterKindType::UNIQUE) || r_ptr->r_misc_flags.has(MonsterMiscType::EMPTY_MIND)) {
+    if (r_ptr->level < 30 || !r_ptr->kind_flags.has(MonsterKindType::UNIQUE) || r_ptr->get_known_other_traits().has(MonsterMiscType::EMPTY_MIND)) {
         return;
     }
 
@@ -1655,6 +1673,9 @@ void sweep_monster_process(CreatureEntity &creature)
                 monster.max_maxhp = monster.maxhp = monster.hp = -1;
                 MonsterDamageProcessor mdp(creature, m_idx, 0, &fear, AttributeType::ATTACK);
                 mdp.mon_take_hit(_("は爆発した。", " explodes."));
+                if (!monster.is_valid()) {
+                    continue;
+                }
             }
         }
 

@@ -234,46 +234,25 @@ int s64b_cmp(int32_t A1, uint32_t A2, int32_t B1, uint32_t B2)
  * Divide A by B
  *
  * Assumes that both A and B are positive
+ * 負の値を渡した場合の商は 0 とする。B が 0 なら A を変えない。
  */
 void s64b_div(int32_t *A1, uint32_t *A2, int32_t B1, uint32_t B2)
 {
-    int32_t result1 = 0;
-    uint32_t result2 = 0;
-    int32_t A1val = (*A1);
-    uint32_t A2val = (*A2);
-    int bit = 0;
-
-    /* No result for B==0 */
     if (B1 == 0 && B2 == 0) {
         return;
     }
 
-    /*
-     * Find the highest bit of quotient
-     */
-    while (s64b_cmp(A1val, A2val, B1, B2) == 1) {
-        s64b_lshift(&B1, &B2, 1);
-        bit++;
+    if ((*A1 < 0) || (B1 < 0)) {
+        *A1 = 0;
+        *A2 = 0;
+        return;
     }
 
-    /* Extract bits of quotient one by one */
-    while (bit >= 0) {
-        if (s64b_cmp(A1val, A2val, B1, B2) >= 0) {
-            if (bit >= 32) {
-                result1 |= (0x00000001UL << (bit - 32));
-            } else {
-                result2 |= (0x00000001UL << bit);
-            }
-
-            s64b_sub(&A1val, &A2val, B1, B2);
-        }
-
-        s64b_rshift(&B1, &B2, 1);
-        bit--;
-    }
-
-    (*A1) = result1;
-    (*A2) = result2;
+    const auto dividend = (static_cast<uint64_t>(*A1) << 32) | *A2;
+    const auto divisor = (static_cast<uint64_t>(B1) << 32) | B2;
+    const auto quotient = dividend / divisor;
+    *A1 = static_cast<int32_t>(quotient >> 32);
+    *A2 = static_cast<uint32_t>(quotient);
 }
 
 /* Reminder of ENERGY_DIVISION (A % B) */

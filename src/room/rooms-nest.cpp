@@ -103,7 +103,7 @@ void output_debug_nest(CreatureEntity &creature, std::array<NestMonsterInfo, NUM
             return;
         }
 
-        constexpr auto fmt_nest_num = _("Nest構成モンスターNo.%d: %s", "Nest monster No.%d: %s");
+        constexpr auto fmt_nest_num = _("Nest構成モンスターNo.{}: {}", "Nest monster No.{}: {}");
         msg_print_wizard(creature, CHEAT_DUNGEON, fmt_nest_num, i, nest_mon_info.get_monrace().name);
     }
 }

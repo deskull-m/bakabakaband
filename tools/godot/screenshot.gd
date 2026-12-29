@@ -62,6 +62,11 @@ func _process(_d: float) -> bool:
 	# 設定から開いた状態で始まることがあるので、撮る前にも閉じておく
 	if frame == 470 and OS.get_environment("HB_STATUS_PANEL") == "0" and current_scene.has_node("StatusLayer/StatusPanel"):
 		current_scene.get_node("StatusLayer/StatusPanel").visible = false
+	# 形 (#10051 段階 3) はフレームごとに少しずつ描き直すので、撮る前に描き終えておく
+	if frame == 560:
+		var view_3d = current_scene.find_child("DungeonView3D", true, false)
+		if view_3d and view_3d.has_method("flush_pending_forms"):
+			view_3d.flush_pending_forms()
 	if frame == 480 and OS.get_environment("HB_KEYS") != "":
 		for k in OS.get_environment("HB_KEYS").split(","):
 			game.get_node("InputHandler").inject_key(int(k))

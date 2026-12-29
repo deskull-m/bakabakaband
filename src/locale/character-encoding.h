@@ -42,21 +42,28 @@ bool is_utf8_str(std::string_view str);
 std::string utf8_to_local(std::string_view str_utf8);
 
 //! 内部の文字コード (セーブファイルに記録する値)
-#if defined(JP) && defined(EUC)
-constexpr auto SYSTEM_CHARACTER_ENCODING = CharacterEncoding::EUC_JP;
-#elif defined(JP) && defined(SJIS)
-constexpr auto SYSTEM_CHARACTER_ENCODING = CharacterEncoding::SHIFT_JIS;
-#elif defined(JP) && defined(UTF8)
+#ifdef JP
 constexpr auto SYSTEM_CHARACTER_ENCODING = CharacterEncoding::UTF_8;
 #else
 constexpr auto SYSTEM_CHARACTER_ENCODING = CharacterEncoding::US_ASCII;
 #endif
 
 #ifdef JP
+/*!
+ * @brief 旧版の内部の文字コード (内部の文字コードを UTF-8 にする前に、同じプラットフォームの版が使っていた文字コード)
+ * @details 旧版のデータは Windows 版なら Shift_JIS、Unix 系なら EUC-JP で書かれているので、文字コードを推定できない文字列はこれで読む
+ */
+#ifdef _WIN32
+constexpr auto LEGACY_CHARACTER_ENCODING = CharacterEncoding::SHIFT_JIS;
+#else
+constexpr auto LEGACY_CHARACTER_ENCODING = CharacterEncoding::EUC_JP;
+#endif
+#endif
 
-void sjis2euc(char *str);
-void euc2sjis(char *str);
+#ifdef JP
+
 CharacterEncoding guess_legacy_encoding(std::string_view str);
+size_t legacy_lead_byte_length(char lead, CharacterEncoding encoding);
 tl::optional<std::string> legacy_to_sys(std::string_view str, CharacterEncoding encoding);
 std::string legacy_to_sys_replacing_invalid(std::string_view str, CharacterEncoding encoding);
 tl::optional<std::string> sys_to_utf8(std::string_view str);
@@ -65,10 +72,8 @@ std::string guess_convert_to_system_encoding(std::string str);
 std::string utf8_to_sys_replacing_unconvertible(std::string_view str);
 size_t guess_convert_to_system_encoding(char *strbuf, int buflen);
 
-#ifdef EUC
-int utf8_to_euc(char *utf8_str, size_t utf8_str_len, char *euc_buf, size_t euc_buf_len);
-int euc_to_utf8(const char *euc_str, size_t euc_str_len, char *utf8_buf, size_t utf8_buf_len);
-#endif
+tl::optional<std::string> utf8_to_euc(std::string_view utf8_str);
+std::string utf8_to_euc_keeping_width(std::string_view utf8_str);
 
 #else
 

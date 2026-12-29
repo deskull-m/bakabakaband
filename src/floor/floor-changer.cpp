@@ -1,3 +1,8 @@
+/*!
+ * @file floor-changer.cpp
+ * @brief 階の移動と新しいフロアへの切り替えの処理
+ */
+
 #include "floor/floor-changer.h"
 #include "action/travel-execution.h"
 #include "dungeon/dungeon-flag-types.h"
@@ -31,6 +36,7 @@
 #include "monster/monster-status.h"
 #include "monster/monster-update.h"
 #include "player-base/player-class.h"
+#include "player-base/player-dancer.h"
 #include "spell-kind/spells-floor.h"
 #include "system/artifact-type-definition.h"
 #include "system/artifact/artifact-record.h"
@@ -168,6 +174,10 @@ static void place_pet(CreatureEntity &creature)
                 exe_write_diary(floor, DiaryKind::NAMED_PET, RECORD_NAMED_PET_LOST_SIGHT, monster_desc(creature, monster, MD_INDEF_VISIBLE));
             }
 
+            if (preserve_mode) {
+                release_held_fixed_artifacts(monster);
+            }
+
             if (monrace.has_entity()) {
                 monrace.decrement_current_numbers();
             }
@@ -272,7 +282,9 @@ static void reset_unique_by_floor_change(CreatureEntity &creature)
         }
 
         if (monrace.floor_id != new_floor_id) {
-            delete_monster_idx(creature, i);
+            // 所持品の生成済みフラグはこの階を離れたときに処理済み。
+            // 離れている間に別の場所で生成し直された品を未生成に戻さないよう、ここでは触らない
+            delete_monster_idx(creature, i, MonsterBelongings::KEPT);
         }
     }
 }
@@ -451,6 +463,7 @@ void change_floor(CreatureEntity &creature)
     // 読み込んで再開したときは、階を作り直さない限りここを通らず、セーブした値を使う。
     Target::clear_last_target();
     creature.reset_pet_riding_targets();
+    PlayerDancer(creature).reset_beat();
     update_floor(creature);
 
     // 襲撃の予約は荒野を作るときにだけ使うので、作った階によらずここで消し、後の階に持ち越さない

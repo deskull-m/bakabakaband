@@ -38,19 +38,19 @@ int AllianceBolas::calcImpressionPoint(const CreatureEntity &creature) const
 
     // 首領および配下を殺害した場合の減点
     const auto &monrace_list = MonraceList::get_instance();
-    if (monrace_list.get_monrace(MonraceId::NICOL_BOLAS).r_pkills > 0) {
+    if (monrace_list.get_monrace(MonraceId::NICOL_BOLAS).get_witnessed_kills_this_game() > 0) {
         impression -= 8700; // 龍神『ニコル・ボーラス』を殺害 (レベル87 × 100)
     }
-    if (monrace_list.get_monrace(MonraceId::DAVRIEL).r_pkills > 0) {
+    if (monrace_list.get_monrace(MonraceId::DAVRIEL).get_witnessed_kills_this_game() > 0) {
         impression -= 410; // 魂の仲介人『ダブリエル』を殺害 (レベル41 × 10)
     }
-    if (monrace_list.get_monrace(MonraceId::TIBALT).r_pkills > 0) {
+    if (monrace_list.get_monrace(MonraceId::TIBALT).get_witnessed_kills_this_game() > 0) {
         impression -= 220; // 悪鬼の血脈『ティボルト』を殺害 (レベル22 × 10)
     }
 
     // 一般モンスター（複数撃破の可能性があるため、撃破数に応じて減点）
-    impression -= monrace_list.get_monrace(MonraceId::DREADHORDE_WARRIOR).r_pkills * 23; // 戦慄衆の戦士 (レベル23 × 1 per kill)
-    impression -= monrace_list.get_monrace(MonraceId::TIBALTS_RAGER).r_pkills * 15; // ティボルトの憤怒鬼 (レベル15 × 1 per kill)
+    impression -= monrace_list.get_monrace(MonraceId::DREADHORDE_WARRIOR).get_witnessed_kills_this_game() * 23; // 戦慄衆の戦士 (レベル23 × 1 per kill)
+    impression -= monrace_list.get_monrace(MonraceId::TIBALTS_RAGER).get_witnessed_kills_this_game() * 15; // ティボルトの憤怒鬼 (レベル15 × 1 per kill)
 
     return impression;
 }

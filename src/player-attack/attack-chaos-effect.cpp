@@ -1,7 +1,5 @@
 /*!
  * @brief 特殊属性武器で攻撃した際の追加効果処理
- * @date 2020/05/23
- * @author Hourier
  * @details
  * カオス属性、魔術属性、ゴールデンハンマー
  */
@@ -30,6 +28,7 @@
 #include "system/creature-entity.h"
 #include "system/deferred-update-requests.h"
 #include "system/floor/floor-info.h"
+#include "system/grid-type-definition.h"
 #include "system/item-entity.h"
 #include "system/monrace/monrace-definition.h"
 #include "util/bit-flags-calculator.h"
@@ -55,7 +54,7 @@ static void attack_confuse(CreatureEntity &creature, player_attack_type *pa_ptr,
     auto &monrace = *pa_ptr->monrace;
     if (monrace.resistance_flags.has(MonsterResistanceType::NO_CONF)) {
         if (is_original_ap_and_seen(creature, *pa_ptr->m_ptr)) {
-            monrace.r_resistance_flags.set(MonsterResistanceType::NO_CONF);
+            monrace.get_known_resistances().set(MonsterResistanceType::NO_CONF);
         }
         msg_print(_("{}には効果がなかった。", "{} is unaffected."), str_upcase_first(pa_ptr->m_name));
 
@@ -80,7 +79,7 @@ static void attack_stun(CreatureEntity &creature, player_attack_type *pa_ptr, bo
     auto &monrace = *pa_ptr->monrace;
     if (monrace.resistance_flags.has(MonsterResistanceType::NO_STUN)) {
         if (is_original_ap_and_seen(creature, *pa_ptr->m_ptr)) {
-            monrace.r_resistance_flags.set(MonsterResistanceType::NO_STUN);
+            monrace.get_known_resistances().set(MonsterResistanceType::NO_STUN);
         }
         msg_print(_("{}には効果がなかった。", "{} is unaffected."), str_upcase_first(pa_ptr->m_name));
     } else if (can_resist && evaluate_percent(monrace.level)) {
@@ -104,7 +103,7 @@ static void attack_scare(CreatureEntity &creature, player_attack_type *pa_ptr, b
     auto &monrace = *pa_ptr->monrace;
     if (monrace.resistance_flags.has(MonsterResistanceType::NO_FEAR)) {
         if (is_original_ap_and_seen(creature, *pa_ptr->m_ptr)) {
-            monrace.r_resistance_flags.set(MonsterResistanceType::NO_FEAR);
+            monrace.get_known_resistances().set(MonsterResistanceType::NO_FEAR);
         }
         msg_print(_("{}には効果がなかった。", "{} is unaffected."), str_upcase_first(pa_ptr->m_name));
     } else if (can_resist && evaluate_percent(monrace.level)) {
@@ -212,8 +211,11 @@ static void attack_teleport_away(CreatureEntity &creature, player_attack_type *p
  * @param pa_ptr 直接攻撃構造体への参照ポインタ
  * @param y モンスターのY座標
  * @param x モンスターのX座標
+ * @param num 現在の攻撃回数 (対象が消えてしまったら追加攻撃できないのでその補正)
+ * @details 変身したモンスターは別の番号へ置き直されるので、対象の番号・参照・種族・名前を取り直す。
+ * 変身にも元の種族での置き直しにも失敗すると対象は消えるので、残りの打撃を打ち切る。
  */
-static void attack_polymorph(CreatureEntity &creature, player_attack_type *pa_ptr, POSITION y, POSITION x)
+static void attack_polymorph(CreatureEntity &creature, player_attack_type *pa_ptr, POSITION y, POSITION x, int *num)
 {
     const auto &monrace = *pa_ptr->monrace;
     if (monrace.kind_flags.has(MonsterKindType::UNIQUE) || monrace.misc_flags.has(MonsterMiscType::QUESTOR) || monrace.resistance_flags.has_any_of(RFR_EFF_RESIST_CHAOS_MASK)) {
@@ -228,7 +230,17 @@ static void attack_polymorph(CreatureEntity &creature, player_attack_type *pa_pt
         msg_print(_("{}には効果がなかった。", "{} is unaffected."), str_upcase_first(pa_ptr->m_name));
     }
 
+    // 変身したモンスターは別の番号へ置き直されるので、番号・参照・種族・名前を取り直す
+    pa_ptr->m_idx = pa_ptr->g_ptr->m_idx;
     pa_ptr->m_ptr = &creature.get_floor()->get_monster(pa_ptr->m_idx);
+    if (!pa_ptr->m_ptr->is_valid()) {
+        *num = pa_ptr->num_blow + 1;
+        *(pa_ptr->mdeath) = true;
+        return;
+    }
+
+    pa_ptr->r_idx = pa_ptr->m_ptr->get_r_idx();
+    pa_ptr->monrace = pa_ptr->m_ptr->get_monrace_shared();
     angband_strcpy(pa_ptr->m_name, monster_desc(creature, *pa_ptr->m_ptr, 0), sizeof(pa_ptr->m_name));
 }
 
@@ -305,7 +317,7 @@ void change_monster_stat(CreatureEntity &creature, player_attack_type *pa_ptr, c
     }
 
     if (pa_ptr->chaos_effect == CE_POLYMORPH && (randint1(90) > pa_ptr->m_ptr->get_monrace().level)) {
-        attack_polymorph(creature, pa_ptr, y, x);
+        attack_polymorph(creature, pa_ptr, y, x, num);
     }
 
     const auto &item = *creature.inventory[enum2i(INVEN_MAIN_HAND) + pa_ptr->hand];

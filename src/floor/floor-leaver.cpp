@@ -59,7 +59,7 @@ static void check_riding_preservation(CreatureEntity &creature)
         // 新しい階で乗り直すので、両手持ちの設定などは戻さずに降りてから消す。
         // 乗ったまま消すと、delete_monster_idx() が dismount() で設定を戻してしまう
         creature.ride_monster(0);
-        delete_monster_idx(creature, riding_m_idx);
+        delete_monster_idx(creature, riding_m_idx, MonsterBelongings::KEPT);
     }
 }
 
@@ -104,7 +104,7 @@ static void sweep_preserving_pet(CreatureEntity &creature)
 
         party_monsters[party_monster_num] = creature.get_floor()->m_list[i].clone();
         party_monster_num++;
-        delete_monster_idx(creature, i);
+        delete_monster_idx(creature, i, MonsterBelongings::KEPT);
     }
 }
 

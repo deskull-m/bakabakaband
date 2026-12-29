@@ -330,8 +330,8 @@ static void dump_aux_monsters(std::ostream &fff)
             continue;
         }
 
-        if (monrace->r_pkills > 0) {
-            norm_total += monrace->r_pkills;
+        if (monrace->get_witnessed_kills_this_game() > 0) {
+            norm_total += monrace->get_witnessed_kills_this_game();
         }
     }
 
@@ -365,7 +365,7 @@ static void dump_aux_monsters(std::ostream &fff)
     const auto id_to_monrace = [&monraces](auto id) -> const MonraceDefinition & { return monraces.get_monrace(id); };
     const auto top_display_num = std::min(uniq_total, 10);
     const auto top_monraces = monrace_ids | std::ranges::views::take(top_display_num) | std::ranges::views::transform(id_to_monrace);
-    const auto max_defeat_time = std::ranges::max(top_monraces | std::ranges::views::transform(&MonraceDefinition::defeat_time));
+    const auto max_defeat_time = std::ranges::max(top_monraces | std::ranges::views::transform(&MonraceDefinition::get_defeat_time));
     const auto max_hour_digits = count_digits(max_defeat_time / (60 * 60));
 
     fmt::println(fff, _("\n《上位{}体のユニーク・モンスター》", "\n< Unique monsters top {} >"), top_display_num);
@@ -384,7 +384,7 @@ static void dump_aux_monsters(std::ostream &fff)
  */
 static void dump_aux_race_history(CreatureEntity &creature, std::ostream &fff)
 {
-    if (!creature.get_old_race_flags1() && !creature.get_old_race_flags2()) {
+    if (!creature.has_any_old_race()) {
         return;
     }
 
@@ -394,14 +394,8 @@ static void dump_aux_race_history(CreatureEntity &creature, std::ostream &fff)
         if (enum2i(start_race) == i) {
             continue;
         }
-        if (i < 32) {
-            if (!(creature.get_old_race_flags1() & 1UL << i)) {
-                continue;
-            }
-        } else {
-            if (!(creature.get_old_race_flags2() & 1UL << (i - 32))) {
-                continue;
-            }
+        if (!creature.has_old_race(i2enum<PlayerRaceType>(i))) {
+            continue;
         }
 
         fmt::print(fff, _("\n あなたはかつて{}だった。", "\n You were a {} before."), race_info[i].title);
@@ -533,6 +527,8 @@ static void dump_aux_equipment_inventory(CreatureEntity &creature, std::ostream 
             is_two_handed |= ((i_idx == INVEN_SUB_HAND) && can_attack_with_main_hand(creature));
             if (is_two_handed && creature.has_two_handed_weapons()) {
                 item_name = _("(武器を両手持ち)", "(wielding with two-hands)");
+            } else if (creature.is_slot_covered(i_idx)) {
+                item_name = _("(全身鎧に覆われている)", "(covered by full-body armour)");
             }
 
             fmt::println(fff, "{}) {}", index_to_label(i_idx), item_name);

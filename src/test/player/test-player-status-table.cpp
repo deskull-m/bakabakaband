@@ -27,3 +27,13 @@ TEST_CASE("calc_next_level_exp_x100 returns the value before dividing by 100")
     CHECK_EQ(calc_next_level_exp_x100(2, 150, true), 7500);
     CHECK_EQ(calc_next_level_exp_x100(10, 125, false), 62500);
 }
+
+TEST_CASE("calc_next_level_exp does not overflow with a large experience factor")
+{
+    CHECK_EQ(calc_next_level_exp_x100(54, 400, false), 2800000000LL);
+    CHECK_EQ(calc_next_level_exp(54, 400, false), 28000000);
+    CHECK_EQ(calc_next_level_exp(PY_MAX_LEVEL - 1, 600, false), 57000000);
+    for (auto level = 2; level < PY_MAX_LEVEL; level++) {
+        CHECK_GT(calc_next_level_exp(level, 600, false), calc_next_level_exp(level - 1, 600, false));
+    }
+}

@@ -324,6 +324,8 @@ void do_cmd_text_command(CreatureEntity &creature)
     while (true) {
         buf = input_string(_("コマンド: ", "COMMAND: "), 1024);
         if (!buf.has_value()) {
+            // 画面を戻さないと画面を重ねた状態のままになり、以後地図の描き直しや視界の更新が行われない (#9967)
+            screen_load();
             return;
         }
         if (buf->empty()) {

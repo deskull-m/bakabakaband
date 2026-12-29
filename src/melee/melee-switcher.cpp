@@ -1,7 +1,5 @@
 /*!
  * @brief モンスター同士が乱闘を起こした時の攻撃種別をスイッチングする
- * @date 2020/05/30
- * @author Hourier
  */
 
 #include "melee/melee-switcher.h"
@@ -36,14 +34,14 @@ static bool monster_has_chaos_resist(CreatureEntity &creature, const CreatureEnt
     if (monrace.resistance_flags.has(MonsterResistanceType::RESIST_CHAOS)) {
         if (creature.is_player()) {
             if (is_original_ap_and_seen(creature, monster)) {
-                monrace.r_resistance_flags.set(MonsterResistanceType::RESIST_CHAOS);
+                monrace.get_known_resistances().set(MonsterResistanceType::RESIST_CHAOS);
             }
         }
         return true;
     } else if (monrace.kind_flags.has(MonsterKindType::DEMON) && one_in_(3)) {
         if (creature.is_player()) {
             if (is_original_ap_and_seen(creature, monster)) {
-                monrace.r_kind_flags.set(MonsterKindType::DEMON);
+                monrace.get_known_creature_kinds().set(MonsterKindType::DEMON);
             }
         }
         return true;
@@ -226,8 +224,7 @@ void decide_monster_attack_effect(CreatureEntity &creature, mam_type *mam_ptr)
         break;
     case RaceBlowEffectType::SUPERHURT:
         if ((randint1(mam_ptr->rlev * 2 + 250) > (mam_ptr->ac + 200)) || one_in_(13)) {
-            const auto tmp_damage = reduce_damage_by_ac(mam_ptr->damage, mam_ptr->ac);
-            mam_ptr->damage = std::max(mam_ptr->damage, tmp_damage * 2);
+            mam_ptr->damage = calc_superhurt_damage(mam_ptr->damage, mam_ptr->ac);
             break;
         }
 

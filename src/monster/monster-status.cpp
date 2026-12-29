@@ -1,5 +1,6 @@
 #include "monster/monster-status.h"
 #include "autopick/autopick-pref-processor.h"
+#include "birth/birth-body-spec.h"
 #include "core/speed-table.h"
 #include "floor/geometry.h"
 #include "game-option/birth-options.h"
@@ -84,7 +85,7 @@ int mon_damage_mod(CreatureEntity &creature, const CreatureEntity &target, int d
     auto &race_info = target.get_monrace();
 
     if (race_info.special_flags.has(MonsterSpecialType::DIMINISH_MAX_DAMAGE)) {
-        race_info.r_special_flags.set(MonsterSpecialType::DIMINISH_MAX_DAMAGE);
+        race_info.get_known_special_traits().set(MonsterSpecialType::DIMINISH_MAX_DAMAGE);
         if (dam > target.hp / 10) {
             dam = std::max(target.hp / 10, target.maxhp * 7 / 500);
             msg_print(_("{}は致命的なダメージを抑えた！", "{} resisted a critical damage!"), str_upcase_first(monster_desc(creature, target, 0)));
@@ -178,8 +179,8 @@ static bool process_monsters_timed_effect_aux(CreatureEntity &creature, MONSTER_
             /* Notice the "not waking up" */
             if (is_original_ap_and_seen(creature, monster)) {
                 /* Hack -- Count the ignores */
-                if (monrace.r_ignore < MAX_UCHAR) {
-                    monrace.r_ignore++;
+                if (monrace.get_unnoticed_count() < MAX_UCHAR) {
+                    monrace.increment_unnoticed_count();
                 }
             }
 
@@ -194,8 +195,8 @@ static bool process_monsters_timed_effect_aux(CreatureEntity &creature, MONSTER_
 
         if (is_original_ap_and_seen(creature, monster)) {
             /* Hack -- Count the wakings */
-            if (monrace.r_wake < MAX_UCHAR) {
-                monrace.r_wake++;
+            if (monrace.get_woken_count() < MAX_UCHAR) {
+                monrace.increment_woken_count();
             }
         }
 
@@ -509,6 +510,16 @@ void monster_gain_exp(CreatureEntity &creature, MONSTER_IDX m_idx, MonraceId mon
     // get_level() が進化後種族の monrace.level/2 を返すようにする。
     monster.set_level(0);
 
+    // 進化後の種族に合わせてプレイヤー種族を決め直す (生成時と同じ規則)。
+    // 種族が変わったら体格の基準も変わるので、年齢・身長・体重も振り直す
+    // (種族が定まらなくなった場合は生成時と同じく 0 に戻す)。
+    if (monster.refresh_player_race_from_monrace()) {
+        monster.set_age(0);
+        monster.set_ht(0);
+        monster.set_wt(0);
+        get_ahw(monster);
+    }
+
     const auto &new_monrace = monster.get_monrace(); //!< @details 進化後の種族.
     // 進化後の最大HPも生成時 (place_monster_one) と同じテーブル式で算出する。
     // hit_dice を進化後種族のものに揃えてから roll_monster_hp_table() を呼ぶ。
@@ -560,7 +571,7 @@ void monster_gain_exp(CreatureEntity &creature, MONSTER_IDX m_idx, MonraceId mon
         }
 
         if (!is_hallucinated) {
-            old_monrace.r_can_evolve = true;
+            old_monrace.notice_evolution();
         }
 
         /* Now you feel very close to this pet. */

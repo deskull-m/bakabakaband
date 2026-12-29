@@ -1,7 +1,5 @@
 /*!
  * @brief 武術スタイル切り替えコマンド
- * @date 2024/12/19
- * @author Bakabakaband Development Team
  */
 
 #include "cmd-action/cmd-martial-arts.h"

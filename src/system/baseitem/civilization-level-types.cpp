@@ -36,3 +36,17 @@ bool is_civilization_usable(CivilizationLevel item_level, CivilizationLevel user
 
     return item_level <= user_level;
 }
+
+std::vector<CivilizationLevel> get_civilization_preference_order(CivilizationLevel user_level)
+{
+    std::vector<CivilizationLevel> order;
+    if ((user_level <= CivilizationLevel::NONE) || (user_level >= CivilizationLevel::MAX)) {
+        return order;
+    }
+
+    for (auto level = static_cast<int>(user_level); level > static_cast<int>(CivilizationLevel::NONE); level--) {
+        order.push_back(static_cast<CivilizationLevel>(level));
+    }
+
+    return order;
+}

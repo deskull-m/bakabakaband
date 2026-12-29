@@ -7,6 +7,7 @@
 #include "load/old/load-v1-5-0.h"
 #include "save/floor-writer.h"
 #include "system/dungeon/quest-definition.h"
+#include "system/enums/dungeon/dungeon-id.h"
 #include "system/floor/floor-info.h"
 #include "system/monrace/monrace-definition.h"
 #include "util/bit-flags-calculator.h"
@@ -127,6 +128,31 @@ static errr rd_dungeon(CreatureEntity &creature)
     return err;
 }
 
+namespace {
+/*!
+ * @brief 荒野を指している帰還先と、荒野の地下に立っているフロアを、潜れるダンジョンへ戻す
+ * @param creature クリーチャーへの参照
+ * @details 荒野の N 階に立ったまま保存されたセーブがある。帰還の発動と階段の使用が同じターンに重なったフロアである。
+ * そのフロアで帰還が発動すると、帰還先にも荒野が書かれる。荒野には潜れないので、帰還先が荒野なら鉄獄にする。
+ * フロアは帰還先として覚えたダンジョンのものなので、ダンジョンをそこへ戻す。
+ * 荒野のままにすると、到着の処理が荒野に到達階を記録し、帰還先の一覧に荒野が並ぶため。
+ * クエストのフロアは荒野のまま階層を持つので対象にしない。
+ */
+void restore_enterable_dungeons(CreatureEntity &creature)
+{
+    if (creature.get_recall_dungeon() == DungeonId::WILDERNESS) {
+        creature.set_recall_dungeon(DungeonId::ANGBAND);
+    }
+
+    auto &floor = *creature.get_floor();
+    if (!floor.is_underground() || floor.is_in_quest() || (floor.dungeon_id != DungeonId::WILDERNESS)) {
+        return;
+    }
+
+    floor.set_dungeon_index(creature.get_recall_dungeon());
+}
+}
+
 errr restore_dungeon(CreatureEntity &creature)
 {
     if (creature.is_dead()) {
@@ -144,6 +170,7 @@ errr restore_dungeon(CreatureEntity &creature)
         return 34;
     }
 
+    restore_enterable_dungeons(creature);
     rd_ghost();
     auto tmp32s = rd_s32b();
     strip_bytes(tmp32s);

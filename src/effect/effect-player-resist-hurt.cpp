@@ -1,6 +1,8 @@
 #include "effect/effect-player-resist-hurt.h"
 #include "artifact/fixed-art-types.h"
 #include "blue-magic/blue-magic-checker.h"
+#include "combat/ac-damage-reduction.h"
+#include "combat/attack-accuracy.h"
 #include "core/window-redrawer.h"
 #include "effect/effect-player.h"
 #include "hpmp/hp-mp-processor.h"
@@ -9,6 +11,7 @@
 #include "main/sound-definitions-table.h"
 #include "main/sound-of-music.h"
 #include "mind/mind-mirror-master.h"
+#include "monster-attack/monster-attack-table.h"
 #include "mutation/mutation-investor-remover.h"
 #include "object-enchant/object-curse.h"
 #include "object/object-broken.h"
@@ -30,6 +33,7 @@
 #include "system/enums/monrace/monrace-id.h"
 #include "system/item-entity.h"
 #include "system/player-type-definition.h"
+#include "util/enum-converter.h"
 #include "view/display-messages.h"
 #include "world/world.h"
 
@@ -102,6 +106,16 @@ void effect_player_missile(CreatureEntity &creature, EffectPlayerType *ep_ptr)
     ep_ptr->get_damage = take_hit(creature, DAMAGE_ATTACK, ep_ptr->dam, ep_ptr->killer);
 }
 
+/*!
+ * @brief 物理的な爆発 (モンスターの自爆) によるダメージを与える
+ * @details 物理的な打撃と同じく AC で軽減する
+ */
+void effect_player_explosion(CreatureEntity &creature, EffectPlayerType *ep_ptr)
+{
+    ep_ptr->dam = reduce_damage_by_ac(ep_ptr->dam, creature.get_ac());
+    effect_player_missile(creature, ep_ptr);
+}
+
 void effect_player_holy_fire(CreatureEntity &creature, EffectPlayerType *ep_ptr)
 {
     if (creature.is_blind()) {
@@ -124,9 +138,44 @@ void effect_player_hell_fire(CreatureEntity &creature, EffectPlayerType *ep_ptr)
     ep_ptr->get_damage = take_hit(creature, DAMAGE_ATTACK, ep_ptr->dam, ep_ptr->killer);
 }
 
+/*!
+ * @brief モンスターの射撃がプレイヤーに命中したかを AC で判定する
+ * @details 打撃の HURT と同じ基本命中値を使い、装備している弓の命中修正を加える。
+ */
+static bool check_hit_arrow(CreatureEntity &creature, const EffectPlayerType &effect)
+{
+    if (!effect.m_ptr) {
+        return true;
+    }
+
+    auto power = mbe_info[enum2i(RaceBlowEffectType::HURT)].power;
+    const auto &bow = effect.m_ptr->inventory[INVEN_BOW];
+    if (bow && bow->is_valid() && (bow->bi_key.tval() == ItemKindType::BOW)) {
+        power += bow->to_h;
+    }
+
+    return check_hit_from_monster_to_player(creature, power, effect.rlev, effect.m_ptr->get_remaining_stun());
+}
+
+/*!
+ * @brief 射撃が外れた時の処理。落馬や変わり身が起きないようダメージも 0 にする
+ */
+static void miss_arrow(EffectPlayerType *ep_ptr)
+{
+    sound(SoundKind::MISS);
+    ep_ptr->dam = 0;
+}
+
 void effect_player_arrow(CreatureEntity &creature, EffectPlayerType *ep_ptr)
 {
     if (creature.is_blind()) {
+        if (!check_hit_arrow(creature, *ep_ptr)) {
+            miss_arrow(ep_ptr);
+            msg_print(_("何かが体をかすめた。", "Something whizzes past you."));
+            return;
+        }
+
+        ep_ptr->dam = reduce_damage_by_high_ac(ep_ptr->dam, creature.get_ac());
         sound(SoundKind::SHOOT_HIT);
         msg_print(_("何か鋭いもので攻撃された！", "You are hit by something sharp!"));
         ep_ptr->get_damage = take_hit(creature, DAMAGE_ATTACK, ep_ptr->dam, ep_ptr->killer);
@@ -143,6 +192,13 @@ void effect_player_arrow(CreatureEntity &creature, EffectPlayerType *ep_ptr)
         return;
     }
 
+    if (!check_hit_arrow(creature, *ep_ptr)) {
+        miss_arrow(ep_ptr);
+        msg_print(_("矢は当たらなかった。", "The arrow misses you."));
+        return;
+    }
+
+    ep_ptr->dam = reduce_damage_by_high_ac(ep_ptr->dam, creature.get_ac());
     sound(SoundKind::SHOOT_HIT);
     ep_ptr->get_damage = take_hit(creature, DAMAGE_ATTACK, ep_ptr->dam, ep_ptr->killer);
 }

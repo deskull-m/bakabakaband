@@ -1,7 +1,5 @@
 /*!
  * @brief ウィザードモードの突然変異コマンド
- * @date 2025/12/01
- * @author AI Assistant
  */
 
 #include "wizard/wizard-mutation.h"

@@ -1,7 +1,5 @@
 /*!
  * @brief ウルティマ4を参考にした徳のシステムの実装 / Enable an Ultima IV style "avatar" game where you try to achieve perfection in various virtues.
- * @date 2013/12/23
- * @author
  * Topi Ylinen 1998
  * f1toyl@uta.fi
  * topi.ylinen@noodi.fi
@@ -266,6 +264,7 @@ void initialize_virtues(CreatureEntity &creature)
         add_virtue(Virtue::KNOWLEDGE);
         break;
     case PlayerClassType::BARD:
+    case PlayerClassType::DANCER:
         add_virtue(Virtue::HARMONY);
         add_virtue(Virtue::COMPASSION);
         break;
@@ -350,6 +349,7 @@ void initialize_virtues(CreatureEntity &creature)
         break;
     case PlayerRaceType::DARK_ELF:
     case PlayerRaceType::DRACONIAN:
+    case PlayerRaceType::DRAGON:
     case PlayerRaceType::S_FAIRY:
         add_virtue(Virtue::ENCHANT);
         break;
@@ -366,6 +366,7 @@ void initialize_virtues(CreatureEntity &creature)
         add_virtue(Virtue::UNLIFE);
         break;
     case PlayerRaceType::BEASTMAN:
+    case PlayerRaceType::CHOASIAN:
         add_virtue(Virtue::CHANCE);
         break;
     default:

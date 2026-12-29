@@ -1,7 +1,5 @@
 /*!
  *  @brief プレイヤーの移動処理 / Movement commands
- *  @date 2014/01/02
- *  @author
  *  Copyright (c) 1997 Ben Harrison, James E. Wilson, Robert A. Koeneke
  */
 
@@ -27,6 +25,7 @@
 #include "monster/monster-update.h"
 #include "perception/object-perception.h"
 #include "player-base/player-class.h"
+#include "player-base/player-dancer.h"
 #include "player-base/player-race.h"
 #include "player-status/player-energy.h"
 #include "player/attack-defense-types.h"
@@ -40,6 +39,7 @@
 #include "system/deferred-update-requests.h"
 #include "system/dungeon/dungeon-definition.h"
 #include "system/dungeon/quest-definition.h"
+#include "system/enums/terrain/terrain-characteristics.h"
 #include "system/floor/floor-info.h"
 #include "system/grid-type-definition.h"
 #include "system/item-entity.h"
@@ -226,6 +226,16 @@ bool move_player_effect(CreatureEntity &creature, POSITION ny, POSITION nx, BIT_
             dur.set_flag(StatusRecalculatingFlag::BONUS);
             update_creature(creature);
         }
+
+        if (terrain_new.flags.has(Tc::ANTI_MAGIC) && terrain_old.flags.has_not(Tc::ANTI_MAGIC)) {
+            msg_print(_("足元に魔力が吸い取られていく。ここでは魔法を使えそうにない。", "The ground drains the magic around you. You cannot cast spells here."));
+            // 踏み込んだ手番の歌の効果 (壁を壊す歌等) が出る前に止める
+            stop_singing(creature);
+        }
+
+        if (terrain_new.flags.has(Tc::ANTI_MELEE) && terrain_old.flags.has_not(Tc::ANTI_MELEE)) {
+            msg_print(_("手足から力が抜けていく。ここでは直接攻撃できそうにない。", "The strength drains from your limbs. You cannot attack in melee here."));
+        }
     }
 
     const Pos2D pos(ny, nx);
@@ -274,6 +284,11 @@ bool move_player_effect(CreatureEntity &creature, POSITION ny, POSITION nx, BIT_
         const auto &quests = QuestList::get_instance();
         if (quests.get_quest(floor.quest_number).type == QuestKindType::FIND_EXIT) {
             complete_quest(creature, floor.quest_number);
+
+            // チュートリアルには報酬を受け取る建物が無いので、その場で完了とする
+            if (floor.quest_number == QuestId::TUTORIAL) {
+                QuestList::get_instance().get_quest(QuestId::TUTORIAL).status = QuestStatusType::FINISHED;
+            }
         }
         leave_quest_check(creature);
         floor.quest_number = i2enum<QuestId>(grid_new.special);
@@ -291,9 +306,13 @@ bool move_player_effect(CreatureEntity &creature, POSITION ny, POSITION nx, BIT_
             disclose_grid(creature, creature.get_position());
         }
 
-        hit_trap(creature, any_bits(mpe_mode, MPE_BREAK_TRAP));
-        if (!creature.is_located_at(pos) || creature.is_dead() || creature.is_leaving()) {
-            return false;
+        if (PlayerDancer(creature).try_leap_over_trap()) {
+            msg_print(_("軽やかに罠を跳び越えた。", "You nimbly leap over the trap."));
+        } else {
+            hit_trap(creature, any_bits(mpe_mode, MPE_BREAK_TRAP));
+            if (!creature.is_located_at(pos) || creature.is_dead() || creature.is_leaving()) {
+                return false;
+            }
         }
     }
 

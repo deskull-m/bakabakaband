@@ -1292,7 +1292,7 @@
             0, // sval 31 DIAMOND_EDGE
             0, // sval 32 DOKUBARI
             0, // sval 33
-            0, // sval 34
+            1, // sval 34
             0, // sval 35
             0, // sval 36
             0, // sval 37
@@ -1358,7 +1358,7 @@
             1, // sval 31 DIAMOND_EDGE
             4, // sval 32 DOKUBARI
             1, // sval 33
-            1, // sval 34
+            4, // sval 34
             1, // sval 35
             1, // sval 36
             1, // sval 37
@@ -2718,7 +2718,7 @@
             0, // sval 31 DIAMOND_EDGE
             0, // sval 32 DOKUBARI
             0, // sval 33
-            0, // sval 34
+            1, // sval 34
             0, // sval 35
             0, // sval 36
             0, // sval 37
@@ -2784,7 +2784,7 @@
             2, // sval 31 DIAMOND_EDGE
             2, // sval 32 DOKUBARI
             2, // sval 33
-            2, // sval 34
+            4, // sval 34
             2, // sval 35
             2, // sval 36
             2, // sval 37
@@ -3431,7 +3431,7 @@
             0, // sval 31 DIAMOND_EDGE
             0, // sval 32 DOKUBARI
             0, // sval 33
-            0, // sval 34
+            1, // sval 34
             0, // sval 35
             0, // sval 36
             0, // sval 37
@@ -3497,7 +3497,7 @@
             2, // sval 31 DIAMOND_EDGE
             4, // sval 32 DOKUBARI
             2, // sval 33
-            2, // sval 34
+            4, // sval 34
             2, // sval 35
             2, // sval 36
             2, // sval 37
@@ -4144,7 +4144,7 @@
             1, // sval 31 DIAMOND_EDGE
             0, // sval 32 DOKUBARI
             1, // sval 33
-            1, // sval 34
+            0, // sval 34
             1, // sval 35
             1, // sval 36
             1, // sval 37
@@ -4210,7 +4210,7 @@
             4, // sval 31 DIAMOND_EDGE
             4, // sval 32 DOKUBARI
             4, // sval 33
-            4, // sval 34
+            2, // sval 34
             4, // sval 35
             4, // sval 36
             4, // sval 37
@@ -7709,7 +7709,7 @@
             0, // sval 31 DIAMOND_EDGE
             0, // sval 32 DOKUBARI
             0, // sval 33
-            0, // sval 34
+            1, // sval 34
             0, // sval 35
             0, // sval 36
             0, // sval 37
@@ -7775,7 +7775,7 @@
             1, // sval 31 DIAMOND_EDGE
             4, // sval 32 DOKUBARI
             1, // sval 33
-            1, // sval 34
+            4, // sval 34
             1, // sval 35
             1, // sval 36
             1, // sval 37
@@ -9135,7 +9135,7 @@
             0, // sval 31 DIAMOND_EDGE
             0, // sval 32 DOKUBARI
             0, // sval 33
-            0, // sval 34
+            1, // sval 34
             0, // sval 35
             0, // sval 36
             0, // sval 37
@@ -9914,7 +9914,7 @@
             2, // sval 31 DIAMOND_EDGE
             2, // sval 32 DOKUBARI
             4, // sval 33
-            4, // sval 34
+            2, // sval 34
             4, // sval 35
             4, // sval 36
             4, // sval 37
@@ -11987,7 +11987,7 @@
             0, // sval 31 DIAMOND_EDGE
             0, // sval 32 DOKUBARI
             0, // sval 33
-            0, // sval 34
+            1, // sval 34
             0, // sval 35
             0, // sval 36
             0, // sval 37
@@ -12053,7 +12053,7 @@
             1, // sval 31 DIAMOND_EDGE
             4, // sval 32 DOKUBARI
             1, // sval 33
-            1, // sval 34
+            2, // sval 34
             1, // sval 35
             1, // sval 36
             1, // sval 37
@@ -15552,7 +15552,7 @@
             0, // sval 31 DIAMOND_EDGE
             0, // sval 32 DOKUBARI
             0, // sval 33
-            0, // sval 34
+            1, // sval 34
             0, // sval 35
             0, // sval 36
             0, // sval 37
@@ -15618,7 +15618,7 @@
             1, // sval 31 DIAMOND_EDGE
             4, // sval 32 DOKUBARI
             1, // sval 33
-            1, // sval 34
+            4, // sval 34
             1, // sval 35
             1, // sval 36
             1, // sval 37
@@ -16331,7 +16331,7 @@
             3, // sval 31 DIAMOND_EDGE
             3, // sval 32 DOKUBARI
             4, // sval 33
-            4, // sval 34
+            3, // sval 34
             4, // sval 35
             4, // sval 36
             4, // sval 37
@@ -17691,7 +17691,7 @@
             0, // sval 31 DIAMOND_EDGE
             0, // sval 32 DOKUBARI
             1, // sval 33
-            1, // sval 34
+            0, // sval 34
             1, // sval 35
             1, // sval 36
             1, // sval 37
@@ -17757,7 +17757,7 @@
             2, // sval 31 DIAMOND_EDGE
             2, // sval 32 DOKUBARI
             4, // sval 33
-            4, // sval 34
+            1, // sval 34
             4, // sval 35
             4, // sval 36
             4, // sval 37
@@ -18404,7 +18404,7 @@
             0, // sval 31 DIAMOND_EDGE
             0, // sval 32 DOKUBARI
             0, // sval 33
-            0, // sval 34
+            1, // sval 34
             0, // sval 35
             0, // sval 36
             0, // sval 37
@@ -18470,7 +18470,7 @@
             1, // sval 31 DIAMOND_EDGE
             4, // sval 32 DOKUBARI
             1, // sval 33
-            1, // sval 34
+            4, // sval 34
             1, // sval 35
             1, // sval 36
             1, // sval 37
@@ -19117,7 +19117,7 @@
             0, // sval 31 DIAMOND_EDGE
             0, // sval 32 DOKUBARI
             0, // sval 33
-            0, // sval 34
+            1, // sval 34
             0, // sval 35
             0, // sval 36
             0, // sval 37
@@ -19183,7 +19183,7 @@
             1, // sval 31 DIAMOND_EDGE
             4, // sval 32 DOKUBARI
             2, // sval 33
-            2, // sval 34
+            4, // sval 34
             2, // sval 35
             2, // sval 36
             2, // sval 37
@@ -19830,7 +19830,7 @@
             0, // sval 31 DIAMOND_EDGE
             0, // sval 32 DOKUBARI
             0, // sval 33
-            0, // sval 34
+            1, // sval 34
             0, // sval 35
             0, // sval 36
             0, // sval 37
@@ -20543,7 +20543,7 @@
             0, // sval 31 DIAMOND_EDGE
             0, // sval 32 DOKUBARI
             0, // sval 33
-            0, // sval 34
+            1, // sval 34
             0, // sval 35
             0, // sval 36
             0, // sval 37
@@ -20609,7 +20609,7 @@
             1, // sval 31 DIAMOND_EDGE
             4, // sval 32 DOKUBARI
             1, // sval 33
-            1, // sval 34
+            4, // sval 34
             1, // sval 35
             1, // sval 36
             1, // sval 37

@@ -6428,6 +6428,8 @@
           "rarity": 1,
         },
       ],
+      "activate": "DESTRUCTION",
+      "broken_rate": 50,
       "flags": [
         "CURSED",
         "HEAVY_CURSE",
@@ -24888,7 +24890,7 @@
         },
       ],
       "civilization": "INDUSTRIAL",
-      "flags": ["SHOW_MODS", "ACTIVATE"],
+      "flags": ["SHOW_MODS", "ACTIVATE", "STANDARDIZED"],
       "flavor": {
         "ja": "汚物は消毒しなければいけない（戒め）",
         "en": "",
@@ -24995,7 +24997,7 @@
         },
       ],
       "civilization": "INDUSTRIAL",
-      "flags": ["SHOW_MODS", "ACTIVATE"],
+      "flags": ["SHOW_MODS", "ACTIVATE", "STANDARDIZED"],
       "flavor": {
         "ja": "神秘の霧を放ち敵を葬るヤーナムの「聖歌隊」の武装だ。",
         "en": "",
@@ -25782,7 +25784,7 @@
           "rarity": 1,
         },
       ],
-      "flags": ["INVEN_ACTIVATE"],
+      "flags": ["INVEN_ACTIVATE", "STANDARDIZED"],
       "flavor": {
         "ja": "この安価な現代兵器はとあるアラジン神を恥辱と絶望に追いやった。",
         "en": "",
@@ -25888,7 +25890,7 @@
         },
       ],
       "civilization": "ATOMIC",
-      "flags": ["SHOW_MODS", "ACTIVATE"],
+      "flags": ["SHOW_MODS", "ACTIVATE", "STANDARDIZED"],
       "flavor": {
         "ja": "ロマン溢れる100万発入りのドリル型だ。",
         "en": "",
@@ -29466,6 +29468,117 @@
       "flavor": {
         "ja": "モンスターの体から剥ぎ取った鱗だ。加工すれば鎧の材となるだろう。",
         "en": "A scale stripped from a monster's body.  Worked by a craftsman it would serve as armour.",
+      },
+    },
+    {
+      "id": 833,
+      "name": {
+        "ja": "石のナイフ",
+        "en": "& Stone Knife~",
+      },
+      "symbol": {
+        "character": "|",
+        "color": "Dark Gray",
+      },
+      "itemkind": {
+        "type_value": 23,
+        "subtype_value": 34,
+      },
+      "parameter_value": 0,
+      "level": 0,
+      "weight": 8,
+      "cost": 5,
+      "base_ac": 0,
+      "base_dice": "1d4",
+      "hit_bonus": 0,
+      "damage_bonus": 0,
+      "ac_bonus": 0,
+      "allocations": [
+        {
+          "depth": 0,
+          "rarity": 1,
+        },
+      ],
+      "civilization": "STONE",
+      "flags": ["SHOW_MODS"],
+      "flavor": {
+        "ja": "黒曜石を打ち欠いて鋭い刃を付けた小刀だ。",
+        "en": "A small knife with a sharp edge knapped from obsidian.",
+      },
+    },
+    {
+      "id": 834,
+      "name": {
+        "ja": "全身板金鎧",
+        "en": "Full-Body Plate Armour~",
+      },
+      "symbol": {
+        "character": "[",
+        "color": "White",
+      },
+      "itemkind": {
+        "type_value": 37,
+        "subtype_value": 32,
+      },
+      "parameter_value": 0,
+      "level": 50,
+      "weight": 500,
+      "cost": 4000,
+      "base_ac": 50,
+      "base_dice": "2d4",
+      "hit_bonus": -4,
+      "damage_bonus": 0,
+      "ac_bonus": 0,
+      "allocations": [
+        {
+          "depth": 50,
+          "rarity": 2,
+        },
+      ],
+      "civilization": "IRON",
+      "flags": ["FULL_BODY"],
+      "flavor": {
+        "ja": "兜から篭手、鉄靴までが一揃いに仕立てられた板金の鎧だ。継ぎ目なく全身を覆うため、他の兜や篭手、靴を重ねて着けることはできない。",
+        "en": "A suit of plate made as one piece from helm to gauntlets to sabatons.  It covers the whole body, leaving no room for any other headgear, gloves or boots.",
+      },
+    },
+    {
+      "id": 835,
+      "name": {
+        "ja": "アンガルタ制式パワードスーツ",
+        "en": "& Angartha Standard-Issue Power Suit~",
+      },
+      "symbol": {
+        "character": "[",
+        "color": "Light Blue",
+      },
+      "alliance": "ANGARTHA",
+      "itemkind": {
+        "type_value": 37,
+        "subtype_value": 33,
+      },
+      "parameter_value": 0,
+      "level": 45,
+      "weight": 600,
+      "cost": 8000,
+      "base_ac": 70,
+      "base_dice": "2d4",
+      "hit_bonus": -4,
+      "damage_bonus": 0,
+      "ac_bonus": 0,
+      "civilization": "ATOMIC",
+      "flags": [
+        "FULL_BODY",
+        "RES_ACID",
+        "RES_ELEC",
+        "RES_FIRE",
+        "RES_COLD",
+        "RES_POIS",
+        "STANDARDIZED",
+      ],
+      "flavor": {
+        "ja": "アンガルタの装甲歩兵に支給される、蒸気機関で駆動する全身装甲だ。密閉された装甲と濾過装置が、炎や冷気、電撃、酸、毒から着用者を守る。",
+        "en": "A steam-driven suit of armour issued to the armoured infantry of Angartha.  Its sealed plates and filters guard the wearer against fire, cold, lightning, acid and poison.",
       },
     },
   ],

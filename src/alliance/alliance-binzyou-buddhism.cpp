@@ -12,10 +12,10 @@ int AllianceBinzyouBuddhism::calcImpressionPoint([[maybe_unused]] const Creature
     const auto &monraces = MonraceList::get_instance();
 
     // 便乗仏教大僧正『MUR』 (レベル40)
-    result -= monraces.get_monrace(MonraceId::BINZYOU_MUR).r_pkills * 400;
+    result -= monraces.get_monrace(MonraceId::BINZYOU_MUR).get_witnessed_kills_this_game() * 400;
 
     // 便乗仏教修行僧 (レベル23)
-    result -= monraces.get_monrace(MonraceId::BINZYOU_BUDDHISM_MONK).r_pkills * 10;
+    result -= monraces.get_monrace(MonraceId::BINZYOU_BUDDHISM_MONK).get_witnessed_kills_this_game() * 10;
 
     return result;
 }

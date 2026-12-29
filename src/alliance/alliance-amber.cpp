@@ -18,18 +18,18 @@ int AllianceAmber::calcImpressionPoint(const CreatureEntity &creature) const
     int total_kills = 0;
 
     // 主要アンバライト君主の撃破数（重み付き）
-    total_kills += monrace_list.get_monrace(MonraceId::OBERON).r_akills * 500; // アンバーの王『オベロン』
-    total_kills += monrace_list.get_monrace(MonraceId::DWORKIN).r_akills * 400; // 線の巨匠『ドワーキン』
-    total_kills += monrace_list.get_monrace(MonraceId::BENEDICT).r_akills * 350; // 理想の戦士『ベネディクト』
-    total_kills += monrace_list.get_monrace(MonraceId::BRAND).r_akills * 300; // 狂気の夢想家『ブランド』
-    total_kills += monrace_list.get_monrace(MonraceId::CORWIN).r_akills * 250; // アヴァロンの主『コーウィン』
-    total_kills += monrace_list.get_monrace(MonraceId::BLEYS).r_akills * 250; // ごまかしの名手『ブレイズ』
-    total_kills += monrace_list.get_monrace(MonraceId::ERIC).r_akills * 250; // 王位簒奪者『エリック』
-    total_kills += monrace_list.get_monrace(MonraceId::CAINE).r_akills * 200; // 陰謀家『ケイン』
-    total_kills += monrace_list.get_monrace(MonraceId::JULIAN).r_akills * 200; // アーデンの森の主『ジュリアン』
-    total_kills += monrace_list.get_monrace(MonraceId::GERARD).r_akills * 200; // アンバーの強者『ジェラード』
-    total_kills += monrace_list.get_monrace(MonraceId::FIONA).r_akills * 200; // 女魔術師『フィオナ』
-    total_kills += monrace_list.get_monrace(MonraceId::RINALDO).r_akills * 150; // ブランドの息子『リナルド』
+    total_kills += monrace_list.get_monrace(MonraceId::OBERON).get_kills_this_game() * 500; // アンバーの王『オベロン』
+    total_kills += monrace_list.get_monrace(MonraceId::DWORKIN).get_kills_this_game() * 400; // 線の巨匠『ドワーキン』
+    total_kills += monrace_list.get_monrace(MonraceId::BENEDICT).get_kills_this_game() * 350; // 理想の戦士『ベネディクト』
+    total_kills += monrace_list.get_monrace(MonraceId::BRAND).get_kills_this_game() * 300; // 狂気の夢想家『ブランド』
+    total_kills += monrace_list.get_monrace(MonraceId::CORWIN).get_kills_this_game() * 250; // アヴァロンの主『コーウィン』
+    total_kills += monrace_list.get_monrace(MonraceId::BLEYS).get_kills_this_game() * 250; // ごまかしの名手『ブレイズ』
+    total_kills += monrace_list.get_monrace(MonraceId::ERIC).get_kills_this_game() * 250; // 王位簒奪者『エリック』
+    total_kills += monrace_list.get_monrace(MonraceId::CAINE).get_kills_this_game() * 200; // 陰謀家『ケイン』
+    total_kills += monrace_list.get_monrace(MonraceId::JULIAN).get_kills_this_game() * 200; // アーデンの森の主『ジュリアン』
+    total_kills += monrace_list.get_monrace(MonraceId::GERARD).get_kills_this_game() * 200; // アンバーの強者『ジェラード』
+    total_kills += monrace_list.get_monrace(MonraceId::FIONA).get_kills_this_game() * 200; // 女魔術師『フィオナ』
+    total_kills += monrace_list.get_monrace(MonraceId::RINALDO).get_kills_this_game() * 150; // ブランドの息子『リナルド』
 
     // 掛け算による減少：撃破数が多いほど印象値が大幅に減少
     if (total_kills > 0) {

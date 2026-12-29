@@ -25,6 +25,8 @@
 #include "main/sound-of-music.h"
 #include "mind/mind-ninja.h"
 #include "player-base/player-class.h"
+#include "player-base/player-dancer.h"
+#include "player-info/dancer-beat-calculator.h"
 #include "player-info/samurai-data-type.h"
 #include "player-status/player-energy.h"
 #include "player/attack-defense-types.h"
@@ -413,7 +415,13 @@ void do_cmd_walk(CreatureEntity &creature, bool pickup)
         energy.set_player_turn_energy(energy_use);
     }
 
+    // 軽い足取りは、実際に隣のマスへ歩けたときだけ行動力を減らす (扉を開けた・壁にぶつかった・罠で飛ばされたなどでは減らさない)
+    const auto has_light_step = !is_wild_mode && PlayerDancer(creature).has_light_step();
+    const auto pos_from = creature.get_position();
     exe_movement(creature, dir, pickup, false);
+    if (has_light_step && creature.is_located_at(pos_from + dir.vec()) && (creature.get_energy_use() == 100)) {
+        energy.set_player_turn_energy(DancerBeat::LIGHT_STEP_ENERGY);
+    }
 
     // 移動を拒否されると行動エネルギーの消費は 0 に戻る。広域マップを進んでいないので襲撃判定をしない。
     const auto &floor = *creature.get_floor();
@@ -478,6 +486,8 @@ void do_cmd_stay(CreatureEntity &creature, bool pickup)
 
 /*!
  * @brief 休憩ターン数のコマンド受付
+ * @return 休憩するならtrue、入力を取り消したときと0以下を入力したときはfalse
+ * @details 入力の結果はcommand_argに入れる
  */
 static bool input_rest_turns()
 {
@@ -501,7 +511,7 @@ static bool input_rest_turns()
 
         try {
             command_arg = static_cast<short>(std::clamp(std::stoi(rest_turns), 0, 9999));
-            return true;
+            return command_arg > 0;
         } catch (std::invalid_argument const &) {
             msg_print(_("数値を入力して下さい。", "Please input numeric value."));
         }
@@ -512,6 +522,7 @@ static bool input_rest_turns()
  * @brief 「休む」動作コマンドのメインルーチン /
  * Resting allows a creature to safely restore his hp	-RAK-
  * @param creature クリーチャーへの参照
+ * @details コマンドの前に指定した回数があれば、それを休憩するターン数とし、無ければ尋ねる
  */
 void do_cmd_rest(CreatureEntity &creature)
 {
@@ -529,7 +540,7 @@ void do_cmd_rest(CreatureEntity &creature)
         (void)spell_hex.stop_all_spells();
     }
 
-    if (!input_rest_turns()) {
+    if ((command_arg <= 0) && !input_rest_turns()) {
         return;
     }
 
@@ -546,6 +557,7 @@ void do_cmd_rest(CreatureEntity &creature)
     creature.plus_incident_tree("REST", 1);
     creature.set_resting(command_arg);
     creature.set_action(ACTION_REST);
+    PlayerDancer(creature).reset_beat();
     auto &dur = DeferredUpdateRequests::get_instance();
     dur.set_flag(StatusRecalculatingFlag::BONUS);
     dur.set_flag(MainWindowRedrawingFlag::ACTION);

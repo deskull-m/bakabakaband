@@ -3,8 +3,6 @@
 /*!
  * @file achievement-types.h
  * @brief ゲーム実績の種別定義
- * @date 2025/11/26
- * @author deskull
  */
 
 #include "system/angband.h"

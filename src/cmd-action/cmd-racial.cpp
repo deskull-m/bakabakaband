@@ -1,7 +1,5 @@
 /*
  * @brief クラス、種族、突然変異に関するコマンド処理
- * @author Hourier
- * @date 2022/02/24
  */
 
 #include "cmd-action/cmd-racial.h"
@@ -383,7 +381,7 @@ static bool racial_power_select_power(CreatureEntity &creature, rc_type *rc_ptr)
     if (code) {
         rc_ptr->command_code = *code;
         if ((rc_ptr->command_code >= 0) && (rc_ptr->command_code < rc_ptr->power_count())) {
-            return true;
+            return RC_CONTINUE;
         }
     }
 

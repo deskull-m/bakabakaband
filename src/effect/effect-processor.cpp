@@ -356,7 +356,7 @@ ProjectResult project(CreatureEntity &creature, const MONSTER_IDX src_idx, POSIT
                     }
 
                     if (is_original_ap_and_seen(creature, monster)) {
-                        monrace.r_misc_flags.set(MonsterMiscType::REFLECTING);
+                        monrace.get_known_other_traits().set(MonsterMiscType::REFLECTING);
                     }
 
                     if (creature.is_located_at(pos) || one_in_(2)) {

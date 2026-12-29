@@ -1,8 +1,6 @@
 /*!
  * @file achievement-checker.cpp
  * @brief 実績判定処理の実装
- * @date 2025/11/26
- * @author deskull
  */
 
 #include "achievement/achievement-checker.h"

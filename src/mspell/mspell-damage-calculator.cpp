@@ -1,3 +1,8 @@
+/*!
+ * @file mspell-damage-calculator.cpp
+ * @brief モンスターの使う呪文の威力の計算
+ */
+
 #include "mspell/mspell-damage-calculator.h"
 #include "game-option/birth-options.h"
 #include "inventory/inventory-slot-types.h"
@@ -54,8 +59,8 @@ static int monspell_damage_roll(int dam, const Dice &dice, int mult, int div, in
 
 /*!
  * @brief モンスターの使う呪文の威力を返す /
- * @param creature クリーチャーへの参照 (破滅の手用)
- * @param SPELL_NUM 呪文番号
+ * @param target_hp 破滅の手の対象 (プレイヤー) の今のHP
+ * @param ms_type 呪文の種類
  * @param hp 呪文を唱えるモンスターの体力
  * @param rlev 呪文を唱えるモンスターのレベル
  * @param powerful 呪文を唱えるモンスターのpowerfulフラグ
@@ -64,8 +69,8 @@ static int monspell_damage_roll(int dam, const Dice &dice, int mult, int div, in
  * @param TYPE  DAM_MAXで最大値を返し、DAM_MINで最小値を返す。DAM_ROLLはダイスを振って値を決定する。
  * @return 攻撃呪文のダメージを返す。攻撃呪文以外は-1を返す。
  */
-static int monspell_damage_base(
-    CreatureEntity &creature, MonsterAbilityType ms_type, int hp, int rlev, bool powerful, const Dice &shoot_dice, int shoot_base, int TYPE)
+int monspell_damage_base(
+    int target_hp, MonsterAbilityType ms_type, int hp, int rlev, bool powerful, const Dice &shoot_dice, int shoot_base, int TYPE)
 {
     int dam = 0, mult = 1, div = 1;
     Dice dice{};
@@ -124,8 +129,10 @@ static int monspell_damage_base(
         dam = std::min(hp / 3, 150);
         break;
     case MonsterAbilityType::BR_INER:
-    case MonsterAbilityType::BR_GRAV:
         dam = std::min(hp / 6, 200);
+        break;
+    case MonsterAbilityType::BR_GRAV:
+        dam = std::min(hp / 3, 200);
         break;
     case MonsterAbilityType::BR_SHAR:
         dam = std::min(hp / 6, 500);
@@ -240,8 +247,8 @@ static int monspell_damage_base(
         dice = Dice(10, 10);
         break;
     case MonsterAbilityType::DRAIN_MANA:
-        dam = rlev;
-        div = 1;
+        dam = 1;
+        div = 2;
         dice = Dice(1, rlev);
         break;
     case MonsterAbilityType::MIND_BLAST:
@@ -340,9 +347,9 @@ static int monspell_damage_base(
         return -1;
 
     case MonsterAbilityType::HAND_DOOM:
-        mult = creature.get_current_hp();
+        mult = target_hp;
         div = 100;
-        dam = 40 * (mult / div);
+        dam = 40 * mult / div;
         dice = Dice(1, 20);
         break;
 
@@ -492,7 +499,7 @@ int monspell_damage(CreatureEntity &creature, MonsterAbilityType ms_type, MONSTE
     DEPTH rlev = monster_level_idx(floor, m_idx);
     int hp = (TYPE == DAM_ROLL) ? monster.hp : monster.max_maxhp;
 
-    const auto dam = monspell_damage_base(creature, ms_type, hp, rlev, monster_is_powerful(floor, m_idx), monrace.shoot_damage_dice, 0, TYPE);
+    const auto dam = monspell_damage_base(creature.get_current_hp(), ms_type, hp, rlev, monster_is_powerful(floor, m_idx), monrace.shoot_damage_dice, 0, TYPE);
     if ((ms_type != MonsterAbilityType::SHOOT) || (dam < 0)) {
         return dam;
     }
@@ -517,19 +524,24 @@ int monspell_race_damage(CreatureEntity &creature, MonsterAbilityType ms_type, M
     bool powerful = r_ptr->misc_flags.has(MonsterMiscType::POWERFUL);
     int hp = r_ptr->hit_dice.maxroll() * (ironman_nightmare ? 2 : 1);
 
-    return monspell_damage_base(creature, ms_type, std::min(MONSTER_MAXHP, hp), rlev, powerful, r_ptr->shoot_damage_dice, 0, TYPE);
+    return monspell_damage_base(creature.get_current_hp(), ms_type, std::min(MONSTER_MAXHP, hp), rlev, powerful, r_ptr->shoot_damage_dice, 0, TYPE);
 }
 
 /*!
  * @brief 青魔導師の使う呪文の威力を返す /
  * @param creature クリーチャーへの参照
  * @param SPELL_NUM 呪文番号
- * @param plev 使用するレベル。2倍して扱う。
+ * @param plev 使用するレベル。魔力吸収のほかは、2倍して扱う。
  * @param TYPE  DAM_MAXで最大値を返し、DAM_MINで最小値を返す。DAM_ROLLはダイスを振って値を決定する。
  * @return 攻撃呪文のダメージを返す。攻撃呪文以外は-1を返す。
+ * @details 魔力吸収は、モンスターの式にレベルの2倍を渡しても青魔法の量にならないので、別に計算する
  */
 int monspell_bluemage_damage(CreatureEntity &creature, MonsterAbilityType ms_type, PLAYER_LEVEL plev, int TYPE)
 {
+    if (ms_type == MonsterAbilityType::DRAIN_MANA) {
+        return monspell_damage_roll(plev, Dice(1, plev), 1, 1, TYPE);
+    }
+
     ItemEntity *weapon_ptr = nullptr;
 
     if (has_melee_weapon(creature, INVEN_MAIN_HAND)) {
@@ -541,7 +553,7 @@ int monspell_bluemage_damage(CreatureEntity &creature, MonsterAbilityType ms_typ
     const auto shoot_base = weapon_ptr ? weapon_ptr->to_d : 0;
     const auto shoot_dice = weapon_ptr ? weapon_ptr->damage_dice : Dice(1, 1);
 
-    return monspell_damage_base(creature, ms_type, creature.get_current_hp(), plev * 2, false, shoot_dice, shoot_base, TYPE);
+    return monspell_damage_base(creature.get_current_hp(), ms_type, creature.get_current_hp(), plev * 2, false, shoot_dice, shoot_base, TYPE);
 }
 
 /*!

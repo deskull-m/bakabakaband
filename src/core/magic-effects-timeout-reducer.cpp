@@ -7,6 +7,7 @@
 #include "racial/racial-kutar.h"
 #include "spell-realm/spells-craft.h"
 #include "spell-realm/spells-crusade.h"
+#include "spell-realm/spells-death.h"
 #include "spell-realm/spells-demon.h"
 #include "spell-realm/spells-song.h"
 #include "status/bad-status-setter.h"
@@ -226,6 +227,22 @@ void reduce_magic_effects_timeout(CreatureEntity &creature)
 
     if (creature.get_timed_effect(CreatureTimedEffect::TIM_IMM_DARK)) {
         (void)set_tim_imm_dark(creature, creature.get_timed_effect(CreatureTimedEffect::TIM_IMM_DARK) - 1, true);
+    }
+
+    if (creature.get_timed_effect(CreatureTimedEffect::TIM_NIGHT_SIGHT)) {
+        (void)DeathRealmEffect::set_night_sight(creature, creature.get_timed_effect(CreatureTimedEffect::TIM_NIGHT_SIGHT) - 1, true);
+    }
+
+    if (creature.get_timed_effect(CreatureTimedEffect::TIM_RES_HORROR)) {
+        (void)DeathRealmEffect::set_horror_resistance(creature, creature.get_timed_effect(CreatureTimedEffect::TIM_RES_HORROR) - 1, true);
+    }
+
+    if (creature.get_timed_effect(CreatureTimedEffect::TIM_SH_DARK)) {
+        (void)DeathRealmEffect::set_dark_aura(creature, creature.get_timed_effect(CreatureTimedEffect::TIM_SH_DARK) - 1, true);
+    }
+
+    if (creature.get_timed_effect(CreatureTimedEffect::TIM_REAPER_HAND)) {
+        (void)DeathRealmEffect::set_reaper_hand(creature, creature.get_timed_effect(CreatureTimedEffect::TIM_REAPER_HAND) - 1, true);
     }
 
     if (creature.get_timed_effect(CreatureTimedEffect::ULTIMATE_RESISTANCE)) {

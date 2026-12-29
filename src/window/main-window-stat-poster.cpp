@@ -1,9 +1,15 @@
+/*!
+ * @file main-window-stat-poster.cpp
+ * @brief メインウィンドウの能力値・状態の表示
+ */
+
 #include "window/main-window-stat-poster.h"
 #include "io/input-key-requester.h"
 #include "locale/multibyte-char.h"
 #include "mind/stances-table.h"
 #include "monster/monster-status.h"
 #include "player-base/player-class.h"
+#include "player-base/player-dancer.h"
 #include "player-info/bluemage-data-type.h"
 #include "player-info/mane-data-type.h"
 #include "player-info/monk-data-type.h"
@@ -74,13 +80,14 @@ void print_stat(CreatureEntity &creature, int stat)
  */
 void print_cut(CreatureEntity &creature)
 {
+    const auto &[wid, hgt] = term_get_size();
     if (!creature.is_cut()) {
-        put_str("            ", ROW_CUT, COL_CUT);
+        put_str("            ", hgt + ROW_CUT, COL_CUT);
         return;
     }
 
     auto [color, stat] = creature.get_cut_expr();
-    c_put_str(color, stat, ROW_CUT, COL_CUT);
+    c_put_str(color, stat, hgt + ROW_CUT, COL_CUT);
 }
 
 /*!
@@ -89,13 +96,14 @@ void print_cut(CreatureEntity &creature)
  */
 void print_stun(CreatureEntity &creature)
 {
+    const auto &[wid, hgt] = term_get_size();
     if (!creature.is_stunned()) {
-        put_str("            ", ROW_STUN, COL_STUN);
+        put_str("            ", hgt + ROW_STUN, COL_STUN);
         return;
     }
 
     const auto &[color, stat] = creature.get_stun_expr();
-    c_put_str(color, stat, ROW_STUN, COL_STUN);
+    c_put_str(color, stat, hgt + ROW_STUN, COL_STUN);
 }
 
 /*!
@@ -149,6 +157,7 @@ void print_hunger(CreatureEntity &creature)
  */
 void print_state(CreatureEntity &creature)
 {
+    const auto &[wid, hgt] = term_get_size();
     TERM_COLOR attr = TERM_WHITE;
     std::string text;
     if (command_rep) {
@@ -158,7 +167,7 @@ void print_state(CreatureEntity &creature)
             text = fmt::format("  {:2}", command_rep);
         }
 
-        c_put_str(attr, fmt::format("{:>5}", str_prefix_by_width(text, 5)), ROW_STATE, COL_STATE);
+        c_put_str(attr, fmt::format("{:>5}", str_prefix_by_width(text, 5)), hgt + ROW_STATE, COL_STATE);
         return;
     }
 
@@ -235,12 +244,24 @@ void print_state(CreatureEntity &creature)
         break;
     }
     default: {
+        if (const PlayerDancer dancer(creature); dancer.is_dancer()) {
+            // 拍を出し、観客の多さを色で示す
+            text = fmt::format("{}{:>3}", PlayerDancer::get_dance_short_name(dancer.get_dance()), dancer.get_beat());
+            const auto audience = dancer.get_audience();
+            attr = audience == 0 ? TERM_WHITE : (audience < 5 ? TERM_YELLOW : TERM_L_RED);
+            if (dancer.is_breathless()) {
+                attr = TERM_L_DARK;
+            }
+
+            break;
+        }
+
         text = "    ";
         break;
     }
     }
 
-    c_put_str(attr, fmt::format("{:>5}", str_prefix_by_width(text, 5)), ROW_STATE, COL_STATE);
+    c_put_str(attr, fmt::format("{:>5}", str_prefix_by_width(text, 5)), hgt + ROW_STATE, COL_STATE);
 }
 
 /*!
@@ -701,6 +722,22 @@ void print_status(CreatureEntity &creature)
 
     if (creature.get_timed_effect(CreatureTimedEffect::TIM_IMM_DARK)) {
         ADD_BAR_FLAG(BAR_IMMDARK);
+    }
+
+    if (creature.get_timed_effect(CreatureTimedEffect::TIM_NIGHT_SIGHT)) {
+        ADD_BAR_FLAG(BAR_NIGHTSIGHT);
+    }
+
+    if (creature.get_timed_effect(CreatureTimedEffect::TIM_RES_HORROR)) {
+        ADD_BAR_FLAG(BAR_RESHORROR);
+    }
+
+    if (creature.get_timed_effect(CreatureTimedEffect::TIM_SH_DARK)) {
+        ADD_BAR_FLAG(BAR_SHDARK);
+    }
+
+    if (creature.get_timed_effect(CreatureTimedEffect::TIM_REAPER_HAND)) {
+        ADD_BAR_FLAG(BAR_REAPER);
     }
 
     add_hex_status_flags(creature, bar_flags);

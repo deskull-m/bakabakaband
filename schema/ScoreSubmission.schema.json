@@ -154,9 +154,13 @@
           "type": "string",
           "maxLength": 262144
         },
+        "screen": {
+          "$ref": "#/definitions/screen"
+        },
         "screen_dump": {
           "type": "string",
-          "maxLength": 262144
+          "maxLength": 262144,
+          "description": "旧形式のスクリーンショット HTML。新しいクライアントは screen を送る"
         }
       },
       "additionalProperties": false
@@ -181,6 +185,29 @@
     "text": {
       "type": "string",
       "maxLength": 1024
+    },
+    "carriedItem": {
+      "type": "object",
+      "description": "装備品・持ち物の 1 つ。slot はゲーム内の選択文字、label は装備部位名 (装備品のみ)、name は鑑定状態込みの表示名 (ゲーム側は切り詰めない。銘は自動拾いの 1 行 1024 バイトが上限で、品名などを足しても 2048 文字に届かない)",
+      "required": [
+        "slot",
+        "name"
+      ],
+      "properties": {
+        "slot": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4
+        },
+        "label": {
+          "$ref": "#/definitions/shortString"
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 2048
+        }
+      },
+      "additionalProperties": true
     },
     "creatureStatus": {
       "type": "object",
@@ -379,6 +406,113 @@
           "maxItems": 8,
           "items": {
             "$ref": "#/definitions/text"
+          }
+        },
+        "equipment": {
+          "type": "array",
+          "maxItems": 32,
+          "description": "装備品 (creature-status version 2 以降)。キャラクタダンプの [キャラクタの装備] と同じ並び",
+          "items": {
+            "$ref": "#/definitions/carriedItem"
+          }
+        },
+        "inventory": {
+          "type": "array",
+          "maxItems": 64,
+          "description": "持ち物 (creature-status version 2 以降)。キャラクタダンプの [キャラクタの持ち物] と同じ並び",
+          "items": {
+            "$ref": "#/definitions/carriedItem"
+          }
+        },
+        "incidents": {
+          "type": "object",
+          "description": "これまでの出来事 (creature-status version 2 以降)。tree は incident_tree の生の計数、report はキャラクタダンプの [これまでの出来事] と同じ整形済みの行",
+          "properties": {
+            "tree": {
+              "type": "object",
+              "maxProperties": 16384,
+              "propertyNames": {
+                "maxLength": 128
+              },
+              "additionalProperties": {
+                "$ref": "#/definitions/int32"
+              }
+            },
+            "report": {
+              "type": "array",
+              "maxItems": 8192,
+              "items": {
+                "type": "string",
+                "maxLength": 512
+              }
+            }
+          },
+          "additionalProperties": true
+        }
+      },
+      "additionalProperties": true
+    },
+    "screen": {
+      "type": "object",
+      "description": "画面の内容。行ごとに [色番号, 文字列] の連続区間 (run) で表す。描画は閲覧側で行う",
+      "required": [
+        "format",
+        "version",
+        "width",
+        "height",
+        "palette",
+        "rows"
+      ],
+      "properties": {
+        "format": {
+          "const": "bakabakaband-screen"
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1
+        },
+        "width": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1024
+        },
+        "height": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 256
+        },
+        "palette": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 256,
+          "items": {
+            "type": "string",
+            "pattern": "^#[0-9a-fA-F]{6}$"
+          }
+        },
+        "rows": {
+          "type": "array",
+          "maxItems": 256,
+          "items": {
+            "type": "array",
+            "maxItems": 1024,
+            "items": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 2,
+              "items": [
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 255
+                },
+                {
+                  "type": "string",
+                  "maxLength": 4096
+                }
+              ]
+            }
           }
         }
       },

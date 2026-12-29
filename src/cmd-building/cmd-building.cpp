@@ -1,7 +1,5 @@
 /*!
  * @brief 町の施設処理 / Building commands
- * @date 2013/12/23
- * @author
  * Created by Ken Wigle for Kangband - a variant of Angband 2.8.3
  * -KMW-
  *
@@ -33,9 +31,11 @@
 #include "market/building-actions-table.h"
 #include "market/building-craft-armor.h"
 #include "market/building-craft-fix.h"
+#include "market/building-craft-soul.h"
 #include "market/building-craft-weapon.h"
 #include "market/building-enchanter.h"
 #include "market/building-monster.h"
+#include "market/building-personality.h"
 #include "market/building-quest.h"
 #include "market/building-recharger.h"
 #include "market/building-service.h"
@@ -246,6 +246,11 @@ static bool bldg_process_command(CreatureEntity &creature, const building_type &
             muta.reset(PlayerMutationType::GOOD_LUCK);
         }
 
+        if (creature.ppersonality == PERSONALITY_MESUGAKI) {
+            // メスガキの変質者引きつけも治療対象外 (これだけが残っていると治療の反復が終わらない)
+            muta.reset(PlayerMutationType::ATT_PERVERT);
+        }
+
         if (muta.any()) {
             while (!lose_mutation(creature, 0)) {
                 ;
@@ -313,8 +318,18 @@ static bool bldg_process_command(CreatureEntity &creature, const building_type &
         creature.sub_au(repair_broken_weapon(creature, building_cost));
         return false;
 
+    case BACT_SOUL_SYNTHESIS:
+        creature.sub_au(synthesize_soul_into_weapon(creature, building_cost));
+        return false;
+
     case BACT_TRANS_SEX:
         if (trans_sex(creature)) {
+            creature.sub_au(building_cost);
+        }
+        return false;
+
+    case BACT_CHANGE_PERSONALITY:
+        if (change_personality(creature)) {
             creature.sub_au(building_cost);
         }
         return false;

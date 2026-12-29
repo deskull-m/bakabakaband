@@ -1,14 +1,7 @@
 #include "racial/racial-kutar.h"
-#include "action/travel-execution.h"
-#include "core/disturbance.h"
-#include "core/stuff-handler.h"
-#include "game-option/disturbance-options.h"
-#include "main/sound-definitions-table.h"
-#include "main/sound-of-music.h"
-#include "status/status-change-notice.h"
+#include "status/timed-effect-setter.h"
 #include "system/creature-entity.h"
-#include "system/deferred-update-requests.h"
-#include "view/display-messages.h"
+#include "system/creature-timed-effect-types.h"
 
 /*!
  * @brief つぶれるの継続時間をセットする / Set "tsubureru", notice observable changes
@@ -18,31 +11,10 @@
  */
 bool set_leveling(CreatureEntity &creature, TIME_EFFECT v, bool do_dec)
 {
-    bool notice = false;
-    v = (v > 10000) ? 10000 : (v < 0) ? 0
-                                      : v;
-
-    if (creature.is_dead()) {
-        return false;
-    }
-
-    if (v) {
-        if (creature.get_timed_effect(CreatureTimedEffect::TSUBURERU) && !do_dec) {
-            if (creature.get_timed_effect(CreatureTimedEffect::TSUBURERU) > v) {
-                return false;
-            }
-        } else if (!creature.get_timed_effect(CreatureTimedEffect::TSUBURERU)) {
-            msg_print(_("横に伸びた。", "Your body expands horizontally."));
-            notice = true;
-        }
-    } else {
-        if (creature.get_timed_effect(CreatureTimedEffect::TSUBURERU)) {
-            msg_print(_("もう横に伸びていない。", "Your body returns to normal."));
-            sound(SoundKind::BUFF_EXPIRE);
-            notice = true;
-        }
-    }
-
-    creature.set_timed_effect(CreatureTimedEffect::TSUBURERU, v);
-    return notice_bonus_status_change(creature, notice);
+    static constexpr TimedEffectSetting setting{
+        .effect = CreatureTimedEffect::TSUBURERU,
+        .start_message = _("横に伸びた。", "Your body expands horizontally."),
+        .end_message = _("もう横に伸びていない。", "Your body returns to normal."),
+    };
+    return set_timed_effect_duration(creature, setting, v, do_dec);
 }

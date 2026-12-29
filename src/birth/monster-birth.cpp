@@ -11,10 +11,12 @@
 #include "birth/birth-explanations-table.h"
 #include "birth/birth-select-personality.h"
 #include "birth/birth-stat.h"
+#include "birth/birth-util.h"
 #include "birth/game-play-initializer.h"
 #include "birth/history-editor.h"
 #include "birth/inventory-initializer.h"
 #include "core/asking-player.h"
+#include "io/input-context.h"
 #include "io/input-key-acceptor.h"
 #include "mind/mind-elementalist.h"
 #include "monster-floor/monster-drop-generator.h"
@@ -52,11 +54,22 @@
 #include "util/enum-range.h"
 #include "view/display-messages.h"
 #include "view/display-player-misc-info.h"
+#include "view/display-player.h"
 #include "view/display-util.h"
 #include "wizard/wizard-spells.h"
 #include "world/world.h"
 
 namespace {
+/*!
+ * @brief 人型の体 (人型・有翼人・翼腕人) か
+ * @param body 体構造
+ * @return 人型なら true
+ */
+bool is_humanoid_body(BodyStructureType body)
+{
+    return (body == BodyStructureType::HUMANOID) || (body == BodyStructureType::WINGED_HUMANOID) || (body == BodyStructureType::WING_ARMED_HUMANOID);
+}
+
 /*!
  * @brief モンスター開始用に最低限のプレイヤー属性を初期化する
  * @details race/class/sex/personality 等を既定値で埋め、後続の get_extra() /
@@ -91,9 +104,10 @@ void setup_default_player_attributes(CreatureEntity &creature)
  * @details 種族定義の player_class 指定があればそれを返す。無ければ
  *          CreatureEntity::initialize_equivalent_player_classes() と同じ
  *          対応表・優先順位を用いる。複数該当する場合は最初に一致したものを
- *          採用し、該当フラグがなければ tl::nullopt を返す。
+ *          採用する。該当フラグが無く、人型でない体か動物 (ANIMAL) なら
+ *          職業なし (CLASSLESS)、それ以外は tl::nullopt を返す (既定の戦士のまま)。
  * @param monrace モンスター種族定義
- * @return 対応する職業。なければ tl::nullopt
+ * @return 対応する職業。人型で手掛かりがなければ tl::nullopt
  */
 tl::optional<PlayerClassType> determine_player_class_from_monrace(const MonraceDefinition &monrace)
 {
@@ -178,6 +192,12 @@ tl::optional<PlayerClassType> determine_player_class_from_monrace(const MonraceD
     }
     if (kind_flags.has(MonsterKindType::GRANDMA)) {
         return PlayerClassType::GRANDMA;
+    }
+
+    // 職業の手掛かりが無い個体のうち、人型でない体 (獣・竜・蟲・不定形等) と動物は
+    // 職業という社会の仕組みと無縁なので「職業なし」にする。人型の個体は従来どおり既定の戦士
+    if (!is_humanoid_body(monrace.body_structure) || kind_flags.has(MonsterKindType::ANIMAL)) {
+        return PlayerClassType::CLASSLESS;
     }
 
     return tl::nullopt;
@@ -331,7 +351,7 @@ tl::optional<PlayerRaceType> determine_player_race_from_monrace(const MonraceDef
         return PlayerRaceType::MERFOLK;
     }
     if (kind_flags.has(MonsterKindType::DRAGON)) {
-        return PlayerRaceType::DRACONIAN;
+        return PlayerRaceType::DRAGON;
     }
     if (kind_flags.has(MonsterKindType::FAIRY)) {
         return PlayerRaceType::SPRITE;
@@ -738,6 +758,49 @@ void apply_monrace_to_player(CreatureEntity &creature, MonraceId monrace_id)
 }
 
 /*!
+ * @brief モンスターとして始めたときの開始レベル (種族レベルの半分) を返す
+ */
+PLAYER_LEVEL calc_monster_start_level(const MonraceDefinition &monrace)
+{
+    return static_cast<PLAYER_LEVEL>(std::clamp(monrace.level / 2, 1, PY_MAX_LEVEL));
+}
+
+/*!
+ * @brief モンスターとしてのキャラクター作成の最後に、ゲームを始めるかを確かめる
+ * @param creature クリーチャーへの参照
+ * @return ゲームを始めるなら true、初めからやり直すなら false
+ * @details 通常のキャラクター作成 (player_birth_wizard) の最後の確認と同じ。
+ *          キャラクター情報を表示し、'h' で生い立ちとの表示を切り替えられる。
+ *          'Q' で中断する (birth_quit() は戻らない)。
+ */
+static bool confirm_monster_birth(CreatureEntity &creature)
+{
+    auto mode = 0;
+    while (true) {
+        (void)display_player(creature, mode);
+        const std::string prompt = mode ? _("[ 'Q' 中断, 'S' 初めから, 'h' その他の情報, Enter ゲーム開始 ]", "['Q'uit, 'S'tart over, 'h' Misc., or Enter to continue]")
+                                        : _("[ 'Q' 中断, 'S' 初めから, 'h' 生い立ちを表示, Enter ゲーム開始 ]", "['Q'uit, 'S'tart over, 'h'istory, or Enter to continue]");
+        prt(prompt, 23, _(6, 2));
+        const InputContextScope input_context({ InputKind::BIRTH, prompt, BirthInputDetails{ BirthStep::START } });
+        const auto c = inkey();
+        if (c == 'Q') {
+            birth_quit();
+        }
+
+        if (c == 'S') {
+            return false;
+        }
+
+        if ((c == 'h') || (c == 'H')) {
+            mode = mode ? 0 : 1;
+            continue;
+        }
+
+        return true;
+    }
+}
+
+/*!
  * @brief 開始時のプレイヤーレベルと経験値を設定する
  * @details NPC 生成時の慣例に倣い、モンスター種族の natural depth
  *          (monrace.level) を「生成階層」とみなして 2 で割った値を
@@ -747,23 +810,33 @@ void apply_monrace_to_player(CreatureEntity &creature, MonraceId monrace_id)
 void apply_initial_level(CreatureEntity &creature, MonraceId monrace_id)
 {
     const auto &monrace = MonraceList::get_instance().get_monrace(monrace_id);
-    const auto initial_plv = static_cast<PLAYER_LEVEL>(std::clamp(monrace.level / 2, 1, PY_MAX_LEVEL));
-
-    if (initial_plv >= 2) {
-        const auto required_exp = static_cast<EXP>(calc_next_level_exp(initial_plv - 1, creature.expfact, false));
-        creature.set_exp(required_exp);
-        creature.set_max_exp(required_exp);
-        creature.set_max_max_exp(required_exp);
-    } else {
-        creature.set_exp(0);
-        creature.set_max_exp(0);
-        creature.set_max_max_exp(0);
-    }
+    const auto initial_plv = calc_monster_start_level(monrace);
+    const auto required_exp = calc_monster_start_exp(creature);
+    creature.set_exp(required_exp);
+    creature.set_max_exp(required_exp);
+    creature.set_max_max_exp(required_exp);
 
     creature.set_level(initial_plv);
     creature.set_max_plv(initial_plv);
 }
 
+}
+
+EXP calc_monster_start_exp(const CreatureEntity &creature)
+{
+    const auto monrace_id = creature.get_r_idx();
+    if (monrace_id == MonraceId::PLAYER) {
+        return 0;
+    }
+
+    const auto &monrace = MonraceList::get_instance().get_monrace(monrace_id);
+    const auto initial_plv = calc_monster_start_level(monrace);
+    if (initial_plv < 2) {
+        return 0;
+    }
+
+    const auto is_android = creature.get_prace() == PlayerRaceType::ANDROID;
+    return static_cast<EXP>(calc_next_level_exp(initial_plv - 1, creature.expfact, is_android));
 }
 
 bool player_birth_as_monster(CreatureEntity &creature)
@@ -793,6 +866,10 @@ bool player_birth_as_monster(CreatureEntity &creature)
     // モンスター種族に対応する職業があれば反映し、魔法領域を自動決定する
     // (HP/MP 計算に影響するため get_extra() より前に確定させる)
     apply_monrace_class(creature, *monrace_id);
+
+    // 職業固有のデータ (修行僧の構え・忍者の超隠密・侍の型等) を職業と領域に合わせて作る。
+    // 通常のキャラクター作成 (player_birth_wizard) と同じく、職業と領域が決まった後に呼ぶ
+    CreatureClass(creature).init_specific_data();
 
     // 性格: モンスター種族に固定指定があれば常にそれを使い、
     // なければ通常キャラ作成と同様にプレイヤーが選択する
@@ -855,6 +932,11 @@ bool player_birth_as_monster(CreatureEntity &creature)
     update_creature(creature);
     creature.hp = creature.maxhp;
     creature.set_current_mp(creature.get_max_mp());
+
+    // 通常のキャラクター作成 (player_birth_wizard) と同じく、最後に中断・やり直しを選ばせる (#9788)
+    if (!confirm_monster_birth(creature)) {
+        return false;
+    }
 
     init_turn(creature);
     init_dungeon_quests(creature);

@@ -35,6 +35,8 @@ var status_panel_visible: bool = true
 ## 地図を見ている間、端末の代わりに地図ビュー (3D 表示など) を見せるか (#9294)
 ## 地図ビューが無い現状では効果が無い
 var use_map_view: bool = false
+## 3D の地図ビューを一人称の視点 (FPS モード) で見せるか (#8805)
+var use_first_person: bool = false
 
 ## メッセージ・持ち物・装備のウィンドウの表示状態と位置。
 ## キーはウィンドウの種類 (item_window.gd の Kind)、値は {"visible": bool, "x": int, "y": int} (x<0 は未保存)
@@ -73,6 +75,7 @@ func save_config() -> void:
 	cfg.set_value("status_panel", "y", status_panel_pos.y)
 	cfg.set_value("status_panel", "visible", status_panel_visible)
 	cfg.set_value("display", "use_map_view", use_map_view)
+	cfg.set_value("display", "use_first_person", use_first_person)
 	cfg.set_value("item_windows", "state", item_windows)
 	cfg.save(config_path)
 
@@ -97,4 +100,5 @@ func load_config() -> void:
 	status_panel_pos = Vector2i(spx, spy)
 	status_panel_visible = cfg.get_value("status_panel", "visible", true)
 	use_map_view = cfg.get_value("display", "use_map_view", false)
+	use_first_person = cfg.get_value("display", "use_first_person", false)
 	item_windows = cfg.get_value("item_windows", "state", {})

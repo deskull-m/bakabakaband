@@ -284,6 +284,9 @@ void carry(CreatureEntity &creature, bool pickup)
     const auto &grid = creature.get_floor()->grid_array[creature.y][creature.x];
     autopick_pickup_items(creature, grid);
 
+    // 足元の死体の中身も自動拾いの設定に従って取り出す (自動で略奪する)
+    autopick_rummage_corpses_here(creature);
+
     // 自動拾いや拾ったときの鑑定で自動破壊の印が付いたアイテムを、拾う候補を数える前に壊す。
     // carry() は移動のコマンドからだけ呼ばれ、所持品の番号を持たない。
     update_inventory_arrangement(creature);

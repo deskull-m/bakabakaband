@@ -1,7 +1,5 @@
 /*!
  * @brief 魔法によるモンスターへの効果まとめ
- * @date 2020/04/29
- * @author Hourier
  */
 
 #include "effect/effect-monster.h"
@@ -19,6 +17,7 @@
 #include "io/write-diary.h"
 #include "main/sound-definitions-table.h"
 #include "main/sound-of-music.h"
+#include "monster-floor/monster-death-recorder.h"
 #include "monster-floor/monster-death.h"
 #include "monster-floor/monster-move.h"
 #include "monster-floor/monster-remover.h"
@@ -118,7 +117,7 @@ static void make_description_of_affecred_monster(CreatureEntity &creature, Effec
  * @return 完全な耐性が発動したらCONTINUE、そうでないなら効果処理の結果
  * @details
  * 完全な耐性を持っていたら、一部属性を除いて影響は及ぼさない
- * デバッグ属性、モンスター打撃、モンスター射撃であれば貫通する
+ * デバッグ属性、プレイヤーの打撃、モンスター打撃、モンスター射撃であれば貫通する
  */
 static ProcessResult exe_affect_monster_by_effect(CreatureEntity &creature, EffectMonster *em_ptr, tl::optional<CapturedMonsterType *> cap_mon_ptr)
 {
@@ -151,6 +150,7 @@ static ProcessResult exe_affect_monster_by_effect(CreatureEntity &creature, Effe
     }
 
     bool ignore_res_all = (em_ptr->attribute == AttributeType::DEBUG);
+    ignore_res_all |= (em_ptr->attribute == AttributeType::ATTACK);
     ignore_res_all |= (em_ptr->attribute == AttributeType::MONSTER_MELEE);
     ignore_res_all |= (em_ptr->attribute == AttributeType::MONSTER_SHOOT);
 
@@ -161,7 +161,7 @@ static ProcessResult exe_affect_monster_by_effect(CreatureEntity &creature, Effe
     em_ptr->note = _("には完全な耐性がある！", " is immune.");
     em_ptr->dam = 0;
     if (is_original_ap_and_seen(creature, *em_ptr->m_ptr)) {
-        em_ptr->monrace->r_resistance_flags.set(MonsterResistanceType::RESIST_ALL);
+        em_ptr->monrace->get_known_resistances().set(MonsterResistanceType::RESIST_ALL);
     }
 
     if (em_ptr->attribute == AttributeType::LITE_WEAK || em_ptr->attribute == AttributeType::KILL_WALL) {
@@ -192,6 +192,7 @@ static void effect_damage_killed_pet(CreatureEntity &creature, EffectMonster *em
         monster_gain_exp(creature, em_ptr->src_idx, em_ptr->m_ptr->get_r_idx());
     }
 
+    record_monster_death_by_others(creature, *em_ptr->m_ptr);
     monster_death(creature, em_ptr->g_ptr->m_idx, false, em_ptr->attribute);
     delete_monster_idx(creature, em_ptr->g_ptr->m_idx);
     if (sad) {
@@ -282,6 +283,7 @@ static bool heal_leaper(CreatureEntity &creature, EffectMonster *em_ptr)
  * @return モンスターが死んだらTRUE、生きていたらFALSE
  * @details
  * em_ptr->do_fearによる恐怖メッセージもここで表示。
+ * 与えた恐怖は同じ攻撃のダメージで消えることがあるので、ダメージの後も恐怖しているときだけ表示する。
  */
 static bool deal_effect_damage_from_player(CreatureEntity &creature, EffectMonster *em_ptr)
 {
@@ -309,7 +311,8 @@ static bool deal_effect_damage_from_player(CreatureEntity &creature, EffectMonst
         anger_monster(creature, *em_ptr->m_ptr);
     }
 
-    if ((fear || em_ptr->do_fear) && em_ptr->seen) {
+    const auto is_fearful = em_ptr->m_ptr->is_fearful();
+    if ((fear || em_ptr->do_fear) && is_fearful && em_ptr->seen) {
         sound(SoundKind::FLEE);
         msg_print(_("{}は恐怖して逃げ出した！", "{} flees in terror!"), str_upcase_first(em_ptr->m_name));
     }
@@ -465,9 +468,14 @@ static void effect_damage_piles_confusion(CreatureEntity &creature, EffectMonste
  */
 static void effect_damage_piles_fear(CreatureEntity &creature, EffectMonster *em_ptr)
 {
-    // [提案C1第4弾] 付与種族が恐怖耐性 (TR_RES_FEAR) を持つ個体は恐怖を無効化する
+    // 恐怖耐性があるモンスターには効かないので、表示に使う恐怖値を 0 にしてメッセージも出ないようにする (hengband#6363)。
+    // [提案C1第4弾] 付与種族が恐怖耐性 (TR_RES_FEAR) を持つ個体も同様に無効化する
     // (applies_player_race_resistances opt-in・既定OFF)。全恐怖源が通る中央ゲート。
-    if (em_ptr->do_fear == 0 || em_ptr->monrace->resistance_flags.has(MonsterResistanceType::NO_FEAR) || target_race_resists_element(em_ptr, TR_RES_FEAR)) {
+    if (em_ptr->monrace->resistance_flags.has(MonsterResistanceType::NO_FEAR) || target_race_resists_element(em_ptr, TR_RES_FEAR)) {
+        em_ptr->do_fear = 0;
+    }
+
+    if (em_ptr->do_fear == 0) {
         return;
     }
 
@@ -524,7 +532,9 @@ static void effect_damage_makes_polymorph(CreatureEntity &creature, EffectMonste
         em_ptr->dam = 0;
     }
 
-    em_ptr->m_ptr = &creature.get_floor()->m_list[em_ptr->g_ptr->m_idx];
+    // 変身したモンスターは別の番号へ置き直されるので、番号と参照を取り直す
+    em_ptr->m_idx = em_ptr->g_ptr->m_idx;
+    em_ptr->m_ptr = &creature.get_floor()->m_list[em_ptr->m_idx];
     em_ptr->monrace = em_ptr->m_ptr->get_monrace_shared();
 }
 
@@ -545,11 +555,12 @@ static void effect_damage_makes_teleport(CreatureEntity &creature, EffectMonster
 
     em_ptr->note = _("が消え去った！", " disappears!");
 
-    if (em_ptr->is_monster()) {
+    const auto by_player = em_ptr->is_player();
+    if (by_player) {
         chg_virtue(creature, Virtue::VALOUR, -1);
     }
 
-    teleport_flags tflag = i2enum<teleport_flags>((em_ptr->is_monster() ? TELEPORT_DEC_VALOUR : TELEPORT_SPONTANEOUS) | TELEPORT_PASSIVE);
+    teleport_flags tflag = i2enum<teleport_flags>((by_player ? TELEPORT_DEC_VALOUR : TELEPORT_SPONTANEOUS) | TELEPORT_PASSIVE);
     teleport_away(creature, em_ptr->g_ptr->m_idx, em_ptr->do_dist, tflag);
 
     em_ptr->y = em_ptr->m_ptr->y;
@@ -728,11 +739,10 @@ bool affect_monster(
 {
     EffectMonster tmp_effect(creature, src_idx, r, y, x, dam, attribute, flag, see_s_msg);
     auto *em_ptr = &tmp_effect;
-    auto target_m_idx = em_ptr->g_ptr->m_idx;
 
     make_description_of_affecred_monster(creature, em_ptr);
 
-    if (is_monster(target_m_idx) && em_ptr->m_ptr->is_riding()) {
+    if (is_monster(em_ptr->m_idx) && em_ptr->m_ptr->is_riding()) {
         disturb(creature, true, true);
     }
 
@@ -748,8 +758,9 @@ bool affect_monster(
     exe_affect_monster_by_damage(creature, em_ptr);
 
     update_phase_out_stat(creature, em_ptr);
+    // 対象は変身で番号が変わり、血の呪いのテレポートで座標が変わる。効果の後の番号で更新する
     if (em_ptr->m_ptr->is_valid()) {
-        update_monster(creature, target_m_idx, false);
+        update_monster(creature, em_ptr->m_idx, false);
     }
 
     lite_spot(creature, em_ptr->get_position());

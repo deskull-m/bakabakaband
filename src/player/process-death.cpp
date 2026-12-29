@@ -1,7 +1,5 @@
 /*!
  * @brief 死亡・引退・切腹時の画面表示
- * @date 2020/02/24
- * @author Hourier
  * @details
  * core、files、view-mainwindowの参照禁止。コールバックで対応すること
  */
@@ -250,7 +248,7 @@ void print_tomb(CreatureEntity &creature)
         msg_print(_("世 界 こ わ れ る", "The world had *b*r*o*k*e*n*."));
     } else {
 #ifdef WINDOWS
-        // 墓石画像を描画リストに登録
+        // 墓石画像を文字の背景にする
         const auto tomb_path = path_build(ANGBAND_DIR, "graphics/tomb.png");
         (void)register_png_image(tomb_path.string());
 #endif

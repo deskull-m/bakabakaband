@@ -1,10 +1,10 @@
 /*!
+ * @file input-key-processor.cpp
  * @brief キー入力に応じてゲーム内コマンドを実行する
- * @date 2022/02/20
- * @author Hourier
  */
 
 #include "io/input-key-processor.h"
+#include "action/action-limited.h"
 #include "autopick/autopick-pref-processor.h"
 #include "cmd-action/cmd-hissatsu.h"
 #include "cmd-action/cmd-mane.h"
@@ -427,9 +427,14 @@ void process_command(CreatureEntity &creature)
         const auto &dungeon = floor.get_dungeon_definition();
         auto non_magic_class = pc.equals(PlayerClassType::BERSERKER);
         non_magic_class |= pc.equals(PlayerClassType::SMITH);
+        non_magic_class |= pc.equals(PlayerClassType::DANCER);
         if (floor.is_underground() && dungeon.flags.has(DungeonFeatureType::NO_MAGIC) && !non_magic_class) {
             msg_print(_("ダンジョンが魔法を吸収した！", "The dungeon absorbs all attempted magic!"));
             msg_erase();
+            break;
+        }
+
+        if (!non_magic_class && cmd_limit_anti_magic_terrain(creature)) {
             break;
         }
 

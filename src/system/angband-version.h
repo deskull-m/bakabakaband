@@ -1,3 +1,8 @@
+/*!
+ * @file angband-version.h
+ * @brief ゲームとセーブファイルの版の定義
+ */
+
 #pragma once
 
 #include <cstdint>
@@ -16,7 +21,7 @@ constexpr std::string_view VARIANT_NAME("Bakabaka");
 #define H_VER_MAJOR 0 //!< ゲームのバージョン定義(メジャー番号)
 #define H_VER_MINOR 0 //!< ゲームのバージョン定義(マイナー番号)
 #define H_VER_PATCH 4 //!< ゲームのバージョン定義(パッチ番号)
-#define H_VER_EXTRA 1 //!< ゲームのバージョン定義(エクストラ番号)
+#define H_VER_EXTRA 2 //!< ゲームのバージョン定義(エクストラ番号)
 
 /*!
  * @brief セーブファイルのバージョン(3.0.0から導入)
@@ -81,6 +86,19 @@ constexpr std::string_view VARIANT_NAME("Bakabaka");
  *     wr_saved_floor の末尾 (死体の後) に件数 (u16) + 各 (y,x,when) で保存。読込は
  *     older_than(65) なら読まず、匂いなしとする。階を離れるときは forget_flow() で匂いを
  *     消してから保存する。
+ * 66: 種族変化の履歴 (CreatureEntity::old_races) を全種族 (MAX_RACES) 分記録できるようにした。
+ *     旧 old_race1/2 (32 ビット 2 つ = 種族 0〜63 のみ) の代わりに FlagGroup (先頭にバイト数) で
+ *     保存する。読込は older_than(66) なら旧 2 ワードを読んで種族 0〜63 に写す。
+ * 67: クエストの標的アライアンス (QuestType::target_alliance) を保存。KILL_ANY_LEVEL
+ *     (アライアンス討伐クエスト) で使う。実行中クエストブロックの r_idx の直後に s32b で
+ *     書く。読込は older_than(67) なら AllianceType::NONE とする。
+ * 68: 踊り子の職業固有データ (dancer_data_type) を保存 (hengband#6314 相当)。
+ * 69: 保存する内容は 68 と同じ。メル子くんを倒しても勝利者にならない不具合のあった版の
+ *     セーブデータを、最初に読み込んだときに 1 回だけ救済するために上げた
+ *     (restore_winner_by_melko_quest())。勝利者は死ぬと資格を失うので、毎回は判定しない。
+ * 70: 死体をプレイヤーが見つけたか (MonsterCorpse::found) を、各死体の亡骸の形の直後に
+ *     bool で保存 (Issue #10050)。読込は older_than(70) なら、地形を覚えているマス
+ *     (CAVE_MARK) の死体だけを見つけたことにする。
  *
  * **採番の衝突に注意**: 作業ブランチごとに独立して番号を進めると、同じ番号で
  * 別フォーマットのセーブデータが 2 種類生まれ、どちらのビルドでも読めなくなる
@@ -88,7 +106,7 @@ constexpr std::string_view VARIANT_NAME("Bakabaka");
  * **バージョンを上げる前に必ず develop の最新を取り込み、この一覧の末尾に
  * 追記すること。**
  */
-constexpr uint32_t SAVEFILE_VERSION = 65;
+constexpr uint32_t SAVEFILE_VERSION = 70;
 
 /*!
  * @brief バージョンが開発版が安定版かを返す(廃止予定)

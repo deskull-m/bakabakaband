@@ -1,7 +1,5 @@
 /*!
  * @brief モンスター同士の打撃後処理 / Melee post-process.
- * @date 2014/01/17
- * @author
  * Copyright (c) 1997 Ben Harrison, James E. Wilson, Robert A. Koeneke\n
  * This software may be copied and distributed for educational, research,\n
  * and not for profit purposes provided that this copyright and statement\n
@@ -18,6 +16,7 @@
 #include "main/sound-definitions-table.h"
 #include "main/sound-of-music.h"
 #include "monster-attack/monster-attack-table.h"
+#include "monster-floor/monster-death-recorder.h"
 #include "monster-floor/monster-death.h"
 #include "monster-floor/monster-move.h"
 #include "monster-floor/monster-remover.h"
@@ -190,6 +189,7 @@ static bool check_monster_hp(CreatureEntity &creature, mam_pp_type *mam_pp_ptr)
     *(mam_pp_ptr->dead) = true;
     print_monster_dead_by_monster(creature, mam_pp_ptr);
     monster_gain_exp(creature, mam_pp_ptr->src_idx, mam_pp_ptr->m_ptr->get_r_idx());
+    record_monster_death_by_others(creature, *mam_pp_ptr->m_ptr);
     monster_death(creature, mam_pp_ptr->m_idx, false, AttributeType::NONE);
     delete_monster_idx(creature, mam_pp_ptr->m_idx);
     *(mam_pp_ptr->fear) = false;

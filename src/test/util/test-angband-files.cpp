@@ -1,9 +1,18 @@
 /*!
  * @brief path_build() のテスト
  *
- * Windows 日本語版ではファイル名が Shift_JIS のため、std::filesystem::path へ
- * 渡す前に CP932 → UTF-16 へ変換する。相対パスだけでなく、'\\' 始まりの
- * 早期 return 経路でも同じ変換が必要なことを検証する。
+ * Windows 日本語版では、std::filesystem::path へ渡す前にファイル名を UTF-8 から UTF-16 へ変換する。
+ * 相対パスだけでなく、'\\' 始まりの早期 return 経路でも同じ変換が必要なことを検証する。
+ *
+ * 多バイト文字のテストデータは16進エスケープで書く (src/test/README.md を参照)。
+ *
+ * また、Unix 版の path_parse() がパスの先頭の「~」を展開できない場合に、
+ * 例外を投げず開けないパスとして扱うことを検証する。
+ *
+ * angband_fgets() は、'\0' を含む行をその '\0' で切った1行として返すことを検証する。
+ *
+ * 内部の文字コードが UTF-8 の Unix 系の構成では、rename_legacy_named_file() が旧版の EUC-JP の名前のファイルを
+ * 今の名前に付け替えることを検証する。
  *
  * 2バイト文字のテストデータは必ず16進エスケープで書くこと。
  *
@@ -21,6 +30,7 @@
  * シンボリックリンクと権限を保つことを検証する。
  */
 
+#include "test/string-helpers.h"
 #include "test/temporary-json-files.h"
 #include "util/angband-files.h"
 #include "util/finalizer.h"
@@ -35,57 +45,35 @@
 #include <tl/optional.hpp>
 #include <vector>
 
-#if defined(_WIN32) && defined(JP) && defined(SJIS)
+#if defined(_WIN32) && defined(JP)
 namespace {
-template <typename... Args>
-std::string cat(const Args &...args)
-{
-    std::string result;
-    (result.append(args), ...);
-    return result;
+constexpr std::string_view NIHON_UTF8 = "\xe6\x97\xa5\xe6\x9c\xac"; //!< 日本 (UTF-8)
 }
 
-constexpr std::string_view KANJI_NI = "\x93\xfa"; //!< 日
-constexpr std::string_view KANJI_HON = "\x96\x7b"; //!< 本
-constexpr std::string_view DAME_SO = "\x83\x5c"; //!< ソ (後半バイトが 0x5c)
-constexpr std::string_view UTF8_LOOKALIKE = "\xe0\xa0\x81\xe3\x82\x81"; //!< 燿√ａ
-
-}
-
-TEST_CASE("path_build appends a Shift_JIS file name as UTF-16 on Windows")
+TEST_CASE("path_build appends a UTF-8 file name as UTF-16 on Windows")
 {
-    const auto file = cat(KANJI_NI, KANJI_HON);
-    const auto built = path_build(std::filesystem::path(L"pref"), file);
+    const auto built = path_build(std::filesystem::path(L"pref"), NIHON_UTF8);
     CHECK(built.filename().wstring() == L"\u65e5\u672c");
 }
 
-TEST_CASE("path_build converts a root-relative Shift_JIS path on the early-return path")
+TEST_CASE("path_build converts a root-relative UTF-8 path on the early-return path")
 {
-    const auto file = cat("\\", KANJI_NI, KANJI_HON, "\\file.prf");
-    const auto built = path_build(std::filesystem::path(L"ignored"), file);
+    const auto built = path_build(std::filesystem::path(L"ignored"), test::cat("\\", NIHON_UTF8, "\\file.prf"));
     CHECK(built.wstring() == L"\\\u65e5\u672c\\file.prf");
 }
 
-TEST_CASE("path_build converts a Shift_JIS path whose second byte is 0x5c")
+TEST_CASE("path_build converts a UTF-8 path when the directory argument is empty")
 {
-    const auto file = cat(DAME_SO, ".prf");
-    const auto built = path_build(std::filesystem::path(L"pref"), file);
-    CHECK(built.filename().wstring() == L"\u30bd.prf");
-}
-
-TEST_CASE("path_build converts a Shift_JIS path that is also valid UTF-8")
-{
-    const auto built = path_build(std::filesystem::path(L"pref"), std::string(UTF8_LOOKALIKE));
-    CHECK(built.filename().wstring() == L"\u71ff\u221a\uff41");
-}
-
-TEST_CASE("path_build converts a Shift_JIS path when the directory argument is empty")
-{
-    const auto file = cat(KANJI_NI, KANJI_HON, ".prf");
-    const auto built = path_build({}, file);
+    const auto built = path_build({}, test::cat(NIHON_UTF8, ".prf"));
     CHECK(built.wstring() == L"\u65e5\u672c.prf");
 }
 
+TEST_CASE("std::filesystem::path converts std::string as UTF-8 when the active code page is UTF-8")
+{
+    // UTF-8 の構成は、マニフェストで ANSI のコードページを UTF-8 にするので、std::string とパスの変換も UTF-8 で行われる
+    CHECK(std::filesystem::path(std::string(NIHON_UTF8)).wstring() == L"\u65e5\u672c");
+    CHECK(std::filesystem::path(L"\u65e5\u672c").string() == NIHON_UTF8);
+}
 #endif
 
 using namespace std::literals;
@@ -393,5 +381,82 @@ TEST_CASE("write_back_lines keeps the permissions of the file")
 
     CHECK_EQ(write_back_lines(path, { "new" }), WriteBackResult::SUCCESS);
     CHECK_EQ(std::filesystem::status(path).permissions(), perms);
+}
+#endif
+
+#if defined(JP) && !defined(_WIN32)
+using namespace test;
+
+// テストのファイルは、同時に走るほかのテストと重ならない一時ディレクトリ (TemporaryJsonFiles) に作る
+namespace {
+constexpr std::string_view NIHON_UTF8 = "\xe6\x97\xa5\xe6\x9c\xac"; //!< 日本 (UTF-8)
+constexpr std::string_view NIHON_EUC = "\xc6\xfc\xcb\xdc"; //!< 日本 (EUC-JP)
+
+std::string read_file(const std::filesystem::path &path)
+{
+    std::ifstream ifs(path, std::ios::binary);
+    return std::string(std::istreambuf_iterator<char>(ifs), std::istreambuf_iterator<char>());
+}
+
+/*!
+ * @brief 旧名 (EUC-JP) のファイルを作る
+ * @return 作れたら true
+ * @details UTF-8 として正しくない名前のファイルを作れないファイルシステム (macOS の APFS など) では、
+ * 旧名のセーブファイルもできないので、作れなければテストを省く。
+ */
+bool write_legacy_file(const TemporaryJsonFiles &dir, const std::filesystem::path &name, std::string_view data)
+{
+    try {
+        dir.write_raw(name, data);
+        return true;
+    } catch (const std::ios_base::failure &) {
+        MESSAGE("Skipped: the file system cannot create a file whose name is not valid UTF-8.");
+        return false;
+    }
+}
+}
+
+TEST_CASE("rename_legacy_named_file renames a file named in EUC-JP")
+{
+    const TemporaryJsonFiles dir;
+    const auto path = dir.directory / cat("1000.", NIHON_UTF8);
+    const auto legacy_path = dir.directory / cat("1000.", NIHON_EUC);
+    if (!write_legacy_file(dir, legacy_path.filename(), "legacy")) {
+        return;
+    }
+
+    // 付け替えたら、今の名前のパスを返す
+    CHECK(rename_legacy_named_file(path) == path);
+    CHECK(read_file(path) == "legacy");
+    CHECK_FALSE(std::filesystem::exists(legacy_path));
+}
+
+TEST_CASE("rename_legacy_named_file keeps both files when the file already exists")
+{
+    const TemporaryJsonFiles dir;
+    const auto path = dir.directory / cat("1000.", NIHON_UTF8);
+    const auto legacy_path = dir.directory / cat("1000.", NIHON_EUC);
+    dir.write_raw(path.filename(), "current");
+    if (!write_legacy_file(dir, legacy_path.filename(), "legacy")) {
+        return;
+    }
+
+    CHECK_FALSE(rename_legacy_named_file(path).has_value());
+    CHECK(read_file(path) == "current");
+    CHECK(read_file(legacy_path) == "legacy");
+}
+
+TEST_CASE("rename_legacy_named_file does nothing without a file named in EUC-JP")
+{
+    const TemporaryJsonFiles dir;
+    const auto path = dir.directory / cat("1000.", NIHON_UTF8);
+    CHECK_FALSE(rename_legacy_named_file(path).has_value());
+    CHECK_FALSE(std::filesystem::exists(path));
+
+    // ASCII だけの名前は旧名も同じなので、引き継がない
+    const auto ascii_path = dir.directory / "1000.Frodo";
+    dir.write_raw(ascii_path.filename(), "ascii");
+    CHECK_FALSE(rename_legacy_named_file(ascii_path).has_value());
+    CHECK(read_file(ascii_path) == "ascii");
 }
 #endif

@@ -30,14 +30,14 @@ static bool common_saving_throw_impl(CreatureEntity &creature, int pow, const Cr
     /* Memorize a flag */
     if (monrace.resistance_flags.has(MonsterResistanceType::RESIST_ALL)) {
         if (is_original_ap_and_seen(creature, target)) {
-            monrace.r_resistance_flags.set(MonsterResistanceType::RESIST_ALL);
+            monrace.get_known_resistances().set(MonsterResistanceType::RESIST_ALL);
         }
         return true;
     }
 
     if (check_no_conf && monrace.resistance_flags.has(MonsterResistanceType::NO_CONF)) {
         if (is_original_ap_and_seen(creature, target)) {
-            monrace.r_resistance_flags.set(MonsterResistanceType::NO_CONF);
+            monrace.get_known_resistances().set(MonsterResistanceType::NO_CONF);
         }
         return true;
     }

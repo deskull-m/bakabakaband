@@ -4,10 +4,12 @@
 #include "game-option/cheat-types.h"
 #include "monster-floor/monster-generator.h"
 #include "monster-floor/place-monster-types.h"
+#include "monster/monster-util.h"
 #include "system/creature-entity.h"
 #include "system/creature-party/creature-party-definition.h"
 #include "system/creature-party/creature-party-list.h"
 #include "system/dungeon/dungeon-definition.h"
+#include "system/dungeon/quest-definition.h"
 #include "system/floor/floor-info.h"
 #include "system/monrace/monrace-definition.h"
 #include "system/monrace/monrace-list.h"
@@ -38,6 +40,25 @@ constexpr auto PARTY_NO_SELECTION_WEIGHT = 100;
 
 //! 「パーティを出さない」仮想候補の ID。パーティ ID は 1 以上 (schema 準拠) なので衝突しない
 constexpr auto NO_PARTY_ID = -1;
+
+/*!
+ * @brief パーティがダンジョンの生成モンスターバイアスに合うか
+ * @param party パーティ定義
+ * @param dungeon ダンジョン定義
+ * @param floor_level 階層レベル
+ * @return 全メンバーがバイアスに合えば true
+ * @details パーティは一団としてまとまった存在なので、メンバーが 1 体でもバイアスに
+ *          合わなければ (= その種族は通常の個体生成でも重みが減らされる) パーティ全体を
+ *          バイアス外とみなす。バイアスの無いダンジョン (DungeonMode::NONE) では
+ *          is_monrace_on_dungeon_bias() が常に true なので、全パーティが合致扱いになる。
+ */
+bool does_party_fit_dungeon_bias(const CreaturePartyDefinition &party, const DungeonDefinition &dungeon, int floor_level)
+{
+    return std::all_of(party.members.begin(), party.members.end(),
+        [&dungeon, floor_level](const auto &member) {
+            return is_monrace_on_dungeon_bias(dungeon, floor_level, member.monrace_id);
+        });
+}
 
 /*!
  * @brief パーティのメンバー全員を、パーティが属するアライアンスへ同化させる
@@ -118,6 +139,13 @@ bool alloc_creature_party(CreatureEntity &creature, const Pos2D &pos_center)
         return false;
     }
 
+    // ダンジョンの生成モンスターバイアスを効かせるか。通常の個体生成
+    // (prepare_monrace_allocation) と同じく、地下かつランダムクエスト中でないときのみ。
+    // 生成処理中なので通常フロア生成と同じく生成処理用のダンジョン定義を使う。
+    const auto &dungeon = floor.get_generated_dungeon_definition();
+    const auto in_random_quest = floor.is_in_quest() && !QuestType::is_fixed(floor.quest_number);
+    const auto restricts_to_dungeon = floor.is_underground() && !in_random_quest;
+
     // レアリティに基づいてパーティを選択する。rarity が小さいほど重みが大きい。
     ProbabilityTable<int> party_table;
     for (const auto party_id : available_parties) {
@@ -131,7 +159,18 @@ bool alloc_creature_party(CreatureEntity &creature, const Pos2D &pos_center)
 
         // 重み 0 は ProbabilityTable に登録されず候補から消えてしまうため、
         // schema 上限の rarity 255 でも最低 1 の重みを残す。
-        party_table.entry_item(party_id, std::max(1, PARTY_RARITY_WEIGHT_BASE / party.rarity));
+        auto weight = std::max(1, PARTY_RARITY_WEIGHT_BASE / party.rarity);
+
+        // ダンジョンのモンスターバイアスに合わないパーティは、通常の個体生成と同じく
+        // normal_monster_rate% まで重みを減らす (既定 0 のバイアス持ちダンジョンでは除外)。
+        if (restricts_to_dungeon) {
+            const auto fits = does_party_fit_dungeon_bias(party, dungeon, floor.dun_level);
+            weight = calc_party_dungeon_bias_weight(weight, fits, dungeon.normal_monster_rate);
+        }
+
+        if (weight > 0) {
+            party_table.entry_item(party_id, weight);
+        }
     }
 
     if (party_table.empty()) {

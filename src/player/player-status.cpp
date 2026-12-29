@@ -1,3 +1,8 @@
+/*!
+ * @file player-status.cpp
+ * @brief プレイヤーの能力値・状態の計算
+ */
+
 #include "player/player-status.h"
 #include "artifact/fixed-art-types.h"
 #include "autopick/autopick-reader-writer.h"
@@ -53,6 +58,7 @@
 #include "player-ability/player-strength.h"
 #include "player-ability/player-wisdom.h"
 #include "player-base/player-class.h"
+#include "player-base/player-dancer.h"
 #include "player-base/player-race.h"
 #include "player-info/alignment.h"
 #include "player-info/class-info.h"
@@ -252,6 +258,7 @@ static void update_bonuses(CreatureEntity &creature)
     /* Save the old vision stuff */
     const auto old_perception = creature.capture_perception_flags();
     BIT_FLAGS old_lite_flags = creature.get_lite_flags();
+    const auto old_see_nocto = creature.has_see_nocto();
     int16_t old_speed = static_cast<int16_t>(creature.get_speed());
 
     ARMOUR_CLASS old_dis_ac = creature.get_dis_ac();
@@ -365,6 +372,12 @@ static void update_bonuses(CreatureEntity &creature)
     // 光源を持たないときの明るさ (cur_lite) は発光で決まる
     if (creature.get_lite_flags() != old_lite_flags) {
         dur.set_flag(StatusRecalculatingFlag::TORCH);
+    }
+
+    // 暗視の有無で見える範囲が変わるので、視界と明るさの印をいったん消して計算し直す
+    if (creature.has_see_nocto() != old_see_nocto) {
+        dur.request_monster_update_and_map_redrawing();
+        dur.request_sight_recalculation();
     }
 
     if (creature.get_speed() != old_speed) {
@@ -744,7 +757,7 @@ static void update_max_mana(CreatureEntity &creature)
 
     if (mp_ptr->has_glove_mp_penalty) {
         creature.set_cumber_glove(false);
-        const auto *o_ptr = creature.inventory[INVEN_ARMS].get();
+        const auto *o_ptr = creature.inventory[creature.resolve_armor_slot(INVEN_ARMS)].get();
         const auto flags = o_ptr->get_flags();
         auto should_mp_decrease = o_ptr->is_valid();
         should_mp_decrease &= flags.has_not(TR_FREE_ACT);
@@ -1783,13 +1796,13 @@ static ARMOUR_CLASS calc_to_ac(CreatureEntity &creature, bool is_real_value)
         if (!creature.inventory[INVEN_SUB_HAND]->is_valid() && (creature.get_level() > 10)) {
             ac += ((creature.get_level() - 8) / 3);
         }
-        if (!creature.inventory[INVEN_HEAD]->is_valid() && (creature.get_level() > 4)) {
+        if (!creature.inventory[creature.resolve_armor_slot(INVEN_HEAD)]->is_valid() && (creature.get_level() > 4)) {
             ac += (creature.get_level() - 2) / 3;
         }
-        if (!creature.inventory[INVEN_ARMS]->is_valid()) {
+        if (!creature.inventory[creature.resolve_armor_slot(INVEN_ARMS)]->is_valid()) {
             ac += (creature.get_level() / 2);
         }
-        if (!creature.inventory[INVEN_FEET]->is_valid()) {
+        if (!creature.inventory[creature.resolve_armor_slot(INVEN_FEET)]->is_valid()) {
             ac += (creature.get_level() / 3);
         }
     }
@@ -1831,6 +1844,8 @@ static ARMOUR_CLASS calc_to_ac(CreatureEntity &creature, bool is_real_value)
     } else if (pc.samurai_stance_is(SamuraiStanceType::KOUKIJIN)) {
         ac -= 50;
     }
+
+    ac += static_cast<ARMOUR_CLASS>(PlayerDancer(creature).calc_ac_bonus());
 
     if (creature.get_timed_effect(CreatureTimedEffect::ULTIMATE_RESISTANCE) || (pc.samurai_stance_is(SamuraiStanceType::MUSOU))) {
         ac += 100;
@@ -2044,6 +2059,19 @@ void put_equipment_warning(CreatureEntity &creature)
         }
 
         creature.set_monk_notify_aux(heavy_armor(creature));
+    }
+
+    // 踊り子は重い防具で拍の上限が半分になるので、修行僧と同じく変わったときに知らせる (修行僧の判定は踊り子では常に偽なので、同じ印を使う)
+    const PlayerDancer dancer(creature);
+    const auto is_dancer_heavy = dancer.is_dancer() && dancer.has_heavy_armor();
+    if (dancer.is_dancer() && (is_dancer_heavy != creature.get_monk_notify_aux())) {
+        if (is_dancer_heavy) {
+            msg_print(_("装備が重くて軽やかに舞えない。", "The weight of your armor weighs down your dance."));
+        } else {
+            msg_print(_("軽やかに舞えるようになった。", "You can dance lightly again."));
+        }
+
+        creature.set_monk_notify_aux(is_dancer_heavy);
     }
 }
 
@@ -2419,18 +2447,11 @@ static int16_t calc_to_hit_bow(CreatureEntity &creature, bool is_real_value)
     pow += ((int)(adj_dex_th[creature.get_stat_index(A_DEX)]) - 128);
     pow += ((int)(adj_str_th[creature.get_stat_index(A_STR)]) - 128);
 
-    {
-        ItemEntity *o_ptr;
-        o_ptr = creature.inventory[INVEN_BOW].get();
-        if (o_ptr->is_valid()) {
-            if (o_ptr->curse_flags.has(CurseTraitType::LOW_MELEE)) {
-                if (o_ptr->curse_flags.has(CurseTraitType::HEAVY_CURSE)) {
-                    pow -= 15;
-                } else {
-                    pow -= 5;
-                }
-            }
-        }
+    // 弓の呪いの種類は *鑑定* するまで分からない
+    const auto &bow = *creature.inventory[INVEN_BOW];
+    const auto is_curse_counted = bow.is_valid() && (bow.is_fully_known() || is_real_value);
+    if (is_curse_counted && bow.curse_flags.has(CurseTraitType::LOW_MELEE)) {
+        pow -= bow.curse_flags.has(CurseTraitType::HEAVY_CURSE) ? 15 : 5;
     }
 
     pow -= creature.get_stun_damage_penalty();
@@ -2446,17 +2467,14 @@ static int16_t calc_to_hit_bow(CreatureEntity &creature, bool is_real_value)
         pow -= 12;
     }
 
-    auto *o_ptr = creature.inventory[INVEN_BOW].get();
-
-    if (is_heavy_shoot(creature, o_ptr)) {
-        pow += 2 * (calc_bow_weight_limit(creature) - o_ptr->weight / 10);
+    const auto is_heavy = is_heavy_shoot(creature, &bow);
+    if (is_heavy) {
+        pow += 2 * (calc_bow_weight_limit(creature) - bow.weight / 10);
     }
 
-    if (o_ptr->is_valid()) {
-        if (!is_heavy_shoot(creature, creature.inventory[INVEN_BOW].get())) {
-            if (CreatureClass(creature).equals(PlayerClassType::SNIPER) && (creature.get_tval_ammo() == ItemKindType::BOLT)) {
-                pow += (10 + (creature.get_level() / 5));
-            }
+    if (bow.is_valid() && !is_heavy) {
+        if (CreatureClass(creature).equals(PlayerClassType::SNIPER) && (creature.get_tval_ammo() == ItemKindType::BOLT)) {
+            pow += (10 + (creature.get_level() / 5));
         }
     }
 

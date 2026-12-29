@@ -3,8 +3,6 @@
 /*!
  * @file achievement-checker.h
  * @brief 実績判定処理
- * @date 2025/11/26
- * @author deskull
  */
 
 #include "system/angband.h"

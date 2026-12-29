@@ -462,20 +462,20 @@ D:##############################################################################
 
 # Starting position
 ?:[EQU $LEAVING_QUEST 0]
-P:64:99
+P:61:99
 
 # Starting position when coming from quest 10
 ?:[EQU $LEAVING_QUEST 10]
-P:49:89
+P:58:120
 
 # Starting position when coming from quest 11
 ?:[EQU $LEAVING_QUEST 11]
-P:7:21
+P:54:16
 
 # Starting position when coming from quest 12
 ?:[EQU $LEAVING_QUEST 12]
-P:9:72
+P:18:103
 
 # Starting position when coming from quest 13
 ?:[EQU $LEAVING_QUEST 13]
-P:8:83
+P:18:114

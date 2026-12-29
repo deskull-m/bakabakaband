@@ -29,6 +29,7 @@ bool activate_ball_acid_1(CreatureEntity &creature);
 bool activate_ball_nuke_1(CreatureEntity &creature);
 bool activate_rocket(CreatureEntity &creature);
 bool activate_ball_water(CreatureEntity &creature, std::string_view name);
+bool activate_ball_star(CreatureEntity &creature, std::string_view name);
 bool activate_ball_lite(CreatureEntity &creature, std::string_view name);
 bool activate_ball_dark(CreatureEntity &creature, std::string_view name);
 bool activate_ball_mana(CreatureEntity &creature, std::string_view name);

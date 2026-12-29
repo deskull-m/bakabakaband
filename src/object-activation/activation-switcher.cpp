@@ -1,7 +1,5 @@
 /*!
  * @brief プレイヤーの発動コマンド実装
- * @date 2018/09/07
- * @author deskull
  */
 
 #include "object-activation/activation-switcher.h"
@@ -108,6 +106,8 @@ std::pair<bool, std::shared_ptr<ItemEntity>> switch_activation(CreatureEntity &c
         return { activate_bolt_mana(creature, name), nullptr };
     case RandomArtActType::BA_WATER:
         return { activate_ball_water(creature, name), nullptr };
+    case RandomArtActType::BA_STAR:
+        return { activate_ball_star(creature, name), nullptr };
     case RandomArtActType::BA_DARK:
         return { activate_ball_dark(creature, name), nullptr };
     case RandomArtActType::BA_MANA:
@@ -387,6 +387,8 @@ std::pair<bool, std::shared_ptr<ItemEntity>> switch_activation(CreatureEntity &c
         return { activate_create_ammo(creature), nullptr };
     case RandomArtActType::DISPEL_MAGIC:
         return { activate_dispel_magic(creature), nullptr };
+    case RandomArtActType::DESTRUCTION:
+        return { activate_destruction(creature), nullptr };
     case RandomArtActType::WHISTLE:
         return { activate_whistle(creature, item), nullptr };
     case RandomArtActType::CAPTURE_MONSTER:

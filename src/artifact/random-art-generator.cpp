@@ -1,8 +1,6 @@
 /*!
  * @file random-art-generator.cpp
  * @brief ランダムアーティファクトの生成メイン定義 / Artifact code
- * @date 2020/07/14
- * @author Hourier
  */
 
 #include "artifact/random-art-generator.h"
@@ -94,6 +92,7 @@ static void set_artifact_bias(CreatureEntity &creature, ItemEntity *o_ptr, int *
         { PlayerClassType::PRIEST, { RandomArtifactBias::PRIESTLY, 0 } },
         { PlayerClassType::ROGUE, { RandomArtifactBias::ROGUE, 25 } },
         { PlayerClassType::NINJA, { RandomArtifactBias::ROGUE, 25 } },
+        { PlayerClassType::DANCER, { RandomArtifactBias::ROGUE, 25 } },
         { PlayerClassType::RANGER, { RandomArtifactBias::RANGER, 30 } },
         { PlayerClassType::SNIPER, { RandomArtifactBias::RANGER, 30 } },
         { PlayerClassType::PALADIN, { RandomArtifactBias::PRIESTLY, 40 } },
@@ -399,7 +398,7 @@ static void generate_unnatural_random_artifact(
 {
     o_ptr->randart_name = name_unnatural_random_artifact(creature, o_ptr, a_scroll, power_level);
     msg_print_wizard(creature, CHEAT_OBJECT,
-        _("パワー %d で 価値 %d のランダムアーティファクト生成 バイアスは「%s」", "Random artifact generated - Power:%d Value:%d Bias:%s."), max_powers,
+        _("パワー {} で 価値 {} のランダムアーティファクト生成 バイアスは「{}」", "Random artifact generated - Power:{} Value:{} Bias:{}."), max_powers,
         total_flags, ARTIFACT_BIAS_NAMES.at(o_ptr->artifact_bias).data());
     auto &dur = DeferredUpdateRequests::get_instance();
     dur.request_carried_item_lists_redrawing();

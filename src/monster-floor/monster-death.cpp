@@ -228,8 +228,11 @@ static void store_monster_remains(CreatureEntity &creature, MonsterDeath *md_ptr
         deliver(item);
     }
 
+    // ソウルは DROP_SOUL フラグを持つ種族か、ユニークだけが落とす (#701)。
+    // ひとまず全ユニークへ付与する方針のため、UNIQUE はフラグの有無によらずドロップ対象とする。
+    const auto drops_soul = md_ptr->monrace->drop_flags.has(MonsterDropType::DROP_SOUL) || md_ptr->monrace->kind_flags.has(MonsterKindType::UNIQUE);
     try {
-        if (one_in_(md_ptr->monrace->kind_flags.has(MonsterKindType::UNIQUE) ? 1 : 4)) {
+        if (drops_soul && one_in_(md_ptr->monrace->kind_flags.has(MonsterKindType::UNIQUE) ? 1 : 4)) {
             item.generate(BaseitemList::get_instance().lookup_baseitem_id({ ItemKindType::MONSTER_REMAINS, SV_SOUL }));
             item.pval = enum2i(monrace_id);
             deliver(item);
@@ -345,7 +348,7 @@ static void drop_artifacts(CreatureEntity &creature, MonsterDeath *md_ptr, Attri
 }
 
 /*!
- * @brief 最終ボス(混沌のサーペント)を倒したときの処理
+ * @brief 最終ボス(冥王少女『メル子くん』)を倒したときの処理
  * @param creature クリーチャーへの参照
  */
 static void on_defeat_last_boss(CreatureEntity &creature)
@@ -408,8 +411,8 @@ void monster_death(CreatureEntity &creature, MONSTER_IDX m_idx, bool drop_item, 
     // プレイヤーしかユニークを倒せないのでここで時間を記録
     if (md.monrace->kind_flags.has(MonsterKindType::UNIQUE) && !md.m_ptr->has_constant_flag(MonsterConstantFlagType::CLONED)) {
         world.play_time.update();
-        md.monrace->defeat_time = world.play_time.elapsed_sec();
-        md.monrace->defeat_level = creature.get_level();
+        md.monrace->set_defeat_time(world.play_time.elapsed_sec());
+        md.monrace->set_defeat_level(creature.get_level());
     }
 
     if (md.monrace->brightness_flags.has_any_of(ld_mask)) {
@@ -437,7 +440,7 @@ void monster_death(CreatureEntity &creature, MONSTER_IDX m_idx, bool drop_item, 
         do_cmd_redraw(creature);
     }
 
-    QuestCompletionChecker(creature, *md.m_ptr).complete();
+    QuestCompletionChecker(creature, *md.m_ptr, true).complete();
     on_defeat_arena_monster(creature, &md);
     if (md.m_ptr->is_riding() && process_fall_off_horse(creature, -1, false)) {
         msg_print(_("地面に落とされた。", "You have fallen from the pet you were riding."));
@@ -472,6 +475,12 @@ void monster_death(CreatureEntity &creature, MONSTER_IDX m_idx, bool drop_item, 
         md.m_ptr->drop_all_inventory(creature);
     }
 
+    // 死体へ移した所持品はモンスター側から消す。残したままだと、この後 delete_monster_idx() が
+    // 失われた品とみなし、死体の中にある固定アーティファクトを未生成に戻してしまう。
+    if (drop_item && keeps_inventory_in_corpse) {
+        md.m_ptr->discard_all_inventory();
+    }
+
     // drop_item が false の経路では従来どおり所持品は失われる。死体へ残すと
     // モンスター同士の戦闘やクローンで装備を無限に得られてしまうため、
     // 死体の中身を空にする (遺物アイテムはこの後で入れる)。
@@ -486,7 +495,7 @@ void monster_death(CreatureEntity &creature, MONSTER_IDX m_idx, bool drop_item, 
 
     switch_special_death(creature, &md);
     drop_artifacts(creature, &md, attribute_flags);
-    if ((md.monrace->misc_flags.has_not(MonsterMiscType::QUESTOR)) || AngbandSystem::get_instance().is_phase_out() || (md.m_ptr->get_r_idx() != MonraceId::SERPENT) || md.cloned) {
+    if ((md.monrace->misc_flags.has_not(MonsterMiscType::QUESTOR)) || AngbandSystem::get_instance().is_phase_out() || !md.monrace->is_last_boss() || md.cloned) {
         return;
     }
 

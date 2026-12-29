@@ -18,6 +18,7 @@
 #include "mspell/mspell-selector.h"
 #include "mspell/mspell-util.h"
 #include "player-base/player-class.h"
+#include "player-base/player-dancer.h"
 #include "player-info/mane-data-type.h"
 #include "player/attack-defense-types.h"
 #include "spell-kind/spells-world.h"
@@ -28,6 +29,7 @@
 #include "system/dungeon/dungeon-definition.h"
 #include "system/dungeon/quest-definition.h"
 #include "system/enums/monrace/monrace-id.h"
+#include "system/enums/terrain/terrain-characteristics.h"
 #include "system/floor/floor-info.h"
 #include "system/grid-type-definition.h"
 #include "system/monrace/monrace-definition.h"
@@ -57,8 +59,8 @@ static void check_mspell_stupid(CreatureEntity &creature, msa_type *msa_ptr)
     auto is_in_no_magic_dungeon = floor.get_dungeon_definition().flags.has(DungeonFeatureType::NO_MAGIC);
     is_in_no_magic_dungeon &= floor.is_underground();
     is_in_no_magic_dungeon &= !floor.is_in_quest() || QuestType::is_fixed(floor.quest_number);
-    msa_ptr->in_no_magic_dungeon = is_in_no_magic_dungeon;
-    if (!msa_ptr->in_no_magic_dungeon || (msa_ptr->monrace->behavior_flags.has(MonsterBehaviorType::STUPID))) {
+    msa_ptr->is_magic_prevented = is_in_no_magic_dungeon || floor.has_terrain_characteristics(msa_ptr->m_ptr->get_position(), TerrainCharacteristics::ANTI_MAGIC);
+    if (!msa_ptr->is_magic_prevented || (msa_ptr->monrace->behavior_flags.has(MonsterBehaviorType::STUPID))) {
         return;
     }
 
@@ -189,7 +191,7 @@ static bool check_mspell_unexploded(CreatureEntity &creature, msa_type *msa_ptr)
         fail_rate = 0;
     }
 
-    if (!spell_is_inate(msa_ptr->thrown_spell) && (msa_ptr->in_no_magic_dungeon || (msa_ptr->m_ptr->get_remaining_stun() && one_in_(2)) || evaluate_percent(fail_rate))) {
+    if (!spell_is_inate(msa_ptr->thrown_spell) && (msa_ptr->is_magic_prevented || (msa_ptr->m_ptr->get_remaining_stun() && one_in_(2)) || evaluate_percent(fail_rate))) {
         disturb(creature, true, true);
         msg_print(_("{}は呪文を唱えようとしたが失敗した。", "{} tries to cast a spell, but fails."), str_upcase_first(msa_ptr->m_name));
         return true;
@@ -292,9 +294,9 @@ static void remember_mspell(msa_type *msa_ptr)
         return;
     }
 
-    msa_ptr->monrace->r_ability_flags.set(msa_ptr->thrown_spell);
-    if (msa_ptr->monrace->r_cast_spell < MAX_UCHAR) {
-        msa_ptr->monrace->r_cast_spell++;
+    msa_ptr->monrace->get_known_abilities().set(msa_ptr->thrown_spell);
+    if (msa_ptr->monrace->get_seen_spell_kinds_count() < MAX_UCHAR) {
+        msa_ptr->monrace->increment_seen_spell_kinds_count();
     }
 }
 
@@ -319,6 +321,11 @@ bool make_attack_spell(CreatureEntity &creature, MONSTER_IDX m_idx)
     should_prevent |= !m_ref.is_hostile();
     should_prevent |= (Grid::calc_distance(creature.get_position(), m_ref.get_position()) > AngbandSystem::get_instance().get_max_range()) && !m_ref.get_target_position().y;
     if (should_prevent) {
+        return false;
+    }
+
+    // 踊り子の誘いの舞に乗せられると、呪文・射撃・ブレスをやめて近づいてくる
+    if (PlayerDancer(creature).is_lured(m_ref)) {
         return false;
     }
 
@@ -359,6 +366,15 @@ bool make_attack_spell(CreatureEntity &creature, MONSTER_IDX m_idx)
         }
     }
 
+    // 踊り子の残像や幻惑の舞に惑わされると、ボルト・ビームを逸れたマスへ放つ。射線上にプレイヤーがいれば当たる。
+    auto is_deflected = false;
+    if (creature.is_located_at(msa_ptr->get_position())) {
+        if (const auto redirection = PlayerDancer(creature).redirect_spell(msa_ptr->thrown_spell, *msa_ptr->m_ptr)) {
+            msa_ptr->set_position(redirection->first);
+            is_deflected = redirection->second;
+        }
+    }
+
     // 特技を使う。
     const auto monspell_res = monspell_to_player(creature, msa_ptr->thrown_spell, msa_ptr->y, msa_ptr->x, m_idx);
     if (!monspell_res.valid) {
@@ -371,10 +387,14 @@ bool make_attack_spell(CreatureEntity &creature, MONSTER_IDX m_idx)
     }
 
     msa_ptr->dam = monspell_res.dam;
+    if (is_deflected && !creature.is_dead()) {
+        msg_print(_("舞に幻惑され、狙いが逸れた。", "Dazzled by your dance, the shot goes astray."));
+    }
+
     check_mspell_imitation(creature, msa_ptr);
     remember_mspell(msa_ptr);
-    if (creature.is_dead() && (msa_ptr->monrace->r_deaths < MAX_SHORT) && !creature.get_floor()->inside_arena) {
-        msa_ptr->monrace->r_deaths++;
+    if (creature.is_dead() && (msa_ptr->monrace->get_killed_player_count() < MAX_SHORT) && !creature.get_floor()->inside_arena) {
+        msa_ptr->monrace->increment_killed_player_count();
     }
 
     return true;

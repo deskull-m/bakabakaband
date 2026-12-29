@@ -112,7 +112,7 @@ enum class PlayerRaceType : int {
     AVATAR = 103, //!< アヴァター。NPC専用
     PLANESWALKER = 104, //!< プレインズウォーカー。NPC専用
     VIRUS = 105, //!< ウイルス。NPC専用
-    CHOASIAN = 106, //!< 混沌の王族。NPC専用
+    CHOASIAN = 106, //!< ケイオシアン (混沌の王族)。アンバライトと対をなす
     FACE = 107, //!< 顔面。NPC専用
     HAND = 108, //!< 手。NPC専用
     WALL = 109, //!< 壁。NPC専用
@@ -140,6 +140,7 @@ enum class PlayerRaceType : int {
     TITAN = 131, //!< タイタン。NPC専用 (純血)
     BEEBLE = 132, //!< ビーブル。NPC専用
     AIRCRAFT = 133, //!< 航空機。NPC専用 (鳥に準ずる)
+    DRAGON = 134, //!< ドラゴン。NPC専用 (竜そのもの。ドラコニアンとは別)
     MAX,
     NONE = -1,
 };

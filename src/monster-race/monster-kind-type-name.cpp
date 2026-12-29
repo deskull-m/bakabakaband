@@ -1,6 +1,5 @@
 /*!
  * @brief MonsterKindTypeの名前取得
- * @date 2025/01/23
  */
 
 #include "monster-race/monster-kind-type-name.h"

@@ -5,7 +5,7 @@
  * spoil_out() は書き出し先を std::ostream で受け取り、行バッファを static に持つので、
  * 各テストでは std::ostringstream に書き出し、最後に flush_buffer を指定して行バッファを空にする。
  *
- * 2バイト文字のテストデータは16進エスケープで書く (src/test/README.md を参照)。
+ * 多バイト文字のテストデータは16進エスケープで書く (src/test/README.md を参照)。
  */
 
 #include "wizard/spoiler-util.h"
@@ -21,18 +21,9 @@
 using namespace test;
 
 namespace {
-#if defined(JP) && defined(SJIS)
-constexpr std::string_view SOKUON = "\x82\xc1"; //!< っ
-constexpr std::string_view KUTEN = "\x81\x42"; //!< 。
-constexpr std::string_view KAKKO_OPEN = "\x81\x69"; //!< （
-#elif defined(JP) && defined(UTF8)
+#ifdef JP
 constexpr std::string_view SOKUON = "\xe3\x81\xa3"; //!< っ
 constexpr std::string_view KUTEN = "\xe3\x80\x82"; //!< 。
-constexpr std::string_view KAKKO_OPEN = "\xef\xbc\x88"; //!< （
-#elif defined(JP)
-constexpr std::string_view SOKUON = "\xa4\xc3"; //!< っ
-constexpr std::string_view KUTEN = "\xa1\xa3"; //!< 。
-constexpr std::string_view KAKKO_OPEN = "\xa1\xca"; //!< （
 #endif
 
 /*!

@@ -14,6 +14,7 @@
 
 #include <cstdint>
 #include <string_view>
+#include <vector>
 
 enum class CivilizationLevel : uint8_t {
     NONE = 0, //!< 未指定 (既定)。魔法的な品・装備品以外・分類しない品
@@ -52,3 +53,14 @@ std::string_view civilization_level_name(CivilizationLevel level);
  *          水準を持つ品」の組み合わせだけになる。
  */
 bool is_civilization_usable(CivilizationLevel item_level, CivilizationLevel user_level);
+
+/*!
+ * @brief その文明水準の存在が装備を選ぶとき、品の水準を探す順序を返す
+ * @param user_level 扱う側の文明水準 (MonraceDefinition::civilization)
+ * @return 同じ水準から 1 段ずつ古い水準へ下りて石器までを並べたもの。NONE / MAX では空
+ * @details 装備はできるだけ同じ時代の品を選び、同じ時代に選べる品が無いときだけ
+ *          1 段ずつ古い時代へ下りる (#9876)。新しい時代の品は含めない
+ *          (is_civilization_usable() の「以下なら可」と同じ範囲)。
+ *          空を返すのは「時代で絞らない」の意味で、呼出側は従来どおり全候補から選ぶ。
+ */
+std::vector<CivilizationLevel> get_civilization_preference_order(CivilizationLevel user_level);

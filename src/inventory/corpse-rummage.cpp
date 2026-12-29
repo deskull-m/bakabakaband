@@ -1,4 +1,7 @@
 #include "inventory/corpse-rummage.h"
+#include "autopick/autopick-destroyer.h"
+#include "autopick/autopick-finder.h"
+#include "autopick/autopick-util.h"
 #include "core/asking-player.h"
 #include "core/disturbance.h"
 #include "dungeon/quest.h"
@@ -11,6 +14,7 @@
 #include "market/loot-notoriety.h"
 #include "monster-floor/monster-corpse-leaver.h"
 #include "object-enchant/item-feeling.h"
+#include "object/object-mark-types.h"
 #include "perception/simple-perception.h"
 #include "system/creature-entity.h"
 #include "system/deferred-update-requests.h"
@@ -46,7 +50,7 @@ std::vector<int> collect_item_slots(const MonsterCorpse &corpse)
 
 /*!
  * @brief 足元の死体を伝える文を作る
- * @details 漁って取り出せる品 (金銭を含む) の数を添える。1 つも無ければ「めぼしいもののない」と添える。
+ * @details 漁って取り出せる品の数を添える。1 つも無ければ「めぼしいもののない」と添える。
  *          数はスタック単位で数える (漁る一覧の行数と一致する)。
  */
 std::string describe_corpse_on_floor(const MonsterCorpse &corpse)
@@ -86,35 +90,46 @@ void sense_corpse_belongings(MonsterCorpse &corpse)
 }
 
 /*!
- * @brief 死体から 1 品を取り出してプレイヤーの所持品へ移す
- * @return 取り出せたらtrue
- */
-/*!
- * @brief 死体から金銭を取り出して所持金に加える
+ * @brief 死体から金銭を 1 品取り出して所持金に加える
  * @details 床の金銭を拾う処理 (py_pickup_all_golds_on_floor()) と同じく、ザックには入れず所持金へ換算する。
  *          金銭は所有権を刻印しない (monster-drop-generator.cpp) ので、略奪品の記録は行わない。
+ *          死体の上に乗るだけで必ず取るので、死体を漁った記録 (悪行) も残さない。
  */
 void take_gold_from_corpse(CreatureEntity &creature, ItemEntity &held)
 {
     const auto value = held.pval;
     const auto item_name = describe_flavor(creature, held, 0);
-    const auto number = held.number;
     creature.add_au(value);
     held.wipe();
     msg_print(_(" ${} の価値がある{}を見つけた。", "You have found {} gold pieces worth of {}."), value, item_name);
     sound(SoundKind::SELL);
     DeferredUpdateRequests::get_instance().request_gold_redrawing();
-    record_rummaged_corpse_item(creature, number);
 }
 
+/*!
+ * @brief 死体の持つ金銭を全て取り出して所持金に加える
+ */
+void take_all_golds_from_corpse(CreatureEntity &creature, MonsterCorpse &corpse)
+{
+    for (const auto slot : collect_item_slots(corpse)) {
+        auto &held = *corpse.body.inventory[slot];
+        if (held.bi_key.tval() != ItemKindType::GOLD) {
+            continue;
+        }
+
+        disturb(creature, false, false);
+        take_gold_from_corpse(creature, held);
+    }
+}
+
+/*!
+ * @brief 死体から 1 品を取り出してプレイヤーの所持品へ移す
+ * @return 取り出せたらtrue
+ * @details 金銭は死体の上に乗った時点で take_all_golds_from_corpse() が取り出しているので、ここには来ない。
+ */
 bool take_item_from_corpse(CreatureEntity &creature, MonsterCorpse &corpse, int slot_in_corpse)
 {
     auto &held = *corpse.body.inventory[slot_in_corpse];
-    if (held.bi_key.tval() == ItemKindType::GOLD) {
-        take_gold_from_corpse(creature, held);
-        return true;
-    }
-
     const auto taken = held.clone();
     const auto item_name = describe_flavor(creature, taken, 0);
     if (!creature.can_store_item(taken)) {
@@ -241,6 +256,11 @@ bool rummage_corpses_here(CreatureEntity &creature, bool pickup)
         return false;
     }
 
+    // 暗闇や盲目で見えていなくても、足元の死体には触れて気付く
+    for (const auto corpse_idx : corpse_indices) {
+        floor.get_corpse(corpse_idx).found = true;
+    }
+
     if (!pickup) {
         for (const auto corpse_idx : corpse_indices) {
             msg_print(describe_corpse_on_floor(floor.get_corpse(corpse_idx)));
@@ -271,4 +291,75 @@ bool rummage_corpses_here(CreatureEntity &creature, bool pickup)
 
     rummage_one_corpse(creature, *it);
     return true;
+}
+
+/*!
+ * @brief 自動破壊の対象になった死体の持ち物をその場で破壊する
+ * @param creature 漁るクリーチャーへの参照
+ * @param item 死体の持ち物への参照
+ * @param autopick_idx 当てはまった自動拾いの規則の番号 (無ければ負)
+ * @details 判定は床の品と同じ auto_destroy_item() で行う。床・ザックの品は印を付けて後で
+ * まとめて壊す (autopick_delayed_alter()) が、そこは死体の中を見ないので、ここで壊す。
+ */
+static void destroy_corpse_item_by_autopick(CreatureEntity &creature, ItemEntity &item, int autopick_idx)
+{
+    auto_destroy_item(creature, &item, autopick_idx);
+    if (item.marked.has_not(OmType::AUTODESTROY)) {
+        return;
+    }
+
+    const auto item_name = describe_flavor(creature, item, 0);
+    item.wipe();
+    msg_print(_("{}を自動破壊します。", "Auto-destroying {}."), item_name);
+}
+
+/*!
+ * @brief 足元に遺された死体の中身を自動拾いの設定に従って取り出す
+ * @details 床のアイテムの自動拾い (autopick_pickup_items()) と同じく、移動のたびに carry() から呼ばれる。
+ *          金銭は床の金銭と同じく、設定に依らず常に取り出して所持金に加える。
+ *          それ以外は自動拾い (AUTOPICK) の対象になる品だけを確認なしで取り出す。確認付きの自動拾い
+ *          (QUERY_AUTOPICK) は対象外で、死体を漁って扱う。
+ *          自動拾いの規則で装備品の感触 ({高級品} 等) を見られるよう、照合の前に死体の持ち物を
+ *          簡易鑑定する (死体を開けたときと同じ処理)。
+ *          品を 1 つでも取り出した死体は、手で漁ったときと同じく漁った記録 (悪行) を残す。
+ */
+void autopick_rummage_corpses_here(CreatureEntity &creature)
+{
+    auto &floor = *creature.get_floor();
+    for (const auto corpse_idx : collect_corpses_at(floor, creature.get_position())) {
+        auto &corpse = floor.get_corpse(corpse_idx);
+        take_all_golds_from_corpse(creature, corpse);
+        sense_corpse_belongings(corpse);
+        auto recorded = false;
+        for (const auto slot : collect_item_slots(corpse)) {
+            auto &item = *corpse.body.inventory[slot];
+            const auto idx = find_autopick_list(creature, &item);
+            if ((idx < 0) || autopick_list[idx].action.has_not(AutopickMethod::AUTOPICK)) {
+                // 床の自動拾いと同じく、拾わない品は自動破壊の対象かを調べる
+                if ((idx < 0) || autopick_list[idx].action.has_not(AutopickMethod::QUERY_AUTOPICK)) {
+                    destroy_corpse_item_by_autopick(creature, item, idx);
+                }
+
+                continue;
+            }
+
+            // 床の自動拾いと同じく、規則の銘を刻んでから取り出す
+            if (auto_inscribe_item(item, idx)) {
+                DeferredUpdateRequests::get_instance().request_inscription_change_updates();
+            }
+
+            disturb(creature, false, false);
+
+            // ザックに入らない品があっても、後の品は既存の束へまとめられることがあるので続ける
+            if (!take_item_from_corpse(creature, corpse, slot)) {
+                continue;
+            }
+
+            // 漁った記録は実際に品を取り出せたときだけ、死体ごとに 1 回残す
+            if (!recorded) {
+                record_rummaging_corpse(creature, corpse.body.get_r_idx());
+                recorded = true;
+            }
+        }
+    }
 }

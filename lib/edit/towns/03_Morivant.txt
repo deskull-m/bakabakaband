@@ -285,6 +285,8 @@ B:$6:A:1:Evaluate AC:200:200:a:46:0
 B:6:A:1:防御について調べる:200:200:a:46:0
 B:$6:A:2:Repair broken weapon:1000:1000:b:47:0
 B:6:A:2:折れた武器を修復する:1000:1000:b:47:0
+B:$6:A:3:Soul synthesis:1000:1000:s:61:0
+B:6:A:3:ソウル合成:1000:1000:s:61:0
 
 B:$7:N:Fighters Hall:Hjolgar:Barbarian
 B:7:N:戦士の集会所:ヒョルガー:野蛮人
@@ -602,7 +604,7 @@ D:##############################################################################
 
 # Default starting position
 ?:[EQU $LEAVING_QUEST 0]
-P:33:95
+P:33:96
 
 # Starting position when coming from quest 20
 ?:[EQU $LEAVING_QUEST 20]
@@ -610,7 +612,7 @@ P:56:128
 
 # Starting position when coming from quest 21
 ?:[EQU $LEAVING_QUEST 21]
-P:38:41
+P:48:81
 
 # Starting position when coming from quest 24
 ?:[EQU $LEAVING_QUEST 24]

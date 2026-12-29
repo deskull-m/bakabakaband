@@ -17,6 +17,7 @@
 #include "realm/realm-hex-numbers.h"
 #include "specific-object/torch.h"
 #include "spell-realm/spells-crusade.h"
+#include "spell-realm/spells-death.h"
 #include "spell-realm/spells-hex.h"
 #include "sv-definition/sv-weapon-types.h"
 #include "system/creature-entity.h"
@@ -100,7 +101,7 @@ bool player_counts_as_kind(CreatureEntity &player, MonsterKindType kind)
     case MonsterKindType::GIANT:
         return race.equals(PlayerRaceType::GIANT);
     case MonsterKindType::DRAGON:
-        return race.equals(PlayerRaceType::DRACONIAN);
+        return race.equals(PlayerRaceType::DRACONIAN) || race.equals(PlayerRaceType::DRAGON);
     case MonsterKindType::EVIL:
         return player.alignment < -10;
     case MonsterKindType::GOOD:
@@ -143,7 +144,7 @@ MULTIPLY mult_slaying(CreatureEntity &creature, MULTIPLY mult, const TrFlags &fl
         }
 
         if (is_original_ap_and_seen(creature, target)) {
-            monrace.r_kind_flags.set(slay.affect_race_flag);
+            monrace.get_known_creature_kinds().set(slay.affect_race_flag);
         }
 
         mult = std::max(mult, slay.get(attack_type));
@@ -242,7 +243,7 @@ MULTIPLY mult_brand(CreatureEntity &creature, MULTIPLY mult, const TrFlags &flag
         /* Notice immunity */
         if (monrace.resistance_flags.has_any_of(p->resist_mask)) {
             if (is_original_ap_and_seen(creature, target)) {
-                monrace.r_resistance_flags.set(monrace.resistance_flags & p->resist_mask);
+                monrace.get_known_resistances().set(monrace.resistance_flags & p->resist_mask);
             }
 
             continue;
@@ -251,7 +252,7 @@ MULTIPLY mult_brand(CreatureEntity &creature, MULTIPLY mult, const TrFlags &flag
         /* Otherwise, take the damage */
         if (monrace.resistance_flags.has(p->hurt_flag)) {
             if (is_original_ap_and_seen(creature, target)) {
-                monrace.r_resistance_flags.set(p->hurt_flag);
+                monrace.get_known_resistances().set(p->hurt_flag);
             }
 
             mult = std::max(mult, hurt_mult);
@@ -374,6 +375,11 @@ int calc_attack_damage_with_slay(CreatureEntity &creature, ItemEntity *o_ptr, in
     case ItemKindType::LITE: {
         mult = mult_slaying(creature, mult, flags, target, SlayingAttackType::MELEE);
 
+        // 生命のあるモンスターには種族フラグが無いので、種族スレイの表とは別に倍率を比べる
+        if ((creature.get_timed_effect(CreatureTimedEffect::TIM_REAPER_HAND) > 0) && target.has_living_flag()) {
+            mult = std::max(mult, DeathRealmEffect::get_reaper_hand_multiplier(creature.get_level()));
+        }
+
         mult = mult_brand(creature, mult, flags, target, SlayingAttackType::MELEE);
 
         CreatureClass pc(creature);
@@ -451,6 +457,24 @@ int calc_weapon_melee_damage(CreatureEntity &attacker, ItemEntity &weapon, Creat
 
     damage += weapon.to_d;
     return damage;
+}
+
+/*!
+ * @brief 武器の1打撃分のダメージの最大値を見積もる
+ * @details calc_weapon_melee_damage() と違い、乱数を使わず MP も消費しない。
+ * 会心・ヴォーパル・魔術ブランドの追加ダイスは確率で起こるので含めない。
+ */
+int estimate_max_weapon_melee_damage(CreatureEntity &attacker, const ItemEntity &weapon, CreatureEntity &target)
+{
+    const auto flags = weapon.get_flags();
+    const auto max_roll = weapon.damage_dice.maxroll();
+    auto mult = mult_slaying(attacker, 10, flags, target, SlayingAttackType::MELEE);
+    mult = mult_brand(attacker, mult, flags, target, SlayingAttackType::MELEE);
+    if (flags.has(TR_FORCE_WEAPON) && (attacker.get_current_mp() > (max_roll / 5))) {
+        mult = mult * 3 / 2 + 20;
+    }
+
+    return max_roll * std::min<int>(mult, 150) / 10 + weapon.to_d;
 }
 
 /*!

@@ -646,6 +646,12 @@
     <ClCompile Include="..\..\src\market\building-craft-fix.cpp">
       <Filter>market</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\src\market\building-craft-soul.cpp">
+      <Filter>market</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\market\building-personality.cpp">
+      <Filter>market</Filter>
+    </ClCompile>
     <ClCompile Include="..\..\src\market\building-monster.cpp">
       <Filter>market</Filter>
     </ClCompile>
@@ -943,6 +949,9 @@
     <ClCompile Include="..\..\src\spell-realm\spells-crusade.cpp">
       <Filter>spell-realm</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\src\spell-realm\spells-death.cpp">
+      <Filter>spell-realm</Filter>
+    </ClCompile>
     <ClCompile Include="..\..\src\spell-realm\spells-hex.cpp">
       <Filter>spell-realm</Filter>
     </ClCompile>
@@ -1160,6 +1169,9 @@
       <Filter>view</Filter>
     </ClCompile>
     <ClCompile Include="..\..\src\lore\lore-calculator.cpp">
+      <Filter>lore</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\lore\lore-output-factory.cpp">
       <Filter>lore</Filter>
     </ClCompile>
     <ClCompile Include="..\..\src\lore\magic-types-setter.cpp">
@@ -1430,6 +1442,9 @@
       <Filter>status</Filter>
     </ClCompile>
     <ClCompile Include="..\..\src\status\buff-setter.cpp">
+      <Filter>status</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\status\timed-effect-setter.cpp">
       <Filter>status</Filter>
     </ClCompile>
     <ClCompile Include="..\..\src\status\bad-status-setter.cpp">
@@ -1909,6 +1924,15 @@
     <ClCompile Include="..\..\src\wizard\wizard-item-modifier.cpp">
       <Filter>wizard</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\src\wizard\wizard-monster-modifier.cpp">
+      <Filter>wizard</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\wizard\wizard-monster-timed-effect.cpp">
+      <Filter>wizard</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\wizard\wizard-monster-unique.cpp">
+      <Filter>wizard</Filter>
+    </ClCompile>
     <ClCompile Include="..\..\src\wizard\spoiler-util.cpp">
       <Filter>wizard</Filter>
     </ClCompile>
@@ -2146,6 +2170,9 @@
     <ClCompile Include="..\..\src\mind\mind-chaos-warrior.cpp">
       <Filter>mind</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\src\mind\mind-dancer.cpp">
+      <Filter>mind</Filter>
+    </ClCompile>
     <ClCompile Include="..\..\src\spell-realm\spells-nature.cpp">
       <Filter>spell-realm</Filter>
     </ClCompile>
@@ -2157,6 +2184,9 @@
     </ClCompile>
     <ClCompile Include="..\..\src\mind\mind-hobbit.cpp">
       <Filter>mind</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\monster-floor\monster-death-recorder.cpp">
+      <Filter>monster-floor</Filter>
     </ClCompile>
     <ClCompile Include="..\..\src\monster-floor\monster-death-util.cpp">
       <Filter>monster-floor</Filter>
@@ -2224,13 +2254,82 @@
     <ClCompile Include="..\..\src\main-win\main-win-bg.cpp">
       <Filter>main-win</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\src\main-win\main-win-initialization.cpp">
+      <Filter>main-win</Filter>
+    </ClCompile>
     <ClCompile Include="..\..\src\main-win\main-win-music.cpp">
+      <Filter>main-win</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\main-win\main-win-preference.cpp">
+      <Filter>main-win</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\main-win\main-win-game-start-plan.cpp">
+      <Filter>main-win</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\main-win\main-win-keyboard.cpp">
+      <Filter>main-win</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\main-win\main-win-lib-directory.cpp">
+      <Filter>main-win</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\main-win\main-win-module-path.cpp">
+      <Filter>main-win</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\main-win\main-win-plog-quit-plan.cpp">
+      <Filter>main-win</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\main-win\main-win-startup-plan.cpp">
+      <Filter>main-win</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\main-win\main-win-window-creation.cpp">
+      <Filter>main-win</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\main-win\main-win-wndproc.cpp">
+      <Filter>main-win</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\main-win\main-win-macro-key.cpp">
+      <Filter>main-win</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\main-win\main-win-window-frame.cpp">
+      <Filter>main-win</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\main-win\main-win-window-input.cpp">
+      <Filter>main-win</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\main-win\main-win-wndproc-decision.cpp">
+      <Filter>main-win</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\main-win\main-win-term-hook.cpp">
+      <Filter>main-win</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\main-win\main-win-wndclass.cpp">
+      <Filter>main-win</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\main-win\main-win-plog-quit.cpp">
+      <Filter>main-win</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\main-win\main-win-init-stuff.cpp">
+      <Filter>main-win</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\main-win\main-win-init-windows.cpp">
+      <Filter>main-win</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\main-win\main-win-game-start.cpp">
+      <Filter>main-win</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\main-win\main-win-headless.cpp">
+      <Filter>main-win</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\main-win\main-win-game-main.cpp">
       <Filter>main-win</Filter>
     </ClCompile>
     <ClCompile Include="..\..\src\main-win\main-win-sound.cpp">
       <Filter>main-win</Filter>
     </ClCompile>
-    <ClCompile Include="..\..\src\main-win\main-win-mci.cpp">
+    <ClCompile Include="..\..\src\main-win\main-win-state.cpp">
+      <Filter>main-win</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\main-win\main-win-menu.cpp">
       <Filter>main-win</Filter>
     </ClCompile>
     <ClCompile Include="..\..\src\stdafx.cpp" />
@@ -2285,6 +2384,9 @@
     <ClCompile Include="..\..\src\player-info\alignment.cpp">
       <Filter>player-info</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\src\player-info\dancer-beat-calculator.cpp">
+      <Filter>player-info</Filter>
+    </ClCompile>
     <ClCompile Include="..\..\src\player-info\equipment-info.cpp">
       <Filter>player-info</Filter>
     </ClCompile>
@@ -2312,7 +2414,7 @@
     <ClCompile Include="..\..\src\main-win\main-win-term.cpp">
       <Filter>main-win</Filter>
     </ClCompile>
-    <ClCompile Include="..\..\src\main-win\wav-reader.cpp">
+    <ClCompile Include="..\..\src\main-win\main-win-term-window.cpp">
       <Filter>main-win</Filter>
     </ClCompile>
     <ClCompile Include="..\..\src\main-win\stack-trace-win.cpp">
@@ -2355,6 +2457,9 @@
       <Filter>player-base</Filter>
     </ClCompile>
     <ClCompile Include="..\..\src\player-base\player-class.cpp">
+      <Filter>player-base</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\player-base\player-dancer.cpp">
       <Filter>player-base</Filter>
     </ClCompile>
     <ClCompile Include="..\..\src\timed-effect\player-stun.cpp">
@@ -2466,6 +2571,9 @@
       <Filter>object-enchant\others</Filter>
     </ClCompile>
     <ClCompile Include="..\..\src\object-enchant\others\apply-magic-others.cpp">
+      <Filter>object-enchant\others</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\object-enchant\others\cursed-accessory-enchanter.cpp">
       <Filter>object-enchant\others</Filter>
     </ClCompile>
     <ClCompile Include="..\..\src\object-enchant\others\apply-magic-lite.cpp">
@@ -2662,6 +2770,12 @@
     <ClCompile Include="..\..\src\system\monrace\monrace-list.cpp">
       <Filter>system\monrace</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\src\system\monrace\monrace-config.cpp">
+      <Filter>system\monrace</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\system\monrace\monrace-configs.cpp">
+      <Filter>system\monrace</Filter>
+    </ClCompile>
     <ClCompile Include="..\..\src\system\monrace\monrace-definition.cpp">
       <Filter>system\monrace</Filter>
     </ClCompile>
@@ -2669,6 +2783,9 @@
       <Filter>system\monrace</Filter>
     </ClCompile>
     <ClCompile Include="..\..\src\system\monrace\monrace-record.cpp">
+      <Filter>system\monrace</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\system\monrace\monrace-record-knowledge.cpp">
       <Filter>system\monrace</Filter>
     </ClCompile>
     <ClCompile Include="..\..\src\system\monrace\monrace-records.cpp">
@@ -3642,6 +3759,12 @@
     <ClInclude Include="..\..\src\market\building-craft-fix.h">
       <Filter>market</Filter>
     </ClInclude>
+    <ClInclude Include="..\..\src\market\building-craft-soul.h">
+      <Filter>market</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\market\building-personality.h">
+      <Filter>market</Filter>
+    </ClInclude>
     <ClInclude Include="..\..\src\market\building-monster.h">
       <Filter>market</Filter>
     </ClInclude>
@@ -4038,6 +4161,9 @@
     <ClInclude Include="..\..\src\spell-realm\spells-crusade.h">
       <Filter>spell-realm</Filter>
     </ClInclude>
+    <ClInclude Include="..\..\src\spell-realm\spells-death.h">
+      <Filter>spell-realm</Filter>
+    </ClInclude>
     <ClInclude Include="..\..\src\spell-realm\spells-hex.h">
       <Filter>spell-realm</Filter>
     </ClInclude>
@@ -4303,6 +4429,12 @@
       <Filter>view</Filter>
     </ClInclude>
     <ClInclude Include="..\..\src\lore\lore-calculator.h">
+      <Filter>lore</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\lore\lore-output.h">
+      <Filter>lore</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\lore\lore-output-factory.h">
       <Filter>lore</Filter>
     </ClInclude>
     <ClInclude Include="..\..\src\lore\magic-types-setter.h">
@@ -4657,6 +4789,9 @@
       <Filter>status</Filter>
     </ClInclude>
     <ClInclude Include="..\..\src\status\buff-setter.h">
+      <Filter>status</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\status\timed-effect-setter.h">
       <Filter>status</Filter>
     </ClInclude>
     <ClInclude Include="..\..\src\status\bad-status-setter.h">
@@ -5175,6 +5310,15 @@
     <ClInclude Include="..\..\src\wizard\wizard-item-modifier.h">
       <Filter>wizard</Filter>
     </ClInclude>
+    <ClInclude Include="..\..\src\wizard\wizard-monster-modifier.h">
+      <Filter>wizard</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\wizard\wizard-monster-timed-effect.h">
+      <Filter>wizard</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\wizard\wizard-monster-unique.h">
+      <Filter>wizard</Filter>
+    </ClInclude>
     <ClInclude Include="..\..\src\wizard\spoiler-util.h">
       <Filter>wizard</Filter>
     </ClInclude>
@@ -5418,6 +5562,9 @@
     <ClInclude Include="..\..\src\mind\mind-chaos-warrior.h">
       <Filter>mind</Filter>
     </ClInclude>
+    <ClInclude Include="..\..\src\mind\mind-dancer.h">
+      <Filter>mind</Filter>
+    </ClInclude>
     <ClInclude Include="..\..\src\spell-realm\spells-nature.h">
       <Filter>spell-realm</Filter>
     </ClInclude>
@@ -5429,6 +5576,9 @@
     </ClInclude>
     <ClInclude Include="..\..\src\mind\mind-hobbit.h">
       <Filter>mind</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\monster-floor\monster-death-recorder.h">
+      <Filter>monster-floor</Filter>
     </ClInclude>
     <ClInclude Include="..\..\src\monster-floor\monster-death-util.h">
       <Filter>monster-floor</Filter>
@@ -5502,19 +5652,88 @@
     <ClInclude Include="..\..\src\main-win\main-win-bg.h">
       <Filter>main-win</Filter>
     </ClInclude>
+    <ClInclude Include="..\..\src\main-win\main-win-initialization.h">
+      <Filter>main-win</Filter>
+    </ClInclude>
     <ClInclude Include="..\..\src\main-win\main-win-music.h">
+      <Filter>main-win</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\main-win\main-win-preference.h">
+      <Filter>main-win</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\main-win\main-win-game-start-plan.h">
+      <Filter>main-win</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\main-win\main-win-keyboard.h">
+      <Filter>main-win</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\main-win\main-win-lib-directory.h">
+      <Filter>main-win</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\main-win\main-win-module-path.h">
+      <Filter>main-win</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\main-win\main-win-plog-quit-plan.h">
+      <Filter>main-win</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\main-win\main-win-startup-plan.h">
+      <Filter>main-win</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\main-win\main-win-startup-schedule.h">
+      <Filter>main-win</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\main-win\main-win-window-creation.h">
+      <Filter>main-win</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\main-win\main-win-wndproc.h">
+      <Filter>main-win</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\main-win\main-win-macro-key.h">
+      <Filter>main-win</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\main-win\main-win-window-frame.h">
+      <Filter>main-win</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\main-win\main-win-window-input.h">
+      <Filter>main-win</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\main-win\main-win-wndproc-decision.h">
+      <Filter>main-win</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\main-win\main-win-term-hook.h">
+      <Filter>main-win</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\main-win\main-win-wndclass.h">
+      <Filter>main-win</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\main-win\main-win-plog-quit.h">
+      <Filter>main-win</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\main-win\main-win-init-stuff.h">
+      <Filter>main-win</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\main-win\main-win-init-windows.h">
+      <Filter>main-win</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\main-win\main-win-game-start.h">
+      <Filter>main-win</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\main-win\main-win-headless.h">
+      <Filter>main-win</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\main-win\main-win-game-main.h">
       <Filter>main-win</Filter>
     </ClInclude>
     <ClInclude Include="..\..\src\main-win\main-win-sound.h">
       <Filter>main-win</Filter>
     </ClInclude>
-    <ClInclude Include="..\..\src\main-win\main-win-mmsystem.h">
+    <ClInclude Include="..\..\src\main-win\main-win-state.h">
       <Filter>main-win</Filter>
     </ClInclude>
     <ClInclude Include="..\..\src\main-win\main-win-define.h">
       <Filter>main-win</Filter>
     </ClInclude>
-    <ClInclude Include="..\..\src\main-win\main-win-mci.h">
+    <ClInclude Include="..\..\src\main-win\main-win-menu.h">
       <Filter>main-win</Filter>
     </ClInclude>
     <ClInclude Include="..\..\src\stdafx.h" />
@@ -5558,6 +5777,9 @@
       <Filter>main-win</Filter>
     </ClInclude>
     <ClInclude Include="..\..\src\main-win\commandline-win.h">
+      <Filter>main-win</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\main-win\graphics-mode.h">
       <Filter>main-win</Filter>
     </ClInclude>
     <ClInclude Include="..\..\src\main-win\graphics-win.h">
@@ -5608,7 +5830,7 @@
     <ClInclude Include="..\..\src\main-win\main-win-term.h">
       <Filter>main-win</Filter>
     </ClInclude>
-    <ClInclude Include="..\..\src\main-win\wav-reader.h">
+    <ClInclude Include="..\..\src\main-win\main-win-term-window.h">
       <Filter>main-win</Filter>
     </ClInclude>
     <ClInclude Include="..\..\src\system\grid-type-definition.h">
@@ -5665,6 +5887,9 @@
     <ClInclude Include="..\..\src\player-base\player-class.h">
       <Filter>player-base</Filter>
     </ClInclude>
+    <ClInclude Include="..\..\src\player-base\player-dancer.h">
+      <Filter>player-base</Filter>
+    </ClInclude>
     <ClInclude Include="..\..\src\timed-effect\player-stun.h">
       <Filter>timed-effect</Filter>
     </ClInclude>
@@ -5672,6 +5897,12 @@
       <Filter>timed-effect</Filter>
     </ClInclude>
     <ClInclude Include="..\..\src\player-info\bluemage-data-type.h">
+      <Filter>player-info</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\player-info\dancer-beat-calculator.h">
+      <Filter>player-info</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\player-info\dancer-data-type.h">
       <Filter>player-info</Filter>
     </ClInclude>
     <ClInclude Include="..\..\src\player-info\class-specific-data.h">
@@ -5837,6 +6068,9 @@
       <Filter>object-enchant\others</Filter>
     </ClInclude>
     <ClInclude Include="..\..\src\object-enchant\others\apply-magic-others.h">
+      <Filter>object-enchant\others</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\object-enchant\others\cursed-accessory-enchanter.h">
       <Filter>object-enchant\others</Filter>
     </ClInclude>
     <ClInclude Include="..\..\src\monster-race\race-visual-flags.h">
@@ -6097,6 +6331,12 @@
       <Filter>system\monrace</Filter>
     </ClInclude>
     <ClInclude Include="..\..\src\system\monrace\monrace-list.h">
+      <Filter>system\monrace</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\system\monrace\monrace-config.h">
+      <Filter>system\monrace</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\system\monrace\monrace-configs.h">
       <Filter>system\monrace</Filter>
     </ClInclude>
     <ClInclude Include="..\..\src\system\monrace\monrace-definition.h">

@@ -13,6 +13,7 @@
 #include "monster-race/race-misc-flags.h"
 #include "object-enchant/item-apply-magic.h"
 #include "object-enchant/item-magic-applier.h"
+#include "object-enchant/tr-types.h"
 #include "object-enchant/trg-types.h"
 #include "object/object-info.h"
 #include "object/tval-types.h"
@@ -20,6 +21,7 @@
 #include "sv-definition/sv-bow-types.h"
 #include "sv-definition/sv-weapon-types.h"
 #include "system/angband-system.h"
+#include "system/artifact-type-definition.h"
 #include "system/artifact/artifact-record.h"
 #include "system/baseitem/baseitem-definition.h"
 #include "system/baseitem/baseitem-key.h"
@@ -57,46 +59,6 @@ BIT_FLAGS decide_drop_quality_mode(const MonraceDefinition &monrace)
         mode |= AM_NASTY;
     }
     return mode;
-}
-
-/*!
- * @brief drop_flags からドロップ個数を決める
- * @details monster_death() 時の decide_drop_numbers() と同等。生成時点で
- *          確定しているクローン/ペット/アリーナ等の抑制条件も反映する。
- */
-int decide_drop_numbers(const CreatureEntity &monster, const MonraceDefinition &monrace, bool inside_arena)
-{
-    int drop_numbers = 0;
-    if (monrace.drop_flags.has(MonsterDropType::DROP_60) && evaluate_percent(60)) {
-        drop_numbers++;
-    }
-    if (monrace.drop_flags.has(MonsterDropType::DROP_90) && evaluate_percent(90)) {
-        drop_numbers++;
-    }
-    if (monrace.drop_flags.has(MonsterDropType::DROP_1D2)) {
-        drop_numbers += Dice::roll(1, 2);
-    }
-    if (monrace.drop_flags.has(MonsterDropType::DROP_2D2)) {
-        drop_numbers += Dice::roll(2, 2);
-    }
-    if (monrace.drop_flags.has(MonsterDropType::DROP_3D2)) {
-        drop_numbers += Dice::roll(3, 2);
-    }
-    if (monrace.drop_flags.has(MonsterDropType::DROP_4D2)) {
-        drop_numbers += Dice::roll(4, 2);
-    }
-
-    const auto cloned = monster.has_constant_flag(MonsterConstantFlagType::CLONED);
-    if (cloned && monrace.kind_flags.has_not(MonsterKindType::UNIQUE)) {
-        drop_numbers = 0;
-    }
-    if (monster.is_pet() || AngbandSystem::get_instance().is_phase_out() || inside_arena) {
-        drop_numbers = 0;
-    }
-    if (monrace.misc_flags.has(MonsterMiscType::MULTIPLY) && (monrace.r_akills > 1024)) {
-        drop_numbers = 0;
-    }
-    return drop_numbers;
 }
 
 /*!
@@ -224,43 +186,70 @@ InitialWeaponStyle decide_initial_weapon_style(const MonraceDefinition &monrace)
 }
 
 /*!
- * @brief レベル帯テーブルから種族レベルに応じた 1 品を選ぶ
+ * @brief レベル帯テーブルから種族レベルと文明水準に応じた 1 品を選ぶ
  * @param tiers レベル帯テーブル (先頭から順に `level >= min_level` で判定)
  * @param level モンスター種族のレベル
+ * @param civilization モンスターの文明水準
  * @param fallback どの段にも一致しなかった場合に返すベースアイテムキー
  * @return 選ばれたベースアイテムキー
  * @details 近接武器・弓・軽装・和風武器の 4 テーブルで共通の走査処理。
  *          どのテーブルも最下段の `min_level` が 0 なので通常 fallback は使わない。
+ *
+ *          **文明水準を持つ個体は、できるだけ同じ時代の品を選ぶ** (#9876)。
+ *          同じ時代 → 1 段古い時代 → … の順に、レベルの合う段から下の段へ向かって
+ *          その時代の品を含む最初の段を探し、その段のうちその時代の品と未分類の品から選ぶ。
+ *          表のどこにも選べる時代の品が無ければ、従来どおりレベルの合う段から選ぶ。
+ *          文明水準を持たない個体も従来どおり。
  */
-BaseitemKey decide_initial_item(const std::vector<InitialWeaponTier> &tiers, int level, const BaseitemKey &fallback)
+BaseitemKey decide_initial_item(const std::vector<InitialWeaponTier> &tiers, int level, CivilizationLevel civilization, const BaseitemKey &fallback)
 {
-    for (const auto &tier : tiers) {
-        if (level < tier.min_level) {
-            continue;
-        }
-
-        return rand_choice(tier.candidates);
+    const auto matched = std::find_if(tiers.begin(), tiers.end(), [level](const InitialWeaponTier &tier) { return level >= tier.min_level; });
+    if (matched == tiers.end()) {
+        return fallback;
     }
 
-    return fallback;
+    const auto &baseitems = BaseitemList::get_instance();
+    const auto civilization_of = [&baseitems](const BaseitemKey &bi_key) { return baseitems.lookup_baseitem(bi_key).civilization; };
+    for (const auto era : get_civilization_preference_order(civilization)) {
+        for (auto it = matched; it != tiers.end(); ++it) {
+            const auto &candidates = it->candidates;
+            const auto has_same_era = std::any_of(candidates.begin(), candidates.end(), [&](const BaseitemKey &bi_key) { return civilization_of(bi_key) == era; });
+            if (!has_same_era) {
+                continue;
+            }
+
+            std::vector<BaseitemKey> usable;
+            for (const auto &bi_key : candidates) {
+                const auto item_era = civilization_of(bi_key);
+                if ((item_era == era) || (item_era == CivilizationLevel::NONE)) {
+                    usable.push_back(bi_key);
+                }
+            }
+
+            return rand_choice(usable);
+        }
+    }
+
+    return rand_choice(matched->candidates);
 }
 
 /*!
  * @brief 種族レベルに応じた初期武器を 1 つ選ぶ
  * @param level モンスター種族のレベル
+ * @param civilization モンスターの文明水準
  * @param style 使う武器の系統 (`decide_initial_weapon_style()` が決める)
  * @return 選ばれた武器のベースアイテムキー
  */
-BaseitemKey decide_initial_weapon(int level, InitialWeaponStyle style)
+BaseitemKey decide_initial_weapon(int level, CivilizationLevel civilization, InitialWeaponStyle style)
 {
     switch (style) {
     case InitialWeaponStyle::SAMURAI:
-        return decide_initial_item(get_initial_samurai_weapon_tiers(), level, { ItemKindType::SWORD, SV_TANTO });
+        return decide_initial_item(get_initial_samurai_weapon_tiers(), level, civilization, { ItemKindType::SWORD, SV_TANTO });
     case InitialWeaponStyle::NINJA:
-        return decide_initial_item(get_initial_ninja_weapon_tiers(), level, { ItemKindType::SWORD, SV_DAGGER });
+        return decide_initial_item(get_initial_ninja_weapon_tiers(), level, civilization, { ItemKindType::SWORD, SV_DAGGER });
     case InitialWeaponStyle::WESTERN:
     default:
-        return decide_initial_item(get_initial_weapon_tiers(), level, { ItemKindType::SWORD, SV_DAGGER });
+        return decide_initial_item(get_initial_weapon_tiers(), level, civilization, { ItemKindType::SWORD, SV_DAGGER });
     }
 }
 
@@ -287,11 +276,12 @@ const std::vector<InitialWeaponTier> &get_initial_bow_tiers()
 /*!
  * @brief 種族レベルに応じた初期弓を 1 つ選ぶ
  * @param level モンスター種族のレベル
+ * @param civilization モンスターの文明水準
  * @return 選ばれた弓のベースアイテムキー
  */
-BaseitemKey decide_initial_bow(int level)
+BaseitemKey decide_initial_bow(int level, CivilizationLevel civilization)
 {
-    return decide_initial_item(get_initial_bow_tiers(), level, { ItemKindType::BOW, SV_SLING });
+    return decide_initial_item(get_initial_bow_tiers(), level, civilization, { ItemKindType::BOW, SV_SLING });
 }
 
 /*!
@@ -317,11 +307,12 @@ const std::vector<InitialWeaponTier> &get_initial_robe_tiers()
 /*!
  * @brief 種族レベルに応じた初期軽装を 1 つ選ぶ
  * @param level モンスター種族のレベル
+ * @param civilization モンスターの文明水準
  * @return 選ばれた胴体防具のベースアイテムキー
  */
-BaseitemKey decide_initial_robe(int level)
+BaseitemKey decide_initial_robe(int level, CivilizationLevel civilization)
 {
-    return decide_initial_item(get_initial_robe_tiers(), level, { ItemKindType::SOFT_ARMOR, SV_ROBE });
+    return decide_initial_item(get_initial_robe_tiers(), level, civilization, { ItemKindType::SOFT_ARMOR, SV_ROBE });
 }
 
 /*!
@@ -511,6 +502,12 @@ const std::map<int, std::vector<ArmamentCandidate>> &get_armament_candidates()
                     continue;
                 }
 
+                // 全身鎧は 1 部位分の予算で 4 部位分の AC になり釣り合わないので、充填では選ばない (Issue #568)。
+                // 着せたい種族は equip_kind で名指しする。
+                if (baseitem.flags.has(TR_FULL_BODY)) {
+                    continue;
+                }
+
                 const auto quality = calc_armament_quality(baseitem);
                 if (quality <= 0) {
                     continue;
@@ -527,10 +524,42 @@ const std::map<int, std::vector<ArmamentCandidate>> &get_armament_candidates()
 }
 
 /*!
+ * @brief 候補のうち条件に合うものから、予算内で最も上等な装備を 1 つ選ぶ
+ * @param candidates スロットの購入候補
+ * @param budget このスロットに使える上限価値
+ * @param is_allowed 候補に含めるかの判定
+ * @return 選ばれた候補。条件に合い予算内の候補が無ければ tl::nullopt
+ * @details 予算内で最も高価な品の価値を基準とし、その半額以上の候補から等確率で選ぶ。
+ */
+template <typename Predicate>
+tl::optional<ArmamentCandidate> pick_affordable_armament(const std::vector<ArmamentCandidate> &candidates, int budget, Predicate is_allowed)
+{
+    auto best_cost = 0;
+    for (const auto &candidate : candidates) {
+        if (is_allowed(candidate) && (candidate.cost <= budget) && (candidate.cost > best_cost)) {
+            best_cost = candidate.cost;
+        }
+    }
+
+    if (best_cost <= 0) {
+        return tl::nullopt;
+    }
+
+    std::vector<ArmamentCandidate> affordable;
+    for (const auto &candidate : candidates) {
+        if (is_allowed(candidate) && (candidate.cost <= budget) && (candidate.cost * 2 >= best_cost)) {
+            affordable.push_back(candidate);
+        }
+    }
+
+    return rand_choice(affordable);
+}
+
+/*!
  * @brief 予算内で最も上等な装備を 1 つ選ぶ
  * @param entry 対象の装備スロットと、そこへ装備できるアイテム種別
  * @param budget このスロットに使える上限価値
- * @param civilization 装備する側の文明水準 (この水準を超える品は候補から除く)
+ * @param civilization 装備する側の文明水準
  * @return 選ばれた候補。予算内の候補が無ければ tl::nullopt
  * @details 予算内で最も高価な品の価値を基準とし、その半額以上の候補から等確率で
  *          選ぶ。価値を選定基準にすることで「武装度が高いほど上質な装備」が
@@ -541,6 +570,13 @@ const std::map<int, std::vector<ArmamentCandidate>> &get_armament_candidates()
  *          あるため、性能で選ぶと予算が効かず低レベル個体まで防具AC計 41〜86 に
  *          達してしまう。性能値は「装備しても無意味な AC0 の品」を候補から
  *          除くためだけに使う。
+ *
+ *          **文明水準を持つ個体は、できるだけ同じ時代の品を選ぶ** (#9876)。
+ *          同じ時代 → 1 段古い時代 → … の順に、予算内で選べる品のある最初の時代を
+ *          使う (get_civilization_preference_order())。新しい時代の品は選ばない。
+ *          未分類 (NONE) の品はどの時代の存在でも扱える品なので、選んだ時代の品と
+ *          一緒に候補へ入れる。どの時代にも予算内の品が無ければ未分類の品だけから選ぶ。
+ *          文明水準を持たない個体は従来どおり全候補から選ぶ。
  */
 tl::optional<ArmamentCandidate> pick_armament(const ArmamentSlotEntry &entry, int budget, CivilizationLevel civilization)
 {
@@ -555,33 +591,35 @@ tl::optional<ArmamentCandidate> pick_armament(const ArmamentSlotEntry &entry, in
     // 文明水準の絞り込みも**ここ (best_cost の算出より前) で行う**。後段で弾くと
     // 「予算内で最高価な品の半額以上」の帯が空になり、そのスロットが裸になってしまう。
     // 前段で除けば帯が 1 つ下の品へ自動的に落ちる。
-    const auto is_allowed = [&entry, civilization](const ArmamentCandidate &candidate) {
-        if (std::find(entry.tvals.begin(), entry.tvals.end(), candidate.bi_key.tval()) == entry.tvals.end()) {
+    const auto is_slot_type = [&entry](const ArmamentCandidate &candidate) {
+        return std::find(entry.tvals.begin(), entry.tvals.end(), candidate.bi_key.tval()) != entry.tvals.end();
+    };
+
+    const auto &candidates = it->second;
+    for (const auto level : get_civilization_preference_order(civilization)) {
+        const auto has_same_era = std::any_of(candidates.begin(), candidates.end(), [&](const ArmamentCandidate &candidate) {
+            return is_slot_type(candidate) && (candidate.civilization == level) && (candidate.cost <= budget);
+        });
+        if (!has_same_era) {
+            continue;
+        }
+
+        return pick_affordable_armament(candidates, budget, [&](const ArmamentCandidate &candidate) {
+            return is_slot_type(candidate) && ((candidate.civilization == level) || (candidate.civilization == CivilizationLevel::NONE));
+        });
+    }
+
+    return pick_affordable_armament(candidates, budget, [&](const ArmamentCandidate &candidate) {
+        if (!is_slot_type(candidate)) {
             return false;
         }
 
-        return is_civilization_usable(candidate.civilization, civilization);
-    };
-
-    auto best_cost = 0;
-    for (const auto &candidate : it->second) {
-        if (is_allowed(candidate) && (candidate.cost <= budget) && (candidate.cost > best_cost)) {
-            best_cost = candidate.cost;
+        if (civilization == CivilizationLevel::NONE) {
+            return true;
         }
-    }
 
-    if (best_cost <= 0) {
-        return tl::nullopt;
-    }
-
-    std::vector<ArmamentCandidate> affordable;
-    for (const auto &candidate : it->second) {
-        if (is_allowed(candidate) && (candidate.cost <= budget) && (candidate.cost * 2 >= best_cost)) {
-            affordable.push_back(candidate);
-        }
-    }
-
-    return rand_choice(affordable);
+        return candidate.civilization == CivilizationLevel::NONE;
+    });
 }
 
 /*!
@@ -632,6 +670,8 @@ bool is_restricted_by_role_slots(const MonraceDefinition &monrace, int slot, Ite
  * @details 役割装備 (SOLDIER / WARRIOR の近接武器、ARCHER / RANGER の弓、
  *          MAGE の軽装) で既に埋まっているスロットの分を武装度予算から差し引き、
  *          二重取りにならないようにする。
+ *          種族定義の fixed_artifact 等で得た固定アーティファクトは数えない。ベースアイテムが
+ *          高価な品 (指輪 150000G 等) を 1 つ着けただけで、ほかの部位が空になるのを防ぐ。
  */
 int calc_equipped_armament_cost(const CreatureEntity &monster)
 {
@@ -640,6 +680,11 @@ int calc_equipped_armament_cost(const CreatureEntity &monster)
     for (auto slot = static_cast<int>(INVEN_MAIN_HAND); slot < static_cast<int>(INVEN_TOTAL); slot++) {
         const auto &item = *monster.inventory[slot];
         if (!item.is_valid()) {
+            continue;
+        }
+
+        // 固定アーティファクトは武装度で買った品ではないので数えない
+        if (item.is_fixed_artifact()) {
             continue;
         }
 
@@ -701,6 +746,9 @@ int16_t give_item_to_monster(CreatureEntity &monster, ItemEntity &item)
  *          修行僧がドロップの武器を構えて素手打撃すべてに武器ダイスが乗り、忍者が
  *          盾や重鎧を身に着けてしまう (武装度充填で手や重鎧を外した意味が消える)。
  *          所有権の刻印・死亡時の落下 (`drop_all_inventory()`) は装備時と変わらない。
+ *          **その個体の文明水準より新しい時代の品も装備させず所持品に入れる** (#9876)。
+ *          品の生成自体は変えないので、ドロップの中身と生成時の乱数列は従来どおり
+ *          (死体を遺さない種族が死んだときに落とす順番は変わりうる)。
  *          種族定義の `equip_*` と役割装備は製作者の明示指定なので本経路を通さない。
  */
 int16_t give_drop_item_to_monster(CreatureEntity &monster, ItemEntity &item)
@@ -719,8 +767,54 @@ int16_t give_drop_item_to_monster(CreatureEntity &monster, ItemEntity &item)
         return monster.store_item(item);
     }
 
+    // その個体の文明水準より新しい時代の品は、持っていても使いこなせないので装備しない (#9876)。
+    const auto &baseitem = BaseitemList::get_instance().get_baseitem(item.bi_id);
+    if (is_normal_slot && !is_civilization_usable(baseitem.civilization, monster.get_monrace().civilization)) {
+        return monster.store_item(item);
+    }
+
     return monster.acquire_item(item);
 }
+}
+
+int decide_drop_numbers(const CreatureEntity &monster, const MonraceDefinition &monrace, bool inside_arena)
+{
+    int drop_numbers = 0;
+    if (monrace.drop_flags.has(MonsterDropType::DROP_60) && evaluate_percent(60)) {
+        drop_numbers++;
+    }
+    if (monrace.drop_flags.has(MonsterDropType::DROP_90) && evaluate_percent(90)) {
+        drop_numbers++;
+    }
+    if (monrace.drop_flags.has(MonsterDropType::DROP_1D2)) {
+        drop_numbers += Dice::roll(1, 2);
+    }
+    if (monrace.drop_flags.has(MonsterDropType::DROP_2D2)) {
+        drop_numbers += Dice::roll(2, 2);
+    }
+    if (monrace.drop_flags.has(MonsterDropType::DROP_3D2)) {
+        drop_numbers += Dice::roll(3, 2);
+    }
+    if (monrace.drop_flags.has(MonsterDropType::DROP_4D2)) {
+        drop_numbers += Dice::roll(4, 2);
+    }
+
+    // サンタと化した個体は、種族のドロップ指定に依らずプレゼントを余分に持っている
+    if (monster.is_santa()) {
+        drop_numbers += Dice::roll(3, 3);
+    }
+
+    const auto cloned = monster.has_constant_flag(MonsterConstantFlagType::CLONED);
+    if (cloned && monrace.kind_flags.has_not(MonsterKindType::UNIQUE)) {
+        drop_numbers = 0;
+    }
+    if (monster.is_pet() || AngbandSystem::get_instance().is_phase_out() || inside_arena) {
+        drop_numbers = 0;
+    }
+    if (monrace.misc_flags.has(MonsterMiscType::MULTIPLY) && (monrace.get_kills_this_game() > 1024)) {
+        drop_numbers = 0;
+    }
+    return drop_numbers;
 }
 
 void generate_monster_drop_items(CreatureEntity &player, CreatureEntity &monster)
@@ -800,7 +894,7 @@ void equip_armed_monster_initial_weapon(CreatureEntity &monster)
         return;
     }
 
-    ItemEntity weapon(decide_initial_weapon(monrace.level, style));
+    ItemEntity weapon(decide_initial_weapon(monrace.level, monrace.civilization, style));
     weapon.number = 1;
 
     // エゴ・アーティファクト化や強化値は付けない。素の打撃ダイスのみを加える
@@ -825,7 +919,7 @@ void equip_ranged_monster_initial_bow(CreatureEntity &monster)
         return;
     }
 
-    ItemEntity bow(decide_initial_bow(monrace.level));
+    ItemEntity bow(decide_initial_bow(monrace.level, monrace.civilization));
     bow.number = 1;
 
     // 近接武器と同様、エゴ・アーティファクト化や強化値は付けない。
@@ -849,11 +943,34 @@ void equip_spellcaster_monster_initial_robe(CreatureEntity &monster)
         return;
     }
 
-    ItemEntity robe(decide_initial_robe(monrace.level));
+    ItemEntity robe(decide_initial_robe(monrace.level, monrace.civilization));
     robe.number = 1;
 
     // 近接武器・弓と同様、エゴ・アーティファクト化や強化値は付けない。
     (void)give_item_to_monster(monster, robe);
+}
+
+void equip_karateka_monster_keikogi(CreatureEntity &monster)
+{
+    // 忍者を兼ねる個体は忍者の装備を優先する (優先順位は NINJA > KARATEKA)。
+    const auto &monrace = monster.get_monrace();
+    if (monrace.kind_flags.has_not(MonsterKindType::KARATEKA) || monrace.kind_flags.has(MonsterKindType::NINJA)) {
+        return;
+    }
+
+    if (!monster.can_equip_to(INVEN_BODY)) {
+        return;
+    }
+
+    if (monster.inventory[INVEN_BODY]->is_valid() || monster.is_slot_covered(INVEN_BODY)) {
+        return;
+    }
+
+    ItemEntity keikogi({ ItemKindType::SOFT_ARMOR, SV_KEIKOGI });
+    keikogi.number = 1;
+
+    // 他の役割装備と同様、エゴ・アーティファクト化や強化値は付けない。
+    (void)give_item_to_monster(monster, keikogi);
 }
 
 void equip_monster_by_armament_budget(CreatureEntity &monster)
@@ -889,7 +1006,7 @@ void equip_monster_by_armament_budget(CreatureEntity &monster)
     // 体構造的に装備でき、かつまだ空いているスロットだけを対象にする。
     std::vector<const ArmamentSlotEntry *> targets;
     for (const auto &entry : slot_entries) {
-        if (!monster.can_equip_to(entry.slot) || monster.inventory[entry.slot]->is_valid()) {
+        if (!monster.can_equip_to(entry.slot) || monster.inventory[entry.slot]->is_valid() || monster.is_slot_covered(entry.slot)) {
             continue;
         }
 
@@ -1026,6 +1143,13 @@ tl::optional<ItemEntity> generate_fixed_item(CreatureEntity &creature, const Mon
             auto item = make_named_art_item(creature, entry.fixed_artifact);
             records.mark_newly_generated(entry.fixed_artifact);
             return item;
+        }
+
+        // 固定アーティファクト専用のベースアイテム (INSTA_ART) には素の品が無いので、代わりを作らない。
+        const auto &artifact = ArtifactList::get_instance().get_artifact(entry.fixed_artifact);
+        const auto &baseitems = BaseitemList::get_instance();
+        if (baseitems.lookup_baseitem(artifact.bi_key).gen_flags.has(ItemGenerationTraitType::INSTA_ART)) {
+            return tl::nullopt;
         }
     }
 

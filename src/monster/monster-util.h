@@ -9,6 +9,7 @@
 enum summon_type : int;
 enum class MonraceId : short;
 class CreatureEntity;
+class DungeonDefinition;
 void get_mon_num_prep_enum(CreatureEntity &creature, MonraceHook hook1 = MonraceHook::NONE, MonraceHookTerrain hook2 = MonraceHookTerrain::NONE);
 void get_mon_num_prep_escort(CreatureEntity &creature, MonraceId escorted_monrace_id, short m_idx, MonraceHookTerrain hook2);
 
@@ -55,6 +56,17 @@ public:
 void get_mon_num_prep_chameleon(CreatureEntity &creature, const ChameleonTransformation &ct);
 void get_mon_num_prep_bounty(CreatureEntity &creature);
 void mark_monsters_present(CreatureEntity &creature);
+
+/*!
+ * @brief 種族がダンジョンの生成モンスターバイアス (mode / r_chars / 各種フラグ) に合うか
+ * @param dungeon ダンジョン定義
+ * @param floor_level 階層レベル
+ * @param monrace_id 判定するモンスター種族ID
+ * @return バイアスに合えば true。バイアスの無いダンジョン (DungeonMode::NONE) は常に true
+ * @details 通常のモンスター生成が重みを減らすか判定するのに使う restrict_monster_to_dungeon()
+ *          と同じ判定を公開する薄いラッパ。パーティ生成でも同じバイアスを効かせるために使う。
+ */
+bool is_monrace_on_dungeon_bias(const DungeonDefinition &dungeon, int floor_level, MonraceId monrace_id);
 bool is_player(MONSTER_IDX m_idx);
 bool is_monster(MONSTER_IDX m_idx);
 void move_monster_to(CreatureEntity &creature, CreatureEntity &monster, const Pos2D &pos_to);

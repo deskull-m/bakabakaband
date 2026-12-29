@@ -19,6 +19,7 @@
 #include "util/point-2d.h"
 #include <cstdint>
 #include <string>
+#include <string_view>
 #include <tl/optional.hpp>
 #include <vector>
 
@@ -42,6 +43,20 @@ enum class ObservedTerrainShape : uint8_t {
     OTHER_PASSABLE = 10, //!< 上記以外の通れる地形
     OTHER_OBSTACLE = 11, //!< 上記以外の通れない地形
     TRAP = 12, //!< 見つけた罠 (床の罠も落とし戸も、文字で見分けられるよう床とは分ける)
+};
+
+/*!
+ * @brief フロアの種類 (3D 表示で見た目の組を選ぶ目安)
+ * @details 値は外部 (Godot) へそのまま渡すため、追加は末尾に限る。
+ */
+enum class ObservedFloorKind : uint8_t {
+    UNKNOWN = 0, //!< フロアが無い (ゲーム開始前等)
+    DUNGEON = 1, //!< ダンジョンの階 (ランダムクエストの階を含む)
+    TOWN = 2, //!< 街
+    WILDERNESS = 3, //!< 荒野 (街以外の地上)
+    WILDERNESS_MAP = 4, //!< 広域マップの表示中
+    QUEST = 5, //!< 固定クエストの階
+    ARENA = 6, //!< 闘技場・モンスター闘技場
 };
 
 /*!
@@ -90,6 +105,8 @@ enum class ObservedHealth : uint8_t {
 
 /*!
  * @brief クリーチャーの観測フラグ (ビット)
+ * @details 値は外部 (Godot・ボット出力) へそのまま渡すため、追加は空きビットに限る。
+ * 幻覚中も立つのは IN_VIEW / HALLUCINATED / PET / RIDDEN / ON_VIEW_GRID / SENSED_BY_ESP / DETECTED だけ。
  */
 enum ObservedCreatureFlag : uint16_t {
     OBSERVED_CREATURE_IN_VIEW = 1U << 0, //!< 視界内で直接見えている (感知のみなら偽)
@@ -101,6 +118,9 @@ enum ObservedCreatureFlag : uint16_t {
     OBSERVED_CREATURE_PET = 1U << 6,
     OBSERVED_CREATURE_FRIENDLY = 1U << 7,
     OBSERVED_CREATURE_RIDDEN = 1U << 8, //!< プレイヤーが騎乗している
+    OBSERVED_CREATURE_ON_VIEW_GRID = 1U << 9, //!< いるグリッドが視界内 (CAVE_VIEW)。IN_VIEW と違い、感知しただけの個体でも立つ
+    OBSERVED_CREATURE_SENSED_BY_ESP = 1U << 10, //!< テレパシーで感知している
+    OBSERVED_CREATURE_DETECTED = 1U << 11, //!< 位置を記憶している (MonsterConstantFlagType::MARK)。感知の魔法のほか、闘技場の入場等でも立つ
 };
 
 /*!
@@ -128,6 +148,7 @@ struct ObservableWorld {
     short dungeon_id = 0;
     short dun_level = 0;
     bool is_wild_mode = false; //!< 広域マップ表示中
+    ObservedFloorKind floor_kind = ObservedFloorKind::UNKNOWN;
     Pos2D player_pos{ 0, 0 };
     int player_light_radius = 0; //!< プレイヤーの光源の半径 (get_cur_lite())
     bool player_blind = false; //!< 盲目 (視界のフラグに依らず、見えているのは記憶だけ)
@@ -139,6 +160,7 @@ struct ObservableWorld {
 };
 
 ObservedTerrainShape classify_observed_terrain(short terrain_id);
+std::string_view describe_observed_floor_kind(ObservedFloorKind kind);
 ObservedHealth classify_observed_health(int hp, int maxhp);
 
 /// フロア全体の観測結果を作る
@@ -152,7 +174,10 @@ ObservableWorld build_observable_world_header(CreatureEntity &player);
 ObservedGrid observe_grid(CreatureEntity &player, const Pos2D &pos, bool with_symbols = true);
 
 /// 見えているクリーチャーの観測結果を作る
-std::vector<ObservedCreature> observe_creatures(CreatureEntity &player);
+std::vector<ObservedCreature> observe_creatures(const CreatureEntity &player);
+
+/// m_idx のクリーチャーの観測結果を作る。見えていなければ (is_visible_on_map() が偽なら) 無効値
+tl::optional<ObservedCreature> observe_creature(const CreatureEntity &player, short m_idx);
 
 /*!
  * @brief プレイヤーからターゲットのマスまでの射線 (ボルト・矢の軌跡の目安)
@@ -181,7 +206,30 @@ struct TerrainCatalogEntry {
     ObservedTerrainShape shape = ObservedTerrainShape::UNKNOWN;
     char symbol_char = 0; //!< 定義上の文字 (標準の明るさ)
     uint8_t symbol_color = 0; //!< 定義上の色 (標準の明るさ)
+    std::vector<std::string_view> traits; //!< 見た目に関わる地形フラグの名前 (TerrainDefinitions.jsonc の flags と同じ綴り)
 };
 
 /// 全地形の一覧を作る (地形の定義を読み込んだ後に呼ぶこと)
 std::vector<TerrainCatalogEntry> build_terrain_catalog();
+
+/// 地形の見た目に関わるフラグの名前 (外部へ渡す一覧の全体。順番は外部の定義の解決には影響しない)
+const std::vector<std::string_view> &get_visual_terrain_trait_names();
+
+/// 地形 ID の見た目に関わるフラグの名前を返す (負なら空)
+std::vector<std::string_view> describe_terrain_traits(short terrain_id);
+
+/*!
+ * @brief ダンジョンの一覧の 1 件 (見た目の定義をダンジョンのタグで書けるようにするため)
+ */
+struct DungeonCatalogEntry {
+    short id = 0;
+    std::string tag; //!< ダンジョンのタグ (DungeonDefinitions.jsonc の tag)
+    std::string name; //!< ダンジョンの名前 (内部の文字コード)
+    std::vector<std::string_view> traits; //!< 雰囲気に関わるダンジョンのフラグの名前 (DungeonDefinitions.jsonc の flags と同じ綴り)
+};
+
+/// 全ダンジョンの一覧を作る (ダンジョンの定義を読み込んだ後に呼ぶこと)
+std::vector<DungeonCatalogEntry> build_dungeon_catalog();
+
+/// ダンジョンの雰囲気に関わるフラグの名前 (外部へ渡す一覧の全体)
+const std::vector<std::string_view> &get_atmosphere_dungeon_trait_names();

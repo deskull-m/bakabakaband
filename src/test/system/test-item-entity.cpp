@@ -392,13 +392,14 @@ TEST_CASE("ItemEntity absorb_partially absorbs up to the stack limit and leaves 
     const ScopedStackableBaseitem baseitem(ItemKindType::POTION, 0);
     ItemEntity item;
     ItemEntity other;
-    baseitem.make_item(item, 60, 0);
-    baseitem.make_item(other, 60, 0);
-    REQUIRE_EQ(item.is_similar_part(other), 99);
+    baseitem.make_item(item, 6000, 0);
+    baseitem.make_item(other, 6000, 0);
+    REQUIRE_EQ(item.is_similar_part(other), 9999);
 
+    // 上限 9999 まで重ねるので 3999 個を移し、残り (12000 - 9999) は other に残る
     item.absorb_partially(other);
-    CHECK_EQ(item.number, 99);
-    CHECK_EQ(other.number, 21);
+    CHECK_EQ(item.number, 9999);
+    CHECK_EQ(other.number, 2001);
 }
 
 TEST_CASE("ItemEntity absorb_partially splits the charges of wands by the number of wands")
@@ -406,16 +407,16 @@ TEST_CASE("ItemEntity absorb_partially splits the charges of wands by the number
     const ScopedStackableBaseitem baseitem(ItemKindType::WAND, 0);
     ItemEntity item;
     ItemEntity other;
-    baseitem.make_item(item, 50, 100);
-    baseitem.make_item(other, 60, 120);
-    REQUIRE_EQ(item.is_similar_part(other), 99);
+    baseitem.make_item(item, 4000, 4000);
+    baseitem.make_item(other, 6000, 6000);
+    REQUIRE_EQ(item.is_similar_part(other), 9999);
 
-    // 99 本まで重ねるので 49 本を移し、移した本数の分の充填数 (120 * 49 / 60) も移す
+    // 9999 本まで重ねるので 5999 本を移し、移した本数の分の充填数 (6000 * 5999 / 6000) も移す
     item.absorb_partially(other);
-    CHECK_EQ(item.number, 99);
-    CHECK_EQ(item.pval, 100 + 98);
-    CHECK_EQ(other.number, 11);
-    CHECK_EQ(other.pval, 22);
+    CHECK_EQ(item.number, 9999);
+    CHECK_EQ(item.pval, 4000 + 5999);
+    CHECK_EQ(other.number, 1);
+    CHECK_EQ(other.pval, 1);
 }
 
 TEST_CASE("ItemEntity absorb_partially splits the charging time of rods by the number of rods")

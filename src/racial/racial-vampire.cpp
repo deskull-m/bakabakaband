@@ -1,12 +1,10 @@
 #include "racial/racial-vampire.h"
-#include "dungeon/dungeon-flag-types.h"
 #include "floor/geometry.h"
 #include "hpmp/hp-mp-processor.h"
 #include "player/digestion-processor.h"
 #include "player/player-status.h"
 #include "spell-kind/spells-specific-bolt.h"
 #include "system/creature-entity.h"
-#include "system/dungeon/dungeon-definition.h"
 #include "system/floor/floor-info.h"
 #include "system/grid-type-definition.h"
 #include "target/target-getter.h"
@@ -15,7 +13,7 @@
 bool vampirism(CreatureEntity &creature)
 {
     const auto &floor = *creature.get_floor();
-    if (floor.get_dungeon_definition().flags.has(DungeonFeatureType::NO_MELEE)) {
+    if (floor.is_melee_prevented_at(creature.get_position())) {
         msg_print(_("なぜか攻撃することができない。", "Something prevents you from attacking."));
         return false;
     }

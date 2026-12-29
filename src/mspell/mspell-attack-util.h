@@ -23,7 +23,7 @@ struct msa_type {
 
     POSITION x_br_lite = 0;
     POSITION y_br_lite = 0;
-    bool in_no_magic_dungeon = false;
+    bool is_magic_prevented = false; //!< ダンジョンか足元の地形に魔法を封じられているか
     bool success = false;
     std::vector<MonsterAbilityType> mspells{};
     std::string m_name = "";

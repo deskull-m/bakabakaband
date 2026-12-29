@@ -299,7 +299,11 @@ namespace {
                     continue;
                 }
 
-                this->strip(2 * 5 + 1); // cur_num, max_num, type, r_idx, 報酬, flags
+                this->strip(2 * 4); // cur_num, max_num, type, r_idx
+                if (!this->older_than(67)) {
+                    this->strip(4); // target_alliance (v67 以降)
+                }
+                this->strip(2 + 1); // 報酬, flags
                 this->strip(1); // dungeon
             }
 

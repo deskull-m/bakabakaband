@@ -1,8 +1,6 @@
 /*!
  * @file achievement-tracker.cpp
  * @brief 実績追跡システムの実装
- * @date 2025/11/26
- * @author deskull
  */
 
 #include "achievement/achievement-tracker.h"

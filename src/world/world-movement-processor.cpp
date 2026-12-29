@@ -58,11 +58,21 @@ void check_random_quest_auto_failure(CreatureEntity &creature)
  * @brief 10ゲームターンが進行するごとに帰還の残り時間カウントダウンと発動を処理する。
  * / Handle involuntary movement once every 10 game turns
  * @param creature クリーチャーへの参照
+ * @details 保存の対象になるダンジョンのフロアにいて、階段などで同じゲームターンのうちにフロアを去る途中なら、発動だけを移動先のフロアの次の10ゲームターンへ送る。
+ * 去る途中のフロア移動の指定 (階段のつながりなど) が残ったまま帰還の行き先を書き込むと、
+ * 移動先の保存済みフロアの階層と荒野が組み合わさるため。
+ * 発動しないカウントダウンは去る途中でも減らし、帰還の時期を変えない。
+ * 地上やクエストのフロアは保存の対象でなく、保存済みフロアへつながらないので、そこを去る途中の発動は送らない。
+ * テレポート・レベルやクエストの入口は去る前に移動先の階層を書くため、階層ではなく今いるフロアが保存の対象かどうかで見分ける。
  */
 void execute_recall(CreatureEntity &creature)
 {
     const auto recall = creature.get_timed_effect(CreatureTimedEffect::WORD_RECALL);
     if (recall == 0) {
+        return;
+    }
+
+    if (creature.is_leaving() && (recall == 1) && creature.in_saved_floor()) {
         return;
     }
 
@@ -166,7 +176,7 @@ void execute_floor_reset(CreatureEntity &creature)
         msg_print(_("世界が変わった！", "The world changes!"));
 
         /* 時空崩壊度進行 */
-        if (creature.prace != PlayerRaceType::AMBERITE) {
+        if (creature.prace != PlayerRaceType::AMBERITE && creature.prace != PlayerRaceType::CHOASIAN) {
             msg_print(_("乱暴な現実の変容で時空崩壊が進んだ！", "World collapsion has progressed due to the violent transformation of reality!"));
             wc_ptr->plus_perm_collapsion(20 + creature.get_floor()->dun_level / 2);
         }

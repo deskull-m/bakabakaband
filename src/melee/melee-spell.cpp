@@ -26,7 +26,7 @@
 
 static bool try_melee_spell(CreatureEntity &creature, melee_spell_type *ms_ptr)
 {
-    if (spell_is_inate(ms_ptr->thrown_spell) || (!ms_ptr->in_no_magic_dungeon && (!ms_ptr->m_ptr->get_remaining_stun() || one_in_(2)))) {
+    if (spell_is_inate(ms_ptr->thrown_spell) || (!ms_ptr->is_magic_prevented && (!ms_ptr->m_ptr->get_remaining_stun() || one_in_(2)))) {
         return false;
     }
 
@@ -81,10 +81,10 @@ static void process_rememberance(melee_spell_type *ms_ptr)
         return;
     }
 
-    ms_ptr->monrace->r_ability_flags.set(ms_ptr->thrown_spell);
+    ms_ptr->monrace->get_known_abilities().set(ms_ptr->thrown_spell);
 
-    if (ms_ptr->monrace->r_cast_spell < MAX_UCHAR) {
-        ms_ptr->monrace->r_cast_spell++;
+    if (ms_ptr->monrace->get_seen_spell_kinds_count() < MAX_UCHAR) {
+        ms_ptr->monrace->increment_seen_spell_kinds_count();
     }
 }
 
@@ -124,8 +124,8 @@ bool monst_spell_monst(CreatureEntity &creature, MONSTER_IDX m_idx)
     ms_ptr->dam = res.dam;
     process_special_melee_spell(creature, ms_ptr);
     process_rememberance(ms_ptr);
-    if (creature.is_dead() && (ms_ptr->monrace->r_deaths < MAX_SHORT) && !creature.get_floor()->inside_arena) {
-        ms_ptr->monrace->r_deaths++;
+    if (creature.is_dead() && (ms_ptr->monrace->get_killed_player_count() < MAX_SHORT) && !creature.get_floor()->inside_arena) {
+        ms_ptr->monrace->increment_killed_player_count();
     }
 
     return true;

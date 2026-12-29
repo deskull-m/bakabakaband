@@ -24,19 +24,19 @@ int AllianceDiabolique::calcImpressionPoint(const CreatureEntity &creature) cons
     impression += creature.get_level() * 10;
     // デアボリカのロードたちを殺害した場合の大幅減点（レベル×10）
     const auto &monrace_list = MonraceList::get_instance();
-    if (monrace_list.get_monrace(MonraceId::DIABOLIQUE_GOLDO).r_pkills > 0) {
+    if (monrace_list.get_monrace(MonraceId::DIABOLIQUE_GOLDO).get_witnessed_kills_this_game() > 0) {
         impression -= 620; // 光のロードデアボリカ『ゴルドー』を殺害
     }
-    if (monrace_list.get_monrace(MonraceId::DIABOLIQUE_KAENOH).r_pkills > 0) {
+    if (monrace_list.get_monrace(MonraceId::DIABOLIQUE_KAENOH).get_witnessed_kills_this_game() > 0) {
         impression -= 650; // 炎のロードデアボリカ『火炎王』を殺害
     }
-    if (monrace_list.get_monrace(MonraceId::DIABOLIQUE_AZURITE).r_pkills > 0) {
+    if (monrace_list.get_monrace(MonraceId::DIABOLIQUE_AZURITE).get_witnessed_kills_this_game() > 0) {
         impression -= 660; // 闇のロードデアボリカ『アズライト』を殺害
     }
-    if (monrace_list.get_monrace(MonraceId::DIABOLIQUE_FATRAS).r_pkills > 0) {
+    if (monrace_list.get_monrace(MonraceId::DIABOLIQUE_FATRAS).get_witnessed_kills_this_game() > 0) {
         impression -= 710; // 雲のロードデアボリカ『ファトラ』を殺害
     }
-    if (monrace_list.get_monrace(MonraceId::DIABOLIQUE_PENGZU).r_pkills > 0) {
+    if (monrace_list.get_monrace(MonraceId::DIABOLIQUE_PENGZU).get_witnessed_kills_this_game() > 0) {
         impression -= 790; // 房中のロードデアボリカ『彭祖』を殺害
     }
 

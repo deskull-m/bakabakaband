@@ -411,6 +411,8 @@ B:$6:A:1:Evaluate AC:1000:1000:a:46:0
 B:6:A:1:防御について調べる:1000:1000:a:46:0
 B:$6:A:2:Repair broken weapon:1600:1600:b:47:0
 B:6:A:2:折れた武器を修復する:1600:1600:b:47:0
+B:$6:A:3:Soul synthesis:1600:1600:s:61:0
+B:6:A:3:ソウル合成:1600:1600:s:61:0
 ?:[EQU $QUEST5 3 4]
 B:$6:A:0:Compare weapons:150:150:c:21:0
 B:6:A:0:武器を比較する:150:150:c:21:0
@@ -418,6 +420,8 @@ B:$6:A:1:Evaluate AC:150:150:a:46:0
 B:6:A:1:防御について調べる:150:150:a:46:0
 B:$6:A:2:Repair broken weapon:800:800:b:47:0
 B:6:A:2:折れた武器を修復する:800:800:b:47:0
+B:$6:A:3:Soul synthesis:800:800:s:61:0
+B:6:A:3:ソウル合成:800:800:s:61:0
 ?:1
 
 B:$7:N:Fighters Hall:Barak:Human
@@ -743,11 +747,11 @@ P:39:34
 
 # Starting position when coming from quest 6
 ?:[EQU $LEAVING_QUEST 6]
-P:105:178
+P:39:34
 
 # Starting position when coming from quest 7
 ?:[EQU $LEAVING_QUEST 7]
-P:105:178
+P:39:34
 
 # Starting position when coming from quest 15
 ?:[EQU $LEAVING_QUEST 15]
@@ -755,7 +759,7 @@ P:11:33
 
 # Starting position when coming from quest 16
 ?:[EQU $LEAVING_QUEST 16]
-P:129:235
+P:61:165
 
 # Starting position when coming from quest 26
 ?:[EQU $LEAVING_QUEST 26]

@@ -18,10 +18,10 @@ int AllianceUngoliant::calcImpressionPoint(const CreatureEntity &creature) const
 
     // ウンゴリアント一族の指導者を殺害した場合の大幅減点
     const auto &monrace_list = MonraceList::get_instance();
-    if (monrace_list.get_monrace(MonraceId::UNGOLIANT).r_pkills > 0) {
+    if (monrace_list.get_monrace(MonraceId::UNGOLIANT).get_witnessed_kills_this_game() > 0) {
         impression -= 2500; // 光なき闇の大蜘蛛『ウンゴリアント』を殺害
     }
-    if (monrace_list.get_monrace(MonraceId::SHELOB).r_pkills > 0) {
+    if (monrace_list.get_monrace(MonraceId::SHELOB).get_witnessed_kills_this_game() > 0) {
         impression -= 1800; // 闇の蜘蛛『シェロブ』を殺害
     }
 

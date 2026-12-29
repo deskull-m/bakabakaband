@@ -519,7 +519,7 @@ void exe_fire(CreatureEntity &creature, INVENTORY_IDX i_idx, ItemEntity *j_ptr, 
                             msg_print(_("{}の急所に突き刺さった！", "Your shot hit a fatal spot of {}!"), m_name);
                         } else {
                             if (no_instantly_death) {
-                                monrace.r_resistance_flags.set(MonsterResistanceType::NO_INSTANTLY_DEATH);
+                                monrace.get_known_resistances().set(MonsterResistanceType::NO_INSTANTLY_DEATH);
                             }
                             tdam = 1;
                             base_dam = tdam;
@@ -788,7 +788,7 @@ int critical_shot(CreatureEntity &creature, WEIGHT weight, int plus_ammo, int pl
  * @param creature クリーチャーへの参照
  * @param to_h プレイヤーの射撃の命中修正と矢弾の命中修正の和
  * @param plus_bow 弓の命中修正
- * @return クリティカルの発生率 (1 万分率。負にはならない)
+ * @return クリティカルの発生率 (1 万分率。0 以上 10000 以下)
  * @details 弓を装備していないとき (投擲) は、ItemKindType::NONE の武器経験値 (ふつうは 0) を使う
  */
 int calc_crit_ratio_shot(CreatureEntity &creature, int to_h, int plus_bow)
@@ -824,7 +824,9 @@ int calc_crit_ratio_shot(CreatureEntity &creature, int to_h, int plus_bow)
 
     /* Good bow makes more critical */
     power += plus_bow * 8 * (sniper_concent + 5);
-    return std::max(power, 0);
+
+    // 10000 以上では必ずクリティカルになるので、期待値と表示のために 10000 で止める
+    return std::clamp(power, 0, 10000);
 }
 
 /*!

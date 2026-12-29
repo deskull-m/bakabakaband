@@ -1,14 +1,19 @@
+/*!
+ * @file score-file.cpp
+ * @brief スコアファイル (lib/apex/scores.json) の読み書きの実装
+ */
+
 #include "core/score-file.h"
 #include "io/files-util.h"
 #include "io/uid-checker.h"
 #include "locale/character-encoding.h"
-#include "locale/multibyte-char.h"
 #include "player-info/class-types.h"
 #include "player-info/race-types.h"
 #include "player/player-personality-types.h"
 #include "util/angband-files.h"
 #include "util/string-processor.h"
 #include <algorithm>
+#include <cstddef>
 #include <filesystem>
 #include <fmt/format.h>
 #include <functional>
@@ -216,78 +221,50 @@ std::string migrate_date(std::string_view date)
     return fmt::format("{}-{}-{}", trimmed.substr(1, 4), trimmed.substr(5, 2), trimmed.substr(7, 2));
 }
 
-#if defined(JP) && !defined(UTF8)
-/*!
- * @brief 文字列のうち、内部の文字コードとして欠けた文字や不正な並びを含まずに読める長さを返す
- * @param str 文字列
- * @return 文字列の長さ。末尾の文字だけが途中で切れているときは、その文字の前までの長さ。
- * 途中に不正な並びがあるときは tl::nullopt
- */
-tl::optional<size_t> complete_sys_text_length(std::string_view str)
-{
-    for (size_t pos = 0; pos < str.size();) {
-        const auto length = mb_valid_char_length_at(str, pos);
-        const auto c = str[pos];
-        if ((length > 1) || ((static_cast<unsigned char>(c) & 0x80) == 0) || iskana(c)) {
-            pos += length;
-            continue;
-        }
-
-        if (is_mb_char_lead(c) && (pos + mb_char_byte_length(c) > str.size())) {
-            return pos;
-        }
-
-        return tl::nullopt;
-    }
-
-    return str.size();
-}
-#endif
-
 /*!
  * @brief scores.raw の文字列の欄を UTF-8 にする
  * @param str 文字列の欄
- * @param prefer_system_encoding 内部の文字コードとして正しく読めるなら、文字コードを推定しないか
+ * @param prefer_legacy_encoding 旧版の内部の文字コード (LEGACY_CHARACTER_ENCODING) として正しく読めるなら、文字コードを推定しないか
  * @return UTF-8 の文字列。変換できないときは "?"
  * @details
  * 日本語版では、Windows 版と Unix 系の間で受け渡したファイルのために、guess_legacy_encoding() で文字コードを推定する。
  * ただし推定は半角カナの並びなどを別の文字コードと取り違えることがあるので、名前は前の版の表示と同じく
- * 内部の文字コードとして正しく読めるならそのまま変換し、読めないときだけ推定する (prefer_system_encoding)。
+ * 旧版の内部の文字コード (LEGACY_CHARACTER_ENCODING。Windows 版は Shift_JIS、Unix 系は EUC-JP) として正しく読めるならそのまま変換し、
+ * 読めないときだけ推定する (prefer_legacy_encoding)。
  * 死因は前の版の表示と同じく先に推定する。
  *
  * 前の版は名前と死因をバイト数で切って書いたので、末尾の文字が途中で切れていることがある。
  * scores.raw は移した後は読まず、欄全体を "?" にすると元に戻せないので、末尾の半端なバイト (2 バイトまで) を落として変換する。
  * Windows 版の変換は半端なバイトを置き換えて成功してしまうので、変換の成否ではなく、
- * 文字コードを推定できたか、内部の文字コードとして末尾の文字だけが欠けているかで、落とす長さを決める。
- *
- * 内部の文字コードが UTF-8 のときは、scores.raw を書いた旧版の Unix 版の文字コード (EUC-JP) を「内部の文字コード」とみなす。
- * EUC-JP として読めるかは iconv で変換できるかで決め、末尾の文字が欠けて変換できなければ末尾を落としてから変換する。
+ * 文字コードを推定できたか、旧版の内部の文字コードとして末尾の文字だけが欠けているかで、落とす長さを決める。
  */
-std::string migrate_text(std::string_view str, [[maybe_unused]] bool prefer_system_encoding)
+std::string migrate_text(std::string_view str, [[maybe_unused]] bool prefer_legacy_encoding)
 {
     const auto max_cut = std::min(2, static_cast<int>(str.length()));
     const auto prefix = [str](int cut) { return str.substr(0, str.length() - cut); };
-#if defined(JP) && defined(UTF8)
-    // 落とすバイトが、EUC-JP の文字の途中で切れた先頭の部分 (2 バイトの文字の先頭バイト、3 バイトの文字の先頭の 2 バイト) か
+#ifdef JP
+    // 落とすバイトが、旧版の内部の文字コードの文字の途中で切れた先頭の部分か
+    // (EUC-JP は 2 バイトの文字の先頭バイトと 3 バイトの文字の先頭の 2 バイト、Shift_JIS は 2 バイトの文字の先頭バイト)
     const auto is_cut_lead = [](std::string_view dropped) {
-        const auto is_euc_byte = [](unsigned char c) { return (c >= 0xa1) && (c <= 0xfe); };
-        const auto lead = dropped.empty() ? static_cast<unsigned char>(0) : static_cast<unsigned char>(dropped[0]);
-        switch (dropped.length()) {
-        case 0:
+        if (dropped.empty()) {
             return true;
-        case 1:
-            return is_euc_byte(lead) || (lead == 0x8e) || (lead == 0x8f);
-        default:
-            return (lead == 0x8f) && is_euc_byte(static_cast<unsigned char>(dropped[1]));
         }
+
+        // 3 バイトの文字の先頭の 2 バイトなら、2 バイト目も EUC-JP の文字のバイトであること
+        const auto second = (dropped.length() < 2) ? 0xa1 : static_cast<unsigned char>(dropped[1]);
+        const auto is_euc_second = (second >= 0xa1) && (second <= 0xfe);
+        return (dropped.length() < legacy_lead_byte_length(dropped[0], LEGACY_CHARACTER_ENCODING)) && is_euc_second;
     };
     const auto convert_complete = [&]() -> tl::optional<std::string> {
-        if (auto utf8 = legacy_to_sys(str, CharacterEncoding::EUC_JP)) {
+        if (auto utf8 = legacy_to_sys(str, LEGACY_CHARACTER_ENCODING)) {
             return utf8;
         }
 
-        // 全体が Shift_JIS と推定できるなら、末尾を落とさずに推定に任せる (「将」の 8F AB を EUC-JP の欠けた文字とみなして空にしない)
-        if (guess_legacy_encoding(str) == CharacterEncoding::SHIFT_JIS) {
+        // 全体がもう一方の文字コードと推定できるなら、末尾を落とさずに推定に任せる
+        // (旧版の内部の文字コードが EUC-JP なら、「将」の Shift_JIS の 8F AB を EUC-JP の欠けた文字とみなして空にしない。
+        // Shift_JIS なら、EUC-JP の文字列の末尾を Shift_JIS の欠けた文字とみなして落とさない)
+        constexpr auto other_encoding = (LEGACY_CHARACTER_ENCODING == CharacterEncoding::EUC_JP) ? CharacterEncoding::SHIFT_JIS : CharacterEncoding::EUC_JP;
+        if (guess_legacy_encoding(str) == other_encoding) {
             return tl::nullopt;
         }
 
@@ -296,20 +273,14 @@ std::string migrate_text(std::string_view str, [[maybe_unused]] bool prefer_syst
                 continue;
             }
 
-            if (auto utf8 = legacy_to_sys(prefix(cut), CharacterEncoding::EUC_JP)) {
+            if (auto utf8 = legacy_to_sys(prefix(cut), LEGACY_CHARACTER_ENCODING)) {
                 return utf8;
             }
         }
 
         return tl::nullopt;
     };
-#elif defined(JP)
-    const auto convert_complete = [str]() -> tl::optional<std::string> {
-        const auto length = complete_sys_text_length(str);
-        return length ? sys_to_utf8(str.substr(0, *length)) : tl::nullopt;
-    };
-#endif
-#ifdef JP
+
     const auto convert_guessed = [&]() -> tl::optional<std::string> {
         for (auto cut = 0; cut <= max_cut; cut++) {
             const auto text = prefix(cut);
@@ -318,8 +289,8 @@ std::string migrate_text(std::string_view str, [[maybe_unused]] bool prefer_syst
                 continue;
             }
 
-            // 推定できても変換に失敗することがある (内部の文字コードが UTF-8 なら iconv で変換するため) ので、そのときは短くして推定し直す
-            if (auto utf8 = legacy_to_sys(text, encoding).and_then([](const std::string &sys_text) { return sys_to_utf8(sys_text); })) {
+            // 推定できても変換に失敗することがある (iconv などで変換するため) ので、そのときは短くして推定し直す
+            if (auto utf8 = legacy_to_sys(text, encoding)) {
                 return utf8;
             }
         }
@@ -327,7 +298,7 @@ std::string migrate_text(std::string_view str, [[maybe_unused]] bool prefer_syst
         return tl::nullopt;
     };
 
-    const auto converted = prefer_system_encoding ? convert_complete().or_else(convert_guessed) : convert_guessed().or_else(convert_complete);
+    const auto converted = prefer_legacy_encoding ? convert_complete().or_else(convert_guessed) : convert_guessed().or_else(convert_complete);
     if (converted) {
         return *converted;
     }
@@ -655,10 +626,11 @@ bool prepare_score_file()
         return false;
     }
 
-    // 範囲外の記録はスコアファイルごと使えなくなるので移さない
-    const auto num_raw = *raw_size / sizeof(high_score);
+    // 範囲外の記録はスコアファイルごと使えなくなるので移さない。
+    // 件数は sizeof で割った size_t なので、ループの比較も size_t にする
+    const auto num_raw = static_cast<size_t>(*raw_size) / sizeof(high_score);
     std::vector<HighScore> scores;
-    for (ulong i = 0; (i < num_raw) && (std::ssize(scores) < MAX_HISCORES); i++) {
+    for (size_t i = 0; (i < num_raw) && (scores.size() < static_cast<size_t>(MAX_HISCORES)); i++) {
         high_score raw;
         if (fd_read(fd, reinterpret_cast<char *>(&raw), sizeof(raw))) {
             (void)fd_close(fd);

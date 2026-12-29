@@ -1,3 +1,8 @@
+/*!
+ * @file initial-equipments-table.cpp
+ * @brief 職業ごとの初期装備の表
+ */
+
 #include "birth/initial-equipments-table.h"
 #include "object/tval-types.h"
 #include "sv-definition/sv-armor-types.h"
@@ -305,4 +310,17 @@ std::vector<std::vector<std::tuple<ItemKindType, byte>>> player_init = {
         std::make_tuple(ItemKindType::FOOD, static_cast<byte>(SV_FOOD_RATION)),
     },
 
+    {
+        /* Classless: 職業に由来する初期装備は無い (ItemKindType::NONE は持たせない) */
+        std::make_tuple(ItemKindType::NONE, static_cast<byte>(0)),
+        std::make_tuple(ItemKindType::NONE, static_cast<byte>(0)),
+        std::make_tuple(ItemKindType::NONE, static_cast<byte>(0)),
+    },
+
+    {
+        /* Dancer */
+        std::make_tuple(ItemKindType::POTION, static_cast<uint8_t>(SV_POTION_SPEED)),
+        std::make_tuple(ItemKindType::SOFT_ARMOR, static_cast<uint8_t>(SV_SOFT_LEATHER_ARMOR)),
+        std::make_tuple(ItemKindType::SWORD, static_cast<uint8_t>(SV_DAGGER)),
+    },
 };

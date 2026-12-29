@@ -1,0 +1,170 @@
+{
+  "version": 1,
+  "id": 38,
+  "name": {
+    "ja": "冒険者の訓練場",
+    "en": "Adventurer's Training Ground",
+  },
+  // ゲーム開始時に「チュートリアルから始める」を選ぶと突入するクエスト。
+  // 出口 (QUEST_EXIT) を踏むと達成となり、街へ出る。
+  "definition": {
+    "type": "FIND_EXIT",
+    "level": 1,
+    "flags": ["PRESET", "ONCE"],
+  },
+  "descriptions": [
+    {
+      "when": {
+        "statusAtMost": "COMPLETED",
+      },
+      "text": {
+        "ja": [
+          "冒険者の訓練場です。床に刻まれたメッセージを読みながら、",
+          "東の端にある出口を目指してください。",
+        ],
+        "en": [
+          "This is a training ground for adventurers. Read the messages",
+          "carved on the floor and head for the exit at the east end.",
+        ],
+      },
+    },
+  ],
+  // "message" はそのマスを踏んだときに表示される文章。
+  // "GLOW" を付けて常に明るくし、光源が無くても読めるようにしている。
+  "legend": {
+    ".": {
+      "terrain": "FLOOR",
+      "caveInfo": ["ROOM", "GLOW"],
+    },
+    "D": {
+      "terrain": "CLOSED_DOOR",
+      "caveInfo": ["ROOM", "GLOW"],
+    },
+    ":": {
+      "terrain": "RUBBLE",
+      "caveInfo": ["ROOM", "GLOW"],
+    },
+    "<": {
+      "terrain": "QUEST_EXIT",
+      "caveInfo": ["ROOM", "GLOW"],
+    },
+    // 食料
+    ",": {
+      "terrain": "FLOOR",
+      "caveInfo": ["ROOM", "GLOW"],
+      "object": 21,
+    },
+    // 軽傷の治癒の薬
+    "!": {
+      "terrain": "FLOOR",
+      "caveInfo": ["ROOM", "GLOW"],
+      "object": 437,
+    },
+    // ショート・テレポートの巻物
+    "?": {
+      "terrain": "FLOOR",
+      "caveInfo": ["ROOM", "GLOW"],
+      "object": 185,
+    },
+    // ズアオアトリ
+    "a": {
+      "terrain": "FLOOR",
+      "caveInfo": ["ROOM", "GLOW"],
+      "monster": 4,
+    },
+    // 野うさぎ
+    "b": {
+      "terrain": "FLOOR",
+      "caveInfo": ["ROOM", "GLOW"],
+      "monster": 5,
+    },
+    "1": {
+      "terrain": "FLOOR",
+      "caveInfo": ["ROOM", "GLOW"],
+      "message": {
+        "ja": "ようこそ訓練場へ！ この先の扉は、扉に向かって歩けば開く。",
+        "en": "Welcome! Walk into the door ahead to open it.",
+      },
+    },
+    "2": {
+      "terrain": "FLOOR",
+      "caveInfo": ["ROOM", "GLOW"],
+      "message": {
+        "ja": "次の部屋の品物の上に乗り、g で拾ってみよう。i で持ち物を見られる。",
+        "en": "Stand on the items in the next room and press g. i shows inventory.",
+      },
+    },
+    "3": {
+      "terrain": "FLOOR",
+      "caveInfo": ["ROOM", "GLOW"],
+      "message": {
+        "ja": "w で装備、q で薬を飲む、r で巻物を読む、E で食べる。",
+        "en": "Use w to wield, q to quaff, r to read and E to eat.",
+      },
+    },
+    "4": {
+      "terrain": "FLOOR",
+      "caveInfo": ["ROOM", "GLOW"],
+      "message": {
+        "ja": "この先にモンスターがいる。向かって歩けば攻撃する。l で周囲を調べる。",
+        "en": "Monsters ahead! Walk into them to attack. Press l to look around.",
+      },
+    },
+    "5": {
+      "terrain": "FLOOR",
+      "caveInfo": ["ROOM", "GLOW"],
+      "message": {
+        "ja": "v で物を投げ、弓があれば f で撃てる。魔法を使える職業は m で唱える。",
+        "en": "Press v to throw, f to fire a launcher and m to cast spells.",
+      },
+    },
+    "6": {
+      "terrain": "FLOOR",
+      "caveInfo": ["ROOM", "GLOW"],
+      "message": {
+        "ja": "傷ついたら R で休もう。危ない時は薬を飲むか逃げろ。死ねば終わりだ！",
+        "en": "R to rest. Drink potions or flee when in danger: death is permanent!",
+      },
+    },
+    "7": {
+      "terrain": "FLOOR",
+      "caveInfo": ["ROOM", "GLOW"],
+      "message": {
+        "ja": "黄色い < が出口だ。踏むと訓練を終えて街へ出る。",
+        "en": "The yellow < is the exit. Step on it to finish and go to town.",
+      },
+    },
+    "8": {
+      "terrain": "FLOOR",
+      "caveInfo": ["ROOM", "GLOW"],
+      "message": {
+        "ja": "街では数字の書かれた店で買い物ができる。迷ったら ? でヘルプを見よう。",
+        "en": "In town, enter the numbers to shop. Press ? for help at any time.",
+      },
+    },
+    "9": {
+      "terrain": "FLOOR",
+      "caveInfo": ["ROOM", "GLOW"],
+      "message": {
+        "ja": "瓦礫は T と方向キーで掘れる。奥に何かあるようだ。",
+        "en": "Press T and a direction to dig through the rubble.",
+      },
+    },
+  },
+  "map": [
+    "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+    "X.....XXXXX.......XXXXX.......XXXXX......X",
+    "X.....XXXXX..,....XXXXX....a..XXXXX......X",
+    "X.....1D2.3...!...4.5D6.......7D8.......<X",
+    "X.....XXXXX..?....XXXXX....b..XXXXX......X",
+    "X.....XXXXX....9..XXXXX.......XXXXX......X",
+    "XXXXXXXXXXXXXXX:XXXXXXXXXXXXXXXXXXXXXXXXXX",
+    "XXXXXXXXXXXXXX.!.XXXXXXXXXXXXXXXXXXXXXXXXX",
+    "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+  ],
+  // 開始位置の左隣は必ず床にすること (騎兵・魔獣使いの馬がそこに置かれる)。
+  "start": {
+    "y": 3,
+    "x": 3,
+  },
+}

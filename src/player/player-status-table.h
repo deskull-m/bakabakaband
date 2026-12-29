@@ -29,5 +29,5 @@ extern const std::array<byte, STAT_TABLE_SIZE> adj_chr_chm;
 extern const concptr stat_names[A_MAX];
 extern const concptr stat_names_reduced[A_MAX];
 
-int32_t calc_next_level_exp_x100(int level, int expfact, bool is_android);
+int64_t calc_next_level_exp_x100(int level, int expfact, bool is_android);
 int32_t calc_next_level_exp(int level, int expfact, bool is_android);

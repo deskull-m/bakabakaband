@@ -9,12 +9,12 @@ int AllianceGaichi::calcImpressionPoint([[maybe_unused]] const CreatureEntity &c
     int impression = 0;
     impression += Alliance::calcPlayerPower(creature, 30, 4);
     impression += calcIronmanHostilityPenalty();
-    impression -= MonraceList::get_instance().get_monrace(MonraceId::BIO_CORE).r_pkills * 1500;
-    impression -= MonraceList::get_instance().get_monrace(MonraceId::GAICHI_MOA).r_pkills * 1200;
-    impression -= MonraceList::get_instance().get_monrace(MonraceId::SS_80_X_ATRAS).r_pkills * 20;
-    impression -= MonraceList::get_instance().get_monrace(MonraceId::GX_77_X_CHARLIE).r_pkills * 5;
-    impression -= MonraceList::get_instance().get_monrace(MonraceId::GX_87_X_KILROY).r_pkills * 6;
-    impression -= MonraceList::get_instance().get_monrace(MonraceId::M_77_X_TRIGGER).r_pkills * 2;
+    impression -= MonraceList::get_instance().get_monrace(MonraceId::BIO_CORE).get_witnessed_kills_this_game() * 1500;
+    impression -= MonraceList::get_instance().get_monrace(MonraceId::GAICHI_MOA).get_witnessed_kills_this_game() * 1200;
+    impression -= MonraceList::get_instance().get_monrace(MonraceId::SS_80_X_ATRAS).get_witnessed_kills_this_game() * 20;
+    impression -= MonraceList::get_instance().get_monrace(MonraceId::GX_77_X_CHARLIE).get_witnessed_kills_this_game() * 5;
+    impression -= MonraceList::get_instance().get_monrace(MonraceId::GX_87_X_KILROY).get_witnessed_kills_this_game() * 6;
+    impression -= MonraceList::get_instance().get_monrace(MonraceId::M_77_X_TRIGGER).get_witnessed_kills_this_game() * 2;
     return impression;
 }
 

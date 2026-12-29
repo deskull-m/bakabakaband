@@ -1,7 +1,5 @@
 /*
  * @brief ゲーム内で広範に使われる定数群の定義
- * @author Hourier
- * @date 2022/11/02
  */
 
 #pragma once
@@ -15,6 +13,8 @@ constexpr int HUGE_DUNGEON_RATE = 10; /*! @brief クソデカダンジョン生�
 #define SPEAK_CHANCE 8
 
 #define GROUP_MAX 32 /*!< place_monster_group() 関数によるモンスターのGROUP生成時の配置最大数 / Maximum size of a group of monsters */
+
+inline constexpr auto MAX_NUM_BLOWS = 4; /*!< モンスターが1ターンに攻撃する最大回数 (射撃を含む) / The maximum number of times a monster can attack in a turn (including SHOOT) */
 
 #define DUNGEON_MONSTER_MULTIPLE 5 /*!< ランダムフロアのモンスター生成倍率 */
 
@@ -45,6 +45,8 @@ constexpr short MAX_FLOOR_CORPSES = 1024; /*!< 1フロアに遺せる最大死�
  * フロア構造体の「増殖フラグ付きモンスター実体の現在数」が強制的に最大値まで引き上げられる.
  */
 constexpr auto MAX_REPRODUCTION = 100;
+
+constexpr auto MAX_TERM_DATA = 8; /*!< ターミナルの最大数 */
 
 constexpr auto TOWN_DEFINITION_LIST = "TownDefinitionList.jsonc";
 constexpr auto TOWN_PREFERENCES = "TownPreferences.jsonc";

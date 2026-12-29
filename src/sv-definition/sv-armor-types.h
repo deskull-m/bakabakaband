@@ -17,6 +17,7 @@ enum sv_soft_armor_type {
     SV_LEATHER_JACK = 12,
     SV_KUROSHOUZOKU = 13,
     SV_STONE_AND_HIDE_ARMOR = 15, /* 15 */
+    SV_KEIKOGI = 24,
     SV_ABUNAI_MIZUGI = 50,
     SV_DRAGON_BIKINI = 51,
     SV_TWILIGHT_ROBE = 60,

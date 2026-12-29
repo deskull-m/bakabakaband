@@ -225,4 +225,5 @@ const std::vector<flag_desc> misc_flags3_desc = {
     { TR_NASTY, _("クッソ汚い", "Nasty") },
     { TR_JOKE, _("ネタ", "Joke") },
     { TR_STANDARDIZED, _("規格品", "Standardized") },
+    { TR_FULL_BODY, _("全身鎧", "Full Body") },
 };

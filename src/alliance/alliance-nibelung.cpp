@@ -116,19 +116,19 @@ int AllianceNibelung::calcImpressionPoint(const CreatureEntity &creature) const
     const auto &monrace_list = MonraceList::get_instance();
 
     // ユニークモンスター
-    if (monrace_list.get_monrace(MonraceId::MIME).r_pkills > 0) {
+    if (monrace_list.get_monrace(MonraceId::MIME).get_witnessed_kills_this_game() > 0) {
         point -= 240; // ニーベルング族の『ミーメ』を殺害 (レベル24 × 10)
     }
-    if (monrace_list.get_monrace(MonraceId::HAGEN).r_pkills > 0) {
+    if (monrace_list.get_monrace(MonraceId::HAGEN).get_witnessed_kills_this_game() > 0) {
         point -= 240; // アルベリヒの息子『ハーゲン』を殺害 (レベル24 × 10)
     }
-    if (monrace_list.get_monrace(MonraceId::ALBERICH).r_pkills > 0) {
+    if (monrace_list.get_monrace(MonraceId::ALBERICH).get_witnessed_kills_this_game() > 0) {
         point -= 270; // ニーベルング族の王『アルベリヒ』を殺害 (レベル27 × 10)
     }
 
     // 一般モンスター（複数撃破の可能性があるため、撃破数に応じて減点）
-    point -= monrace_list.get_monrace(MonraceId::NIBELUNG).r_pkills * 6; // ニーベルングを殺害 (レベル6 × 1 per kill)
-    point -= monrace_list.get_monrace(MonraceId::NIBELUNG_ASSASSIN).r_pkills * 19; // ニーベルングの暗殺者を殺害 (レベル19 × 1 per kill)
+    point -= monrace_list.get_monrace(MonraceId::NIBELUNG).get_witnessed_kills_this_game() * 6; // ニーベルングを殺害 (レベル6 × 1 per kill)
+    point -= monrace_list.get_monrace(MonraceId::NIBELUNG_ASSASSIN).get_witnessed_kills_this_game() * 19; // ニーベルングの暗殺者を殺害 (レベル19 × 1 per kill)
 
     return point;
 }

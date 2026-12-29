@@ -1,3 +1,8 @@
+/*!
+ * @file player-processor.cpp
+ * @brief プレイヤーの手番の処理
+ */
+
 #include "core/player-processor.h"
 #include "action/run-execution.h"
 #include "action/travel-execution.h"
@@ -34,6 +39,7 @@
 #include "monster/monster-util.h"
 #include "mutation/mutation-investor-remover.h"
 #include "player-base/player-class.h"
+#include "player-base/player-dancer.h"
 #include "player-info/bluemage-data-type.h"
 #include "player-info/mane-data-type.h"
 #include "player-info/samurai-data-type.h"
@@ -306,6 +312,7 @@ void process_player(CreatureEntity &creature)
         creature.set_now_damaged(false);
 
         update_monsters(creature, false);
+        PlayerDancer(creature).update_stage();
         handle_stuff_with_inventory_arrangement(creature);
         move_cursor_relative(creature.y, creature.x);
         if (fresh_before) {
@@ -472,6 +479,10 @@ void process_player(CreatureEntity &creature)
         auto sniper_data = CreatureClass(creature).get_specific_data<SniperData>();
         if (creature.get_energy_use() && sniper_data && sniper_data->reset_concent) {
             reset_concentration(creature, true);
+        }
+
+        if (creature.get_energy_use()) {
+            PlayerDancer(creature).finish_action();
         }
 
         if (creature.is_leaving()) {

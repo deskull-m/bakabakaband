@@ -569,6 +569,7 @@ const std::unordered_map<std::string_view, MonsterDropType> monrace_drop_flags =
     { "DROP_SKELETON", MonsterDropType::DROP_SKELETON },
     { "DROP_JUNK", MonsterDropType::DROP_JUNK },
     { "DROP_SCALE", MonsterDropType::DROP_SCALE },
+    { "DROP_SOUL", MonsterDropType::DROP_SOUL },
     { "DROP_60", MonsterDropType::DROP_60 },
     { "DROP_90", MonsterDropType::DROP_90 },
     { "DROP_1D2", MonsterDropType::DROP_1D2 },
@@ -916,6 +917,7 @@ const std::unordered_map<std::string_view, PlayerRaceType> monrace_player_race =
     { "TITAN", PlayerRaceType::TITAN },
     { "BEEBLE", PlayerRaceType::BEEBLE },
     { "AIRCRAFT", PlayerRaceType::AIRCRAFT },
+    { "DRAGON", PlayerRaceType::DRAGON },
 };
 
 /*!
@@ -963,6 +965,7 @@ const std::unordered_map<std::string_view, PlayerClassType> monrace_player_class
     { "TANK", PlayerClassType::TANK },
     { "MAGICAL_GIRL", PlayerClassType::MAGICAL_GIRL },
     { "GRANDMA", PlayerClassType::GRANDMA },
+    { "CLASSLESS", PlayerClassType::CLASSLESS },
 };
 
 /*!
@@ -1214,6 +1217,7 @@ const std::unordered_map<std::string_view, AttributeType> monrace_attribute = {
     { "QUANTUM_VANISH", AttributeType::QUANTUM_VANISH },
     { "SPIDER_STRING", AttributeType::SPIDER_STRING },
     { "SOCIAL_GENOCIDE", AttributeType::SOCIAL_GENOCIDE },
+    { "EXPLOSION", AttributeType::EXPLOSION },
 };
 
 /*!

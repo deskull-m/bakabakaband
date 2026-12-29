@@ -1,8 +1,6 @@
 /*
  * @file item-entity.cpp
  * @brief アイテム実体とそれにまつわる判定処理群
- * @author Hourier
- * @date 2022/11/25
  * @details オブジェクトの状態を変更するメソッドは道半ば
  */
 
@@ -35,6 +33,7 @@
 #include "system/dungeon/quest-definition.h"
 #include "system/enums/monrace/monrace-id.h"
 #include "system/gamevalue.h"
+#include "system/monrace/monrace-configs.h"
 #include "system/monrace/monrace-definition.h"
 #include "system/monrace/monrace-list.h"
 #include "term/term-color-types.h"
@@ -325,6 +324,17 @@ bool ItemEntity::is_lance() const
 bool ItemEntity::is_protector() const
 {
     return this->bi_key.is_protector();
+}
+
+/*!
+ * @brief 体・頭・腕・足を 1 つで覆う全身鎧かを判定する (Issue #568)
+ * @return 全身鎧か否か
+ * @details 固定アーティファクトの get_flags() はベースアイテムのフラグをアーティファクトのもので
+ * 置き換えるので、ベースアイテムの定義を直接見る。
+ */
+bool ItemEntity::is_full_body_armor() const
+{
+    return this->is_valid() && this->get_baseitem().flags.has(TR_FULL_BODY);
 }
 
 /*!
@@ -1083,7 +1093,7 @@ int ItemEntity::is_similar_part(const ItemEntity &other, bool allow_stack_force)
         return 0;
     }
 
-    constexpr auto max_stack_size = 99;
+    constexpr auto max_stack_size = 9999;
     auto max_num = max_stack_size;
     switch (this->bi_key.tval()) {
     case ItemKindType::CHEST:
@@ -1453,6 +1463,28 @@ std::string ItemEntity::build_timeout_description(const ActivationType &act) con
 }
 
 /*!
+ * @brief 発動に成功するたびに壊れて無くなる確率を返す
+ * @return 壊れる確率 [%]。壊れない品は 0
+ * @details 破損率は発動能力の持ち主 (エゴかベースアイテム) に付くので、
+ * 鍛冶師やアーティファクトなど他で上書きされた発動では壊れない。
+ */
+int ItemEntity::get_activation_broken_rate() const
+{
+    if (this->is_fixed_or_random_artifact() || Smith::object_activation(this)) {
+        return 0;
+    }
+
+    if (this->is_ego()) {
+        const auto &ego = this->get_ego();
+        if (ego.flags.has(TR_ACTIVATE)) {
+            return ego.broken_rate;
+        }
+    }
+
+    return this->get_baseitem().broken_rate;
+}
+
+/*!
  * @brief 発動効果の記述を生成する（サブルーチン/汎用）
  * @return 発動効果
  */
@@ -1467,6 +1499,10 @@ std::string ItemEntity::build_activation_description() const
     const auto timeout_description = this->build_timeout_description(*it);
     std::stringstream ss;
     ss << activation_description << _(" : ", " ") << timeout_description;
+    if (const auto broken_rate = this->get_activation_broken_rate(); broken_rate > 0) {
+        ss << fmt::format(_("、確率{}%で壊れる", " (destroyed {}%)"), broken_rate);
+    }
+
     return ss.str();
 }
 
@@ -1898,7 +1934,7 @@ uint8_t ItemEntity::get_color() const
         return color;
     }
 
-    return this->get_monrace().symbol_config.color;
+    return MonraceConfigs::get_instance().get_symbol(this->get_monrace().idx).color;
 }
 
 /*

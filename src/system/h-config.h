@@ -2,8 +2,6 @@
  * @file h-config.h
  * @brief 主に変愚/Zang時追加された基本事項のヘッダーファイル /
  * The most basic "include" file. This file simply includes other low level header files.
- * @date 2014/08/15
- * @author
  * 不明(馬鹿馬鹿蛮怒スタッフ？)
  * @details
  * Copyright (c) 1997 Ben Harrison, James E. Wilson, Robert A. Koeneke
@@ -23,9 +21,7 @@ constexpr auto MAINTAINER = "echizen@users.sourceforge.jp";
 
 /*
  * @details
- * WindowsはShift-JIS (ひらがなや漢字が全て2バイト/文字)で定義されていることとする.
- * Unix系はEUC (ひらがなや漢字が全て2バイト/文字)で定義されていることとする.
- * これらは、このゲームがUTF系の可変長文字列に非対応であるためである.
+ * 日本語版の内部の文字コードは UTF-8 とする.
  * Unix系は、マルチユーザ対応としてSET_UIDを定義する.
  * フォントやデフォルトのlibパス等も定義する.
  * HAVE_CONFIG_Hは、autoconfによりコンパイラスイッチ「-DHAVE_CONFIG_H」が付加される.
@@ -36,10 +32,6 @@ constexpr auto MAINTAINER = "echizen@users.sourceforge.jp";
 #undef PATH_SEP
 #ifdef WINDOWS
   #define PATH_SEP "\\"
-  #ifdef JP
-    #define iskanji(x) ((0x81 <= (unsigned char)(x) && (unsigned char)(x) <= 0x9f) || (0xe0 <= (unsigned char)(x) && (unsigned char)(x) <= 0xfc))
-    #define iskana(x) (((unsigned char)(x) >= 0xA0) && ((unsigned char)(x) <= 0xDF))
-  #endif
 #else
   #define PATH_SEP "/"
   #define SET_UID
@@ -64,30 +56,22 @@ constexpr auto MAINTAINER = "echizen@users.sourceforge.jp";
   #ifdef JP
     #define DEFAULT_X11_FONT_BMP "12x24,-*-*-medium-r-normal--24-*-*-*-*-*-jisx0208.1983-0"
     #define DEFAULT_X11_FONT_BMP_SUB "8x16,-*-*-medium-r-normal--16-*-*-*-*-*-jisx0208.1983-0"
+    #define DEFAULT_X11_FONT_BMP_MENU DEFAULT_X11_FONT_BMP_SUB
   #else
     #define DEFAULT_X11_FONT_BMP "-*-*-medium-r-normal--24-*-*-*-*-*-iso8859-1"
     #define DEFAULT_X11_FONT_BMP_SUB "-*-*-medium-r-normal--16-*-*-*-*-*-iso8859-1"
+    #define DEFAULT_X11_FONT_BMP_MENU "-*-*-medium-r-normal--16-*-*-*-c-*-iso8859-1"
   #endif
   
   #ifdef USE_XFT
     #ifdef JP
-      #define DEFAULT_X11_FONT_TRUETYPE "monospace-24:lang=ja:spacing=90"
-      #define DEFAULT_X11_FONT_TRUETYPE_SUB "sans-serif-16:lang=ja"
+      #define DEFAULT_X11_FONT_TRUETYPE "monospace:size=24:lang=ja:spacing=90"
+      #define DEFAULT_X11_FONT_TRUETYPE_SUB "monospace:size=12:lang=ja:spacing=90"
+      #define DEFAULT_X11_FONT_TRUETYPE_MENU "monospace:size=12:lang=ja:spacing=90"
     #else
-      #define DEFAULT_X11_FONT_TRUETYPE "monospace-24:lang=en:spacing=90"
-      #define DEFAULT_X11_FONT_TRUETYPE_SUB "sans-serif-16:lang=en"
-    #endif
-  #endif
-  
-  #ifdef JP
-    #ifdef EUC
-      #define iskanji(x) (iseuckanji(x))
-      #define iskana(x) (0)
-    #elif defined(UTF8)
-      /* UTF-8 では文字のバイト数を multibyte-char.h の関数で求めるので、iskanji() は定義しない */
-      #define iskana(x) (0)
-    #else
-      #error Oops! Please define "EUC" or "UTF8" for kanji-code of your system.
+      #define DEFAULT_X11_FONT_TRUETYPE "monospace:size=24:lang=en:spacing=90"
+      #define DEFAULT_X11_FONT_TRUETYPE_SUB "monospace:size=12:lang=en:spacing=90"
+      #define DEFAULT_X11_FONT_TRUETYPE_MENU "monospace:size=12:lang=en:spacing=90"
     #endif
   #endif
   

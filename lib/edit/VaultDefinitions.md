@@ -20,7 +20,7 @@ The following fields are optional (bakabakaband extensions, preserved from the o
 | `min_depth` | Minimum dungeon depth for generation (`T:MINDEPTH_n`). | 0 |
 | `max_depth` | Maximum dungeon depth for generation (`T:MAXDEPTH_n`). | 999 |
 | `rarity` | Generation rarity (`T:RARITY_n`). | 1 |
-| `flags` | Vault flags array; currently only `NO_ROTATION` (`O:`). | `[]` |
+| `flags` | Vault flags array. `NO_ROTATION` forbids 90/180/270-degree rotation; `NO_REFLECTION` forbids mirroring. Combine both to always place the vault in its authored orientation. | `[]` |
 | `features` | Per-symbol terrain / monster overrides (`F:`). | `[]` |
 
 Each `features` entry is an object:

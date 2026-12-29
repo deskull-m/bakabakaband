@@ -17,10 +17,10 @@ int AllianceTophamHatt::calcImpressionPoint(const CreatureEntity &creature) cons
     const auto &monraces = MonraceList::get_instance();
 
     // 人面機関車 (レベル52)
-    impression -= monraces.get_monrace(MonraceId::HUMAN_FACE_LOCOMOTIVE).r_pkills * 50;
+    impression -= monraces.get_monrace(MonraceId::HUMAN_FACE_LOCOMOTIVE).get_witnessed_kills_this_game() * 50;
 
     // トップハム・ハット一族の技師 (レベル55)
-    impression -= monraces.get_monrace(MonraceId::TOPHAMHATT_ENGINEER).r_pkills * 550;
+    impression -= monraces.get_monrace(MonraceId::TOPHAMHATT_ENGINEER).get_witnessed_kills_this_game() * 550;
 
     return impression;
 }

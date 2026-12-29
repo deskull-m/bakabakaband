@@ -1,3 +1,8 @@
+/*!
+ * @file monster-attack-player.h
+ * @brief モンスターからプレイヤーへの直接攻撃処理
+ */
+
 #pragma once
 
 #include "system/angband.h"
@@ -6,6 +11,7 @@
 enum class RaceBlowEffectType;
 enum class RaceBlowMethodType;
 class CreatureEntity;
+class MonraceRecord;
 class SpellHex;
 class ItemEntity;
 class MonsterAttackPlayer {
@@ -29,9 +35,9 @@ public:
     Dice damage_dice{};
     ItemEntity *o_ptr = nullptr;
     bool obvious = false;
-    int damage = 0;
+    int damage = 0; //!< 今処理している打撃のダメージ
     bool blinked = false;
-    int get_damage = 0;
+    int total_damage = 0; //!< この攻撃でプレイヤーが受けたダメージの累計
     GAME_TEXT ddesc[MAX_MONSTER_NAME]{};
     ARMOUR_CLASS ac = 0;
     bool alive = true;
@@ -46,6 +52,7 @@ private:
 
     static int stat_value(const int raw);
     bool check_no_blow();
+    bool attack_afterimage();
     bool process_monster_blows();
     bool check_monster_continuous_attack();
     bool process_monster_attack_hit();
@@ -61,7 +68,7 @@ private:
     void gain_armor_exp();
     void gain_evasion_exp();
     void increase_blow_type_seen(const int ap_cnt);
-    void postprocess_monster_blows();
+    void postprocess_monster_blows(MonraceRecord &record);
     void process_thief_teleport(const SpellHex &spell_hex);
     void process_sadist_reaction();
 };

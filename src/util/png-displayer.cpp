@@ -20,16 +20,23 @@ void unregister_png_image(const std::string &)
 {
 }
 
-void redraw_png_images()
+bool has_png_images()
+{
+    return false;
+}
+
+void draw_png_images(HDC__ *, const tagRECT &)
 {
 }
 
 #elif defined(WINDOWS)
 #include "main-win/main-win-utils.h"
+#include "term/z-term.h"
 #include <gdiplus.h>
-#include <iostream>
 #include <map>
+#include <memory>
 #include <string>
+#include <utility>
 #include <windows.h>
 
 #pragma comment(lib, "gdiplus.lib")
@@ -40,11 +47,7 @@ using namespace Gdiplus;
 
 // 画像情報構造体
 struct PngImageInfo {
-    std::wstring path;
-    int x;
-    int y;
-    int width;
-    int height;
+    std::shared_ptr<Bitmap> image;
     PngVAlign v_align;
     PngHAlign h_align;
     int x_offset;
@@ -72,7 +75,39 @@ static void ensure_gdiplus_initialized()
 }
 
 /*!
- * @brief PNG画像を描画リストに登録する
+ * @brief 画像の左端の座標を求める
+ */
+static int calc_image_x(const PngImageInfo &info, int client_width, int image_width)
+{
+    switch (info.h_align) {
+    case PngHAlign::CENTER:
+        return (client_width - image_width) / 2 + info.x_offset;
+    case PngHAlign::RIGHT:
+        return client_width - image_width + info.x_offset;
+    case PngHAlign::LEFT:
+        break;
+    }
+    return info.x_offset;
+}
+
+/*!
+ * @brief 画像の上端の座標を求める
+ */
+static int calc_image_y(const PngImageInfo &info, int client_height, int image_height)
+{
+    switch (info.v_align) {
+    case PngVAlign::CENTER:
+        return (client_height - image_height) / 2 + info.y_offset;
+    case PngVAlign::BOTTOM:
+        return client_height - image_height + info.y_offset;
+    case PngVAlign::TOP:
+        break;
+    }
+    return info.y_offset;
+}
+
+/*!
+ * @brief PNG画像を、メインウィンドウの文字の背景として登録する
  * @param png_file_path 表示するPNGファイルのパス
  * @param v_align 縦方向の配置（デフォルト：中央）
  * @param h_align 横方向の配置（デフォルト：中央）
@@ -86,9 +121,7 @@ bool register_png_image(const std::string &png_file_path,
     int x_offset,
     int y_offset)
 {
-    // メインウィンドウを取得
-    HWND hwndMain = get_main_window_hwnd();
-    if (!hwndMain) {
+    if (!get_main_window_hwnd()) {
         // ウィンドウがまだ作成されていない場合
         return false;
     }
@@ -108,131 +141,58 @@ bool register_png_image(const std::string &png_file_path,
     std::wstring wstr_path(size_needed, 0);
     MultiByteToWideChar(CP_UTF8, 0, png_file_path.c_str(), -1, &wstr_path[0], size_needed);
 
-    // 画像の読み込みテスト
-    Image image(wstr_path.c_str());
-    if (image.GetLastStatus() != Ok) {
+    auto image = std::make_shared<Bitmap>(wstr_path.c_str());
+    if (image->GetLastStatus() != Ok) {
         return false;
     }
 
-    // ウィンドウのクライアント領域を取得
-    RECT rect;
-    GetClientRect(hwndMain, &rect);
-    int windowWidth = rect.right - rect.left;
-    int windowHeight = rect.bottom - rect.top;
-
-    // 画像サイズを取得
-    int imageWidth = image.GetWidth();
-    int imageHeight = image.GetHeight();
-
-    // 横方向の座標を計算
-    int x = 0;
-    switch (h_align) {
-    case PngHAlign::LEFT:
-        x = 0;
-        break;
-    case PngHAlign::CENTER:
-        x = (windowWidth - imageWidth) / 2;
-        break;
-    case PngHAlign::RIGHT:
-        x = windowWidth - imageWidth;
-        break;
-    }
-    x += x_offset;
-
-    // 縦方向の座標を計算
-    int y = 0;
-    switch (v_align) {
-    case PngVAlign::TOP:
-        y = 0;
-        break;
-    case PngVAlign::CENTER:
-        y = (windowHeight - imageHeight) / 2;
-        break;
-    case PngVAlign::BOTTOM:
-        y = windowHeight - imageHeight;
-        break;
-    }
-    y += y_offset;
-
-    // 画像情報を登録
-    PngImageInfo info;
-    info.path = wstr_path;
-    info.x = x;
-    info.y = y;
-    info.width = imageWidth;
-    info.height = imageHeight;
-    info.v_align = v_align;
-    info.h_align = h_align;
-    info.x_offset = x_offset;
-    info.y_offset = y_offset;
-
-    g_registered_images[png_file_path] = info;
-
+    g_registered_images[png_file_path] = { std::move(image), v_align, h_align, x_offset, y_offset };
+    term_redraw();
     return true;
 }
 
 /*!
- * @brief PNG画像を描画リストから削除する
+ * @brief PNG画像の登録を解除する
  * @param png_file_path 削除するPNGファイルのパス
  */
 void unregister_png_image(const std::string &png_file_path)
 {
-    auto it = g_registered_images.find(png_file_path);
-    if (it != g_registered_images.end()) {
-        g_registered_images.erase(it);
+    if (g_registered_images.erase(png_file_path) > 0) {
+        term_redraw();
     }
 }
 
 /*!
- * @brief 登録されている全てのPNG画像を再描画する
- * @details termの表示前に呼び出すことで、登録された画像を画面に表示する
+ * @brief 登録されているPNG画像があるかを返す
  */
-void redraw_png_images()
+bool has_png_images()
+{
+    return !g_registered_images.empty();
+}
+
+/*!
+ * @brief 登録されている全てのPNG画像のうち、指定した範囲に入る部分を描く
+ * @param hdc 描画先 (メインウィンドウのオフスクリーン)
+ * @param rect 描く範囲
+ */
+void draw_png_images(HDC hdc, const RECT &rect)
 {
     if (g_registered_images.empty()) {
         return;
     }
 
-    // メインウィンドウを取得
-    HWND hwndMain = get_main_window_hwnd();
-    if (!hwndMain) {
-        return;
-    }
+    RECT client{};
+    GetClientRect(get_main_window_hwnd(), &client);
 
-    // GDI+が初期化されていない場合は何もしない
-    if (!g_gdiplus_initialized) {
-        return;
-    }
-
-    // メインウィンドウのデバイスコンテキストを取得
-    HDC hdc = GetDC(hwndMain);
-    if (!hdc) {
-        return;
-    }
-
-    // Graphicsオブジェクトを作成
     Graphics graphics(hdc);
-    if (graphics.GetLastStatus() != Ok) {
-        ReleaseDC(hwndMain, hdc);
-        return;
+    graphics.SetClip(Rect(rect.left, rect.top, rect.right - rect.left, rect.bottom - rect.top));
+    for (const auto &[path, info] : g_registered_images) {
+        const auto width = static_cast<int>(info.image->GetWidth());
+        const auto height = static_cast<int>(info.image->GetHeight());
+        const auto x = calc_image_x(info, client.right, width);
+        const auto y = calc_image_y(info, client.bottom, height);
+        graphics.DrawImage(info.image.get(), x, y, width, height);
     }
-
-    // 登録されている全ての画像を描画
-    for (const auto &pair : g_registered_images) {
-        const PngImageInfo &info = pair.second;
-
-        // 画像を読み込み
-        Image image(info.path.c_str());
-        if (image.GetLastStatus() != Ok) {
-            continue;
-        }
-
-        // 画像を描画
-        graphics.DrawImage(&image, info.x, info.y, info.width, info.height);
-    }
-
-    // クリーンアップ
-    ReleaseDC(hwndMain, hdc);
 }
 
 #endif // WINDOWS

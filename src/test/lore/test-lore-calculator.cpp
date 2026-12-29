@@ -3,6 +3,7 @@
  */
 
 #include "lore/lore-calculator.h"
+#include "lore/lore-output-factory.h"
 #include "lore/lore-util.h"
 #include "monster-race/race-kind-flags.h"
 #include "system/monrace/monrace-definition.h"
@@ -12,6 +13,7 @@
 #include "util/enum-converter.h"
 #include "util/enum-range.h"
 #include <doctest/doctest.h>
+#include <string>
 
 namespace {
 constexpr auto TEST_MONRACE_ID = static_cast<MonraceId>(1);
@@ -22,7 +24,9 @@ EnumClassFlagGroup<MonsterKindType> kind_flags_of_lore(MonsterKindType kind_flag
     auto &monrace = MonraceList::get_instance().get_monrace(TEST_MONRACE_ID);
     monrace.kind_flags.clear();
     monrace.kind_flags.set(kind_flag);
-    lore_type lore(TEST_MONRACE_ID, MONSTER_LORE_NORMAL);
+    std::string text;
+    const auto output = LoreOutputFactory::create_text(text);
+    lore_type lore(TEST_MONRACE_ID, MONSTER_LORE_NORMAL, *output);
     set_known_kind_flags(&lore);
     return lore.kind_flags;
 }

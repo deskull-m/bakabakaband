@@ -63,11 +63,7 @@ void change_race(CreatureEntity &creature, PlayerRaceType new_race, concptr effe
 #endif
 
     chg_virtue(creature, Virtue::CHANCE, 2);
-    if (enum2i(creature.prace) < 32) {
-        creature.set_old_race_flags1(creature.get_old_race_flags1() | (1UL << enum2i(creature.prace)));
-    } else {
-        creature.set_old_race_flags2(creature.get_old_race_flags2() | (1UL << (enum2i(creature.prace) - 32)));
-    }
+    creature.add_old_race(creature.prace);
 
     creature.prace = new_race;
     creature.race = &race_info[enum2i(creature.prace)];

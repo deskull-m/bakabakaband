@@ -1,7 +1,5 @@
 /*!
  * @brief グリッドの実装 / low level dungeon routines -BEN-
- * @date 2013/12/30
- * @author
  * Copyright (c) 1997 Ben Harrison, James E. Wilson, Robert A. Koeneke\n
  *\n
  * This software may be copied and distributed for educational, research,\n
@@ -31,6 +29,7 @@
 #include "system/enums/grid-flow.h"
 #include "system/enums/terrain/terrain-tag.h"
 #include "system/floor/floor-info.h"
+#include "system/floor/monster-corpse.h"
 #include "system/grid-type-definition.h"
 #include "system/item-entity.h"
 #include "system/terrain/terrain-definition.h"
@@ -437,6 +436,12 @@ void note_spot(CreatureEntity &creature, const Pos2D &pos)
         if (!creature.get_running()) {
             DeferredUpdateRequests::get_instance().request_floor_item_lists_redrawing();
         }
+    }
+
+    for (auto corpse_idx = grid.corpse_idx; corpse_idx > 0;) {
+        auto &corpse = floor.get_corpse(corpse_idx);
+        corpse.found = true;
+        corpse_idx = corpse.next_corpse_idx;
     }
 
     /* Hack -- memorize grids */

@@ -3,6 +3,7 @@
 #include "player/player-status-flags.h"
 #include "spell-realm/spells-crusade.h"
 #include "system/creature-entity.h"
+#include "util/bit-flags-calculator.h"
 
 /*!< @todo 並び順の都合で連番を付ける。まとめても良いならまとめてしまう予定 */
 void set_body_improvement_info_1(CreatureEntity &creature, self_info_type *self_ptr)
@@ -57,6 +58,10 @@ void set_body_improvement_info_2(CreatureEntity &creature, self_info_type *self_
 
     if (creature.can_see_invisible()) {
         self_ptr->info_list.emplace_back(_("あなたは透明なモンスターを見ることができる。", "You can see invisible creatures."));
+    }
+
+    if (any_bits(has_see_nocto(creature), FLAG_CAUSE_RACE)) {
+        self_ptr->info_list.emplace_back(_("あなたは暗闇を見通すことができる。", "You can see in the dark."));
     }
 
     if (creature.has_levitation()) {
@@ -184,5 +189,22 @@ void set_body_improvement_info_5(CreatureEntity &creature, self_info_type *self_
             self_ptr->info_list.emplace_back(_("あなたはアンデッドに対して神聖なる力を発揮する。", "You strikes at undead with holy wrath."));
         }
         self_ptr->info_list.emplace_back(_("あなたはアンデッドのエネルギーを吸い取る。", "You drain energy from undead."));
+    }
+
+    if (creature.get_timed_effect(CreatureTimedEffect::TIM_NIGHT_SIGHT) > 0) {
+        self_ptr->info_list.emplace_back(_("あなたは暗闇を見通すことができる。", "You can see in the dark."));
+    }
+
+    if (creature.get_timed_effect(CreatureTimedEffect::TIM_RES_HORROR) > 0) {
+        self_ptr->info_list.emplace_back(_("あなたは狂気を誘う姿に抵抗することがある。", "You sometimes resist sanity-blasting sights."));
+    }
+
+    if (creature.get_timed_effect(CreatureTimedEffect::TIM_SH_DARK) > 0) {
+        self_ptr->info_list.emplace_back(_("あなたは暗黒のオーラに包まれている。", "You are surrounded with a dark aura."));
+    }
+
+    if (creature.get_timed_effect(CreatureTimedEffect::TIM_REAPER_HAND) > 0) {
+        self_ptr->info_list.emplace_back(_("あなたは生命のあるモンスターに対して強い力を発揮する。", "You strike at living monsters with extra force."));
+        self_ptr->info_list.emplace_back(_("あなたは生命のあるモンスターの生命力を吸い取る。", "You drain life from living monsters."));
     }
 }

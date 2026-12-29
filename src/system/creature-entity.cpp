@@ -67,6 +67,7 @@
 #include "view/view-event.h"
 #include "world/world.h"
 #include <algorithm>
+#include <array>
 #include <fmt/format.h>
 
 /*!
@@ -253,6 +254,30 @@ std::shared_ptr<MonraceDefinition> CreatureEntity::get_apparent_monrace_shared()
 std::shared_ptr<const MonraceDefinition> CreatureEntity::get_apparent_monrace_shared() const
 {
     return MonraceList::get_instance().get_monrace_shared(this->ap_r_idx);
+}
+
+/*!
+ * @brief 実種族のプレイ中の記録を返す
+ */
+MonraceRecord &CreatureEntity::get_record()
+{
+    return *MonraceRecords::get_instance().get_record(this->r_idx);
+}
+
+/*!
+ * @brief 実種族のプレイ中の記録を返す
+ */
+const MonraceRecord &CreatureEntity::get_record() const
+{
+    return *MonraceRecords::get_instance().get_record(this->r_idx);
+}
+
+/*!
+ * @brief 外見上の種族のプレイ中の記録を返す
+ */
+const MonraceRecord &CreatureEntity::get_apparent_record() const
+{
+    return *MonraceRecords::get_instance().get_record(this->ap_r_idx);
 }
 
 MonraceId CreatureEntity::get_real_monrace_id() const
@@ -736,7 +761,8 @@ int16_t CreatureEntity::acquire_item(const ItemEntity &item)
     // 得るような不整合が起きる。
     const auto eq_slot = wield_slot(*this, item);
     const bool can_auto_equip = (eq_slot >= INVEN_MAIN_HAND) && (eq_slot < INVEN_TOTAL) && this->can_equip_to(eq_slot) && !this->inventory[eq_slot]->is_valid() && (item.number == 1);
-    if (can_auto_equip) {
+    // 全身鎧と頭・腕・足の防具は同時に着けられない (Issue #568)
+    if (can_auto_equip && this->find_conflicting_armor_slots(item, eq_slot).empty()) {
         *this->inventory[eq_slot] = item.clone();
         return eq_slot;
     }
@@ -870,6 +896,42 @@ bool CreatureEntity::can_equip_to(int slot) const
     return policy.is_allowed(slot);
 }
 
+namespace {
+//! 全身鎧が体のほかに覆うスロット
+constexpr std::array<int, 3> FULL_BODY_COVERED_SLOTS = { { INVEN_HEAD, INVEN_ARMS, INVEN_FEET } };
+}
+
+bool CreatureEntity::is_slot_covered(int slot) const
+{
+    const auto is_coverable = std::find(FULL_BODY_COVERED_SLOTS.begin(), FULL_BODY_COVERED_SLOTS.end(), slot) != FULL_BODY_COVERED_SLOTS.end();
+    return is_coverable && this->inventory[INVEN_BODY]->is_full_body_armor();
+}
+
+int CreatureEntity::resolve_armor_slot(int slot) const
+{
+    return this->is_slot_covered(slot) ? static_cast<int>(INVEN_BODY) : slot;
+}
+
+std::vector<int> CreatureEntity::find_conflicting_armor_slots(const ItemEntity &item, int slot) const
+{
+    if (this->is_slot_covered(slot)) {
+        return { INVEN_BODY };
+    }
+
+    std::vector<int> slots;
+    if ((slot != INVEN_BODY) || !item.is_full_body_armor()) {
+        return slots;
+    }
+
+    for (const auto covered_slot : FULL_BODY_COVERED_SLOTS) {
+        if (this->inventory[covered_slot]->is_valid()) {
+            slots.push_back(covered_slot);
+        }
+    }
+
+    return slots;
+}
+
 bool CreatureEntity::is_armament_capable() const
 {
     return get_body_slot_policy(this->get_body_structure()).is_armament_capable();
@@ -918,6 +980,12 @@ void CreatureEntity::init_extended_inventory()
             slot = std::make_shared<ItemEntity>();
         }
     }
+}
+
+void CreatureEntity::reset_extended_inventory()
+{
+    this->extended_inventory.clear();
+    this->init_extended_inventory();
 }
 
 size_t CreatureEntity::get_extended_inventory_size() const
@@ -1311,7 +1379,7 @@ void CreatureEntity::initialize_equivalent_player_races()
         mp.equivalent_player_races.push_back(PlayerRaceType::NIBELUNG);
     }
     if (monrace.kind_flags.has(MonsterKindType::DRAGON)) {
-        mp.equivalent_player_races.push_back(PlayerRaceType::DRACONIAN);
+        mp.equivalent_player_races.push_back(PlayerRaceType::DRAGON);
     }
     if (monrace.kind_flags.has(MonsterKindType::MINDFLAYER)) {
         mp.equivalent_player_races.push_back(PlayerRaceType::MIND_FLAYER);
@@ -1762,7 +1830,27 @@ void CreatureEntity::assign_fixed_player_race_and_class()
     }
     if (monrace.player_class != PlayerClassType::NONE) {
         this->set_pclass(monrace.player_class);
+        // 職業情報も指定した職業のものに揃える (表示と能力値の職業補正が参照する)
+        this->pclass_ref = &class_info.at(monrace.player_class);
     }
+}
+
+bool CreatureEntity::refresh_player_race_from_monrace()
+{
+    if (!this->has_monster_profile()) {
+        return false;
+    }
+
+    const auto old_prace = this->prace;
+    const auto *old_race = this->race;
+    this->initialize_equivalent_player_races();
+    const auto &monrace = this->get_monrace();
+    if (monrace.player_race != PlayerRaceType::NONE) {
+        this->set_prace(monrace.player_race);
+        this->race = &race_info[enum2i(monrace.player_race)];
+    }
+
+    return (this->prace != old_prace) || (this->race != old_race);
 }
 
 void CreatureEntity::assign_fixed_mutations()
@@ -1899,7 +1987,7 @@ std::string CreatureEntity::build_looking_description(bool needs_attitude) const
     const bool show_alliance = this->has_monster_profile() && !this->is_pet() && this->get_alliance_idx() != AllianceType::NONE;
     const std::string alliance_part = show_alliance ? fmt::format("({})", alliance_list.at(this->get_alliance_idx())->name) : "";
 
-    if ((apparent_monrace.r_tkills > 0) && !this->is_kage()) {
+    if ((apparent_monrace.get_kills_all_games() > 0) && !this->is_kage()) {
         constexpr auto format_str = _("レベル{}, {}{}{}{}", "Level {}, {}{}{}{}");
         return fmt::format(format_str, apparent_monrace.level, description, attitude, clone, alliance_part);
     }
@@ -4606,24 +4694,35 @@ void CreatureEntity::set_old_lite(POSITION value)
     this->old_lite = value;
 }
 
-BIT_FLAGS CreatureEntity::get_old_race_flags1() const
+bool CreatureEntity::has_old_race(PlayerRaceType race_type) const
 {
-    return this->old_race1;
+    const auto idx = enum2i(race_type);
+    return (idx >= 0) && (idx < MAX_RACES) && this->old_races.has(race_type);
 }
 
-void CreatureEntity::set_old_race_flags1(BIT_FLAGS value)
+void CreatureEntity::add_old_race(PlayerRaceType race_type)
 {
-    this->old_race1 = value;
+    const auto idx = enum2i(race_type);
+    if ((idx < 0) || (idx >= MAX_RACES)) {
+        return;
+    }
+
+    this->old_races.set(race_type);
 }
 
-BIT_FLAGS CreatureEntity::get_old_race_flags2() const
+bool CreatureEntity::has_any_old_race() const
 {
-    return this->old_race2;
+    return this->old_races.any();
 }
 
-void CreatureEntity::set_old_race_flags2(BIT_FLAGS value)
+const EnumClassFlagGroup<PlayerRaceType> &CreatureEntity::get_old_races() const
 {
-    this->old_race2 = value;
+    return this->old_races;
+}
+
+void CreatureEntity::set_old_races(const EnumClassFlagGroup<PlayerRaceType> &race_types)
+{
+    this->old_races = race_types;
 }
 
 int16_t CreatureEntity::get_old_realm() const

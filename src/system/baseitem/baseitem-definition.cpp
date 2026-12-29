@@ -1,7 +1,5 @@
 /*!
  * @brief ベースアイテム定義の実装
- * @date 2024/11/16
- * @author deskull, Hourier
  */
 
 #include "system/baseitem/baseitem-definition.h"
@@ -37,6 +35,7 @@ BaseitemDefinition BaseitemDefinition::clone_without_required_fields() const
     cloned.to_a = this->to_a;
     cloned.alloc_tables = this->alloc_tables;
     cloned.act_idx = this->act_idx;
+    cloned.broken_rate = this->broken_rate;
     cloned.flags = this->flags;
     cloned.gen_flags = this->gen_flags;
     cloned.easy_know = this->easy_know;

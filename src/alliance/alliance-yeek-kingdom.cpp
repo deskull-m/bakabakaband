@@ -22,8 +22,8 @@ int AllianceYeekKingdom::calcImpressionPoint([[maybe_unused]] const CreatureEnti
 
     // ボルドールとオルファックスの殺害状況を確認
     const auto &monrace_list = MonraceList::get_instance();
-    const auto boldor_kills = monrace_list.get_monrace(MonraceId::BOLDOR).r_akills;
-    const auto orfax_kills = monrace_list.get_monrace(MonraceId::ORFAX).r_akills;
+    const auto boldor_kills = monrace_list.get_monrace(MonraceId::BOLDOR).get_kills_this_game();
+    const auto orfax_kills = monrace_list.get_monrace(MonraceId::ORFAX).get_kills_this_game();
 
     // ボルドールまたはオルファックスを殺害した場合、大幅に印象値を下げる
     if (boldor_kills > 0) {
@@ -58,8 +58,8 @@ bool AllianceYeekKingdom::isAnnihilated()
 {
     // ボルドールとオルファックスの両方が死亡した場合、同盟は壊滅
     const auto &monrace_list = MonraceList::get_instance();
-    const auto boldor_dead = monrace_list.get_monrace(MonraceId::BOLDOR).r_akills > 0;
-    const auto orfax_dead = monrace_list.get_monrace(MonraceId::ORFAX).r_akills > 0;
+    const auto boldor_dead = monrace_list.get_monrace(MonraceId::BOLDOR).get_kills_this_game() > 0;
+    const auto orfax_dead = monrace_list.get_monrace(MonraceId::ORFAX).get_kills_this_game() > 0;
 
     return boldor_dead && orfax_dead;
 }

@@ -1,7 +1,5 @@
 /*!
  * @brief ものまねの処理実装 / Imitation code
- * @date 2014/01/14
- * @author
  * Copyright (c) 1997 Ben Harrison, James E. Wilson, Robert A. Koeneke\n
  * This software may be copied and distributed for educational, research,\n
  * and not for profit purposes provided that this copyright and statement\n
@@ -31,7 +29,6 @@
 #include "monster/monster-describer.h"
 #include "monster/monster-info.h"
 #include "monster/monster-processor.h"
-#include "monster/monster-status.h"
 #include "mspell/monster-power-table.h"
 #include "mspell/mspell-projection-table.h"
 #include "player-base/player-class.h"
@@ -57,7 +54,6 @@
 #include "system/item-entity.h"
 #include "system/monrace/monrace-definition.h"
 #include "target/projection-path-calculator.h"
-#include "target/target-checker.h"
 #include "target/target-getter.h"
 #include "target/target-setter.h"
 #include "target/target-types.h"
@@ -219,7 +215,7 @@ static int get_mane_power(CreatureEntity &creature, int *sn, bool baigaesi)
     num = mane_data->mane_list.size();
 
     /* Build a prompt (accept all spells) */
-    constexpr auto fmt = _("(%c-%c, '*'で一覧, ESC) どの%sをまねますか？", "(%c-%c, *=List, ESC=exit) Use which %s? ");
+    constexpr auto fmt = _("({}-{}, '*'で一覧, ESC) どの{}をまねますか？", "({}-{}, *=List, ESC=exit) Use which {}? ");
     const auto first_label = I2A(0);
     const auto last_label = I2A(num - 1);
     const auto prompt = fmt::format(fmt, first_label, last_label, p);
@@ -356,26 +352,8 @@ static bool use_mane(CreatureEntity &creature, MonsterAbilityType spell)
     case MonsterAbilityType::XXX1:
         break;
 
-    case MonsterAbilityType::DISPEL: {
-        const auto pos = target_set(creature, TARGET_KILL).get_position();
-        if (!pos) {
-            return false;
-        }
-
-        const auto &floor = *creature.get_floor();
-        const auto &grid = floor.get_grid(*pos);
-        const auto m_idx = grid.m_idx;
-        const auto p_pos = creature.get_position();
-        auto should_dispel = m_idx == 0;
-        should_dispel &= grid.has_los();
-        should_dispel &= projectable(floor, p_pos, *pos);
-        if (!should_dispel) {
-            break;
-        }
-
-        dispel_monster_status(creature, m_idx);
-        break;
-    }
+    case MonsterAbilityType::DISPEL:
+        return dispel_target_monster(creature);
 
     case MonsterAbilityType::ROCKET:
         msg_print(_("ロケットを発射した。", "You fire a rocket."));

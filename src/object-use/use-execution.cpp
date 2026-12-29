@@ -1,8 +1,8 @@
 /*!
+ * @file use-execution.cpp
  * @brief 杖を振る処理
- * @date 2021/09/25
- * @author Hourier
  */
+
 #include "object-use/use-execution.h"
 #include "action/action-limited.h"
 #include "avatar/avatar.h"
@@ -18,6 +18,7 @@
 #include "object-use/magic-device-chance.h"
 #include "object/object-info.h"
 #include "perception/object-perception.h"
+#include "player-base/player-dancer.h"
 #include "player-status/player-energy.h"
 #include "status/experience.h"
 #include "system/creature-entity.h"
@@ -53,6 +54,8 @@ void ObjectUseEntity::execute()
     }
 
     PlayerEnergy(creature).set_player_turn_energy(100);
+    // 手番を使うことが決まったので拍を 0 にする (杖を使えなくても手番は使う)
+    PlayerDancer(creature).reset_beat();
     if (!this->check_can_use()) {
         return;
     }

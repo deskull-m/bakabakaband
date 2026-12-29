@@ -1,7 +1,5 @@
 /*!
  * @brief モンスターからプレイヤーへの直接攻撃処理
- * @date 2020/05/23
- * @author Hourier
  */
 
 #include "monster-attack/monster-attack-player.h"
@@ -16,12 +14,12 @@
 #include "combat/monster-magical-brand.h"
 #include "combat/slaying.h"
 #include "core/disturbance.h"
-#include "dungeon/dungeon-flag-types.h"
 #include "flavor/flavor-describer.h"
 #include "flavor/object-flavor-types.h"
 #include "inventory/inventory-slot-types.h"
 #include "main/sound-definitions-table.h"
 #include "main/sound-of-music.h"
+#include "melee/monster-attack-monster.h"
 #include "mind/mind-ninja.h"
 #include "mind/mind-samurai.h"
 #include "monster-attack/monster-attack-describer.h"
@@ -41,6 +39,7 @@
 #include "object/item-tester-hooker.h"
 #include "pet/pet-fall-off.h"
 #include "player-base/player-class.h"
+#include "player-base/player-dancer.h"
 #include "player-info/samurai-data-type.h"
 #include "player/attack-defense-types.h"
 #include "player/player-damage.h"
@@ -54,11 +53,11 @@
 #include "system/angband.h"
 #include "system/creature-entity.h"
 #include "system/deferred-update-requests.h"
-#include "system/dungeon/dungeon-definition.h"
 #include "system/floor/floor-info.h"
 #include "system/grid-type-definition.h"
 #include "system/item-entity.h"
 #include "system/monrace/monrace-definition.h"
+#include "system/monrace/monrace-record.h"
 #include "timed-effect/player-cut.h"
 #include "timed-effect/player-stun.h"
 #include "tracking/health-bar-tracker.h"
@@ -92,15 +91,26 @@ void MonsterAttackPlayer::make_attack_normal()
         return;
     }
 
+    // 自爆で攻撃者が消えても、開始前の種族の記録へ死亡数を残す。
+    auto &record = this->m_ptr->get_record();
     const auto &monrace = this->m_ptr->get_monrace();
     this->rlev = ((monrace.level >= 1) ? monrace.level : 1) + this->m_ptr->get_melee_proficiency_bonus();
     angband_strcpy(this->m_name, monster_desc(creature, *this->m_ptr, 0), sizeof(this->m_name));
     angband_strcpy(this->ddesc, monster_desc(creature, *this->m_ptr, MD_WRONGDOER_NAME), sizeof(this->ddesc));
-    if (CreatureClass(creature).samurai_stance_is(SamuraiStanceType::IAI)) {
+    if (CreatureClass(creature).samurai_stance_is(SamuraiStanceType::IAI) && !creature.get_floor()->is_melee_prevented_at(creature.get_position())) {
         msg_print(_("相手が襲いかかる前に素早く武器を振るった。", "You took sen, drew and cut in one motion before {} moved."), this->m_name);
         if (do_cmd_attack(creature, this->m_ptr->y, this->m_ptr->x, HISSATSU_IAI)) {
             return;
         }
+    }
+
+    if (this->attack_afterimage()) {
+        // 残像のマスで殴った相手の爆発に巻き込まれて、プレイヤーが倒れることがある
+        if (creature.is_dead() && !creature.get_floor()->inside_arena) {
+            record.increment_killed_player_count();
+        }
+
+        return;
     }
 
     auto can_activate_kawarimi = randint0(55) < (creature.get_level() * 3 / 5 + 20);
@@ -124,8 +134,36 @@ void MonsterAttackPlayer::make_attack_normal()
         return;
     }
 
-    this->postprocess_monster_blows();
+    this->postprocess_monster_blows(record);
     execute_pending_earthquake();
+}
+
+/*!
+ * @brief 踊り子の残像に惑わされたら、残像のマスを攻撃する
+ * @return 残像を攻撃したら true
+ * @details 隣の残像のマスにほかのモンスターがいればそのモンスターを殴り、いなければ空を切る
+ */
+bool MonsterAttackPlayer::attack_afterimage()
+{
+    auto &creature = *this->creature_ptr;
+    const auto afterimage = PlayerDancer(creature).roll_afterimage(*this->m_ptr);
+    if (!afterimage) {
+        return false;
+    }
+
+    const auto &floor = *creature.get_floor();
+    const auto t_idx = floor.get_grid(*afterimage).m_idx;
+    // 残像のマスが隣にあるときだけ、そこにいる別のモンスターを殴る
+    const auto is_adjacent = Grid::calc_distance(this->m_ptr->get_position(), *afterimage) == 1;
+    if (is_adjacent && (t_idx > 0) && (t_idx != this->m_idx)) {
+        const auto t_name = monster_desc(creature, floor.m_list[t_idx], 0);
+        msg_print(_("{}は残像に惑わされ、{}に襲いかかった！", "{} is fooled by your afterimage and attacks {}!"), str_upcase_first(this->m_name), t_name);
+        (void)monst_attack_monst(creature, this->m_idx, t_idx);
+        return true;
+    }
+
+    msg_print(_("{}は残像に向かって空を切った。", "{} swings at your afterimage."), str_upcase_first(this->m_name));
+    return true;
 }
 
 /*!
@@ -151,7 +189,7 @@ bool MonsterAttackPlayer::check_no_blow()
         return false;
     }
 
-    if (creature.get_floor()->get_dungeon_definition().flags.has(DungeonFeatureType::NO_MELEE)) {
+    if (creature.get_floor()->is_melee_prevented_at(this->m_ptr->get_position())) {
         return false;
     }
 
@@ -380,7 +418,7 @@ bool MonsterAttackPlayer::effect_protecion_from_evil()
     }
 
     if (is_original_ap_and_seen(creature, *this->m_ptr)) {
-        monrace.r_kind_flags.set(MonsterKindType::EVIL);
+        monrace.get_known_creature_kinds().set(MonsterKindType::EVIL);
     }
 
 #ifdef JP
@@ -437,7 +475,7 @@ void MonsterAttackPlayer::describe_weapon_attack()
         return;
     }
 
-    const auto weapon_name = describe_flavor(*this->creature_ptr, weapon, OD_NAME_ONLY | OD_OMIT_PREFIX | OD_NO_PLURAL);
+    const auto weapon_name = describe_flavor(*this->creature_ptr, weapon, OD_NAME_ONLY | OD_OMIT_PREFIX | OD_NO_PLURAL | OD_OMIT_LOOT_MARK);
     msg_print(_("{}は{}で攻撃してきた。", "{} attacks you with {}."), str_upcase_first(this->m_name), weapon_name);
 }
 
@@ -641,30 +679,29 @@ void MonsterAttackPlayer::increase_blow_type_seen(const int ap_cnt)
     }
 
     auto &monrace = this->m_ptr->get_monrace();
-    if (ap_cnt >= static_cast<int>(monrace.r_blows.size())) {
-        monrace.r_blows.resize(ap_cnt + 1, 0);
+    if (ap_cnt >= static_cast<int>(monrace.get_seen_blows().size())) {
+        monrace.get_seen_blows().resize(ap_cnt + 1, 0);
     }
 
-    if (!this->obvious && (this->damage == 0) && (monrace.r_blows[ap_cnt] <= 10)) {
+    if (!this->obvious && (this->damage == 0) && (monrace.get_seen_blows()[ap_cnt] <= 10)) {
         return;
     }
 
-    if (monrace.r_blows[ap_cnt] < MAX_UCHAR) {
-        monrace.r_blows[ap_cnt]++;
+    if (monrace.get_seen_blows()[ap_cnt] < MAX_UCHAR) {
+        monrace.get_seen_blows()[ap_cnt]++;
     }
 }
 
-void MonsterAttackPlayer::postprocess_monster_blows()
+void MonsterAttackPlayer::postprocess_monster_blows(MonraceRecord &record)
 {
     auto &creature = *this->creature_ptr;
     SpellHex spell_hex(*this->creature_ptr);
-    spell_hex.store_vengeful_damage(this->get_damage);
-    spell_hex.eyes_on_eyes(this->m_idx, this->get_damage);
+    spell_hex.store_vengeful_damage(this->total_damage);
+    spell_hex.eyes_on_eyes(this->m_idx, this->total_damage);
     musou_counterattack(creature, this);
     this->process_thief_teleport(spell_hex);
-    auto &monrace = this->m_ptr->get_monrace();
-    if (creature.is_dead() && (monrace.r_deaths < MAX_SHORT) && !creature.get_floor()->inside_arena) {
-        monrace.r_deaths++;
+    if (creature.is_dead() && (record.get_killed_player_count() < MAX_SHORT) && !creature.get_floor()->inside_arena) {
+        record.increment_killed_player_count();
     }
 
     if (this->m_ptr->is_visible_on_map() && this->fear && this->alive && !creature.is_dead()) {

@@ -1,7 +1,5 @@
 /*!
  * @brief 死の大鎌に特有の処理
- * @date 2020/05/23
- * @author Hourier
  * @details 現時点ではダメージ反射のみ。行数に注意して関数を追加しても良い.
  */
 
@@ -53,6 +51,8 @@ static int calc_death_scythe_reflection_magnification_mimic_none(CreatureEntity 
     case PlayerRaceType::SPECTRE:
     case PlayerRaceType::BALROG:
     case PlayerRaceType::DRACONIAN:
+    case PlayerRaceType::DRAGON:
+    case PlayerRaceType::CHOASIAN:
         return 30;
     default:
         return 10;

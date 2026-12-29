@@ -53,10 +53,10 @@ int AllianceTzeentch::calcImpressionPoint(const CreatureEntity &creature) const
 
     /*
     // ティーンチ配下のモンスター討伐による減点
-    impression -= MonraceList::get_instance().get_monrace(MonraceId::TZEENTCH_DAEMON).r_akills * 20;
-    impression -= MonraceList::get_instance().get_monrace(MonraceId::LORD_OF_CHANGE).r_akills * 30;
-    impression -= MonraceList::get_instance().get_monrace(MonraceId::HORROR_BLUE).r_akills * 12;
-    impression -= MonraceList::get_instance().get_monrace(MonraceId::HORROR_PINK).r_akills * 15;
+    impression -= MonraceList::get_instance().get_monrace(MonraceId::TZEENTCH_DAEMON).get_kills_this_game() * 20;
+    impression -= MonraceList::get_instance().get_monrace(MonraceId::LORD_OF_CHANGE).get_kills_this_game() * 30;
+    impression -= MonraceList::get_instance().get_monrace(MonraceId::HORROR_BLUE).get_kills_this_game() * 12;
+    impression -= MonraceList::get_instance().get_monrace(MonraceId::HORROR_PINK).get_kills_this_game() * 15;
 
     // ティーンチの主要配下が全滅している場合の大幅減点
     if (MonraceList::get_instance().get_monrace(MonraceId::TZEENTCH_DAEMON_PRINCE).mob_num == 0) {

@@ -38,6 +38,11 @@ static tl::optional<std::string> resolve_town_map_variable(CreatureEntity &creat
         return std::to_string(enum2i(creature.get_floor()->quest_number));
     }
     if (name == "LEAVING_QUEST") {
+        // チュートリアルの後は、通常のゲーム開始と同じ位置から始める
+        if (leaving_quest == QuestId::TUTORIAL) {
+            return std::to_string(enum2i(QuestId::NONE));
+        }
+
         return std::to_string(enum2i(leaving_quest));
     }
     // 接頭辞の後ろの番号のクエストを返す。不正な番号・未定義のクエストは nullptr

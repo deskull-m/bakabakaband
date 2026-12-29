@@ -31,7 +31,7 @@ struct melee_spell_type {
     bool see_m;
     bool maneable;
     bool pet;
-    bool in_no_magic_dungeon;
+    bool is_magic_prevented; //!< ダンジョンか足元の地形に魔法を封じられているか
 
     Pos2D get_position();
 };

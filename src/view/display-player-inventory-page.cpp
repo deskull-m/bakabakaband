@@ -43,7 +43,8 @@ void display_equipment_section(CreatureEntity &creature)
         const auto label = fmt::format("{:<12} :", fmt::bytes(mention_use(creature, slot)));
         c_put_str(TERM_WHITE, label, row, EQUIPMENT_COL);
         if (!item.is_valid()) {
-            c_put_str(TERM_L_DARK, _("(なし)", "(empty)"), row, EQUIPMENT_COL + 14);
+            const auto description = creature.is_slot_covered(slot) ? _("(全身鎧)", "(covered)") : _("(なし)", "(empty)");
+            c_put_str(TERM_L_DARK, description, row, EQUIPMENT_COL + 14);
         } else {
             const auto desc = describe_flavor(creature, item, OD_OMIT_PREFIX | OD_NAME_AND_ENCHANT);
             c_put_str(TERM_L_GREEN, desc.substr(0, 24), row, EQUIPMENT_COL + 14);

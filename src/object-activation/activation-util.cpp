@@ -33,6 +33,5 @@ void ae_type::decide_activation_level()
     const auto tval = this->item->bi_key.tval();
     if (((tval == ItemKindType::RING) || (tval == ItemKindType::AMULET)) && this->item->is_ego()) {
         this->lev = this->item->get_ego().level;
-        this->broken = egos_info[this->item->ego_idx].broken_rate;
     }
 }

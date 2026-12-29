@@ -43,9 +43,9 @@ int AllianceSlaanesh::calcImpressionPoint(const CreatureEntity &creature) const
 
     /*
     // スラーネッシュ配下のモンスター討伐による好感度減少
-    impression -= MonraceList::get_instance().get_monrace(MonraceId::SLAANESH_DAEMON).r_akills * 18;
-    impression -= MonraceList::get_instance().get_monrace(MonraceId::KEEPER_OF_SECRETS).r_akills * 25;
-    impression -= MonraceList::get_instance().get_monrace(MonraceId::DAEMONETTE).r_akills * 10;
+    impression -= MonraceList::get_instance().get_monrace(MonraceId::SLAANESH_DAEMON).get_kills_this_game() * 18;
+    impression -= MonraceList::get_instance().get_monrace(MonraceId::KEEPER_OF_SECRETS).get_kills_this_game() * 25;
+    impression -= MonraceList::get_instance().get_monrace(MonraceId::DAEMONETTE).get_kills_this_game() * 10;
 
     // スラーネッシュの主要配下が全滅している場合の大幅減点
     if (MonraceList::get_instance().get_monrace(MonraceId::SLAANESH_DAEMON_PRINCE).mob_num == 0) {

@@ -1,7 +1,5 @@
 /*!
  * @brief モンスター情報の記述 / describe monsters (using monster memory)
- * @date 2013/12/11
- * @author
  * Copyright (c) 1997 Ben Harrison, James E. Wilson, Robert A. Koeneke
  * This software may be copied and distributed for educational, research,
  * and not for profit purposes provided that this copyright and statement
@@ -272,7 +270,7 @@ TeleportResistance judge_teleport_resistance(CreatureEntity &subject, const Crea
     }
 
     if (is_original_ap_and_seen(subject, monster)) {
-        monrace.r_resistance_flags.set(MonsterResistanceType::RESIST_TELEPORT);
+        monrace.get_known_resistances().set(MonsterResistanceType::RESIST_TELEPORT);
     }
 
     return is_immune ? TeleportResistance::IMMUNE : TeleportResistance::RESISTED;

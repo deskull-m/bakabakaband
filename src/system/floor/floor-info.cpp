@@ -212,6 +212,20 @@ bool FloorType::has_terrain_characteristics(const Pos2D &pos, TerrainCharacteris
 }
 
 /*!
+ * @brief 指定した座標に立つクリーチャーが白兵攻撃を封じられるかを判定する
+ * @param pos 攻撃する側の座標
+ * @return ダンジョン全体が反攻撃であるか、足元が反攻撃地形ならばtrue
+ */
+bool FloorType::is_melee_prevented_at(const Pos2D &pos) const
+{
+    if (this->get_dungeon_definition().flags.has(DungeonFeatureType::NO_MELEE)) {
+        return true;
+    }
+
+    return this->has_terrain_characteristics(pos, TerrainCharacteristics::ANTI_MELEE);
+}
+
+/*!
  * @brief 特別なフロアにいるかを判定する
  * @return 固定クエスト、アリーナ、モンスター闘技場のいずれかならばtrue
  */
@@ -760,6 +774,25 @@ MonsterCorpse &FloorType::get_corpse(short corpse_idx)
 const MonsterCorpse &FloorType::get_corpse(short corpse_idx) const
 {
     return *this->corpses.at(corpse_idx);
+}
+
+/*!
+ * @brief 指定したグリッドにある、プレイヤーが見つけた死体のうち最も新しいものを返す
+ * @param pos 階の中の座標
+ * @return 見つけた死体へのポインタ。無ければ nullptr
+ */
+const MonsterCorpse *FloorType::find_found_corpse(const Pos2D &pos) const
+{
+    for (auto corpse_idx = this->get_grid(pos).corpse_idx; corpse_idx > 0;) {
+        const auto &corpse = this->get_corpse(corpse_idx);
+        if (corpse.found) {
+            return &corpse;
+        }
+
+        corpse_idx = corpse.next_corpse_idx;
+    }
+
+    return nullptr;
 }
 
 short FloorType::pop_empty_index_item()

@@ -188,6 +188,12 @@
                         "type": "string",
                         "description": "発動能力"
                     },
+                    "broken_rate": {
+                        "type": "integer",
+                        "description": "発動に成功するたびに壊れて無くなる確率 (%)。省略時は0 (壊れない)",
+                        "minimum": 0,
+                        "maximum": 100
+                    },
                     "flags": {
                         "type": "array",
                         "description": "能力フラグ",

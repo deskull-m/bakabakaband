@@ -171,28 +171,37 @@ void WorldTurnProcessor::print_time()
 
 /*!
  * @brief 時空崩壊度を表示する /
+ * @details 画面の下端から数えた行に置く。最小の高さの画面ではモンスターの体力の行と重なるので表示しない。
  */
 void WorldTurnProcessor::print_world_collapse()
 {
-    c_put_str(TERM_WHITE, "             ", ROW_COLLAPSE, COL_COLLAPSE);
+    const auto &[wid, hgt] = term_get_size();
+    const auto row = hgt + ROW_COLLAPSE;
+    if (row <= ROW_INFO) {
+        return;
+    }
+
+    c_put_str(TERM_WHITE, "             ", row, COL_COLLAPSE);
     c_put_str(TERM_WHITE,
-        fmt::format(_("時壊:{:3}.{:02}%", "W.Col:{:3}.{:02}%"), wc_ptr->collapse_degree / 1000000, (wc_ptr->collapse_degree / 10000) % 100), ROW_COLLAPSE,
+        fmt::format(_("時壊:{:3}.{:02}%", "W.Col:{:3}.{:02}%"), wc_ptr->collapse_degree / 1000000, (wc_ptr->collapse_degree / 10000) % 100), row,
         COL_COLLAPSE);
 }
 
 /*!
  * @brief 座標を表示する(デバッグ)
+ * @details モンスターの体力の行と重なるほど画面が低ければ表示しない。
  */
 void WorldTurnProcessor::print_cheat_position()
 {
-    c_put_str(TERM_WHITE, "             ", ROW_NOW_POS, COL_NOW_POS);
-    c_put_str(TERM_WHITE, "             ", ROW_OLD_POS, COL_OLD_POS);
-    if (cheat_sight) {
-        c_put_str(TERM_WHITE,
-            fmt::format("nX:{:03} nY:{:03}", this->creature.x, this->creature.y), ROW_NOW_POS, COL_NOW_POS);
-        c_put_str(TERM_WHITE,
-            fmt::format("oX:{:03} oY:{:03}", this->creature.oldpx, this->creature.oldpy), ROW_OLD_POS, COL_OLD_POS);
+    const auto &[wid, hgt] = term_get_size();
+    if (!cheat_sight || (hgt + ROW_NOW_POS <= ROW_INFO)) {
+        return;
     }
+
+    c_put_str(TERM_WHITE,
+        fmt::format("nX:{:03} nY:{:03} ", this->creature.x, this->creature.y), hgt + ROW_NOW_POS, COL_NOW_POS);
+    c_put_str(TERM_WHITE,
+        fmt::format("oX:{:03} oY:{:03} ", this->creature.oldpx, this->creature.oldpy), hgt + ROW_OLD_POS, COL_OLD_POS);
 }
 
 void WorldTurnProcessor::process_downward()

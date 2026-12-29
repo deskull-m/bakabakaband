@@ -22,18 +22,18 @@ int AllianceAryanFamily::calcImpressionPoint(const CreatureEntity &creature) con
     const auto &monrace_list = MonraceList::get_instance();
 
     // ボス『ビッグ・アイ』撃破による大幅減点
-    if (monrace_list.get_monrace(MonraceId::BIG_EYE).r_pkills > 0) {
+    if (monrace_list.get_monrace(MonraceId::BIG_EYE).get_witnessed_kills_this_game() > 0) {
         impression -= 500; // ボス撃破による大幅ペナルティ
     }
 
     // 悲しみのレイベン撃破による減点
-    impression -= monrace_list.get_monrace(MonraceId::RAVEN_THE_GRIEF).r_pkills * 200;
+    impression -= monrace_list.get_monrace(MonraceId::RAVEN_THE_GRIEF).get_witnessed_kills_this_game() * 200;
 
     // コモドドラゴン撃破による減点
-    impression -= monrace_list.get_monrace(MonraceId::KOMODO_DRAGON).r_pkills * 10;
+    impression -= monrace_list.get_monrace(MonraceId::KOMODO_DRAGON).get_witnessed_kills_this_game() * 10;
 
     // アーリアン・ファミリーの構成員撃破による減点
-    impression -= monrace_list.get_monrace(MonraceId::ARYAN_FAMILY_MEMBER).r_pkills * 5;
+    impression -= monrace_list.get_monrace(MonraceId::ARYAN_FAMILY_MEMBER).get_witnessed_kills_this_game() * 5;
 
     return impression;
 }

@@ -35,9 +35,9 @@ int AllianceKhorne::calcImpressionPoint(const CreatureEntity &creature) const
     /*
 
     // コーン配下のモンスター討伐による好感度減少
-    impression -= MonraceList::get_instance().get_monrace(MonraceId::KHORNE_BERSERKER).r_akills * 15;
-    impression -= MonraceList::get_instance().get_monrace(MonraceId::BLOODLETTER).r_akills * 12;
-    impression -= MonraceList::get_instance().get_monrace(MonraceId::KHORNE_DAEMON).r_akills * 20;
+    impression -= MonraceList::get_instance().get_monrace(MonraceId::KHORNE_BERSERKER).get_kills_this_game() * 15;
+    impression -= MonraceList::get_instance().get_monrace(MonraceId::BLOODLETTER).get_kills_this_game() * 12;
+    impression -= MonraceList::get_instance().get_monrace(MonraceId::KHORNE_DAEMON).get_kills_this_game() * 20;
 
     // コーンの主要配下が全滅している場合の大幅減点
     if (MonraceList::get_instance().get_monrace(MonraceId::KHORNE_DAEMON_PRINCE).mob_num == 0) {

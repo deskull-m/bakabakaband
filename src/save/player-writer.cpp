@@ -193,8 +193,7 @@ void wr_player(CreatureEntity &creature)
     std::visit(PlayerClassSpecificDataWriter(), creature.class_specific_data);
 
     wr_byte(static_cast<uint8_t>(InnerGameData::get_instance().get_start_race()));
-    wr_s32b(creature.get_old_race_flags1());
-    wr_s32b(creature.get_old_race_flags2());
+    wr_FlagGroup(creature.get_old_races(), wr_byte);
     wr_s16b(creature.get_old_realm());
 
     const auto &world = AngbandWorld::get_instance();

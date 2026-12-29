@@ -63,6 +63,7 @@ Pos2D decide_corpse_position(const FloorType &floor, const Pos2D &pos)
  * @details **呼出時点のモンスターの所持品がそのまま死体へ複製される**ため、
  *          床へ放出するなら放出後に呼ぶこと。死体はグリッドのチェインへ繋ぎ、
  *          同一グリッドに複数の死体が積めるようにする (新しい死体が先頭)。
+ *          プレイヤーから見えない場所の死体は、見つけるまで地図に出さない (MonsterCorpse::found)。
  */
 short leave_monster_corpse(CreatureEntity &creature, short m_idx)
 {
@@ -84,6 +85,10 @@ short leave_monster_corpse(CreatureEntity &creature, short m_idx)
     auto &grid = floor.get_grid(corpse.get_position());
     corpse.next_corpse_idx = grid.corpse_idx;
     grid.corpse_idx = corpse_idx;
+
+    // 床に落ちたアイテムと同じく、そのマスが見えていれば見つけたことにする
+    note_spot(creature, corpse.get_position());
+    lite_spot(creature, corpse.get_position());
     return corpse_idx;
 }
 

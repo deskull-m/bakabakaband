@@ -1,4 +1,5 @@
 #include "market/building-quest.h"
+#include "alliance/alliance.h"
 #include "core/asking-player.h"
 #include "dungeon/quest.h"
 #include "floor/wild.h"
@@ -148,13 +149,7 @@ void castle_quest(CreatureEntity &creature)
         return;
     }
 
-    MonraceDefinition *r_ptr;
-    r_ptr = &MonraceList::get_instance().get_monrace(quest.r_idx);
-    while (r_ptr->kind_flags.has(MonsterKindType::UNIQUE) || (r_ptr->rarity != 1)) {
-        quest.r_idx = get_mon_num(creature, 0, quest.level + 4 + randint1(6), 0);
-        r_ptr = &MonraceList::get_instance().get_monrace(quest.r_idx);
-    }
-
+    // アライアンス討伐クエスト: 標的アライアンス(target_alliance)の構成員をどの階でも倒す。
     if (quest.max_num == 0) {
         if (randint1(10) > 7) {
             quest.max_num = 1;
@@ -164,11 +159,12 @@ void castle_quest(CreatureEntity &creature)
     }
 
     quest.cur_num = 0;
-    concptr name = r_ptr->name.data();
+    const auto it = alliance_list.find(quest.target_alliance);
+    const std::string alliance_name = (it != alliance_list.end()) ? it->second->name : std::string(_("謎の勢力", "an unknown faction"));
 #ifdef JP
-    msg_print("クエスト: {}を {}体倒す", name, quest.max_num);
+    msg_print("クエスト: {}の構成員を {}体倒す", alliance_name, quest.max_num);
 #else
-    msg_print("Your quest: kill {} {}", quest.max_num, name);
+    msg_print("Your quest: kill {} members of {}", quest.max_num, alliance_name);
 #endif
     print_questinfo(creature, quest_id, true);
     if (!input_check(_("このクエストを受けますか？", "Are you sure to take this quest? "))) {

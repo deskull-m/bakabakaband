@@ -41,6 +41,7 @@ constexpr int MONSTER_MAXHP = 10000000; //!< モンスターの最大HP
 class Direction;
 class FloorType;
 class MonraceDefinition;
+class MonraceRecord;
 struct player_race_info;
 struct player_personality;
 struct player_class_info;
@@ -456,6 +457,13 @@ public:
     MonraceDefinition &get_apparent_monrace() const;
     std::shared_ptr<MonraceDefinition> get_apparent_monrace_shared();
     std::shared_ptr<const MonraceDefinition> get_apparent_monrace_shared() const;
+
+    /*!
+     * @brief クリーチャーの実種族・外見種族のプレイ中の記録 (MonraceRecord) を取得する
+     */
+    MonraceRecord &get_record();
+    const MonraceRecord &get_record() const;
+    const MonraceRecord &get_apparent_record() const;
 
     /*!
      * @brief クリーチャーの真の種族IDを取得する（カメレオン変身考慮）
@@ -1472,10 +1480,12 @@ public:
     // 状態変化検出 / メッセージ出力に使用される。
     virtual POSITION get_old_lite() const;
     virtual void set_old_lite(POSITION value);
-    virtual BIT_FLAGS get_old_race_flags1() const;
-    virtual void set_old_race_flags1(BIT_FLAGS value);
-    virtual BIT_FLAGS get_old_race_flags2() const;
-    virtual void set_old_race_flags2(BIT_FLAGS value);
+    // 種族変化の履歴 (かつて変化していた種族)。全種族 (MAX_RACES) を記録できる。
+    virtual bool has_old_race(PlayerRaceType race_type) const;
+    virtual void add_old_race(PlayerRaceType race_type);
+    virtual bool has_any_old_race() const;
+    virtual const EnumClassFlagGroup<PlayerRaceType> &get_old_races() const;
+    virtual void set_old_races(const EnumClassFlagGroup<PlayerRaceType> &race_types);
     virtual int16_t get_old_realm() const;
     virtual void set_old_realm(int16_t value);
     virtual int16_t get_old_spells() const;
@@ -1609,6 +1619,30 @@ public:
     virtual bool can_equip_to(int slot) const;
 
     /*!
+     * @brief 指定スロットが全身鎧に覆われているか判定する (Issue #568)
+     * @param slot inventory_slot_type
+     * @return 全身鎧を体に着けていて、slot が頭・腕・足なら true
+     * @details 全身鎧は体のスロットだけに入り、頭・腕・足は空のままになる。
+     *          「空いている部位」を見る処理は、この判定も併せて見ること。
+     */
+    bool is_slot_covered(int slot) const;
+
+    /*!
+     * @brief 指定スロットを実際に守っている防具のスロットを返す
+     * @param slot inventory_slot_type
+     * @return 全身鎧に覆われている部位なら INVEN_BODY、それ以外は slot のまま
+     */
+    int resolve_armor_slot(int slot) const;
+
+    /*!
+     * @brief 防具を身に着けるために空けなければならない、他のスロットを求める
+     * @param item 身に着ける品
+     * @param slot 身に着けるスロット
+     * @return 装備中の品があり、item と同時に着けられないスロットの一覧 (slot 自身は含まない)
+     */
+    std::vector<int> find_conflicting_armor_slots(const ItemEntity &item, int slot) const;
+
+    /*!
      * @brief 武具を自ら調えて身に着ける体か判定する
      * @return 自分で武具を調達・着用する体構造なら true
      * @details `can_equip_to()` の「構造上そのスロットが在るか」とは**別軸**で、
@@ -1666,6 +1700,12 @@ public:
      *          空の ItemEntity を確保する。生成時に呼ぶ。
      */
     void init_extended_inventory();
+
+    /*!
+     * @brief 拡張スロットを空の状態に作り直す
+     * @details コピー元と共有しているアイテムの実体には触らない。
+     */
+    void reset_extended_inventory();
 
     /*! @brief 拡張インベントリのスロット数を返す */
     size_t get_extended_inventory_size() const;
@@ -2264,6 +2304,15 @@ public:
      *          現状 種族・職業の効果 (耐性・特典) は未反映で、フィールド付与のみ。
      */
     void assign_fixed_player_race_and_class();
+
+    /*!
+     * @brief 現在のモンスター種族からプレイヤー種族を決め直す
+     * @details 進化等で種族 (r_idx) が変わった後に呼ぶ。kind_flags から決めた種族に、
+     *          JSON `player_race` の指定があればそれを優先する (生成時と同じ規則)。
+     *          職業は変えない。モンスター以外では何もしない。
+     * @return プレイヤー種族が変わったら true
+     */
+    bool refresh_player_race_from_monrace();
 
     /*!
      * @brief モンスター種族に固定指定された突然変異を付与する (提案C5)
@@ -3359,11 +3408,10 @@ private:
     BIT_FLAGS8 knowledge{}; /* Knowledge about yourself */
 
 public:
-    // [提案 42] old_race1/2 / old_realm は private 化済。
-    // get_old_race_flags1/2() / set_old_race_flags1/2() / get_old_realm() / set_old_realm() 経由。
+    // [提案 42] old_races (旧 old_race1/2) / old_realm は private 化済。
+    // has_old_race() / add_old_race() / get_old_races() / set_old_races() / get_old_realm() / set_old_realm() 経由。
 private:
-    BIT_FLAGS old_race1{}; /* Record of race changes */
-    BIT_FLAGS old_race2{}; /* Record of race changes */
+    EnumClassFlagGroup<PlayerRaceType> old_races{}; /* Record of race changes */
     int16_t old_realm{}; /* Record of realm changes */
 
 public:

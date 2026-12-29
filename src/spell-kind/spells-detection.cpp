@@ -15,12 +15,14 @@
 #include "system/deferred-update-requests.h"
 #include "system/dungeon/dungeon-definition.h"
 #include "system/floor/floor-info.h"
+#include "system/floor/monster-corpse.h"
 #include "system/grid-type-definition.h"
 #include "system/item-entity.h"
 #include "system/monrace/monrace-definition.h"
 #include "system/terrain/terrain-definition.h"
 #include "util/string-processor.h"
 #include "view/display-messages.h"
+#include <ranges>
 
 namespace {
 /*!
@@ -106,6 +108,37 @@ DetectionResult detect_objects_if(CreatureEntity &creature, POSITION range, Pred
         result.has_new |= item_ptr->marked.has_not(OmType::FOUND);
         item_ptr->marked.set(OmType::FOUND);
         lite_spot(creature, i_pos);
+        result.detected = true;
+    }
+
+    return result;
+}
+
+/*!
+ * @brief 効果範囲の中の死体を感知する
+ * @param creature クリーチャーへの参照
+ * @param range 効果範囲
+ * @return 感知の結果
+ */
+DetectionResult detect_corpses(CreatureEntity &creature, POSITION range)
+{
+    auto &floor = *creature.get_floor();
+    range = calc_detection_range(floor, range);
+    const auto p_pos = creature.get_position();
+    DetectionResult result;
+    for (const auto &corpse_ptr : floor.corpses | std::views::drop(1)) {
+        if (!corpse_ptr->is_valid()) {
+            continue;
+        }
+
+        const auto c_pos = corpse_ptr->get_position();
+        if (Grid::calc_distance(p_pos, c_pos) > range) {
+            continue;
+        }
+
+        result.has_new |= !corpse_ptr->found;
+        corpse_ptr->found = true;
+        lite_spot(creature, c_pos);
         result.detected = true;
     }
 
@@ -303,9 +336,12 @@ bool detect_objects_gold(CreatureEntity &creature, POSITION range, DetectionNoti
  */
 bool detect_objects_normal(CreatureEntity &creature, POSITION range, DetectionNotice notice)
 {
-    const auto result = detect_objects_if(creature, range, [](const ItemEntity &item) {
+    auto result = detect_objects_if(creature, range, [](const ItemEntity &item) {
         return item.bi_key.tval() != ItemKindType::GOLD;
     });
+    const auto corpse_result = detect_corpses(creature, range);
+    result.detected |= corpse_result.detected;
+    result.has_new |= corpse_result.has_new;
 
     // 歌い続けている間は毎ターン感知するので、新しく見つけたときだけ描き直す
     if (result.has_new) {
@@ -412,7 +448,7 @@ bool detect_monsters_evil(CreatureEntity &creature, POSITION range, DetectionNot
         }
 
         if (monster.is_original_ap()) {
-            monrace.r_kind_flags.set(MonsterKindType::EVIL);
+            monrace.get_known_creature_kinds().set(MonsterKindType::EVIL);
         }
 
         return true;

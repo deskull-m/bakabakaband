@@ -1,7 +1,6 @@
 /*!
+ * @file effect-player.cpp
  * @brief 魔法によるプレイヤーへの効果まとめ
- * @date 2020/04/29
- * @author Hourier
  */
 
 #include "effect/effect-player.h"
@@ -16,6 +15,9 @@
 #include "monster/monster-describer.h"
 #include "monster/monster-description-types.h"
 #include "player-base/player-class.h"
+#include "player-base/player-dancer.h"
+#include "player-base/player-race.h"
+#include "player-info/race-types.h"
 #include "player-info/samurai-data-type.h"
 #include "player/player-status-flags.h"
 #include "realm/realm-hex-numbers.h"
@@ -179,6 +181,25 @@ static void describe_effect_source(CreatureEntity &creature, EffectPlayerType *e
     ep_ptr->m_name = ep_ptr->killer;
 }
 
+namespace {
+
+/*!
+ * @brief 効果がブレスやボールのような範囲攻撃かを返す
+ * @param flag 効果フラグ
+ * @return 範囲攻撃なら true (ボルト・ビーム・単体を狙う効果は false)
+ */
+bool is_area_attack(BIT_FLAGS flag)
+{
+    if (any_bits(flag, PROJECT_BREATH)) {
+        return true;
+    }
+
+    // ロケットは最初に当たったところで止まる (PROJECT_STOP) が、爆発するので範囲攻撃に含める。ボルトは PROJECT_GRID を持たない
+    return any_bits(flag, PROJECT_GRID) && none_bits(flag, PROJECT_BEAM | PROJECT_AIMED | PROJECT_REFLECTABLE);
+}
+
+}
+
 /*!
  * @brief 全属性に完全な耐性を持つ種族としてのプレイで、効果が無効化されるか
  * @details 敵モンスターの RESIST_ALL (effect-monster.cpp) と同じく、回復・加速等の効果と
@@ -234,15 +255,26 @@ bool affect_player(MONSTER_IDX src_idx, CreatureEntity &creature, concptr src_na
     }
 
     ep_ptr->dam = (ep_ptr->dam + r) / (r + 1);
+    PlayerDancer dancer(creature);
+    // 爆発などで affect_player() が入れ子になっても、外側の見切りの状態を保つ
+    const auto was_evading = dancer.is_evading();
+    // 地獄を回復に変える種族は、被弾を見切ると回復が減るので見切らない
+    const auto is_healed_by_nether = (ep_ptr->attribute == AttributeType::NETHER) && CreatureRace(&creature).equals(PlayerRaceType::SPECTRE);
+    if (ep_ptr->is_monster() && is_area_attack(flag) && !is_healed_by_nether) {
+        ep_ptr->dam = dancer.evade_area_attack(ep_ptr->dam);
+    }
+
     describe_effect_source(creature, ep_ptr, src_name);
     if (is_nullified_by_total_immunity(creature, ep_ptr->attribute)) {
         msg_print(_("あなたには完全な耐性がある！", "You are immune."));
         ep_ptr->dam = 0;
         disturb(creature, true, true);
+        dancer.finish_evasion(was_evading);
         return true;
     }
 
     switch_effects_player(creature, ep_ptr);
+    dancer.finish_evasion(was_evading);
 
     SpellHex(creature).store_vengeful_damage(ep_ptr->get_damage);
     if ((creature.get_timed_effect(CreatureTimedEffect::TIM_EYEEYE) || SpellHex(creature).is_spelling_specific(HEX_EYE_FOR_EYE)) && (ep_ptr->get_damage > 0) && !creature.is_dead() && ep_ptr->is_monster()) {

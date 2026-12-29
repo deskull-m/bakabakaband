@@ -12,13 +12,13 @@ constexpr auto COL_RACE = 0; /* <race name> */
 constexpr auto ROW_TITLE = 2;
 constexpr auto COL_TITLE = 0; /* <title> or <mode> */
 
-constexpr auto ROW_COLLAPSE = 27;
+constexpr auto ROW_COLLAPSE = (-7);
 constexpr auto COL_COLLAPSE = 0; /* world collapse */
 
-constexpr auto ROW_NOW_POS = 25;
+constexpr auto ROW_NOW_POS = (-9);
 constexpr auto COL_NOW_POS = 0; /* cheat player now pos */
 
-constexpr auto ROW_OLD_POS = 26;
+constexpr auto ROW_OLD_POS = (-8);
 constexpr auto COL_OLD_POS = 0; /* cheat player old pos */
 
 constexpr auto ROW_LEVEL = 3;

@@ -24,7 +24,7 @@
           "rarity": { "type": "integer", "minimum": 0, "maximum": 2147483647 },
           "flags": {
             "type": "array",
-            "items": { "type": "string", "enum": ["NO_ROTATION"] }
+            "items": { "type": "string", "enum": ["NO_ROTATION", "NO_REFLECTION"] }
           },
           "features": {
             "type": "array",

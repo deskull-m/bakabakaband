@@ -1,8 +1,6 @@
 /*!
  * @file save.c
  * @brief セーブファイル書き込み処理 / Purpose: interact with savefiles
- * @date 2014/07/12
- * @author
  * <pre>
  * Copyright (c) 1997 Ben Harrison, James E. Wilson, Robert A. Koeneke
  * This software may be copied and distributed for educational, research,
@@ -139,6 +137,7 @@ static bool wr_savefile_new(CreatureEntity &creature)
         wr_s16b((int16_t)quest.max_num);
         wr_s16b(enum2i(quest.type));
         wr_s16b(enum2i(quest.r_idx));
+        wr_s32b(enum2i(quest.target_alliance));
         wr_s16b(enum2i(quest.get_reward().value_or(FixedArtifactId::NONE)));
         wr_byte((byte)quest.flags);
         wr_byte((byte)quest.dungeon);

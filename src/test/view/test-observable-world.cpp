@@ -1,17 +1,27 @@
+#include "definitions-reader/dungeon-tokens-table.h"
+#include "definitions-reader/terrain-tokens-table.h"
 #include "game-option/map-screen-options.h"
+#include "monster/monster-flag-types.h"
 #include "system/creature-timed-effect-types.h"
+#include "system/dungeon/dungeon-definition.h"
+#include "system/dungeon/dungeon-list.h"
 #include "system/floor/floor-info.h"
 #include "system/grid-type-definition.h"
+#include "system/monrace/monrace-definition.h"
+#include "system/monrace/monrace-list.h"
 #include "system/player-type-definition.h"
 #include "system/terrain/terrain-definition.h"
 #include "system/terrain/terrain-list.h"
 #include "test/scoped-restore.h"
+#include "test/system/monrace-records-test-access.h"
 #include "util/finalizer.h"
 #include "view/observable-world.h"
 #include "view/view-observer.h"
 #include "world/world.h"
+#include <algorithm>
 #include <doctest/doctest.h>
 #include <memory>
+#include <set>
 #include <vector>
 
 namespace {
@@ -133,6 +143,7 @@ TEST_CASE("The observable world discloses only what the player knows")
     CHECK(observed.width == 4);
     CHECK(observed.height == 3);
     CHECK(observed.dun_level == 7);
+    CHECK(observed.floor_kind == ObservedFloorKind::DUNGEON);
     CHECK(observed.grids.size() == 12);
     CHECK(observed.player_pos == lit_floor);
     CHECK(observed.creatures.empty());
@@ -178,6 +189,72 @@ TEST_CASE("The observable world discloses only what the player knows")
         CHECK(blind.get_grid(remembered_wall).terrain_id == ids.wall_id);
         player.set_timed_effect(CreatureTimedEffect::BLINDNESS, 0);
     }
+}
+
+TEST_CASE("Observed creatures report how the player perceives them")
+{
+    test::MonraceRecordsTestAccess monraces;
+    MonraceList::get_instance().emplace(static_cast<MonraceId>(1));
+
+    auto floor_ptr = std::make_unique<FloorType>();
+    auto &floor = *floor_ptr;
+    floor.width = 5;
+    floor.height = 3;
+    auto player_ptr = std::make_unique<PlayerType>();
+    auto &player = *player_ptr;
+    player.set_floor(floor_ptr.get());
+    player.y = 1;
+    player.x = 0;
+
+    // 視界内のグリッドで直接見えている個体と、壁の向こうをテレパシーと感知で捉えた個体
+    const Pos2D seen_pos{ 1, 1 };
+    const Pos2D sensed_pos{ 1, 4 };
+    floor.get_grid(seen_pos).info = CAVE_VIEW;
+    floor.m_max = 4;
+    const auto place = [&floor](short m_idx, const Pos2D &pos) -> CreatureEntity & {
+        auto &monster = floor.m_list[m_idx];
+        monster.set_r_idx(static_cast<MonraceId>(1));
+        monster.set_ap_r_idx(static_cast<MonraceId>(1));
+        monster.y = pos.y;
+        monster.x = pos.x;
+        monster.set_visible_on_map(true);
+        floor.get_grid(pos).m_idx = m_idx;
+        return monster;
+    };
+    place(1, seen_pos);
+    auto &sensed = place(2, sensed_pos);
+    sensed.set_temporary_flag(MonsterTemporaryFlagType::ESP);
+    sensed.set_constant_flag(MonsterConstantFlagType::MARK);
+    // 見えていない個体は出さない
+    place(3, { 0, 2 }).set_visible_on_map(false);
+
+    const auto creatures = observe_creatures(player);
+    REQUIRE(creatures.size() == 2);
+    CHECK(creatures[0].m_idx == 1);
+    CHECK((creatures[0].flags & OBSERVED_CREATURE_ON_VIEW_GRID) != 0);
+    CHECK((creatures[0].flags & (OBSERVED_CREATURE_SENSED_BY_ESP | OBSERVED_CREATURE_DETECTED)) == 0);
+    CHECK(creatures[1].m_idx == 2);
+    CHECK((creatures[1].flags & OBSERVED_CREATURE_ON_VIEW_GRID) == 0);
+    CHECK((creatures[1].flags & OBSERVED_CREATURE_SENSED_BY_ESP) != 0);
+    CHECK((creatures[1].flags & OBSERVED_CREATURE_DETECTED) != 0);
+
+    // 1 体ずつ求めても同じ。見えていない・範囲外の添字は無効値
+    const auto single = observe_creature(player, 2);
+    REQUIRE(single.has_value());
+    CHECK(single->flags == creatures[1].flags);
+    CHECK_FALSE(observe_creature(player, 3).has_value());
+    CHECK_FALSE(observe_creature(player, 0).has_value());
+    CHECK_FALSE(observe_creature(player, 99).has_value());
+
+    // 幻覚中も感知の手段と視界は分かる (正体だけを伏せる)
+    player.set_timed_effect(CreatureTimedEffect::HALLUCINATION, 10);
+    const auto hallucinated = observe_creature(player, 2);
+    REQUIRE(hallucinated.has_value());
+    CHECK(hallucinated->race_id == -1);
+    CHECK((hallucinated->flags & OBSERVED_CREATURE_HALLUCINATED) != 0);
+    CHECK((hallucinated->flags & OBSERVED_CREATURE_SENSED_BY_ESP) != 0);
+    CHECK((hallucinated->flags & OBSERVED_CREATURE_DETECTED) != 0);
+    player.set_timed_effect(CreatureTimedEffect::HALLUCINATION, 0);
 }
 
 TEST_CASE("View observer receives grid and whole-map notifications")
@@ -255,6 +332,77 @@ TEST_CASE("The terrain catalog lists tags, shapes and default symbols")
     CHECK(entry.shape == ObservedTerrainShape::WALL);
     CHECK(entry.symbol_char == '#');
     CHECK(entry.symbol_color == 7);
+    CHECK(entry.traits == std::vector<std::string_view>{ "WALL" });
+    const auto &floor_entry = catalog[static_cast<size_t>(ids.floor_id)];
+    CHECK(floor_entry.traits == std::vector<std::string_view>{ "LOS", "PROJECTION", "MOVE", "FLOOR" });
+    CHECK(describe_terrain_traits(-1).empty());
+}
+
+TEST_CASE("Terrain and dungeon trait names are spelled as the definition tokens")
+{
+    // 地形: 名前ごとにそのフラグだけを持つ地形を作り、同じ名前 1 つだけが返ることを確かめる
+    auto &terrains = TerrainList::get_instance();
+    const auto old_size = terrains.size();
+    const auto restore = util::make_finalizer([&terrains, old_size] { terrains.resize(old_size); });
+    terrains.resize(old_size + 1);
+    const auto id = static_cast<short>(old_size);
+    const auto &terrain_names = get_visual_terrain_trait_names();
+    CHECK(std::set<std::string_view>(terrain_names.begin(), terrain_names.end()).size() == terrain_names.size());
+    for (const auto name : terrain_names) {
+        CAPTURE(name);
+        REQUIRE(terrain_flags.contains(name));
+        terrains.get_terrain(id).flags = { terrain_flags.at(name) };
+        CHECK(describe_terrain_traits(id) == std::vector<std::string_view>{ name });
+    }
+
+    const auto &dungeon_names = get_atmosphere_dungeon_trait_names();
+    CHECK(std::set<std::string_view>(dungeon_names.begin(), dungeon_names.end()).size() == dungeon_names.size());
+    for (const auto name : dungeon_names) {
+        CAPTURE(name);
+        CHECK(dungeon_flags.contains(name));
+    }
+}
+
+TEST_CASE("The dungeon catalog lists every dungeon definition")
+{
+    // 地上の定義を用意する (既にあれば何もしない)
+    DungeonList::get_instance().emplace(DungeonId::WILDERNESS, DungeonDefinition{});
+    const auto catalog = build_dungeon_catalog();
+    CHECK(catalog.size() == DungeonList::get_instance().size());
+    const auto it = std::find_if(catalog.begin(), catalog.end(), [](const auto &entry) { return entry.id == 0; });
+    REQUIRE(it != catalog.end());
+    CHECK(it->tag == DungeonList::get_instance().get_dungeon(DungeonId::WILDERNESS).tag);
+}
+
+TEST_CASE("The floor kind tells dungeons, towns, the wilderness and arenas apart")
+{
+    auto &world = AngbandWorld::get_instance();
+    const auto restore = util::make_finalizer([&world, wild = world.is_wild_mode()] { world.set_wild_mode(wild); });
+    world.set_wild_mode(false);
+    auto floor_ptr = std::make_unique<FloorType>();
+    auto &floor = *floor_ptr;
+    floor.width = 3;
+    floor.height = 3;
+    auto player_ptr = std::make_unique<PlayerType>();
+    auto &player = *player_ptr;
+    player.set_floor(floor_ptr.get());
+
+    floor.dun_level = 5;
+    CHECK(build_observable_world_header(player).floor_kind == ObservedFloorKind::DUNGEON);
+    floor.dun_level = 0;
+    player.set_town_num(0);
+    CHECK(build_observable_world_header(player).floor_kind == ObservedFloorKind::WILDERNESS);
+    player.set_town_num(1);
+    CHECK(build_observable_world_header(player).floor_kind == ObservedFloorKind::TOWN);
+    floor.inside_arena = true;
+    CHECK(build_observable_world_header(player).floor_kind == ObservedFloorKind::ARENA);
+    floor.inside_arena = false;
+    world.set_wild_mode(true);
+    CHECK(build_observable_world_header(player).floor_kind == ObservedFloorKind::WILDERNESS_MAP);
+
+    CHECK(describe_observed_floor_kind(ObservedFloorKind::DUNGEON) == "DUNGEON");
+    CHECK(describe_observed_floor_kind(ObservedFloorKind::WILDERNESS_MAP) == "WILDERNESS_MAP");
+    CHECK(describe_observed_floor_kind(ObservedFloorKind::UNKNOWN) == "UNKNOWN");
 }
 
 TEST_CASE("The target path stops only at walls the player remembers")

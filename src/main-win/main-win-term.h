@@ -6,8 +6,39 @@
 
 #include "system/h-type.h"
 #include "term/z-term.h"
+#include <array>
 #include <string>
+#include <string_view>
+#include <vector>
 #include <windows.h>
+
+/*!
+ * @brief 描画に使う色と、カーソルの黄色いブラシ
+ * @details プロセスに 1 つ。色は refresh() が作り、ブラシはウィンドウ作成のあとで作る。
+ */
+class AngbandTermColors {
+public:
+    AngbandTermColors(const AngbandTermColors &) = delete;
+    AngbandTermColors(AngbandTermColors &&) = delete;
+    AngbandTermColors &operator=(const AngbandTermColors &) = delete;
+    AngbandTermColors &operator=(AngbandTermColors &&) = delete;
+
+    static AngbandTermColors &get_instance();
+
+    COLORREF color_at(int index) const;
+    HBRUSH cursor_brush() const;
+    void refresh();
+    void create_cursor_brush();
+    void finalize();
+
+private:
+    AngbandTermColors() = default;
+
+    static AngbandTermColors instance;
+
+    std::array<COLORREF, 256> colors{}; //!< 色テーブルから作った色
+    HBRUSH yellow_brush = nullptr; //!< カーソル用の黄色いブラシ
+};
 
 /*!
  * @brief ダブルバッファリング
@@ -50,7 +81,7 @@ protected:
  */
 struct term_data {
     term_type t{};
-    LPCWSTR name{};
+    std::wstring name{};
     HWND w{};
     DWORD dwStyle{};
     DWORD dwExStyle{};
@@ -123,3 +154,10 @@ struct term_data {
         graphics.dispose_offscreen();
     };
 };
+
+void term_inversed_area(HWND hWnd, int x, int y, int w, int h);
+errr term_curs_win(int x, int y);
+errr term_bigcurs_win(int x, int y);
+errr term_wipe_win(int x, int y, int n);
+errr term_text_win(int x, int y, int n, TERM_COLOR a, concptr s);
+errr term_pict_win(TERM_LEN x, TERM_LEN y, const std::vector<uint8_t> &foreground_attributes, std::string_view cp, const std::vector<uint8_t> &background_attributes, std::string_view tcp);

@@ -66,6 +66,7 @@ ObservedInventory observe_inventory(CreatureEntity &creature)
         equipment.label = index_to_label(slot);
         equipment.slot_name = mention_use(creature, slot);
         equipment.can_equip = creature.can_equip_to(slot);
+        equipment.is_covered = creature.is_slot_covered(slot);
         const auto &item = creature.inventory[i_idx];
         if (item && item->is_valid()) {
             equipment.has_item = true;

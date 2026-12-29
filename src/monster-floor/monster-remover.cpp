@@ -21,11 +21,49 @@
 #include "world/world.h"
 
 /*!
+ * @brief 失われる固定アーティファクトを未生成に戻す
+ * @param item 失われるアイテム
+ * @details 条件は床の品 (wipe_o_list()) と同じ。フロア生成中か、伝説のアイテムの保存モードなら、
+ * 未鑑定の固定アーティファクトだけを戻す。
+ */
+void release_lost_fixed_artifact(const ItemEntity &item)
+{
+    if (AngbandWorld::get_instance().character_dungeon && !preserve_mode) {
+        return;
+    }
+
+    if (item.is_valid() && item.is_fixed_artifact() && !item.is_known()) {
+        ArtifactRecords::get_instance().set_generated(item.fa_id, false);
+    }
+}
+
+/*!
+ * @brief モンスターと共に失われる固定アーティファクトを未生成に戻す
+ * @param holder 所持品 (拡張スロットを含む) ごと失われるモンスター
+ */
+void release_held_fixed_artifacts(const CreatureEntity &holder)
+{
+    for (const auto &item_ptr : holder.inventory) {
+        if (item_ptr) {
+            release_lost_fixed_artifact(*item_ptr);
+        }
+    }
+
+    for (const auto &item_ptr : holder.get_extended_inventory()) {
+        if (item_ptr) {
+            release_lost_fixed_artifact(*item_ptr);
+        }
+    }
+}
+
+/*!
  * @brief モンスター配列からモンスターを消去する
  * @param m_idx 消去するモンスターのフロア内インデックス
+ * @param belongings 所持品の扱い。所持品ごと別の場所へ移した場合は KEPT を渡すこと
  * @details モンスターを削除するとそのモンスターが拾っていたアイテムも同時に削除される.
+ * 失われる固定アーティファクトは未生成に戻す。倒したときの所持品は monster_death() が死体か床へ移し終えている。
  */
-void delete_monster_idx(CreatureEntity &creature, short m_idx)
+void delete_monster_idx(CreatureEntity &creature, short m_idx, MonsterBelongings belongings)
 {
     auto &floor = *creature.get_floor();
     auto &monster = floor.get_monster(m_idx);
@@ -100,6 +138,10 @@ void delete_monster_idx(CreatureEntity &creature, short m_idx)
         succeed_party_leader(floor, m_idx);
     }
 
+    if (belongings == MonsterBelongings::LOST) {
+        release_held_fixed_artifacts(monster);
+    }
+
     monster.wipe();
     floor.m_cnt--;
     lite_spot(creature, m_pos);
@@ -120,13 +162,9 @@ void wipe_monsters_list(CreatureEntity &creature)
 {
     auto &monraces = MonraceList::get_instance();
     auto &floor = *creature.get_floor();
-    if (!AngbandWorld::get_instance().character_dungeon || preserve_mode) {
-        for_each_item_held_by_monsters(floor, [](ItemEntity &item) {
-            if (item.is_fixed_artifact() && !item.is_known()) {
-                ArtifactRecords::get_instance().set_generated(item.fa_id, false);
-            }
-        });
-    }
+    for_each_item_held_by_monsters(floor, [](ItemEntity &item) {
+        release_lost_fixed_artifact(item);
+    });
 
     for (auto i = floor.m_max - 1; i >= 1; i--) {
         auto &monster = floor.get_monster(static_cast<MONSTER_IDX>(i));

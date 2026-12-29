@@ -1,7 +1,5 @@
 /*!
  * @brief 地形特性トークン辞書実装
- * @author Hourier
- * @date 2024/12/08
  */
 
 #include "definitions-reader/terrain-tokens-table.h"
@@ -144,6 +142,8 @@ const std::unordered_map<std::string_view, TerrainCharacteristics> terrain_flags
     { "SPIDER_SILK_NET", TerrainCharacteristics::SPIDER_SILK_NET },
     { "PORTAL", TerrainCharacteristics::PORTAL },
     { "RAILWAY", TerrainCharacteristics::RAILWAY },
+    { "ANTI_MAGIC", TerrainCharacteristics::ANTI_MAGIC },
+    { "ANTI_MELEE", TerrainCharacteristics::ANTI_MELEE },
 };
 
 const std::unordered_map<std::string_view, TerrainTag> terrain_tags = {

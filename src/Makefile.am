@@ -539,6 +539,8 @@ libhengband_a_SOURCES = \
 	\
 	lore/combat-types-setter.cpp lore/combat-types-setter.h \
 	lore/lore-calculator.cpp lore/lore-calculator.h \
+	lore/lore-output.h \
+	lore/lore-output-factory.cpp lore/lore-output-factory.h \
 	lore/lore-util.cpp lore/lore-util.h \
 	lore/magic-types-setter.cpp lore/magic-types-setter.h \
 	lore/monster-lore-snapshot.cpp lore/monster-lore-snapshot.h \
@@ -562,8 +564,12 @@ libhengband_a_SOURCES = \
 	\
 	main-unix/stack-trace-unix.cpp \
 	main-unix/unix-user-ids.cpp main-unix/unix-user-ids.h \
+	main-unix/x11-font-choice.cpp main-unix/x11-font-choice.h \
+	main-unix/x11-font-size.cpp main-unix/x11-font-size.h \
 	main-unix/x11-gamma-builder.cpp main-unix/x11-gamma-builder.h \
 	main-unix/x11-helper.cpp main-unix/x11-helper.h \
+	main-unix/x11-settings-menu.cpp main-unix/x11-settings-menu.h \
+	main-unix/x11-settings.cpp main-unix/x11-settings.h \
 	main-unix/x11-type-string.cpp main-unix/x11-type-string.h \
 	main-unix/unix-music.cpp main-unix/unix-music.h \
 	main-unix/unix-cfg-reader.cpp \
@@ -586,6 +592,8 @@ libhengband_a_SOURCES = \
 	market/building-craft-weapon.cpp market/building-craft-weapon.h \
 	market/building-craft-armor.cpp market/building-craft-armor.h \
 	market/building-craft-fix.cpp market/building-craft-fix.h \
+	market/building-craft-soul.cpp market/building-craft-soul.h \
+	market/building-personality.cpp market/building-personality.h \
 	market/building-monster.cpp market/building-monster.h \
 	market/building-enchanter.cpp market/building-enchanter.h \
 	market/building-actions-table.h \
@@ -606,6 +614,7 @@ libhengband_a_SOURCES = \
 	mind/monster-ability-caster.cpp mind/monster-ability-caster.h \
 	mind/mind-cavalry.cpp mind/mind-cavalry.h \
 	mind/mind-chaos-warrior.cpp mind/mind-chaos-warrior.h \
+	mind/mind-dancer.cpp mind/mind-dancer.h \
 	mind/mind-elementalist.cpp mind/mind-elementalist.h \
 	mind/mind-explanations-table.cpp mind/mind-explanations-table.h \
 	mind/mind-force-trainer.cpp mind/mind-force-trainer.h \
@@ -662,6 +671,7 @@ libhengband_a_SOURCES = \
 	monster-attack/monster-eating.cpp monster-attack/monster-eating.h \
 	\
 	monster-floor/monster-death.cpp monster-floor/monster-death.h \
+	monster-floor/monster-death-recorder.cpp monster-floor/monster-death-recorder.h \
 	monster-floor/monster-death-util.cpp monster-floor/monster-death-util.h \
 	monster-floor/monster-direction.cpp monster-floor/monster-direction.h \
 	monster-floor/monster-dist-offsets.cpp monster-floor/monster-dist-offsets.h \
@@ -798,6 +808,7 @@ libhengband_a_SOURCES = \
 	object-enchant/others/apply-magic-lite.cpp object-enchant/others/apply-magic-lite.h \
 	object-enchant/others/apply-magic-ring.cpp object-enchant/others/apply-magic-ring.h \
 	object-enchant/others/apply-magic-others.cpp object-enchant/others/apply-magic-others.h \
+	object-enchant/others/cursed-accessory-enchanter.cpp object-enchant/others/cursed-accessory-enchanter.h \
 	\
 	object-enchant/protector/abstract-protector-enchanter.cpp object-enchant/protector/abstract-protector-enchanter.h \
 	object-enchant/protector/apply-magic-armor.cpp object-enchant/protector/apply-magic-armor.h \
@@ -892,6 +903,7 @@ libhengband_a_SOURCES = \
 	player-attack/player-attack.cpp player-attack/player-attack.h \
 	\
 	player-base/player-class.cpp player-base/player-class.h \
+	player-base/player-dancer.cpp player-base/player-dancer.h \
 	player-base/player-race.cpp player-base/player-race.h \
 	\
 	player-info/alignment.cpp player-info/alignment.h \
@@ -903,6 +915,8 @@ libhengband_a_SOURCES = \
 	player-info/class-types.h \
 	player-info/class-info.cpp player-info/class-info.h \
 	player-info/class-specific-data.h \
+	player-info/dancer-beat-calculator.cpp player-info/dancer-beat-calculator.h \
+	player-info/dancer-data-type.h \
 	player-info/equipment-info.cpp player-info/equipment-info.h \
 	player-info/force-trainer-data-type.h \
 	player-info/magic-eater-data-type.cpp player-info/magic-eater-data-type.h \
@@ -1060,6 +1074,7 @@ libhengband_a_SOURCES = \
 	spell-realm/spells-chaos.cpp spell-realm/spells-chaos.h \
 	spell-realm/spells-craft.cpp spell-realm/spells-craft.h \
 	spell-realm/spells-crusade.cpp spell-realm/spells-crusade.h \
+	spell-realm/spells-death.cpp spell-realm/spells-death.h \
 	spell-realm/spells-demon.cpp spell-realm/spells-demon.h \
 	spell-realm/spells-hex.cpp spell-realm/spells-hex.h \
 	spell-realm/spells-nature.cpp spell-realm/spells-nature.h \
@@ -1078,6 +1093,7 @@ libhengband_a_SOURCES = \
 	status/sight-setter.cpp status/sight-setter.h \
 	status/status-change-notice.cpp status/status-change-notice.h \
 	status/temporary-resistance.cpp status/temporary-resistance.h \
+	status/timed-effect-setter.cpp status/timed-effect-setter.h \
 	\
 	store/home.cpp store/home.h \
 	store/store.cpp store/store.h \
@@ -1175,10 +1191,13 @@ libhengband_a_SOURCES = \
 	system/monrace/body-structure-policy.cpp system/monrace/body-structure-policy.h \
 	system/monrace/extended-slot.cpp system/monrace/extended-slot.h \
 	system/monrace/monrace-allocation.cpp system/monrace/monrace-allocation.h \
+	system/monrace/monrace-config.cpp system/monrace/monrace-config.h \
+	system/monrace/monrace-configs.cpp system/monrace/monrace-configs.h \
 	system/monrace/monrace-definition.cpp system/monrace/monrace-definition.h \
 	system/monrace/monrace-list.cpp system/monrace/monrace-list.h \
 	system/monrace/monrace-message.cpp system/monrace/monrace-message.h \
 	system/monrace/monrace-record.cpp system/monrace/monrace-record.h \
+	system/monrace/monrace-record-knowledge.cpp \
 	system/monrace/monrace-records.cpp system/monrace/monrace-records.h \
 	system/monrace/monrace-service.cpp system/monrace/monrace-service.h \
 	\
@@ -1293,6 +1312,9 @@ libhengband_a_SOURCES = \
 	wizard/tval-descriptions-table.cpp wizard/tval-descriptions-table.h \
 	wizard/wizard-game-modifier.cpp wizard/wizard-game-modifier.h \
 	wizard/wizard-item-modifier.cpp wizard/wizard-item-modifier.h \
+	wizard/wizard-monster-modifier.cpp wizard/wizard-monster-modifier.h \
+	wizard/wizard-monster-timed-effect.cpp wizard/wizard-monster-timed-effect.h \
+	wizard/wizard-monster-unique.cpp wizard/wizard-monster-unique.h \
 	wizard/wizard-mutation.cpp wizard/wizard-mutation.h \
 	wizard/wizard-player-modifier.cpp wizard/wizard-player-modifier.h \
 	wizard/wizard-messages.cpp wizard/wizard-messages.h \
@@ -1315,15 +1337,38 @@ EXTRA_libhengband_a_SOURCES = \
 	main-win/main-win-cfg-reader.cpp \
 	main-win/main-win-define.h \
 	main-win/main-win-exception.cpp main-win/main-win-exception.h \
-	main-win/main-win-mci.cpp main-win/main-win-mci.h \
+	main-win/main-win-initialization.cpp main-win/main-win-initialization.h \
+	main-win/main-win-game-start-plan.cpp main-win/main-win-game-start-plan.h \
+	main-win/main-win-keyboard.cpp main-win/main-win-keyboard.h \
+	main-win/main-win-lib-directory.cpp main-win/main-win-lib-directory.h \
+	main-win/main-win-module-path.cpp main-win/main-win-module-path.h \
+	main-win/main-win-plog-quit-plan.cpp main-win/main-win-plog-quit-plan.h \
+	main-win/main-win-startup-plan.cpp main-win/main-win-startup-plan.h \
+	main-win/main-win-startup-schedule.h \
+	main-win/main-win-window-creation.cpp main-win/main-win-window-creation.h \
+	main-win/main-win-wndproc.cpp main-win/main-win-wndproc.h \
+	main-win/main-win-macro-key.cpp main-win/main-win-macro-key.h \
+	main-win/main-win-window-frame.cpp main-win/main-win-window-frame.h \
+	main-win/main-win-window-input.cpp main-win/main-win-window-input.h \
+	main-win/main-win-wndproc-decision.cpp main-win/main-win-wndproc-decision.h \
+	main-win/main-win-term-hook.cpp main-win/main-win-term-hook.h \
+	main-win/main-win-wndclass.cpp main-win/main-win-wndclass.h \
+	main-win/main-win-plog-quit.cpp main-win/main-win-plog-quit.h \
+	main-win/main-win-init-stuff.cpp main-win/main-win-init-stuff.h \
+	main-win/main-win-init-windows.cpp main-win/main-win-init-windows.h \
+	main-win/main-win-game-start.cpp main-win/main-win-game-start.h \
+	main-win/main-win-headless.cpp main-win/main-win-headless.h \
+	main-win/main-win-game-main.cpp main-win/main-win-game-main.h \
+	main-win/main-win-menu.cpp main-win/main-win-menu.h \
 	main-win/main-win-menuitem.h \
-	main-win/main-win-mmsystem.h \
 	main-win/main-win-music.cpp main-win/main-win-music.h \
+	main-win/main-win-preference.cpp main-win/main-win-preference.h \
 	main-win/main-win-sound.cpp main-win/main-win-sound.h \
+	main-win/main-win-state.cpp main-win/main-win-state.h \
 	main-win/main-win-term.cpp main-win/main-win-term.h \
+	main-win/main-win-term-window.cpp main-win/main-win-term-window.h \
 	main-win/main-win-utils.cpp main-win/main-win-utils.h \
 	main-win/stack-trace-win.cpp \
-	main-win/wav-reader.cpp main-win/wav-reader.h \
 	wall.bmp \
 	stdafx.cpp stdafx.h
 
@@ -1348,6 +1393,7 @@ hengband_test_SOURCES = \
 	test/autopick/test-autopick-editor-util.cpp \
 	\
 	test/birth/test-history-editor.cpp \
+	test/birth/test-history-table.cpp \
 	\
 	test/bot/test-bot-json-output.cpp \
 	\
@@ -1362,6 +1408,8 @@ hengband_test_SOURCES = \
 	test/core/test-score-file.cpp \
 	test/core/test-score-util.cpp \
 	\
+	test/dungeon/test-quest-alliance-subjugation.cpp \
+	\
 	test/flavor/test-flavor-util.cpp \
 	\
 	test/floor/test-floor-events.cpp \
@@ -1369,8 +1417,16 @@ hengband_test_SOURCES = \
 	\
 	test/game-option/test-runtime-arguments.cpp \
 	\
+	test/monster-attack/test-monster-attack-table.cpp \
 	test/monster-floor/test-monster-corpse.cpp \
+	test/monster-floor/test-monster-death-recorder.cpp \
+	test/monster-floor/test-monster-drop-generator.cpp \
+	test/monster-floor/test-monster-hostility-propagation.cpp \
+	test/monster-floor/test-monster-remover.cpp \
+	test/monster-floor/test-party-generator.cpp \
 	test/object/test-magic-device-shatter.cpp \
+	\
+	test/room/test-vault-transformation.cpp \
 	\
 	test/definitions-reader/test-ego-reader.cpp \
 	test/definitions-reader/test-dungeon-grid.cpp \
@@ -1405,21 +1461,43 @@ hengband_test_SOURCES = \
 	test/locale/test-character-encoding.cpp \
 	\
 	test/lore/test-lore-calculator.cpp \
+	test/lore/test-lore-output-factory.cpp \
 	test/lore/test-monster-lore-snapshot.cpp \
+	test/main-unix/test-x11-font-choice.cpp \
+	test/main-unix/test-x11-font-size.cpp \
+	test/main-unix/test-x11-settings-menu.cpp \
+	test/main-unix/test-x11-settings.cpp \
+	\
+	test/main-win/test-commandline-win.cpp \
+	test/main-win/test-main-win-game-start-plan.cpp \
+	test/main-win/test-main-win-keyboard.cpp \
+	test/main-win/test-main-win-lib-directory.cpp \
+	test/main-win/test-main-win-module-path.cpp \
+	test/main-win/test-main-win-plog-quit-plan.cpp \
+	test/main-win/test-main-win-preference.cpp \
+	test/main-win/test-main-win-startup-plan.cpp \
+	test/main-win/test-main-win-startup-schedule.cpp \
+	test/main-win/test-main-win-macro-key.cpp \
+	test/main-win/test-main-win-window-creation.cpp \
+	test/main-win/test-main-win-wndproc-decision.cpp \
 	\
 	test/main/test-cfg-reader.cpp \
 	test/main/test-music-config.cpp \
 	test/main/test-sound-config.cpp \
 	\
 	test/market/test-building-craft-fix.cpp \
+	test/market/test-building-craft-soul.cpp \
+	test/market/test-building-personality.cpp \
 	test/market/test-building-recharger.cpp \
 	test/market/test-loot-notoriety.cpp \
 	\
 	test/mind/test-mind-priest.cpp \
 	\
 	test/mspell/mspell-attack/test-mspell-ball.cpp \
+	test/mspell/test-mspell-damage-calculator.cpp \
 	test/mspell/test-mspell-projection-table.cpp \
 	\
+	test/object-enchant/others/test-cursed-accessory-enchanter.cpp \
 	test/object-enchant/test-item-feeling.cpp \
 	\
 	test/object-hook/test-hook-weapon.cpp \
@@ -1434,8 +1512,10 @@ hengband_test_SOURCES = \
 	test/player-status/test-player-speed.cpp \
 	test/player-status/test-player-status-base.cpp \
 	\
+	test/player/test-eldritch-horror.cpp \
 	test/player/test-personality-sex-restriction.cpp \
 	test/player/test-player-realm.cpp \
+	test/player/test-player-skill.cpp \
 	test/player/test-player-status-flags.cpp \
 	test/player/test-player-status-resist.cpp \
 	test/player/test-player-status-table.cpp \
@@ -1444,18 +1524,24 @@ hengband_test_SOURCES = \
 	\
 	test/save/test-item-writer.cpp \
 	\
+	test/player-info/test-dancer-beat-calculator.cpp \
 	test/spell/test-magic-aptitude.cpp \
 	test/spell/test-spell-info.cpp \
 	\
+	test/spell-realm/test-spells-death.cpp \
 	test/spell-realm/test-spells-hex.cpp \
+	\
+	test/status/test-timed-effect-setter.cpp \
 	\
 	test/store/test-pricing.cpp \
 	test/store/test-store-screen.cpp \
 	test/store/test-store-util.cpp \
 	\
 	test/system/test-building-type-definition.cpp \
+	test/system/test-creature-old-races.cpp \
 	test/system/test-deferred-update-requests.cpp \
 	test/system/test-dungeon-record.cpp \
+	test/system/test-full-body-armor.cpp \
 	test/system/test-item-entity.cpp \
 	\
 	test/system/baseitem/test-baseitem-allocation.cpp \
@@ -1467,6 +1553,7 @@ hengband_test_SOURCES = \
 	\
 	test/system/monrace/test-armament-level.cpp \
 	test/system/monrace/test-body-structure-policy.cpp \
+	test/system/monrace/test-monrace-config.cpp \
 	test/system/monrace/test-monrace-definition.cpp \
 	test/system/monrace/test-monrace-max-level.cpp \
 	\
@@ -1474,6 +1561,7 @@ hengband_test_SOURCES = \
 	test/term/test-term-char.cpp \
 	test/term/test-z-rand.cpp \
 	test/term/test-z-term.cpp \
+	test/term/test-z-util.cpp \
 	\
 	test/timed-effect/test-player-cut.cpp \
 	test/timed-effect/test-player-stun.cpp \
@@ -1504,7 +1592,10 @@ hengband_test_SOURCES = \
 	test/window/test-shrunk-overview-map.cpp \
 	\
 	test/wizard/test-spoiler-util.cpp \
+	test/wizard/test-wizard-monster-timed-effect.cpp \
+	test/wizard/test-wizard-monster-unique.cpp \
 	\
+	test/world/test-world-collapsion.cpp \
 	test/world/test-world-revive-turn.cpp
 
 hengband_test_LDADD = libhengband.a
@@ -1524,7 +1615,6 @@ CLEANFILES = main-window-wipe-probe$(EXEEXT)
 TESTS = $(check_PROGRAMS)
 
 EXTRA_DIST = \
-	gcc-wrap \
 	test/README.md
 
 DEFAULT_INCLUDES = \
@@ -1535,26 +1625,18 @@ LIBS += $(XFT_LIBS) $(LIBPNG_LIBS) $(libcurl_LIBS)
 
 AM_CXXFLAGS =
 
-if COMPILER_HAVE_EXEC_CHARSET_EUC_JP_MS
-AM_CXXFLAGS += -fexec-charset=euc-jp-ms
-endif
-
-if USE_NKF
-CXXCOMPILE_WRAPPER = $(srcdir)/gcc-wrap
-DEFAULT_INCLUDES += -I$(top_builddir)/src -isystem $(top_builddir)/src/external-lib/include
-if COMPILER_IS_CLANG
-AM_CXXFLAGS += -Wno-invalid-source-encoding
-endif
-if PCH
-PCH_INCLUDES = -include $(top_builddir)/src/stdafx.h
-endif
-else
 if PCH
 PCH_INCLUDES = -include $(srcdir)/stdafx.h
 endif
-endif
 
-CXXCOMPILE = $(strip $(CXXCOMPILE_WRAPPER) $(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(AM_CXXFLAGS) $(CXXFLAGS) $(PCH_INCLUDES))
+## configure が定義する JP などを、autoconf.h (system/h-basic.h が取り込む) を取り込まないソースや、
+## その前に読むヘッダでも使えるよう、どのソースにも取り込む (Windows 版はコンパイラのオプションで定義している)。
+## 取り込んだファイルは依存関係に入るので、configure し直して autoconf.h が変わればどのソースもコンパイルし直す
+## (依存関係を追跡するとき。--disable-dependency-tracking では、これまでどおりコンパイルし直されない)。
+## プリコンパイル済みヘッダは最初に取り込む必要があるので、その後に置く
+CONFIG_INCLUDES = -include $(builddir)/autoconf.h
+
+CXXCOMPILE = $(strip $(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(AM_CXXFLAGS) $(CXXFLAGS) $(PCH_INCLUDES) $(CONFIG_INCLUDES))
 
 if PCH
 stdafx.h.gch: stdafx.h stdafx.cpp Makefile
@@ -1580,4 +1662,3 @@ endif
 
 clean-local:
 	-rm stdafx.h.gch stdafx.h.gch.sum
-	-rm -rf ../build

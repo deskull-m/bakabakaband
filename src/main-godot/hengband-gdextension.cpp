@@ -145,10 +145,10 @@ void HengbandGame::_ready()
     set_term_data_array(term_data_.data(), HENGBAND_TERM_COUNT);
 }
 
-/// ゲーム内部のシステム文字コード (JP ビルドでは SJIS(CP932)/EUC-JP) の
+/// ゲーム内部のシステム文字コード (JP ビルドでは UTF-8) の
 /// std::string を Godot 用 UTF-8 String に変換する。
-/// 端末描画 (term_text_godot) と同じく sys_to_utf8 を経由しないと、
-/// SJIS バイト列を UTF-8 として誤解釈してステータス表示が文字化けする。
+/// 端末描画 (term_text_godot) と同じく sys_to_utf8 を経由する
+/// (内部の文字コードが UTF-8 なので実質そのまま通すが、不正な並びは置き換わる)。
 static godot::String sys_string_to_godot(const std::string &s)
 {
 #ifdef JP
@@ -160,6 +160,16 @@ static godot::String sys_string_to_godot(const std::string &s)
 }
 
 /// GodotPlayerStatusSnapshot の各フィールドを Dictionary に変換するヘルパー
+/// 地形・ダンジョンのフラグの名前 (ASCII) を PackedStringArray にする
+static godot::PackedStringArray to_packed_string_array(const std::vector<std::string_view> &names)
+{
+    godot::PackedStringArray array;
+    for (const auto name : names) {
+        array.push_back(godot::String::utf8(name.data(), static_cast<int>(name.size())));
+    }
+    return array;
+}
+
 static godot::Dictionary snapshot_to_dict(const GodotPlayerStatusSnapshot &s)
 {
     godot::Dictionary d;
@@ -435,6 +445,7 @@ godot::Dictionary HengbandGame::get_inventory()
         e["label"] = godot::String::chr(static_cast<char32_t>(slot.label));
         e["slot_name"] = godot::String::utf8(slot.slot_name.c_str());
         e["can_equip"] = slot.can_equip;
+        e["is_covered"] = slot.is_covered;
         e["item"] = slot.has_item ? godot::Variant(observed_item_to_dict(slot.item)) : godot::Variant();
         equipment.push_back(e);
     }
@@ -642,6 +653,8 @@ godot::Dictionary make_world_snapshot_dict(const GodotWorldSnapshot &snapshot, c
     d["dungeon_id"] = world.dungeon_id;
     d["dun_level"] = world.dun_level;
     d["is_wild_mode"] = world.is_wild_mode;
+    const auto floor_kind = describe_observed_floor_kind(world.floor_kind);
+    d["floor_kind"] = godot::String::utf8(floor_kind.data(), static_cast<int>(floor_kind.size()));
     d["player_x"] = world.player_pos.x;
     d["player_y"] = world.player_pos.y;
     d["player_light_radius"] = world.player_light_radius;
@@ -752,6 +765,25 @@ godot::Array HengbandGame::get_terrain_catalog()
         d["shape"] = static_cast<int>(entry.shape);
         d["symbol"] = entry.symbol_char != 0 ? godot::String::chr(static_cast<char32_t>(static_cast<unsigned char>(entry.symbol_char))) : godot::String();
         d["symbol_color"] = entry.symbol_color;
+        d["traits"] = to_packed_string_array(entry.traits);
+        array.push_back(d);
+    }
+    return array;
+}
+
+godot::Array HengbandGame::get_dungeon_catalog()
+{
+    godot::Array array;
+    if (!is_game_started()) {
+        return array;
+    }
+
+    for (const auto &entry : build_dungeon_catalog()) {
+        godot::Dictionary d;
+        d["id"] = entry.id;
+        d["tag"] = godot::String::utf8(entry.tag.c_str());
+        d["name"] = sys_string_to_godot(entry.name);
+        d["traits"] = to_packed_string_array(entry.traits);
         array.push_back(d);
     }
     return array;
@@ -1160,23 +1192,10 @@ namespace {
 godot::String save_string_to_godot(const std::string &s, uint8_t encoding)
 {
 #ifdef JP
-    auto str = s;
-    switch (static_cast<CharacterEncoding>(encoding)) {
-#ifdef SJIS
-    case CharacterEncoding::EUC_JP:
-        euc2sjis(str.data());
-        break;
-#endif
-#ifdef EUC
-    case CharacterEncoding::SHIFT_JIS:
-        sjis2euc(str.data());
-        break;
-#endif
-    default:
-        break;
-    }
-
-    return sys_string_to_godot(str);
+    // 記録の文字コード (旧版の EUC-JP / Shift_JIS、または UTF-8) から内部の文字コード (UTF-8) へ直す。
+    // 読めないバイトは '?' に置き換える (ローダの rd_string() と同じ)。
+    const auto sys_str = legacy_to_sys_replacing_invalid(s, static_cast<CharacterEncoding>(encoding));
+    return sys_string_to_godot(sys_str);
 #else
     (void)encoding;
     return godot::String::utf8(s.c_str());
@@ -1349,6 +1368,9 @@ void HengbandGame::_bind_methods()
     ClassDB::bind_method(
         D_METHOD("get_terrain_catalog"),
         &HengbandGame::get_terrain_catalog);
+    ClassDB::bind_method(
+        D_METHOD("get_dungeon_catalog"),
+        &HengbandGame::get_dungeon_catalog);
     ClassDB::bind_method(
         D_METHOD("get_term_color", "color_idx"),
         &HengbandGame::get_term_color);

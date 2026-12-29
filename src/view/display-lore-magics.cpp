@@ -18,27 +18,27 @@ void display_monster_breath(lore_type *lore_ptr)
     }
 
     lore_ptr->breath = true;
-    hooked_roff(fmt::format(_("{}は", "{}"), str_upcase_first(Who::who(lore_ptr->msex))));
+    lore_ptr->output.write(fmt::format(_("{}は", "{}"), str_upcase_first(Who::who(lore_ptr->msex))));
     for (int n = 0; const auto &[msg, color] : lore_ptr->lore_msgs) {
 #ifdef JP
         if (n != 0) {
-            hooked_roff("や");
+            lore_ptr->output.write("や");
         }
 #else
         if (n == 0) {
-            hooked_roff(" may breathe ");
+            lore_ptr->output.write(" may breathe ");
         } else if (n < std::ssize(lore_ptr->lore_msgs) - 1) {
-            hooked_roff(", ");
+            lore_ptr->output.write(", ");
         } else {
-            hooked_roff(" or ");
+            lore_ptr->output.write(" or ");
         }
 #endif
-        hook_c_roff(color, msg);
+        lore_ptr->output.write(color, msg);
         n++;
     }
 
 #ifdef JP
-    hooked_roff("のブレスを吐くことがある");
+    lore_ptr->output.write("のブレスを吐くことがある");
 #endif
 }
 
@@ -51,44 +51,44 @@ void display_monster_magic_types(lore_type *lore_ptr)
 
     lore_ptr->magic = true;
     if (lore_ptr->breath) {
-        hooked_roff(_("、なおかつ", ", and is also"));
+        lore_ptr->output.write(_("、なおかつ", ", and is also"));
     } else {
-        hooked_roff(fmt::format(_("{}は", "{} is"), str_upcase_first(Who::who(lore_ptr->msex))));
+        lore_ptr->output.write(fmt::format(_("{}は", "{} is"), str_upcase_first(Who::who(lore_ptr->msex))));
     }
 
 #ifdef JP
     if (lore_ptr->behavior_flags.has(MonsterBehaviorType::SMART)) {
-        hook_c_roff(TERM_YELLOW, "的確に");
+        lore_ptr->output.write(TERM_YELLOW, "的確に");
     }
 
-    hooked_roff("魔法を使うことができ、");
+    lore_ptr->output.write("魔法を使うことができ、");
 #else
-    hooked_roff(" magical, casting spells");
+    lore_ptr->output.write(" magical, casting spells");
     if (lore_ptr->behavior_flags.has(MonsterBehaviorType::SMART)) {
-        hook_c_roff(TERM_YELLOW, " intelligently");
+        lore_ptr->output.write(TERM_YELLOW, " intelligently");
     }
 #endif
 
     for (int n = 0; const auto &[msg, color] : lore_ptr->lore_msgs) {
 #ifdef JP
         if (n != 0) {
-            hooked_roff("、");
+            lore_ptr->output.write("、");
         }
 #else
         if (n == 0) {
-            hooked_roff(" which ");
+            lore_ptr->output.write(" which ");
         } else if (n < std::ssize(lore_ptr->lore_msgs) - 1) {
-            hooked_roff(", ");
+            lore_ptr->output.write(", ");
         } else {
-            hooked_roff(" or ");
+            lore_ptr->output.write(" or ");
         }
 #endif
-        hook_c_roff(color, msg);
+        lore_ptr->output.write(color, msg);
         n++;
     }
 
 #ifdef JP
-    hooked_roff("の呪文を唱えることがある");
+    lore_ptr->output.write("の呪文を唱えることがある");
 #endif
 }
 
@@ -98,16 +98,16 @@ void display_mosnter_magic_possibility(lore_type *lore_ptr)
         return;
     }
 
-    int m = lore_ptr->monrace->r_cast_spell;
+    int m = lore_ptr->monrace->get_seen_spell_kinds_count();
     int n = lore_ptr->monrace->freq_spell;
     if (m > 100 || lore_ptr->know_everything) {
-        hooked_roff(fmt::format(_("(確率:1/{})", "; 1 time in {}"), 100 / n));
+        lore_ptr->output.write(fmt::format(_("(確率:1/{})", "; 1 time in {}"), 100 / n));
     } else if (m) {
         n = ((n + 9) / 10) * 10;
-        hooked_roff(fmt::format(_("(確率:約1/{})", "; about 1 time in {}"), 100 / n));
+        lore_ptr->output.write(fmt::format(_("(確率:約1/{})", "; about 1 time in {}"), 100 / n));
     }
 
-    hooked_roff(_("。", ".  "));
+    lore_ptr->output.write(_("。", ".  "));
 }
 
 namespace {
@@ -123,13 +123,13 @@ static FlagState get_ability_state(lore_type *lore_ptr, MonsterAbilityType flag)
     if (fully_known) {
         return lore_ptr->monrace->ability_flags.has(flag) ? FlagState::HAVE : FlagState::ABSENT;
     }
-    return lore_ptr->monrace->r_ability_flags.has(flag) ? FlagState::HAVE : FlagState::UNKNOWN;
+    return lore_ptr->monrace->get_known_abilities().has(flag) ? FlagState::HAVE : FlagState::UNKNOWN;
 }
 
 static std::string mind_tag(const lore_type *lore_ptr)
 {
     const bool fully_known = lore_ptr->know_everything || lore_ptr->is_details_known();
-    const auto &flags = fully_known ? lore_ptr->monrace->behavior_flags : lore_ptr->monrace->r_behavior_flags;
+    const auto &flags = fully_known ? lore_ptr->monrace->behavior_flags : lore_ptr->monrace->get_known_habits();
 
     const bool has_smart = flags.has(MonsterBehaviorType::SMART);
     const bool has_stupid = flags.has(MonsterBehaviorType::STUPID);
@@ -149,7 +149,7 @@ static std::string mind_tag(const lore_type *lore_ptr)
 
 static std::string rate_tag(const lore_type *lore_ptr)
 {
-    const int m = lore_ptr->monrace->r_cast_spell;
+    const int m = lore_ptr->monrace->get_seen_spell_kinds_count();
     int n = lore_ptr->monrace->freq_spell;
     if (n <= 0) {
         const bool fully_known = lore_ptr->know_everything || lore_ptr->is_details_known();
@@ -185,15 +185,15 @@ static void print_table(CreatureEntity &creature, lore_type *lore_ptr, concptr h
         }
     }
     if (any) {
-        hooked_roff(header);
+        lore_ptr->output.write(header);
     }
 
     for (const auto &[msg, color] : lore_ptr->lore_msgs) {
-        hook_c_roff(color, msg);
+        lore_ptr->output.write(color, msg);
     }
 
     if (col != 0) {
-        hooked_roff("\n");
+        lore_ptr->output.write("\n");
     }
     lore_ptr->lore_msgs.clear();
 }
@@ -318,19 +318,19 @@ static std::span<const MonsterAbilityLabel> support_magic_defs()
 void display_monster_magic_rate(lore_type *lore_ptr)
 {
     const bool fully_known = lore_ptr->know_everything || lore_ptr->is_details_known();
-    if (!fully_known && lore_ptr->monrace->r_ability_flags.none()) {
+    if (!fully_known && lore_ptr->monrace->get_known_abilities().none()) {
         return;
     }
 
-    hooked_roff(fmt::format(_("特技使用率:{} ", "AbilityRate:{} "), rate_tag(lore_ptr)));
-    hooked_roff(mind_tag(lore_ptr));
-    hooked_roff("\n");
+    lore_ptr->output.write(fmt::format(_("特技使用率:{} ", "AbilityRate:{} "), rate_tag(lore_ptr)));
+    lore_ptr->output.write(mind_tag(lore_ptr));
+    lore_ptr->output.write("\n");
 }
 
 void display_monster_magic_tables(CreatureEntity &creature, lore_type *lore_ptr)
 {
     const bool fully_known = lore_ptr->know_everything || lore_ptr->is_details_known();
-    if (!fully_known && lore_ptr->monrace->r_ability_flags.none()) {
+    if (!fully_known && lore_ptr->monrace->get_known_abilities().none()) {
         return;
     }
 

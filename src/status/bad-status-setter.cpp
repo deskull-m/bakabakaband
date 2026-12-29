@@ -1,3 +1,8 @@
+/*!
+ * @file bad-status-setter.cpp
+ * @brief プレイヤーの悪い状態 (毒・混乱・麻痺など) の設定
+ */
+
 #include "status/bad-status-setter.h"
 #include "avatar/avatar.h"
 #include "core/disturbance.h"
@@ -6,6 +11,7 @@
 #include "game-option/disturbance-options.h"
 #include "mind/mind-sniper.h"
 #include "player-base/player-class.h"
+#include "player-base/player-dancer.h"
 #include "player-base/player-race.h"
 #include "player-info/bluemage-data-type.h"
 #include "player-info/monk-data-type.h"
@@ -285,6 +291,7 @@ bool BadStatusSetter::set_paralysis(const TIME_EFFECT tmp_v)
         if (!is_paralyzed) {
             this->creature.notify_self(_("体が麻痺してしまった！", "You are paralyzed!"), _("{}は麻痺した！", "{} is paralyzed!"));
             reset_concentration(this->creature, true);
+            PlayerDancer(this->creature).reset_beat();
 
             SpellHex spell_hex(this->creature);
             if (spell_hex.is_spelling_any()) {
@@ -532,6 +539,12 @@ bool BadStatusSetter::process_stun_effect(const short v)
     return false;
 }
 
+/*!
+ * @brief 朦朧の段階が上がったときの処理をする
+ * @param new_rank 新しい朦朧の段階
+ * @param v 新しい朦朧の値
+ * @details 知能・賢さを下げ、型・拍・集中・詠唱中の呪術を解く
+ */
 void BadStatusSetter::process_stun_status(const PlayerStunRank new_rank, const short v)
 {
     auto stun_mes = PlayerStun::get_stun_mes(new_rank);
@@ -541,6 +554,7 @@ void BadStatusSetter::process_stun_status(const PlayerStunRank new_rank, const s
         this->creature.notify_self(_("型が崩れた。", "You lose your stance."));
     }
 
+    PlayerDancer(this->creature).reset_beat();
     reset_concentration(this->creature, true);
 
     SpellHex spell_hex(this->creature);

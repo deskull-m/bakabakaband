@@ -124,6 +124,7 @@ public:
     bool has_los_at(const Pos2D &pos) const;
     bool has_los_terrain_at(const Pos2D &pos) const;
     bool has_terrain_characteristics(const Pos2D &pos, TerrainCharacteristics tc) const;
+    bool is_melee_prevented_at(const Pos2D &pos) const;
     bool is_special() const;
     bool can_teleport_level(bool to_player = false) const;
     bool has_marked_grid_at(const Pos2D &pos) const;
@@ -167,6 +168,7 @@ public:
     short pop_empty_index_corpse();
     MonsterCorpse &get_corpse(short corpse_idx);
     const MonsterCorpse &get_corpse(short corpse_idx) const;
+    const MonsterCorpse *find_found_corpse(const Pos2D &pos) const;
     void forget_lite();
     void forget_view();
     void forget_mon_lite();

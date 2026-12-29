@@ -5,6 +5,7 @@
 #include "system/creature-entity.h"
 #include "system/dungeon/dungeon-definition.h"
 #include "system/dungeon/quest-definition.h"
+#include "system/enums/terrain/terrain-characteristics.h"
 #include "system/floor/floor-info.h"
 #include "system/monrace/monrace-definition.h"
 
@@ -22,7 +23,8 @@ melee_spell_type::melee_spell_type(CreatureEntity &creature, MONSTER_IDX m_idx)
     const auto &dungeon = floor.get_dungeon_definition();
     const auto is_in_dungeon = floor.is_underground();
     const auto is_in_random_quest = floor.is_in_quest() && !QuestType::is_fixed(floor.quest_number);
-    this->in_no_magic_dungeon = dungeon.flags.has(DungeonFeatureType::NO_MAGIC) && is_in_dungeon && !is_in_random_quest;
+    this->is_magic_prevented = dungeon.flags.has(DungeonFeatureType::NO_MAGIC) && is_in_dungeon && !is_in_random_quest;
+    this->is_magic_prevented |= floor.has_terrain_characteristics(this->m_ptr->get_position(), TerrainCharacteristics::ANTI_MAGIC);
 }
 
 Pos2D melee_spell_type::get_position()

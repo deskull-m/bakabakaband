@@ -24,6 +24,10 @@ PlayerSpellStatus::Realm::Realm(CreatureEntity &creature, bool is_realm1)
     this->creature_ptr = &creature;
 }
 
+/*!
+ * @brief この領域の呪文の学習・試行・忘却の状態と、覚えた順の記録を初期化する
+ * @details 覚えた順の記録は2つの領域で共有し、第1領域の呪文は0～31、第2領域の呪文は32～63で表す。もう一方の領域の分は残す
+ */
 void PlayerSpellStatus::Realm::initialize()
 {
     const auto realm_idx = this->is_realm1 ? 0 : 1;
@@ -33,8 +37,7 @@ void PlayerSpellStatus::Realm::initialize()
     this->creature_ptr->set_spell_worked_flags(realm_idx, initial);
     this->creature_ptr->set_spell_forgotten_flags(realm_idx, 0);
 
-    auto is_erase_spell_id = this->is_realm1 ? [](int spell_id) { return spell_id >= 32; } : [](int spell_id) { return spell_id < 32; };
-    std::erase_if(this->creature_ptr->spell_order_learned, is_erase_spell_id);
+    std::erase_if(this->creature_ptr->spell_order_learned, [this](int spell_id) { return (spell_id < 32) == this->is_realm1; });
 }
 
 bool PlayerSpellStatus::Realm::is_nothing_learned() const

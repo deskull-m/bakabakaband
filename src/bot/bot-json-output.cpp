@@ -13,6 +13,7 @@
 #include "grid/grid.h"
 #include "inventory/inventory-slot-types.h"
 #include "locale/character-encoding.h"
+#include "lore/lore-output-factory.h"
 #include "lore/lore-util.h"
 #include "lore/monster-lore.h"
 #include "mutation/mutation-flag-types.h"
@@ -74,6 +75,7 @@
 #include "util/int-char-converter.h"
 #include "view/display-map.h"
 #include "view/display-messages.h"
+#include "view/observable-world.h"
 #include "view/status-first-page.h"
 #include "window/main-window-util.h"
 #include "world/world.h"
@@ -195,80 +197,98 @@ nlohmann::json make_disclosed_quests_json()
     return result;
 }
 
-const char *monster_health_band(const CreatureEntity &monster)
+const char *monster_health_band(ObservedHealth health)
 {
-    if (monster.hp >= monster.maxhp) {
+    switch (health) {
+    case ObservedHealth::UNHURT:
         return "unhurt";
-    }
-
-    const auto percent = monster.maxhp > 0 ? 100L * monster.hp / monster.maxhp : 0;
-    if (percent >= 60) {
+    case ObservedHealth::LIGHTLY_WOUNDED:
         return "lightly_wounded";
-    }
-    if (percent >= 25) {
+    case ObservedHealth::WOUNDED:
         return "wounded";
-    }
-    if (percent >= 10) {
+    case ObservedHealth::BADLY_WOUNDED:
         return "badly_wounded";
+    case ObservedHealth::ALMOST_DEAD:
+    case ObservedHealth::UNKNOWN:
+        break;
     }
 
+    // UNKNOWN は幻覚中にしか出ず、そのときは体力を出力しないのでここには来ない
     return "almost_dead";
 }
 
-nlohmann::json make_visible_monster_json(short m_idx, const CreatureEntity &monster, bool is_hallucinated)
+/*!
+ * @brief 見えているクリーチャー 1 体の JSON を作る
+ * @param observed ワールドモデル (observe_creatures()) の観測結果。幻覚中は正体・体力・状態が伏せてある
+ */
+nlohmann::json make_visible_monster_json(const ObservedCreature &observed)
 {
+    const auto has = [&observed](ObservedCreatureFlag flag) { return (observed.flags & flag) != 0; };
+
     // While hallucinating, the player sees SOMETHING at the tile but cannot
     // tell what it is or how hurt it is (the map shows a random symbol).
     // Emit the position-bearing index and friend/foe only; redact identity,
     // health, and status so the bot defends against an unknown threat rather
-    // than reading true stats it could not perceive.
-    if (is_hallucinated) {
+    // than reading true stats it could not perceive. The world model has
+    // already redacted them (OBSERVED_CREATURE_HALLUCINATED).
+    if (has(OBSERVED_CREATURE_HALLUCINATED)) {
         return {
-            { "index", m_idx },
+            { "index", observed.m_idx },
             { "hallucinated", true },
-            { "pet", monster.is_pet() },
+            { "pet", has(OBSERVED_CREATURE_PET) },
         };
     }
 
-    const auto &monrace = monster.get_apparent_monrace();
+    const auto &monrace = MonraceList::get_instance().get_monrace(i2enum<MonraceId>(observed.race_id));
     return {
-        { "index", m_idx },
-        { "race_id", enum2i(monrace.idx) },
+        { "index", observed.m_idx },
+        { "race_id", observed.race_id },
         { "name", to_json_utf8(monrace.name.string()) },
-        { "health", monster_health_band(monster) },
-        { "asleep", monster.is_asleep() },
-        { "stunned", monster.is_stunned() },
-        { "confused", monster.is_confused() },
-        { "fearful", monster.is_fearful() },
-        { "friendly", monster.is_friendly() },
-        { "pet", monster.is_pet() },
+        { "health", monster_health_band(observed.health) },
+        { "asleep", has(OBSERVED_CREATURE_ASLEEP) },
+        { "stunned", has(OBSERVED_CREATURE_STUNNED) },
+        { "confused", has(OBSERVED_CREATURE_CONFUSED) },
+        { "fearful", has(OBSERVED_CREATURE_FEARFUL) },
+        { "friendly", has(OBSERVED_CREATURE_FRIENDLY) },
+        { "pet", has(OBSERVED_CREATURE_PET) },
     };
 }
 
-nlohmann::json make_visible_monsters_json(const PlayerType &player)
+/*!
+ * @brief 見えているクリーチャーの一覧 (visible_monsters / detected_monsters) を作る
+ * @param on_view_grid 真ならいるグリッドが視界内の個体 (visible_monsters)、偽なら視界外で感知した個体 (detected_monsters)
+ * @details どちらもワールドモデル (observe_creatures()) の is_visible_on_map() の個体を、
+ * いるグリッドが視界内か (OBSERVED_CREATURE_ON_VIEW_GRID) で分けたもの。
+ */
+nlohmann::json make_observed_monsters_json(const PlayerType &player, bool on_view_grid)
 {
     auto monsters = nlohmann::json::array();
-    const auto &floor = *player.get_floor();
-    const auto is_hallucinated = player.is_hallucinated();
-    for (short m_idx = 1; m_idx < floor.m_max; ++m_idx) {
-        const auto &monster = floor.m_list[m_idx];
+    for (const auto &observed : observe_creatures(player)) {
         // The always-on visible list is deliberately direct-sight-only. ESP and
         // detection perceptions belong in detected_monsters, while look follows
         // the command's broader ml-only gate; do not unify these three gates.
-        if (!monster.is_valid() || !monster.is_visible_on_map() || !floor.get_grid(monster.get_position()).is_view()) {
+        if (((observed.flags & OBSERVED_CREATURE_ON_VIEW_GRID) != 0) != on_view_grid) {
             continue;
         }
 
-        auto monster_json = make_visible_monster_json(m_idx, monster, is_hallucinated);
+        auto monster_json = make_visible_monster_json(observed);
         // A monster can be perceived without knowing its terrain (infravision,
         // detection), and state(map=false) has no map sidecar to supply position.
-        const auto &pos = monster.get_position();
-        monster_json["y"] = pos.y;
-        monster_json["x"] = pos.x;
+        monster_json["y"] = observed.pos.y;
+        monster_json["x"] = observed.pos.x;
+        if (!on_view_grid) {
+            monster_json["esp"] = (observed.flags & OBSERVED_CREATURE_SENSED_BY_ESP) != 0;
+            monster_json["detected"] = (observed.flags & OBSERVED_CREATURE_DETECTED) != 0;
+        }
         monsters.push_back(std::move(monster_json));
     }
 
     return monsters;
+}
+
+nlohmann::json make_visible_monsters_json(const PlayerType &player)
+{
+    return make_observed_monsters_json(player, true);
 }
 
 /*!
@@ -295,6 +315,7 @@ nlohmann::json make_corpses_json(const PlayerType &player)
         corpse_json["x"] = pos.x;
         corpse_json["items"] = corpse.body.get_inven_cnt() + corpse.body.get_equip_cnt();
         corpse_json["remains"] = corpse.is_skeleton() ? "skeleton" : "corpse";
+        corpse_json["found"] = corpse.found;
         corpses.push_back(std::move(corpse_json));
     }
 
@@ -303,32 +324,7 @@ nlohmann::json make_corpses_json(const PlayerType &player)
 
 nlohmann::json make_detected_monsters_json(const PlayerType &player)
 {
-    auto monsters = nlohmann::json::array();
-    const auto &floor = *player.get_floor();
-    const auto is_hallucinated = player.is_hallucinated();
-    for (short m_idx = 1; m_idx < floor.m_max; ++m_idx) {
-        const auto &monster = floor.m_list[m_idx];
-        // This list is deliberately the ml-but-not-direct-sight partition. The
-        // sight-only visible list and the look command's ml-only record have
-        // different consumers; do not unify these three gates.
-        if (!monster.is_valid() || !monster.is_visible_on_map()) {
-            continue;
-        }
-
-        const auto &pos = monster.get_position();
-        if (floor.get_grid(pos).is_view()) {
-            continue;
-        }
-
-        auto monster_json = make_visible_monster_json(m_idx, monster, is_hallucinated);
-        monster_json["y"] = pos.y;
-        monster_json["x"] = pos.x;
-        monster_json["esp"] = monster.has_temporary_flag(MonsterTemporaryFlagType::ESP);
-        monster_json["detected"] = monster.has_constant_flag(MonsterConstantFlagType::MARK);
-        monsters.push_back(std::move(monster_json));
-    }
-
-    return monsters;
+    return make_observed_monsters_json(player, false);
 }
 
 using GridSignature = std::array<std::int64_t, 4>;
@@ -963,9 +959,9 @@ nlohmann::json make_look_json(PlayerType *player_ptr)
         // and detected_monsters is its through-wall partition; do not unify
         // these three gates.
         if (grid.has_monster()) {
-            const auto &monster = floor.m_list[grid.m_idx];
-            if (monster.is_valid() && monster.is_visible_on_map()) {
-                monster_json = make_visible_monster_json(grid.m_idx, monster, is_hallucinated);
+            if (const auto observed = observe_creature(player, grid.m_idx); observed) {
+                const auto &monster = floor.m_list[grid.m_idx];
+                monster_json = make_visible_monster_json(*observed);
                 if (!is_hallucinated) {
                     for (const auto i_idx : INVEN_PACK_SLOTS) {
                         const auto &item = monster.inventory[i_idx];
@@ -1076,6 +1072,10 @@ nlohmann::json make_equipment_json(PlayerType *player_ptr)
 
         auto entry = make_item_json(player_ptr, *item);
         entry["slot"] = equipment_slot_label(i_idx);
+        if (item->is_full_body_armor()) {
+            entry["full_body"] = true;
+        }
+
         items.push_back(std::move(entry));
     }
 
@@ -2125,6 +2125,16 @@ nlohmann::json make_bot_pet_row_json(int index, const CreatureEntity &monster, b
     return { { "index", index }, { "race_id", enum2i(monster.get_r_idx()) }, { "name", to_json_utf8(monster.get_monrace().name.string()) } };
 }
 
+/*!
+ * @brief 見えているクリーチャー 1 体の行を作る (visible_monsters / detected_monsters / 注視の monster)
+ * @param observed ワールドモデル (observe_creature()) の観測結果
+ * @return {index, race_id, name, health, 状態}、幻覚中は {index, hallucinated: true, pet}
+ */
+nlohmann::json make_bot_visible_monster_json(const ObservedCreature &observed)
+{
+    return make_visible_monster_json(observed);
+}
+
 namespace {
 const BotScreen *current_bot_screen = nullptr; //!< 開いている画面 (BotScreenScope が登録する)
 }
@@ -2400,17 +2410,6 @@ void output_bot_json_power_list_snapshot(PlayerType *player_ptr, std::string_vie
     show_drawn_screen(player_ptr, "power_list", { { "kind", kind }, { "page", page }, { "browse_mode", browse_mode }, { "powers", std::move(powers) } }, build_started);
 }
 
-namespace {
-std::string *lore_capture_buffer = nullptr;
-
-void capture_lore_text(TERM_COLOR, std::string_view str)
-{
-    if (lore_capture_buffer != nullptr) {
-        lore_capture_buffer->append(str);
-    }
-}
-}
-
 /*!
  * @brief モンスターの思い出を表示したときのスナップショットを出力する
  * @param monrace_id 表示するモンスターの種族ID
@@ -2426,12 +2425,8 @@ void output_bot_json_lore_snapshot(PlayerType *player_ptr, MonraceId monrace_id,
 
     const auto build_started = BotJsonClock::now();
     std::string text;
-    const auto previous_hook = hook_c_roff;
-    lore_capture_buffer = &text;
-    hook_c_roff = capture_lore_text;
-    process_monster_lore(*player_ptr, monrace_id, static_cast<monster_lore_mode>(lore_mode));
-    hook_c_roff = previous_hook;
-    lore_capture_buffer = nullptr;
+    const auto output = LoreOutputFactory::create_text(text);
+    process_monster_lore(*player_ptr, monrace_id, static_cast<monster_lore_mode>(lore_mode), *output);
 
     const auto &monrace = MonraceList::get_instance().get_monrace(monrace_id);
     auto lore = nlohmann::json{

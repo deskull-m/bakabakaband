@@ -8,6 +8,7 @@ void effect_player_elements(CreatureEntity &creature, EffectPlayerType *ep_ptr, 
 void effect_player_poison(CreatureEntity &creature, EffectPlayerType *ep_ptr);
 void effect_player_nuke(CreatureEntity &creature, EffectPlayerType *ep_ptr);
 void effect_player_missile(CreatureEntity &creature, EffectPlayerType *ep_ptr);
+void effect_player_explosion(CreatureEntity &creature, EffectPlayerType *ep_ptr);
 void effect_player_holy_fire(CreatureEntity &creature, EffectPlayerType *ep_ptr);
 void effect_player_hell_fire(CreatureEntity &creature, EffectPlayerType *ep_ptr);
 void effect_player_arrow(CreatureEntity &creature, EffectPlayerType *ep_ptr);

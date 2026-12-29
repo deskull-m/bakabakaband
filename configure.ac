@@ -1,5 +1,5 @@
 dnl Process this file with autoconf to produce a configure script.
-AC_INIT(bakabakaband, 0.0.4.1)
+AC_INIT(bakabakaband, 0.0.4.2)
 
 AC_CONFIG_MACRO_DIRS([m4])
 AC_CONFIG_HEADERS(src/autoconf.h)
@@ -111,20 +111,8 @@ AM_CONDITIONAL([COMPILER_IS_CLANG], [test "x$is_clang" = "xyes"])
 
 AC_ARG_ENABLE(japanese,
 [  --disable-japanese      build english version], [use_japanese=$enableval], [use_japanese=yes])
-dnl 内部の文字コードを UTF-8 にする移行のための仮の構成。日本語版だけで意味を持ち、移行を終えたら撤去する
-AC_ARG_ENABLE([utf8-internal],
-	AS_HELP_STRING([--enable-utf8-internal], [use UTF-8 instead of EUC-JP as the internal character encoding of the Japanese version (experimental)]),
-	[use_utf8_internal=$enableval], [use_utf8_internal=no])
-dnl use_euc_literals は、文字列リテラルを EUC-JP に変換してビルドするか
-use_euc_literals=no
 if test "$use_japanese" != no; then
   AC_DEFINE(JP, 1, [Enable Japanese])
-  if test "$use_utf8_internal" = yes; then
-    AC_DEFINE(UTF8, 1, [Use UTF-8 as the internal character encoding])
-  else
-    AC_DEFINE(EUC, 1, [Use Extended Unix Code])
-    use_euc_literals=yes
-  fi
 fi
 
 AC_ARG_ENABLE(xim,
@@ -185,6 +173,15 @@ if test "$ac_cv_lib_ncursesw_initscr" != yes; then
   fi
 fi
 
+dnl ncurses を libncurses(w) と libtinfo(w) に分けてビルドした環境 (freedesktop SDK など) では、
+dnl cbreak() などが libtinfo(w) にあるので、それも合わせてリンクする。
+dnl ワイド版と通常版の libtinfo は別物なので、選んだ ncurses に合うものを探す (ワイド版でも tinfo だけの環境がある)
+if test "$ac_cv_lib_ncursesw_initscr" = yes; then
+  AC_SEARCH_LIBS([cbreak], [tinfow tinfo])
+else
+  AC_SEARCH_LIBS([cbreak], [tinfo])
+fi
+
 AC_CHECK_LIB(iconv, iconv_open)
 
 dnl The world score server is currently only available in Japanese.
@@ -219,7 +216,8 @@ if test "$have_x" = yes; then
   if test "$use_fontset" = yes || test "$use_xim" = yes; then
     AC_DEFINE(USE_LOCALE, 1, [Support Locale])
     if test "$use_japanese" != no; then
-      AC_DEFINE(DEFAULT_LOCALE, "ja_JP.eucJP", Default Japanese Locale)
+      dnl X11 版は内部の文字コードによらず、UTF-8 で描画し、入力を受け取る
+      AC_DEFINE(DEFAULT_LOCALE, "ja_JP.UTF-8", Default Japanese Locale)
     fi
     AC_CHECK_LIB(X11, _Xsetlocale, AC_DEFINE(X_LOCALE, 1, [Use XLocale]))
     AC_CHECK_LIB(xpg4, setlocale, LIBS="$LIBS -lxpg4")
@@ -229,7 +227,9 @@ if test "$have_x" = yes; then
   dnl 実行時に -- -fb / -- -ft でどちらのフォントを使うか選べるので、見つかれば既定で有効にする。
   dnl --enable-xft なら見つからないときに失敗し、指定が無ければ見つからない理由を知らせて無効にする。
   AS_IF([test "x$enable_xft" != "xno"], [
-    PKG_CHECK_MODULES(XFT, [xft],
+    dnl 設定ファイルのフォントのファミリが実在するかを fontconfig に問い合わせるので、fontconfig も直接リンクする
+    dnl FcPatternIter* (値の結び付きを読む) は 2.13.1 から
+    PKG_CHECK_MODULES(XFT, [xft fontconfig >= 2.13.1],
       [AC_DEFINE([USE_XFT], [1], [Use XFT])],
       [AS_IF([test -z "$PKG_CONFIG"],
          [xft_missing="a usable pkg-config was not found"],
@@ -247,33 +247,6 @@ $XFT_PKG_ERRORS}])],
       [AS_IF([test "x$with_libpng" = "xyes"], [AC_MSG_ERROR([libpng was requested but not found])])])
   ])
 fi
-
-if test "$use_euc_literals" = yes; then
-  AC_MSG_CHECKING([whether the compiler supports -fexec-charset=euc-jp-ms])
-  saved_CXXFLAGS="$CXXFLAGS"
-  CXXFLAGS="$CXXFLAGS -fexec-charset=euc-jp-ms"
-  AC_COMPILE_IFELSE(
-    [AC_LANG_PROGRAM(
-      [],
-      [return 0;]
-    )],
-    [AC_MSG_RESULT([yes])
-      ac_cv_compile_exec_charset=yes],
-    [AC_MSG_RESULT([no])
-      ac_cv_compile_exec_charset=no]
-  )
-  CXXFLAGS="$saved_CXXFLAGS"
-
-  if test x"$ac_cv_compile_exec_charset" = xno; then
-    AC_CHECK_PROG(NKF, nkf, yes)
-    if test x"$NKF" != x"yes"; then
-      AC_MSG_ERROR([nkf is not found. Please install nkf.])
-    fi
-  fi
-fi
-
-AM_CONDITIONAL([COMPILER_HAVE_EXEC_CHARSET_EUC_JP_MS], [test x"$use_euc_literals" = xyes -a x"$ac_cv_compile_exec_charset" = xyes])
-AM_CONDITIONAL([USE_NKF], [test x"$use_euc_literals" = xyes -a x"$ac_cv_compile_exec_charset" = xno])
 
 if test "$enable_pch" != no; then
   dnl md5sum, sha224sum, sha256sum, sha384sum, sha512sum and b2sum are

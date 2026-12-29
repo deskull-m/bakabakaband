@@ -1,4 +1,5 @@
 #include "system/dungeon/quest-definition.h"
+#include "alliance/alliance.h"
 #include "artifact/fixed-art-types.h"
 #include "definitions-reader/jsonc-document-loader.h"
 #include "definitions-reader/parse-error-types.h"
@@ -49,6 +50,7 @@ void QuestType::reset()
     this->type = QuestKindType::NONE;
     this->level = 0;
     this->r_idx = MonraceList::empty_id();
+    this->target_alliance = AllianceType::NONE;
     this->complev = 0;
     this->comptime = 0;
 }

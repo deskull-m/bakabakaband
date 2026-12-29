@@ -1,7 +1,6 @@
 /*!
+ * @file class-info.cpp
  * @brief プレイヤーの職業に関する諸テーブル定義
- * @date 2019/04/30
- * @author deskull
  */
 
 #include "player-info/class-info.h"
@@ -284,6 +283,17 @@ const std::map<PlayerClassType, player_class_info> class_info = {
             { 1, 1, 3, 0, 2, -2 },
             20, 28, 42, 2, 18, 14, 40, 30, 8, 11, 13, 0, 0, 0, 12, 12, 5, 0, 35, 4, 40, 4, false } },
 
+    // 職業なし: 獣・竜・不定形等、職業に就く社会性を持たないモンスター用。能力値の補正は無く、
+    // 技能は市民 (CITIZEN) 程度とする。キャラクター作成では選べない
+    { PlayerClassType::CLASSLESS,
+        { { "なし", "None" },
+            { 0, 0, 0, 0, 0, 0 },
+            15, 15, 22, 2, 14, 10, 38, 30, 7, 8, 9, 0, 0, 0, 13, 13, 4, 0, 40, 4, 40, 3, false } },
+
+    { PlayerClassType::DANCER,
+        { { "踊り子", "Dancer" },
+            { 0, -1, -2, 2, -1, 3 },
+            35, 24, 36, 0, 20, 15, 60, 30, 10, 10, 10, 0, 0, 0, 22, 12, 6, 30, 15, 5, 30, 3 } },
 };
 
 /*!
@@ -867,4 +877,31 @@ const std::map<PlayerClassType, std::vector<std::string>> player_titles = {
             _("伝説の婆", "Legendary Hag"),
         } },
 
+    { PlayerClassType::CLASSLESS,
+        {
+            _("新参", "Newcomer"),
+            _("若輩", "Youngling"),
+            _("一人前", "Grown"),
+            _("手練れ", "Seasoned"),
+            _("古強者", "Veteran"),
+            _("猛者", "Fierce"),
+            _("主", "Master"),
+            _("大物", "Great One"),
+            _("覇者", "Overlord"),
+            _("伝説の存在", "Legend"),
+        } },
+
+    { PlayerClassType::DANCER,
+        {
+            _("見習い踊り子", "Novice Dancer"),
+            _("踊り手", "Hoofer"),
+            _("旅芸人", "Troupe Player"),
+            _("舞い手", "Performer"),
+            _("花形", "Headliner"),
+            _("名手", "Virtuoso"),
+            _("剣舞手", "Blade Dancer"),
+            _("舞踏家", "Maestro"),
+            _("舞台の主役", "Stage Star"),
+            _("伝説の踊り子", "Living Legend"),
+        } },
 };

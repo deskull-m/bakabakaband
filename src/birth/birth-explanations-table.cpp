@@ -1,3 +1,8 @@
+/*!
+ * @file birth-explanations-table.cpp
+ * @brief キャラクター作成で表示する種族・職業などの説明の表
+ */
+
 #include "birth/birth-explanations-table.h"
 #include "system/angband.h"
 
@@ -81,7 +86,7 @@ const std::vector<std::string_view> race_explanations = {
     _("ゾンビはアンデッドであり、生命力吸収攻撃に耐性を持ち、スケルトンのようにレベルが上がれば冷気の耐性を獲得します。また、毒に耐性を持ち見えないものを見ることができます。（スケルトンとは違い）切る攻撃には弱いですが、地獄に対する耐性を持っています。ゴーレムのように、彼らは食物からほとんど栄養を摂取できませんが、代わりに魔法棒や杖から魔力を吸収してエネルギー源にする事ができます。",
         "Much like Skeletons, Zombies too are undead horrors: they are resistant to exp-draining attacks, and can learn to restore their experience.  Like skeletons, they become resistant to cold-based attacks (actually earlier than skeletons), resist poison and can see invisible.  While still vulnerable to cuts (unlike skeletons), Zombies are resistant to Nether.  Like Golems, they gain very little nutrition from the food of mortals, but can absorb mana from staffs and wands as their energy source."),
 
-    _("強力なアンデッドの一種である吸血鬼は、畏敬の念を呼び起こす外見をしています。アンデッドの例にもれず、彼らも生命力を吸収されることがなく、地獄に対する耐性を持っています。また、冷気と毒に対する耐性も備えています。しかし、新鮮な血液に常に飢えており、それは近くにいる生物から血液を吸うことによってのみ満たされます。この強力な生物は深刻な弱点を持っています。太陽光線（や光源）は彼らの破滅を意味します。幸運にも、吸血鬼はその身体から「暗黒の光」のオーラを放出しています。一方、暗闇は彼らをより強力にするものです。",
+    _("強力なアンデッドの一種である吸血鬼は、畏敬の念を呼び起こす外見をしています。アンデッドの例にもれず、彼らも生命力を吸収されることがなく、地獄に対する耐性を持っています。また、冷気と毒に対する耐性も備えています。しかし、新鮮な血液に常に飢えており、それは近くにいる生物から血液を吸うことによってのみ満たされます。この強力な生物は深刻な弱点を持っています。太陽光線（や光源）は彼らの破滅を意味します。幸運にも、吸血鬼は明かりが無くても暗闇を見通すことができ、透明なものを見ることもできます。一方、暗闇は彼らをより強力にするものです。",
         "One of the mightier undead creatures, the Vampire is an awe-inspiring sight.  Yet this dread creature has a serious weakness: the bright rays of sun are its bane, and it will need to flee the surface to the deep recesses of earth until the sun finally sets.  Darkness, on the other hand, only makes the Vampire stronger.  As undead, the Vampire has a firm hold on its experience, and resists nether attacks.  The Vampire also resists cold and poison based attacks.  It is, however, susceptible to its perpetual hunger for fresh blood, which can only be satiated by sucking the blood from a nearby monster."),
 
     _("幽霊は強力なアンデッドの一種です。彼らは不気味な緑色の光に包まれています。半物質的な存在である彼らは、壁を通り抜けることができますが、そのときには壁の密度によって傷つけられてしまいます。他のアンデッド同様、彼らも生命力を吸収されることがなく、見えないものを見ることができ、毒と冷気に対して耐性を備え、さらに地獄に対する耐性も持っています。レベルが十分に上がると彼らはテレパシーを獲得します。幽霊は卓越した魔法使いになることができますが、その身体的特性は非常に貧弱です。彼らは食物からほとんど栄養を摂取できませんが、代わりに魔法棒や杖から魔力を吸収してエネルギー源にする事ができます。",
@@ -265,8 +270,8 @@ const std::vector<std::string_view> race_explanations = {
         "Planeswalkers are mighty mages who travel the planes. They boast immense magical power. They cannot be chosen at character creation and exist mainly as such monsters."),
     _("ウイルスは増殖する微小な存在です。毒に強く素早く広がりますが脆弱です。プレイヤーが作成時に選ぶことはできず、もっぱら同系のモンスターとして存在します。",
         "Viruses are tiny, self-replicating beings. They resist poison and spread swiftly but are frail. They cannot be chosen at character creation and exist mainly as such monsters."),
-    _("混沌の王族は混沌の血を引く高貴な存在です。力と魔と混沌への耐性を持ちます。プレイヤーが作成時に選ぶことはできず、もっぱら同系のモンスターとして存在します。",
-        "Chaosians are noble beings of chaotic blood. They have strength, magic, and resistance to chaos. They cannot be chosen at character creation and exist mainly as such monsters."),
+    _("ケイオシアンは混沌の宮廷を治める王族の血を引く、アンバライトと対をなす種族です。体に悪魔の血が流れており、力と魔法の才に恵まれています。混沌への耐性を持ち、知能が下がることはありません。アンバライト同様に影の間を渡り歩くことができ、熟練すれば「ログルス」を呼び出して敵を焼き払います。しかし、彼らの成長はとても遅く、悪魔を倒すための武器には弱いです。",
+        "Chaosians are of the royal blood of the Courts of Chaos, and are the counterpart of the Amberites.  Demonic blood runs in their veins, and they are gifted in both strength and magic.  They resist chaos, and their intelligence cannot be reduced.  Like the Amberites they can walk through Shadow, and experienced ones can summon the raw Logrus to destroy their foes.  However, they gain levels very slowly, and weapons made to slay demons are effective against them."),
     _("顔面は宙に浮かぶ顔の怪物です。視覚に優れますが手足を持ちません。プレイヤーが作成時に選ぶことはできず、もっぱら同系のモンスターとして存在します。",
         "Faces are floating visage monsters. They have keen sight but no limbs. They cannot be chosen at character creation and exist mainly as such monsters."),
     _("手は這い回る切り離された手の怪物です。器用に動き獲物を掴みます。プレイヤーが作成時に選ぶことはできず、もっぱら同系のモンスターとして存在します。",
@@ -321,6 +326,8 @@ const std::vector<std::string_view> race_explanations = {
         "Beebles are small beasts no taller than sprites. Truly annoying creatures, they are even weaker than yeeks and have no special abilities. They cannot be chosen at character creation and exist mainly as such monsters."),
     _("航空機は空を飛ぶために造られた機械です。能力は鳥に準じ、宙に浮いて地に縛られませんが、生き物ではないため食事の代わりに魔力で動きます。プレイヤーが作成時に選ぶことはできず、もっぱら飛行機械のモンスターとして存在します。",
         "Aircraft are machines built to fly. Their abilities follow those of birds and they levitate free of the ground, but being nonliving they run on mana instead of food. They cannot be chosen at character creation and exist mainly as flying-machine monsters."),
+    _("ドラゴンは鱗に覆われた巨体と翼を持つ竜そのものです。竜の血を引く人型のドラコニアンとは別の種族で、長い寿命と強靭な肉体を持ち、四大元素への耐性を生まれ持ち、成長すると毒や恐怖にも強くなります。肉食で、ブレスを吐くことができます。プレイヤーが作成時に選ぶことはできず、もっぱら竜のモンスターとして存在します。",
+        "Dragons are true dragons, with huge scaled bodies and wings. They are a race apart from the humanoid Draconians who merely carry dragon blood. Long-lived and mighty, they are born resistant to the four elements and grow resistant to poison and fear. They eat meat and can breathe. They cannot be chosen at character creation and exist mainly as dragon monsters."),
 };
 
 /*! 職業の解説メッセージテーブル */
@@ -434,7 +441,12 @@ const std::vector<std::string_view> class_explanations = {
     _("魔法少女は希望を胸に変身して戦う乙女です。優れた魔力と魅力を持ちますが、肉体は華奢です。",
         "Magical girls are maidens who transform and fight with hope in their hearts. They have great magic and charm but frail bodies."),
     _("ババアは長い年月を生き抜いた老女です。衰えぬ生命力と豊富な人生経験、そして強かさを備えています。",
-        "Grandmas are old women who have survived long years. They have undiminished vitality, rich life experience, and toughness.")
+        "Grandmas are old women who have survived long years. They have undiminished vitality, rich life experience, and toughness."),
+    _("職業を持たない者です。獣や竜のように職業という社会の仕組みと無縁で、職業による能力の補正も技能もありません。",
+        "Those without a class. Like beasts and dragons, they know nothing of the social order of classes, and get no class modifiers or class skills."),
+
+    _("踊り子は、ひらりとかわしながら戦い、舞を見せて敵を惑わす軽装の戦士です。魔法は使えませんが、止まらずに動き続けるほど「拍」が溜まり、回避や技の威力が高まります。広い場所で多くの敵に見られているときに最も力を発揮し、狭い通路や足を止めた殴り合いは苦手です。自ら光を放つため隠密は苦手です。舞の効きには魅力が影響します。",
+        "A Dancer is a lightly armored fighter who dodges gracefully and bewilders enemies with dances.  Dancers cannot cast spells, but build up \"beat\" by moving without stopping, which improves their evasion and the power of their techniques.  They are at their best in wide open spaces with many enemies watching them, and are poor at fighting in narrow corridors or standing still.  Since they shine with their own light, they are poor at stealth.  Charisma affects the power of their dances.")
 };
 
 /*! 性格の解説メッセージテーブル */

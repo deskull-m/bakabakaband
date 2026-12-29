@@ -1,7 +1,8 @@
 /*!
  * @brief プレイヤーの能力のフラグの判定のテスト
  *
- * player/player-status-flags.h の発光 (has_lite()) が、忍者ではマンチキンの性格と吸血鬼 (種族・変身) の分だけを除くことを確かめる。
+ * player/player-status-flags.h の発光 (has_lite()) が、忍者ではマンチキンの性格の分だけを除き、吸血鬼 (種族・変身) には付かないことを確かめる。
+ * 暗視 (has_see_nocto()) が、忍者の職業、モンスター種族、吸血鬼 (種族・変身) から決まることを確かめる。
  */
 
 #include "inventory/inventory-slot-types.h"
@@ -21,7 +22,7 @@
 #include "test/scoped-vector-wrapper.h"
 #include <doctest/doctest.h>
 
-TEST_CASE("has_lite excludes only the munchkin and vampire light for ninjas")
+TEST_CASE("has_lite excludes only the munchkin light for ninjas and gives no light to vampires")
 {
     test::ScopedVectorWrapper<BaseitemList> saved_items{ BaseitemList::get_instance() };
     BaseitemList::get_instance().resize(2);
@@ -44,10 +45,10 @@ TEST_CASE("has_lite excludes only the munchkin and vampire light for ninjas")
     {
         player.prace = PlayerRaceType::VAMPIRE;
         player.pclass = PlayerClassType::WARRIOR;
-        CHECK(has_lite(player) == FLAG_CAUSE_RACE);
+        CHECK(has_lite(player) == 0);
         player.pclass = PlayerClassType::NINJA;
         CHECK(has_lite(player) == 0);
-        // 除くのはこの理由の発光だけで、ほかの理由の発光は残る
+        // 吸血鬼でも、ほかの理由の発光は付く
         player.set_timed_effect(CreatureTimedEffect::ULTIMATE_RESISTANCE, 1);
         CHECK(has_lite(player) == FLAG_CAUSE_MAGIC_TIME_EFFECT);
     }
@@ -56,10 +57,10 @@ TEST_CASE("has_lite excludes only the munchkin and vampire light for ninjas")
     {
         player.set_mimic_form(MimicKindType::VAMPIRE);
         player.pclass = PlayerClassType::WARRIOR;
-        CHECK(has_lite(player) == FLAG_CAUSE_RACE);
+        CHECK(has_lite(player) == 0);
         player.pclass = PlayerClassType::NINJA;
         CHECK(has_lite(player) == 0);
-        // 除くのはこの理由の発光だけで、ほかの理由の発光は残る
+        // 吸血鬼に変身していても、ほかの理由の発光は付く
         player.set_timed_effect(CreatureTimedEffect::ULTIMATE_RESISTANCE, 1);
         CHECK(has_lite(player) == FLAG_CAUSE_MAGIC_TIME_EFFECT);
     }
@@ -112,5 +113,41 @@ TEST_CASE("has_see_nocto is granted to ninjas and to monster species")
         CHECK(has_see_nocto(player) == FLAG_CAUSE_RACE);
         player.pclass = PlayerClassType::NINJA;
         CHECK(has_see_nocto(player) == (FLAG_CAUSE_RACE | FLAG_CAUSE_CLASS));
+    }
+
+    SUBCASE("the timed night sight grants noctovision")
+    {
+        player.pclass = PlayerClassType::WARRIOR;
+        player.set_timed_effect(CreatureTimedEffect::TIM_NIGHT_SIGHT, 1);
+        CHECK(has_see_nocto(player) == FLAG_CAUSE_MAGIC_TIME_EFFECT);
+        player.pclass = PlayerClassType::NINJA;
+        CHECK(has_see_nocto(player) == (FLAG_CAUSE_CLASS | FLAG_CAUSE_MAGIC_TIME_EFFECT));
+    }
+
+    SUBCASE("the vampire race has noctovision")
+    {
+        player.pclass = PlayerClassType::WARRIOR;
+        player.prace = PlayerRaceType::VAMPIRE;
+        CHECK(has_see_nocto(player) == FLAG_CAUSE_RACE);
+        player.pclass = PlayerClassType::NINJA;
+        CHECK(has_see_nocto(player) == (FLAG_CAUSE_RACE | FLAG_CAUSE_CLASS));
+    }
+
+    SUBCASE("the vampire form has noctovision")
+    {
+        player.pclass = PlayerClassType::WARRIOR;
+        player.set_mimic_form(MimicKindType::VAMPIRE);
+        CHECK(has_see_nocto(player) == FLAG_CAUSE_RACE);
+        // 人間が吸血鬼に変身していても付く
+        player.prace = PlayerRaceType::HUMAN;
+        CHECK(has_see_nocto(player) == FLAG_CAUSE_RACE);
+    }
+
+    SUBCASE("a vampire in another form uses the abilities of that form")
+    {
+        player.pclass = PlayerClassType::WARRIOR;
+        player.prace = PlayerRaceType::VAMPIRE;
+        player.set_mimic_form(MimicKindType::DEMON);
+        CHECK(has_see_nocto(player) == FLAG_CAUSE_NONE);
     }
 }

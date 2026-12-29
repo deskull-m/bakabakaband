@@ -47,6 +47,7 @@ struct QuestLegendCell {
     dungeon_grid grid{}; //!< feature/monster/object/ego/artifact/trap/cave_info/special/random
     bool object_is_quest_reward = false; //!< object をクエスト報酬アイテムとして生成時に解決する (旧 "!")
     bool artifact_is_quest_reward = false; //!< artifact をクエスト報酬アーティファクトとして解決する (旧 "!")
+    std::string message; //!< 床に刻むメッセージ (踏むと表示される。空ならなし)
 };
 
 /*!

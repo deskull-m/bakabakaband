@@ -1,5 +1,6 @@
 #include "object/warning.h"
 #include "combat/ac-damage-reduction.h"
+#include "combat/slaying.h"
 #include "core/asking-player.h"
 #include "core/disturbance.h"
 #include "flavor/flavor-describer.h"
@@ -14,6 +15,7 @@
 #include "system/creature-entity.h"
 #include "system/dungeon/dungeon-definition.h"
 #include "system/enums/monrace/monrace-id.h"
+#include "system/enums/terrain/terrain-characteristics.h"
 #include "system/floor/floor-info.h"
 #include "system/grid-type-definition.h"
 #include "system/item-entity.h"
@@ -96,11 +98,16 @@ static void spell_damcalc(CreatureEntity &creature, const CreatureEntity &monste
         ignore_wraith_form = true;
         break;
 
+    case AttributeType::EXPLOSION:
+        dam = reduce_damage_by_ac(dam, creature.get_ac());
+        break;
+
     case AttributeType::MONSTER_SHOOT:
         if (!creature.is_blind() && (has_invuln_arrow(creature))) {
             dam = 0;
             ignore_wraith_form = true;
         }
+        dam = reduce_damage_by_high_ac(dam, creature.get_ac());
         break;
 
     case AttributeType::LITE:
@@ -248,9 +255,10 @@ static void spell_damcalc_by_spellnum(CreatureEntity &creature, MonsterAbilityTy
  * Calculate blow damages
  * @param m_ptr 打撃を行使するモンスターの構造体参照ポインタ
  * @param blow モンスターの打撃能力の構造体参照
+ * @param blow_index 何番目の打撃か (二刀流でどちらの武器を使うかを決める)
  * @return 算出された最大ダメージを返す。
  */
-static int blow_damcalc(const CreatureEntity &monster, CreatureEntity &creature, const MonsterBlow &blow)
+static int blow_damcalc(CreatureEntity &monster, CreatureEntity &creature, const MonsterBlow &blow, int blow_index)
 {
     int dam = blow.damage_dice.maxroll();
     int dummy_max = 0;
@@ -262,14 +270,23 @@ static int blow_damcalc(const CreatureEntity &monster, CreatureEntity &creature,
         return dam;
     }
 
+    if (const auto slot = monster.select_melee_weapon_slot(blow_index, blow.method); slot >= 0) {
+        const auto &weapon = *monster.inventory[slot];
+        dam = std::max(0, dam + estimate_max_weapon_melee_damage(monster, weapon, creature));
+        // 毒針は種族の打撃も含めてダメージを上書きする
+        dam = poison_needle_blow_damage(weapon, creature).value_or(dam);
+    }
+
     ARMOUR_CLASS ac = static_cast<ARMOUR_CLASS>(creature.get_ac());
     bool check_wraith_form = true;
-    switch (blow.effect) {
-    case RaceBlowEffectType::SUPERHURT: {
-        const auto tmp_dam = reduce_damage_by_ac(dam, ac);
-        dam = std::max(dam, tmp_dam * 2);
-        break;
+    if (is_blow_reduced_only_by_high_ac(blow.effect)) {
+        dam = reduce_damage_by_high_ac(dam, ac);
     }
+
+    switch (blow.effect) {
+    case RaceBlowEffectType::SUPERHURT:
+        dam = calc_superhurt_damage(dam, ac);
+        break;
 
     case RaceBlowEffectType::HURT:
     case RaceBlowEffectType::SHATTER:
@@ -301,6 +318,11 @@ static int blow_damcalc(const CreatureEntity &monster, CreatureEntity &creature,
         check_wraith_form = false;
         break;
 
+    // HP を削らない打撃には武器のダメージも乗らない
+    case RaceBlowEffectType::NONE:
+    case RaceBlowEffectType::FLAVOR:
+    case RaceBlowEffectType::HUNGRY:
+    case RaceBlowEffectType::LOCKUP:
     case RaceBlowEffectType::DR_MANA:
         dam = 0;
         check_wraith_form = false;
@@ -346,7 +368,7 @@ bool process_warning(CreatureEntity &creature, const Pos2D &pos)
                 continue;
             }
 
-            const auto &monster = floor.get_monster(grid.m_idx);
+            auto &monster = floor.get_monster(grid.m_idx);
 
             if (monster.is_asleep()) {
                 continue;
@@ -361,7 +383,7 @@ bool process_warning(CreatureEntity &creature, const Pos2D &pos)
             if (projectable(floor, pos_neighbor, pos)) {
                 const auto flags = monrace.ability_flags;
 
-                if (dungeon.flags.has_not(DungeonFeatureType::NO_MAGIC)) {
+                if (dungeon.flags.has_not(DungeonFeatureType::NO_MAGIC) && !grid.has(TerrainCharacteristics::ANTI_MAGIC)) {
                     if (flags.has(MonsterAbilityType::BA_CHAO)) {
                         spell_damcalc_by_spellnum(creature, MonsterAbilityType::BA_CHAO, AttributeType::CHAOS, grid.m_idx, &dam_max0);
                     }
@@ -388,6 +410,9 @@ bool process_warning(CreatureEntity &creature, const Pos2D &pos)
                     }
                 }
 
+                if (flags.has(MonsterAbilityType::SHOOT)) {
+                    spell_damcalc_by_spellnum(creature, MonsterAbilityType::SHOOT, AttributeType::MONSTER_SHOOT, grid.m_idx, &dam_max0);
+                }
                 if (flags.has(MonsterAbilityType::ROCKET)) {
                     spell_damcalc_by_spellnum(creature, MonsterAbilityType::ROCKET, AttributeType::ROCKET, grid.m_idx, &dam_max0);
                 }
@@ -468,7 +493,7 @@ bool process_warning(CreatureEntity &creature, const Pos2D &pos)
                 }
             }
             /* Monster melee attacks */
-            if (monrace.behavior_flags.has(MonsterBehaviorType::NEVER_BLOW) || dungeon.flags.has(DungeonFeatureType::NO_MELEE)) {
+            if (monrace.behavior_flags.has(MonsterBehaviorType::NEVER_BLOW) || floor.is_melee_prevented_at({ my, mx })) {
                 dam_max += dam_max0;
                 continue;
             }
@@ -479,14 +504,15 @@ bool process_warning(CreatureEntity &creature, const Pos2D &pos)
             }
 
             int dam_melee = 0;
-            for (const auto &blow : monrace.blows) {
+            for (auto i = 0; i < static_cast<int>(monrace.blows.size()); i++) {
+                const auto &blow = monrace.blows[i];
                 /* Skip non-attacks */
                 if (blow.method == RaceBlowMethodType::NONE) {
                     continue;
                 }
 
                 /* Extract the attack info */
-                dam_melee += blow_damcalc(monster, creature, blow);
+                dam_melee += blow_damcalc(monster, creature, blow, i);
                 if (blow.method == RaceBlowMethodType::EXPLODE) {
                     break;
                 }

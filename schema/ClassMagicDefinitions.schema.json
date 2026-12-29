@@ -105,7 +105,8 @@
                             "MIRROR_MASTER",
                             "NINJA",
                             "SNIPER",
-                            "ELEMENTALIST"
+                            "ELEMENTALIST",
+                            "DANCER"
                         ]
                     },
                     "spell_type": {

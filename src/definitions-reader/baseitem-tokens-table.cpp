@@ -191,6 +191,7 @@ const std::unordered_map<std::string_view, tr_type> baseitem_flags = {
     { "STANDARDIZED", TR_STANDARDIZED },
     { "IM_LITE", TR_IM_LITE },
     { "JOKE", TR_JOKE },
+    { "FULL_BODY", TR_FULL_BODY },
 };
 
 /*!

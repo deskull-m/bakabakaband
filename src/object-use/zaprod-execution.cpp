@@ -1,8 +1,8 @@
 /*!
+ * @file zaprod-execution.cpp
  * @brief ロッドを振る処理
- * @date 2021/09/25
- * @author Hourier
  */
+
 #include "object-use/zaprod-execution.h"
 #include "action/action-limited.h"
 #include "avatar/avatar.h"
@@ -16,6 +16,7 @@
 #include "object/object-info.h"
 #include "perception/object-perception.h"
 #include "player-base/player-class.h"
+#include "player-base/player-dancer.h"
 #include "player-status/player-energy.h"
 #include "status/experience.h"
 #include "sv-definition/sv-other-types.h"
@@ -60,6 +61,8 @@ void ObjectZapRodEntity::execute(INVENTORY_IDX i_idx)
     }
 
     PlayerEnergy(creature).set_player_turn_energy(100);
+    // 方向の入力をやめるなど、手番を使わずに抜けたときは拍を失わない
+    PlayerDancer(creature).reset_beat();
     if (!this->check_can_zap()) {
         return;
     }

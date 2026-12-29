@@ -90,6 +90,11 @@ F:!:FLOOR:3:0:70
 F:b:BUILDING_1:3:0:0:0:0:NONE:14
 F:!:FLOOR:3:0:43
 
+# Scimitar
+?:[AND [EQU $QUEST1 3] [EQU $CLASS Dancer] ]
+F:b:BUILDING_1:3:0:0:0:0:NONE:14
+F:!:FLOOR:3:0:32
+
 # When iromman_downward is true, continue with quest 14
 ?:[AND [EQU $QUEST1 3] [EQU $IRONMAN_DOWNWARD 1] ]
 F:b:BUILDING_1:3:0:0:0:0:NONE:18
@@ -436,6 +441,11 @@ F:@:FLOOR:3:0:0:0:215
 F:a:BUILDING_0:3
 F:@:FLOOR:3:0:0:0:33
 
+# Quest 27 rewarding (Dancer gets The Robe of Ame-no-Uzume)
+?:[AND [EQU $QUEST27 3] [EQU $CLASS Dancer] ]
+F:a:BUILDING_0:3
+F:@:FLOOR:3:0:0:0:295
+
 # Quest 27 rewarding (Priest and ForceTrainer and Elementalist
 # get The Palantir of Westernesse)
 ?:[AND [EQU $QUEST27 3] [EQU $CLASS Priest ForceTrainer Elementalist] ]
@@ -552,6 +562,8 @@ B:$12:A:2:メリンライトの薬品庫:0:0:a:59:0
 B:12:A:2:メリンライトの薬品庫:0:0:a:59:0
 B:$12:A:3:フナヒヤンダの武器蔵:0:0:b:60:0
 B:12:A:3:フナヒヤンダの武器蔵:0:0:b:60:0
+B:$12:A:4:Change Personality:100000:500000:p:62:0
+B:12:A:4:性格を変える:100000:500000:p:62:0
 
 ############### Town Layout ###############
 
@@ -828,7 +840,7 @@ P:81:177
 
 # Starting position when coming from quest 28
 ?:[EQU $LEAVING_QUEST 28]
-P:22:92
+P:22:98
 
 # Starting position when coming from quest 31
 ?:[EQU $LEAVING_QUEST 31]

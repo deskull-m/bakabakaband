@@ -239,7 +239,7 @@ enum class MonraceId : int16_t {
     RAVEN_THE_GRIEF = 1602, // 悲しみのレイベン
     DOPPIO = 1366,
     DIAVOLO = 1367,
-    MANIMANI = 1368,
+    MANIMANI = 1369, // 『マニマニのあくま』
     LOSTRINGIL = 1383,
     POWERFUL_EYE_SENIOR = 1338,
     MISUMI = 1393,

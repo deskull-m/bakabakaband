@@ -1,7 +1,5 @@
 /*!
  * @brief セーブファイル読み込み処理 / Purpose: support for loading savefiles -BEN-
- * @date 2014/07/07
- * @author
  * Copyright (c) 1997 Ben Harrison, James E. Wilson, Robert A. Koeneke
  *
  * This software may be copied and distributed for educational, research,
@@ -102,7 +100,8 @@ static void rd_world_info()
         return;
     }
 
-    wc_ptr->collapse_degree = rd_u32b();
+    // 桁あふれで負になっていた値 (#9959) は 0 に直す
+    wc_ptr->set_degree(static_cast<int32_t>(rd_u32b()));
 }
 
 /*!
@@ -462,7 +461,7 @@ bool load_savedata(CreatureEntity &creature, bool *new_game)
 
     if (err) {
         auto &system = AngbandSystem::get_instance();
-        constexpr auto fmt = _("エラー(%s)がバージョン %s 用セーブファイル読み込み中に発生。", "Error (%s) reading %s savefile.");
+        constexpr auto fmt = _("エラー({})がバージョン {} 用セーブファイル読み込み中に発生。", "Error ({}) reading {} savefile.");
         msg_print(fmt, what, system.build_version_expression(VersionExpression::WITH_EXTRA));
         msg_erase();
         return false;

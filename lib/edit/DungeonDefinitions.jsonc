@@ -2013,12 +2013,12 @@
             "rate": 100,
           },
           {
-            "terrain": "FLOOR",
-            "rate": 0,
+            "terrain": "ANTI_MAGIC_FLOOR",
+            "rate": 5,
           },
           {
-            "terrain": "FLOOR",
-            "rate": 0,
+            "terrain": "ANTI_MELEE_FLOOR",
+            "rate": 5,
           },
         ],
         "tunnel_rate": 50,

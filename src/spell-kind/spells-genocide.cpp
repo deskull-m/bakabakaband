@@ -54,7 +54,7 @@ bool genocide_aux(CreatureEntity &creature, MONSTER_IDX m_idx, int power, bool p
     if (monrace.kind_flags.has(MonsterKindType::UNIQUE) || monrace.misc_flags.has(MonsterMiscType::QUESTOR)) {
         resist = true;
     } else if (monrace.resistance_flags.has(MonsterResistanceType::NO_INSTANTLY_DEATH)) {
-        monrace.r_resistance_flags.set(MonsterResistanceType::NO_INSTANTLY_DEATH);
+        monrace.get_known_resistances().set(MonsterResistanceType::NO_INSTANTLY_DEATH);
         resist = true;
     } else if (monster.is_riding()) {
         resist = true;

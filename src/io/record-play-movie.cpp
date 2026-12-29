@@ -1,7 +1,6 @@
 /*!
+ * @file record-play-movie.cpp
  * @brief 録画・再生機能
- * @date 2014/01/02
- * @author 2014 Deskull rearranged comment for Doxygen.
  */
 
 #include "io/record-play-movie.h"
@@ -18,6 +17,7 @@
 #include "util/angband-files.h"
 #include "view/display-messages.h"
 #include <algorithm>
+#include <cstdint>
 #include <fmt/format.h>
 #include <sstream>
 #include <vector>
@@ -43,7 +43,7 @@ constexpr auto RECVBUF_SIZE = 1024;
 constexpr auto SPLIT_MAX = 127;
 constexpr auto SPLIT_SIZE = SPLIT_MAX + 1;
 
-static long epoch_time; /* バッファ開始時刻 */
+static int64_t epoch_time; //!< バッファ開始時刻 (100ms 単位)。Unix の秒に 10 を掛けた値は 32bit に収まらない
 static int browse_delay; /* 表示するまでの時間(100ms単位)(この間にラグを吸収する) */
 static int movie_fd;
 static int movie_mode;
@@ -97,7 +97,7 @@ static void init_buffer(void)
 }
 
 /* 現在の時間を100ms単位で取得する */
-static long get_current_time(void)
+static int64_t get_current_time(void)
 {
 #ifdef WINDOWS
     return timeGetTime() / 100;
@@ -197,7 +197,7 @@ static bool string_is_repeat(concptr str, int len)
 static int find_split(concptr str, int len)
 {
     /*
-     * SJIS が定義されている場合でも、str は常に EUC-JP としてエンコードされます。
+     * 内部の文字コードは UTF-8 だが、str は常に通信上の文字コード (EUC-JP) としてエンコードされます。
      * 他の場所で行われているような 3 バイトのエンコーディングは想定していません。
      */
     int last_split = 0, i = 0;
@@ -263,13 +263,7 @@ static errr send_text_to_chuukei_server(TERM_LEN x, TERM_LEN y, int len, TERM_CO
         return (*old_text_hook)(x, y, len, col, str);
     }
 
-#if defined(SJIS) && defined(JP)
-    std::string buffer = str; // strは書き換わって欲しくないのでコピーする.
-    auto *payload = buffer.data();
-    sjis2euc(payload);
-#else
     const auto *payload = str;
-#endif
     auto rb_x = x;
     auto rb_len = len;
     while (rb_len > SPLIT_MAX) {
@@ -624,9 +618,6 @@ static bool flush_ringbuf_client()
 
         switch (id) {
         case 't': /* 通常 */
-#if defined(SJIS) && defined(JP)
-            euc2sjis(mesg);
-#endif
             update_term_size(x, y, len);
             (void)((*angband_terms[0]->text_hook)(x, y, len, (byte)col, mesg));
             store_playback_text(x, y, std::string_view(mesg, len), (byte)col);

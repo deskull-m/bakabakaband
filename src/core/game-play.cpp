@@ -1,7 +1,5 @@
 /*!
  * @brief ゲームプレイのメインルーチン
- * @date 2020/05/10
- * @author Hourier
  * @details
  * Copyright (c) 1989 James E. Wilson, Robert A. Koeneke
  * This software may be copied and distributed for educational, research, and
@@ -52,6 +50,7 @@
 #include "io/signal-handlers.h"
 #include "io/write-diary.h"
 #include "load/load.h"
+#include "load/quest-loader.h"
 #include "main/sound-of-music.h"
 #include "market/arena-entry.h"
 #include "market/bounty.h"
@@ -500,6 +499,11 @@ void play_game(CreatureEntity &creature, bool new_game, bool browsing_movie, std
     }
 
     init_riding_pet(creature, new_game);
+    if (!new_game) {
+        // 読み込み中に知らせるとメッセージの履歴に残らないので、キャラクターの準備ができてから行う
+        restore_winner_by_melko_quest(creature);
+    }
+
     (void)combine_and_reorder_home(creature, StoreSaleType::HOME);
     (void)combine_and_reorder_home(creature, StoreSaleType::MUSEUM);
     select_floor_music(creature);
