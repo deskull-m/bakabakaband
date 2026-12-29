@@ -17,12 +17,14 @@ enum class MonraceId : int16_t {
     PIRANHA = 70,
     COPPER_COINS = 85,
     SWORDFISH = 88,
+    SKELETON_KOBOLD = 91,
     NOV_PALADIN = 97,
     NOV_PRIEST_G = 109,
     NIBELUNG = 111, // ニーベルング
     SILVER_COINS = 117,
     D_ELF = 122,
     MANES = 128,
+    SKELETON_ORC = 136,
     NOV_PALADIN_G = 147,
     PHANTOM_W = 152,
     WOUNDED_BEAR = 159,
@@ -34,6 +36,7 @@ enum class MonraceId : int16_t {
     MASTER_YEEK = 224,
     PRIEST = 225,
     D_ELF_PRIEST = 226,
+    SKELETON_HUMAN = 228,
     BOLDOR = 237, // イークの大王『ボルドール』
     MITHRIL_COINS = 239,
     PINK_HORROR = 242,

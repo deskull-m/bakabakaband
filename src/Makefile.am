@@ -494,6 +494,7 @@ libhengband_a_SOURCES = \
 	\
 	load/alliance-loader.cpp load/alliance-loader.h \
 	load/birth-loader.cpp load/birth-loader.h \
+	load/death-spell-relocator.cpp load/death-spell-relocator.h \
 	load/dummy-loader.cpp load/dummy-loader.h \
 	load/dungeon-loader.cpp load/dungeon-loader.h \
 	load/creature-common-loader.cpp load/creature-common-loader.h \
@@ -1456,6 +1457,7 @@ hengband_test_SOURCES = \
 	\
 	test/knowledge/test-knowledge-features.cpp \
 	\
+	test/load/test-death-spell-relocator.cpp \
 	test/load/test-floor-loader.cpp \
 	test/load/test-load-util.cpp \
 	test/load/test-savefile-version.cpp \
@@ -1523,6 +1525,7 @@ hengband_test_SOURCES = \
 	test/player/test-player-status-table.cpp \
 	\
 	test/racial/test-racial-android.cpp \
+	test/racial/test-racial-vampire.cpp \
 	\
 	test/save/test-item-writer.cpp \
 	\
