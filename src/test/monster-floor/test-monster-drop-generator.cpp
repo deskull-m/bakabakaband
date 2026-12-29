@@ -1,6 +1,6 @@
 /*!
  * @file test-monster-drop-generator.cpp
- * @brief 一般ドロップの個数と、武装度による充填の品揃えのテスト
+ * @brief 一般ドロップの個数と、武装度による充填の品揃え・品質のテスト
  */
 
 #include "monster-floor/monster-drop-generator.h"
@@ -9,6 +9,7 @@
 #include "system/creature-entity.h"
 #include "system/monrace/monrace-definition.h"
 #include <doctest/doctest.h>
+#include <utility>
 
 TEST_CASE("decide_drop_numbers: サンタと化した個体は 3d3 個を余分に持つ")
 {
@@ -68,5 +69,17 @@ TEST_CASE("calc_armament_stock_percent: 希少度の逆数で候補に並ぶ")
         baseitem.alloc_tables[0] = { 30, 30 };
         baseitem.alloc_tables[1] = { 50, 18 };
         CHECK(calc_armament_stock_percent(baseitem) == 5);
+    }
+}
+
+TEST_CASE("calc_armament_quality_percents: 武装度が高いほど上質・高級品になりやすい")
+{
+    CHECK(calc_armament_quality_percents(0) == std::pair(5, 3));
+    CHECK(calc_armament_quality_percents(2000) == std::pair(25, 16));
+    CHECK(calc_armament_quality_percents(4950) == std::pair(54, 36));
+
+    SUBCASE("武装度の上限でも 75% で頭打ちになる")
+    {
+        CHECK(calc_armament_quality_percents(MonraceDefinition::ARMAMENT_LEVEL_MAX) == std::pair(75, 50));
     }
 }

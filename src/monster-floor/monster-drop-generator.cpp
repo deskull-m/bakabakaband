@@ -6,13 +6,17 @@
 #include "monster-floor/monster-drop-generator.h"
 #include "artifact/fixed-art-generator.h"
 #include "artifact/random-art-generator.h"
+#include "floor/floor-base-definitions.h"
 #include "floor/floor-object.h"
 #include "inventory/inventory-slot-types.h"
 #include "monster-race/race-drop-flags.h"
 #include "monster-race/race-kind-flags.h"
 #include "monster-race/race-misc-flags.h"
+#include "object-enchant/enchanter-base.h"
+#include "object-enchant/enchanter-factory.h"
 #include "object-enchant/item-apply-magic.h"
 #include "object-enchant/item-magic-applier.h"
+#include "object-enchant/object-ego.h"
 #include "object-enchant/tr-types.h"
 #include "object-enchant/trg-types.h"
 #include "object/object-info.h"
@@ -733,6 +737,44 @@ int16_t give_item_to_monster(CreatureEntity &monster, ItemEntity &item)
 }
 
 /*!
+ * @brief 役割装備・武装度による装備の品を、確率で上質・高級品に強化する
+ * @param monster 品を持たせるモンスター
+ * @param item 強化する品
+ * @details 確率は武装度で決まる (calc_armament_quality_percents())。
+ *          強化の中身は通常のアイテム生成と同じで、強さの基準階には武装度に相当する
+ *          種族レベルを使う。呪いの品にはしない。規格品 (STANDARDIZED) は強化しない。
+ *          ランダムアーティファクトになった場合は、エゴになるまでやり直す。
+ */
+void enchant_armament(CreatureEntity &monster, ItemEntity &item)
+{
+    if (item.get_flags().has(TR_STANDARDIZED)) {
+        return;
+    }
+
+    const auto armament_level = monster.get_monrace().get_armament_level();
+    const auto [good_percent, great_percent] = calc_armament_quality_percents(armament_level);
+    if (!evaluate_percent(good_percent)) {
+        return;
+    }
+
+    const auto power = evaluate_percent(great_percent) ? 2 : 1;
+    const auto level = std::min(armament_level / MonraceDefinition::ARMAMENT_LEVEL_PER_LEVEL, MAX_DEPTH - 1);
+    const auto base_item = item;
+    while (true) {
+        EnchanterFactory::create_enchanter(monster, &item, level, power)->apply_magic();
+        if (!item.is_random_artifact()) {
+            break;
+        }
+
+        item = base_item;
+    }
+
+    if (item.is_ego()) {
+        apply_ego(&item, level);
+    }
+}
+
+/*!
  * @brief 一般ドロップの品をモンスターの持ち物として与える
  * @param monster 持たせる対象のモンスター
  * @param item 与える品
@@ -898,8 +940,7 @@ void equip_armed_monster_initial_weapon(CreatureEntity &monster)
     ItemEntity weapon(decide_initial_weapon(monrace.level, monrace.civilization, style));
     weapon.number = 1;
 
-    // エゴ・アーティファクト化や強化値は付けない。素の打撃ダイスのみを加える
-    // ことで、強化量をレベル帯テーブルの範囲に収める。
+    enchant_armament(monster, weapon);
     (void)give_item_to_monster(monster, weapon);
 }
 
@@ -923,7 +964,7 @@ void equip_ranged_monster_initial_bow(CreatureEntity &monster)
     ItemEntity bow(decide_initial_bow(monrace.level, monrace.civilization));
     bow.number = 1;
 
-    // 近接武器と同様、エゴ・アーティファクト化や強化値は付けない。
+    enchant_armament(monster, bow);
     (void)give_item_to_monster(monster, bow);
 }
 
@@ -947,7 +988,7 @@ void equip_spellcaster_monster_initial_robe(CreatureEntity &monster)
     ItemEntity robe(decide_initial_robe(monrace.level, monrace.civilization));
     robe.number = 1;
 
-    // 近接武器・弓と同様、エゴ・アーティファクト化や強化値は付けない。
+    enchant_armament(monster, robe);
     (void)give_item_to_monster(monster, robe);
 }
 
@@ -970,7 +1011,7 @@ void equip_karateka_monster_keikogi(CreatureEntity &monster)
     ItemEntity keikogi({ ItemKindType::SOFT_ARMOR, SV_KEIKOGI });
     keikogi.number = 1;
 
-    // 他の役割装備と同様、エゴ・アーティファクト化や強化値は付けない。
+    enchant_armament(monster, keikogi);
     (void)give_item_to_monster(monster, keikogi);
 }
 
@@ -1026,10 +1067,20 @@ void equip_monster_by_armament_budget(CreatureEntity &monster)
         ItemEntity item(candidate->bi_key);
         item.number = 1;
 
-        // 役割装備と同様、エゴ・アーティファクト化や強化値は付けない。
+        // 上質・高級品になっても、予算から引くのは素の品の価値だけにする。
+        enchant_armament(monster, item);
         (void)give_item_to_monster(monster, item);
         budget -= candidate->cost;
     }
+}
+
+std::pair<int, int> calc_armament_quality_percents(int armament_level)
+{
+    constexpr auto base_percent = 5;
+    constexpr auto armament_level_per_percent = 100;
+    constexpr auto max_percent = 75;
+    const auto good_percent = std::min(base_percent + armament_level / armament_level_per_percent, max_percent);
+    return { good_percent, good_percent * 2 / 3 };
 }
 
 int calc_armament_stock_percent(const BaseitemDefinition &baseitem)

@@ -7,6 +7,7 @@
 
 #include <set>
 #include <tl/optional.hpp>
+#include <utility>
 
 class BaseitemDefinition;
 class CreatureEntity;
@@ -126,6 +127,14 @@ void equip_monster_by_armament_budget(CreatureEntity &monster);
  *          生成階層が複数ある品は、最も希少度の低いものを使う。
  */
 int calc_armament_stock_percent(const BaseitemDefinition &baseitem);
+
+/*!
+ * @brief 役割装備・武装度による装備が上質・高級品になる確率を求める
+ * @param armament_level 種族の武装度
+ * @return 上質以上になる確率 [%] と、そのうち高級品になる確率 [%]
+ * @details 武装度が高いほど上がる。高級品の比率 (上質の確率の 2/3) は通常のアイテム生成と同じ。
+ */
+std::pair<int, int> calc_armament_quality_percents(int armament_level);
 
 /*!
  * @brief 固定アイテム指定から実際に生成するベースアイテムIDを決める
