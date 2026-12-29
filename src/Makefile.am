@@ -1074,6 +1074,7 @@ libhengband_a_SOURCES = \
 	spell-realm/spells-arcane.cpp spell-realm/spells-arcane.h \
 	spell-realm/spells-chaos.cpp spell-realm/spells-chaos.h \
 	spell-realm/spells-craft.cpp spell-realm/spells-craft.h \
+	spell-realm/death-spell-backlash.cpp spell-realm/death-spell-backlash.h \
 	spell-realm/spells-crusade.cpp spell-realm/spells-crusade.h \
 	spell-realm/spells-death.cpp spell-realm/spells-death.h \
 	spell-realm/spells-demon.cpp spell-realm/spells-demon.h \
@@ -1533,6 +1534,7 @@ hengband_test_SOURCES = \
 	test/spell/test-magic-aptitude.cpp \
 	test/spell/test-spell-info.cpp \
 	\
+	test/spell-realm/test-death-spell-backlash.cpp \
 	test/spell-realm/test-spells-death.cpp \
 	test/spell-realm/test-spells-hex.cpp \
 	\
