@@ -428,9 +428,12 @@ ProjectResult project(CreatureEntity &creature, const MONSTER_IDX src_idx, POSIT
                 }
             }
 
-            if (affect_monster(creature, src_idx, effective_dist, pos.y, pos.x, dam, typ, flag, see_s_msg, cap_mon_ptr, &fall_off_horse_effect)) {
+            const auto monster_result = affect_monster(creature, src_idx, effective_dist, pos.y, pos.x, dam, typ, flag, see_s_msg, cap_mon_ptr, &fall_off_horse_effect);
+            if (monster_result.obvious) {
                 res.notice = true;
             }
+
+            res.monster_lost_hp += monster_result.lost_hp;
         }
         /* Player affected one monster (without "jumping") */
         if (!src_idx && (project_m_n == 1) && none_bits(flag, PROJECT_JUMP)) {

@@ -30,11 +30,14 @@
 #include <fmt/format.h>
 
 /*!
- * @brief 視界内モンスターに魔法効果を与える / Apply a "project()" directly to all viewable monsters
+ * @brief 視界内モンスターに魔法効果を与え、失わせたHPの合計を数える
+ * @param creature クリーチャーへの参照
  * @param typ 属性効果
  * @param dam 効果量
- * @return 効力があった場合TRUEを返す
+ * @return 効力があったかと、モンスターが失ったHPの合計
  * @details
+ * 失ったHPは、ダメージを与える処理が数えたものを合計する。
+ * 倒したモンスターは残っていたHPの分だけを数え、倒すのに余ったダメージは数えない。
  * <pre>
  * Note that affected monsters are NOT auto-tracked by this usage.
  *
@@ -42,7 +45,7 @@
  * this is done in two passes. -- JDL
  * </pre>
  */
-bool project_all_los(CreatureEntity &creature, AttributeType typ, int dam)
+SightProjectionResult project_all_los_with_result(CreatureEntity &creature, AttributeType typ, int dam)
 {
     auto &floor = *creature.get_floor();
     const auto p_pos = creature.get_position();
@@ -61,7 +64,7 @@ bool project_all_los(CreatureEntity &creature, AttributeType typ, int dam)
     }
 
     BIT_FLAGS flg = PROJECT_JUMP | PROJECT_KILL | PROJECT_HIDE;
-    auto obvious = false;
+    SightProjectionResult result;
     for (short i = 1; i < floor.m_max; i++) {
         auto &monster = floor.get_monster(i);
         if (!monster.has_temporary_flag(MonsterTemporaryFlagType::LOS)) {
@@ -70,12 +73,27 @@ bool project_all_los(CreatureEntity &creature, AttributeType typ, int dam)
 
         monster.reset_temporary_flag(MonsterTemporaryFlagType::LOS);
         const auto m_pos = monster.get_position();
-        if (project(creature, 0, 0, m_pos.y, m_pos.x, dam, typ, flg).notice) {
-            obvious = true;
+        const auto project_result = project(creature, 0, 0, m_pos.y, m_pos.x, dam, typ, flg);
+        if (project_result.notice) {
+            result.obvious = true;
         }
+
+        result.lost_hp += project_result.monster_lost_hp;
     }
 
-    return obvious;
+    return result;
+}
+
+/*!
+ * @brief 視界内モンスターに魔法効果を与える / Apply a "project()" directly to all viewable monsters
+ * @param creature クリーチャーへの参照
+ * @param typ 属性効果
+ * @param dam 効果量
+ * @return 効力があった場合TRUEを返す
+ */
+bool project_all_los(CreatureEntity &creature, AttributeType typ, int dam)
+{
+    return project_all_los_with_result(creature, typ, dam).obvious;
 }
 
 /*!
@@ -173,16 +191,6 @@ bool dispel_good(CreatureEntity &creature, int dam)
 bool dispel_monsters(CreatureEntity &creature, int dam)
 {
     return project_all_los(creature, AttributeType::DISP_ALL, dam);
-}
-
-/*!
- * @brief 視界内の生命のあるモンスターにダメージを与える処理 / Dispel 'living' monsters
- * @param creature クリーチャーへの参照
- * @return 効力があった場合TRUEを返す
- */
-bool dispel_living(CreatureEntity &creature, int dam)
-{
-    return project_all_los(creature, AttributeType::DISP_LIVING, dam);
 }
 
 /*!

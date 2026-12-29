@@ -178,7 +178,7 @@ void SpellsMirrorMaster::seal_of_mirror(const int dam)
         }
 
         constexpr BIT_FLAGS flags = PROJECT_GRID | PROJECT_ITEM | PROJECT_KILL | PROJECT_JUMP;
-        if (!affect_monster(*this->creature_ptr, 0, 0, pos.y, pos.x, dam, AttributeType::GENOCIDE, flags, true)) {
+        if (!affect_monster(*this->creature_ptr, 0, 0, pos.y, pos.x, dam, AttributeType::GENOCIDE, flags, true).obvious) {
             continue;
         }
 
@@ -286,7 +286,7 @@ void SpellsMirrorMaster::project_seeker_ray(int target_x, int target_y, int dam)
         }
 
         for (const auto &[py, px] : path_g) {
-            if (affect_monster(*this->creature_ptr, 0, 0, py, px, dam, typ, flag, true)) {
+            if (affect_monster(*this->creature_ptr, 0, 0, py, px, dam, typ, flag, true).obvious) {
                 res.notice = true;
             }
             const auto &grid = floor.grid_array[project_m_y][project_m_x];
