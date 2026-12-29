@@ -761,6 +761,10 @@ int16_t give_drop_item_to_monster(CreatureEntity &monster, ItemEntity &item)
         item.set_rightful_owner(monster.get_r_idx());
     }
 
+    if (monster.get_monrace().equips_only_fixed_items) {
+        return monster.store_item(item);
+    }
+
     const auto eq_slot = wield_slot(monster, item);
     const auto is_normal_slot = (eq_slot >= INVEN_MAIN_HAND) && (eq_slot < INVEN_TOTAL);
     if (is_normal_slot && is_restricted_by_role_slots(monster.get_monrace(), eq_slot, item.bi_key.tval())) {

@@ -283,6 +283,7 @@ public:
     bool grows_stats = false; //!< レベルアップ時に能力値も成長させるか (提案C2。既定false=オプトイン。既定バランス不変)
     bool consumes_mp = false;
     bool drops_sacred_treasures = false; //!< 撃破者が「なまけもの」なら未生成のナマケ装備を 1 つ落とすか //!< 呪文詠唱時に MP を消費するか (提案C4。既定false=オプトイン。既定バランス不変)
+    bool equips_only_fixed_items = false; //!< 生成時装備指定 (equip_kinds / equip_tvals) の品だけを装備するか。役割装備・武装度充填をせず、一般ドロップと拾った品は所持品に入れる
     EnumClassFlagGroup<PlayerMutationType> mutations{}; //!< 生成時に付与する突然変異 (提案C5。空=なし=オプトイン)
     RealmType realm_abilities = RealmType::NONE; //!< 詠唱能力を付与する魔法領域 (提案C6。NONE=なし=オプトイン。詠唱時に realm 由来の MonsterAbilityType を追加)
     RealmType realm_abilities2 = RealmType::NONE; //!< 詠唱能力を付与する第2魔法領域 (提案C6第2弾。NONE=なし=オプトイン。realm_abilities と併用して二重詠唱者に)
