@@ -788,6 +788,7 @@
     <ClCompile Include="..\..\src\effect\effect-monster-spirit.cpp" />
     <ClCompile Include="..\..\src\effect\effect-monster-switcher.cpp" />
     <ClCompile Include="..\..\src\effect\effect-monster-util.cpp" />
+    <ClCompile Include="..\..\src\effect\death-ray-resistance.cpp" />
     <ClCompile Include="..\..\src\effect\effect-monster.cpp" />
     <ClCompile Include="..\..\src\effect\effect-player-curse.cpp" />
     <ClCompile Include="..\..\src\effect\effect-player-oldies.cpp" />
@@ -1896,6 +1897,7 @@
     <ClInclude Include="..\..\src\effect\effect-monster-spirit.h" />
     <ClInclude Include="..\..\src\effect\effect-monster-switcher.h" />
     <ClInclude Include="..\..\src\effect\effect-monster-util.h" />
+    <ClInclude Include="..\..\src\effect\death-ray-resistance.h" />
     <ClInclude Include="..\..\src\effect\effect-monster.h" />
     <ClInclude Include="..\..\src\effect\effect-player-curse.h" />
     <ClInclude Include="..\..\src\effect\effect-player-oldies.h" />

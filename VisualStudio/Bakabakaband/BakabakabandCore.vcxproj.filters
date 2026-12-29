@@ -265,6 +265,9 @@
     <ClCompile Include="..\..\src\effect\effect-player.cpp">
       <Filter>effect</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\src\effect\death-ray-resistance.cpp">
+      <Filter>effect</Filter>
+    </ClCompile>
     <ClCompile Include="..\..\src\effect\effect-monster.cpp">
       <Filter>effect</Filter>
     </ClCompile>
@@ -3373,6 +3376,9 @@
       <Filter>spell</Filter>
     </ClInclude>
     <ClInclude Include="..\..\src\effect\effect-player.h">
+      <Filter>effect</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\effect\death-ray-resistance.h">
       <Filter>effect</Filter>
     </ClInclude>
     <ClInclude Include="..\..\src\effect\effect-monster.h">
