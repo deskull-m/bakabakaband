@@ -160,7 +160,8 @@ static void monster_pickup_object(CreatureEntity &creature, turn_flags *turn_fla
         delete_object_idx(creature, this_o_idx);
 
         // [フェーズ B-1 / C-2] 装備可能なら自動装備、不可ならパック
-        const auto acquired_slot = monster.acquire_item(picked);
+        // 固定装備だけを装備する種族は、拾った品を装備しない
+        const auto acquired_slot = monster.get_monrace().equips_only_fixed_items ? monster.store_item(picked) : monster.acquire_item(picked);
         if ((acquired_slot >= INVEN_MAIN_HAND) && (acquired_slot < INVEN_TOTAL) && player_can_see_bold(creature, ny, nx)) {
             const auto eq_name = describe_flavor(creature, *monster.inventory[acquired_slot], 0);
             msg_print(_("{}は{}を装備した。", "{} wields {}."), str_upcase_first(m_name), eq_name);

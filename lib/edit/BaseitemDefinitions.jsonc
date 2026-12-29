@@ -29581,5 +29581,42 @@
         "en": "A steam-driven suit of armour issued to the armoured infantry of Angartha.  Its sealed plates and filters guard the wearer against fire, cold, lightning, acid and poison.",
       },
     },
+    {
+      "id": 836,
+      "name": {
+        "ja": "メガデス戦闘服",
+        "en": "& Megadeth Combat Suit~",
+      },
+      "symbol": {
+        "character": "[",
+        "color": "Dark Gray",
+      },
+      "alliance": "MEGADETH",
+      "itemkind": {
+        "type_value": 37,
+        "subtype_value": 34,
+      },
+      "parameter_value": 0,
+      "level": 10,
+      "weight": 100,
+      "cost": 150,
+      "base_ac": 15,
+      "base_dice": "1d1",
+      "hit_bonus": 0,
+      "damage_bonus": 0,
+      "ac_bonus": 0,
+      "allocations": [
+        {
+          "depth": 10,
+          "rarity": 20,
+        },
+      ],
+      "civilization": "INDUSTRIAL",
+      "flags": ["FULL_BODY", "RES_FIRE", "STANDARDIZED"],
+      "flavor": {
+        "ja": "秘密結社メガデスの戦闘員に支給される、覆面から長靴までが一揃いになった戦闘服だ。燃えにくい布で仕立てられている。",
+        "en": "A uniform issued to the combatants of the Secret Society Megadeth, made in one set from mask to boots.  It is tailored from flame-resistant cloth.",
+      },
+    },
   ],
 }

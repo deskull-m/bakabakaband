@@ -200,6 +200,10 @@
                         "maximum": 100000,
                         "description": "武装度。生成時にどれだけ上質な装備を与えるかを表す種族固有の値。未指定の場合は level * 50 が既定値となる。"
                     },
+                    "equips_only_fixed_items": {
+                        "type": "boolean",
+                        "description": "equip_kind / equip_tval で指定した品だけを装備するか。true なら役割装備と武装度による装備を持たず、一般ドロップと拾った品は所持品に入れる。既定 false"
+                    },
                     "grows_stats": {
                         "type": "boolean",
                         "description": "レベルアップ時に能力値も成長させるか (提案C2)。既定false=オプトイン。trueの個体のみ成長。"
