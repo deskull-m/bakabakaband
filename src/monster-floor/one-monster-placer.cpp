@@ -47,6 +47,7 @@
 #include "system/grid-type-definition.h"
 #include "system/monrace/monrace-definition.h"
 #include "system/monrace/monrace-list.h"
+#include "system/monrace/monrace-populations.h"
 #include "util/bit-flags-calculator.h"
 #include "view/display-messages.h"
 #include "wizard/wizard-messages.h"
@@ -197,14 +198,15 @@ static bool check_unique_placeable(const FloorType &floor, MonraceId r_idx, BIT_
     }
 
     auto *r_ptr = &MonraceList::get_instance().get_monrace(r_idx);
+    const auto &population = MonracePopulations::get_instance().get_population(r_idx);
     auto is_unique = r_ptr->kind_flags.has(MonsterKindType::UNIQUE) || r_ptr->population_flags.has(MonsterPopulationType::NAZGUL);
-    is_unique &= r_ptr->cur_num > 0;
+    is_unique &= population.get_current_number() > 0;
     is_unique &= r_ptr->mob_num <= 0;
     if (is_unique) {
         return false;
     }
 
-    if (r_ptr->population_flags.has(MonsterPopulationType::ONLY_ONE) && r_ptr->has_entity()) {
+    if (r_ptr->population_flags.has(MonsterPopulationType::ONLY_ONE) && population.has_entity()) {
         return false;
     }
 
@@ -817,7 +819,7 @@ tl::optional<MONSTER_IDX> place_monster_one(CreatureEntity &player, POSITION y, 
     }
 
     update_monster(const_cast<CreatureEntity &>(player), g_ptr->m_idx, true);
-    m_ptr->get_real_monrace().increment_current_numbers();
+    MonracePopulations::get_instance().get_population(m_ptr->get_real_monrace_id()).increment_current_numbers();
 
     // 生成時装備指定 (equip_kinds / equip_tvals) のアイテムを持たせる。種族固有の
     // 「らしさ」を最優先するため、役割装備・武装度充填より先にスロットを確保させる。
@@ -856,7 +858,7 @@ tl::optional<MONSTER_IDX> place_monster_one(CreatureEntity &player, POSITION y, 
      * A unique monster move from old saved floor.
      */
     if (world.character_dungeon && (new_monrace.kind_flags.has(MonsterKindType::UNIQUE) || new_monrace.population_flags.has(MonsterPopulationType::NAZGUL))) {
-        m_ptr->get_real_monrace().floor_id = player.floor_id;
+        MonracePopulations::get_instance().get_population(m_ptr->get_real_monrace_id()).set_floor_id(player.floor_id);
     }
 
     if (new_monrace.misc_flags.has(MonsterMiscType::MULTIPLY)) {

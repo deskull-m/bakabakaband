@@ -2148,8 +2148,6 @@ ParseErrorType RaceReader::read()
     if (const auto result = info_set_integer(mon_data["mob"], monrace.mob_num, false, Range(0, 9999999)); !result) {
         msg_print(_("モンスター基本モブ数読込失敗。ID: '{}'。", "Failed to load monster base mob number. ID: '{}'."), monrace_id_int);
         return result.error();
-    } else {
-        monrace.max_num = monrace.mob_num;
     }
     err = set_mon_artifacts(mon_data["artifacts"], monrace);
     if (err != ParseErrorType::NONE) {

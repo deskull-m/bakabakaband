@@ -31,6 +31,7 @@
 #include "system/item-entity.h"
 #include "system/monrace/monrace-definition.h"
 #include "system/monrace/monrace-list.h"
+#include "system/monrace/monrace-service.h"
 #include "system/terrain/terrain-definition.h"
 #include "util/bit-flags-calculator.h"
 #include "view/display-messages.h"
@@ -234,7 +235,7 @@ void quest_discovery(QuestId quest_id)
         return;
     }
 
-    if (!monrace.is_dead_unique()) {
+    if (!MonraceService::is_dead_unique(quest.r_idx)) {
         msg_print(_("注意せよ！この階は{}によって守られている！", "Beware, this level is protected by {}!"), name);
         return;
     }

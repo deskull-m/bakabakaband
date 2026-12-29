@@ -45,6 +45,7 @@
 #include "system/floor/floor-info.h"
 #include "system/monrace/monrace-definition.h"
 #include "system/monrace/monrace-list.h"
+#include "system/monrace/monrace-populations.h"
 #include "system/monrace/monrace-records.h"
 #include "system/player-type-definition.h"
 #include "tracking/health-bar-tracker.h"
@@ -635,9 +636,9 @@ bool MonsterDamageProcessor::check_and_process_hp_transform()
     const auto old_name = monster_desc(creature, monster, MD_INDEF_VISIBLE);
 
     // 種族カウンターの更新
-    monster.get_real_monrace().decrement_current_numbers();
+    MonracePopulations::get_instance().get_population(monster.get_real_monrace_id()).decrement_current_numbers();
     monster.set_r_idx(new_r_idx);
-    new_monrace.increment_current_numbers();
+    MonracePopulations::get_instance().get_population(new_r_idx).increment_current_numbers();
     monster.set_ap_r_idx(new_r_idx);
 
     // 新しいHPの計算

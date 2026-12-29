@@ -50,6 +50,7 @@
 #include "system/item-entity.h"
 #include "system/monrace/monrace-definition.h"
 #include "system/monrace/monrace-list.h"
+#include "system/monrace/monrace-populations.h"
 #include "system/terrain/terrain-definition.h"
 #include "system/terrain/terrain-list.h"
 #include "term/z-rand.h"
@@ -467,7 +468,7 @@ void clear_cave(CreatureEntity &creature)
     floor.corpses.clear();
     floor.corpses.push_back(nullptr); // 0番にダミーを用意
 
-    MonraceList::get_instance().reset_current_numbers();
+    MonracePopulations::get_instance().reset_current_numbers();
     for (auto &monster : floor.m_list) {
         monster.wipe();
     }

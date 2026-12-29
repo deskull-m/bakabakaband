@@ -4,6 +4,7 @@
 #include "system/gamevalue.h"
 #include "system/monrace/monrace-definition.h"
 #include "system/monrace/monrace-list.h"
+#include "system/monrace/monrace-populations.h"
 #include "system/monrace/monrace-records.h"
 #include "util/bit-flags-calculator.h"
 
@@ -51,7 +52,7 @@ void wr_lore(MonraceId monrace_id)
     wr_FlagGroup(monrace.get_known_other_traits(), wr_byte);
 
     wr_s16b(static_cast<int16_t>(monrace.mob_num));
-    wr_s16b(monrace.floor_id);
+    wr_s16b(static_cast<int16_t>(MonracePopulations::get_instance().get_population(monrace_id).get_floor_id()));
 
     wr_s16b(monrace.get_defeat_level());
     wr_u32b(monrace.get_defeat_time());

@@ -22,6 +22,7 @@
 #include "system/grid-type-definition.h"
 #include "system/monrace/monrace-definition.h"
 #include "system/monrace/monrace-list.h"
+#include "system/monrace/monrace-populations.h"
 #include "system/monrace/monrace-service.h"
 #include "system/player-type-definition.h"
 #include "tracking/health-bar-tracker.h"
@@ -496,13 +497,13 @@ void monster_gain_exp(CreatureEntity &creature, MONSTER_IDX m_idx, MonraceId mon
     const auto old_sub_align = monster.get_sub_align();
 
     /* Hack -- Reduce the racial counter of previous monster */
-    monster.get_real_monrace().decrement_current_numbers();
+    MonracePopulations::get_instance().get_population(monster.get_real_monrace_id()).decrement_current_numbers();
 
     const auto m_name = monster_desc(creature, monster, 0);
     monster.set_r_idx(old_monrace.next_r_idx);
 
     /* Count the monsters on the level */
-    monster.get_real_monrace().increment_current_numbers();
+    MonracePopulations::get_instance().get_population(monster.get_real_monrace_id()).increment_current_numbers();
     monster.set_ap_r_idx(monster.get_r_idx());
 
     // 進化前にレベルアップ (HP成長) していた場合、level フィールドに旧レベルが残る。

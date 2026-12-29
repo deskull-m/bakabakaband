@@ -2,6 +2,7 @@
 #include "system/creature-entity.h"
 #include "system/monrace/monrace-definition.h"
 #include "system/monrace/monrace-list.h"
+#include "system/monrace/monrace-populations.h"
 #include "world/world.h"
 
 PartyMonsters party_monsters;
@@ -42,6 +43,6 @@ void PartyMonsters::precalc_cur_num_of_pet() const
             continue;
         }
 
-        monster.get_real_monrace().increment_current_numbers();
+        MonracePopulations::get_instance().get_population(monster.get_real_monrace_id()).increment_current_numbers();
     }
 }

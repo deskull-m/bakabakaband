@@ -6699,6 +6699,51 @@ JSON 由来の定義シンボル `symbol_definition` は定義側に残り、プ
   `util::AbstractFlatMapWrapper` / `std::flat_map` 参照は `util::AbstractMapWrapper` /
   `std::map` に読み替える (flat_map 固有 API は使っていないのでそのまま置換できる)。
 
+### プレイ中の存在数の MonracePopulations 分離 (hengband#6374 相当)
+
+モンスター種族定義 `MonraceDefinition` に混在していた「プレイ中に増減する存在数・所在階」を、
+種族 ID をキーにした別オブジェクト `MonracePopulations` へ切り出した。定義側に残していた
+`max_num` (残せる数)・`cur_num` (今の階にいる数)・`floor_id` (ユニークのいる保存階) の 3 フィールドと、
+`has_entity()` / `should_display()` / `kill_unique()` / `is_dead_unique()` /
+`reset_current_numbers()` / `increment_current_numbers()` / `decrement_current_numbers()` /
+`reset_max_number()` / `can_generate()` のメソッドを定義から撤去済み。MonraceConfigs 分離
+(hengband#6346) と対になる構成。
+
+- データモデル: `MonracePopulation` (`src/system/monrace/monrace-population.{h,cpp}`、1 種族ぶんの
+  max_num / cur_num / floor_id) と、それを種族 ID で持つシングルトン `MonracePopulations`
+  (`monrace-populations.{h,cpp}`)。**`std::flat_map` は bakaba の CI コンパイラ全 4 種で未提供**の
+  ため、MonraceConfigs と同じく `util::AbstractMapWrapper` (std::map) を継承する。`MonracePopulation`
+  の move 代入は **= default** (値型。upstream 準拠)、`MonracePopulations` の move 代入は **= delete**
+  (シングルトン)。
+- アクセス: 存在数は `MonracePopulations::get_instance().get_population(monrace_id)` (const / 非 const)
+  経由で `get_max_number()` / `set_max_number()` / `get_current_number()` / `has_entity()` /
+  `get_floor_id()` / `set_floor_id()` 等を呼ぶ。全フロアの存在数リセットは
+  `MonracePopulations::get_instance().reset_current_numbers()`。
+- 派生判定は `MonraceService` の静的関数へ集約: `reset_max_number(id)` / `is_dead_unique(id)` /
+  `should_display(id, is_alive)` / `can_generate(id)`。
+- **馬鹿馬鹿独自仕様 (mob_num との結合)**: bakaba は動員可能数 `mob_num` を `MonraceDefinition` に
+  **残す** (アライアンスの勢力指数等が参照)。よって bakaba 版 `MonraceService::reset_max_number()` は
+  population の max_num と monrace.mob_num の両方を初期化し、通常種族は `max_num = mob_num`
+  (upstream は 100 固定だが bakaba は mob_num)。`is_dead_unique()` は `UNIQUE && mob_num == 0`、
+  `can_generate()` は `(not UNIQUE && not NAZGUL) || cur < mob_num || cur < max` と、いずれも
+  mob_num を併用する。
+- **savefile**: bakaba は `max_num` を保存しない (mob_num と floor_id のみ)。max_num は
+  `MonracePopulations::initialize()` が種族定義ロード直後に `mob_num` から復元する
+  (旧 reader の `max_num = mob_num` 相当)。`floor_id` は lore-writer/loader で population 経由に移行。
+  **セーブデータバージョンの更新は不要** (保存するフィールドと順序は不変)。
+- ライフサイクル: `MonraceList::emplace()` が `MonracePopulations::ensure()` を、
+  `angband-initializer` が monrace ロード後に `MonracePopulations::initialize()` を呼ぶ。
+  テスト退避は `test::MonraceListTestAccess` が populations も swap する。
+- **上流マージ時**: `monrace.max_num` / `cur_num` (読書) →
+  `MonracePopulations::get_instance().get_population(id).get_max_number()` 等、
+  `monrace.floor_id` → 同 `get_floor_id()` / `set_floor_id()`、
+  `monrace.is_dead_unique()` / `should_display(b)` / `can_generate()` / `reset_max_number()` →
+  `MonraceService::is_dead_unique(id)` 等、`monrace.has_entity()` /
+  `increment_current_numbers()` 等 → `...get_population(id).has_entity()` 等。上流の
+  `util::AbstractFlatMapWrapper` / `std::flat_map` は `util::AbstractMapWrapper` / `std::map` に
+  読み替える。**上流が `max_num` を使う箇所で bakaba が `mob_num` を使っている分岐**
+  (reset_max_number / is_dead_unique / can_generate / 各種 reader) は mob_num を維持すること。
+
 ### セーブ/ロードの統合 (CreatureEntity 共通シリアライズ) — フェーズ 1〜4
 
 旧 PlayerType / 旧 MonsterEntity に分かれていたセーブ/ロード処理を、

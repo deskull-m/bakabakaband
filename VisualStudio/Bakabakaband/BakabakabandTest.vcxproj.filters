@@ -476,6 +476,12 @@
     <ClCompile Include="..\..\src\test\system\monrace\test-monrace-max-level.cpp">
       <Filter>system\monrace</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\src\test\system\monrace\test-monrace-population.cpp">
+      <Filter>system\monrace</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\test\system\monrace\test-monrace-service.cpp">
+      <Filter>system\monrace</Filter>
+    </ClCompile>
     <ClCompile Include="..\..\src\test\term\test-gameterm.cpp">
       <Filter>term</Filter>
     </ClCompile>

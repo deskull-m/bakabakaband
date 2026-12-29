@@ -2,6 +2,7 @@
 #include "game-option/cheat-options.h"
 #include "game-option/text-display-options.h"
 #include "system/creature-entity.h"
+#include "system/monrace/monrace-populations.h"
 #include "system/monrace/monrace-records.h"
 #include "world/world.h"
 
@@ -22,7 +23,7 @@ MonsterLoreSnapshot::MonsterLoreSnapshot(const CreatureEntity &creature, const M
     , shows_summary(show_lore_summary)
     , shows_depth_in_feet(depth_in_feet)
     , has_been_seen(MonraceRecords::get_instance().has_been_seen(monrace.idx))
-    , max_num(monrace.max_num)
+    , max_num(MonracePopulations::get_instance().get_population(monrace.idx).get_max_number())
     , r_deaths(monrace.get_killed_player_count())
     , r_pkills(monrace.get_witnessed_kills_this_game())
     , r_akills(monrace.get_kills_this_game())

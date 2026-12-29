@@ -30,6 +30,7 @@
 #include "system/item-entity.h"
 #include "system/monrace/monrace-definition.h"
 #include "system/monrace/monrace-list.h"
+#include "system/monrace/monrace-populations.h"
 #include "window/main-window-util.h"
 #include <algorithm>
 
@@ -119,26 +120,27 @@ static void parse_qtw_D(CreatureEntity &creature, qtwg_type *qtwg_ptr, char *s)
 
             const auto monrace_id = i2enum<MonraceId>(monster_index);
             auto &monrace = monraces.get_monrace(monrace_id);
-            const auto old_cur_num = monrace.cur_num;
+            auto &population = MonracePopulations::get_instance().get_population(monrace_id);
+            const auto old_cur_num = population.get_current_number();
             const auto old_mob_num = monrace.mob_num;
-            const auto old_max_num = monrace.max_num;
+            const auto old_max_num = population.get_max_number();
             if (monrace.kind_flags.has(MonsterKindType::UNIQUE)) {
-                monrace.reset_current_numbers();
+                population.reset_current_numbers();
                 monrace.mob_num = MAX_UNIQUE_NUM;
-                monrace.max_num = MAX_UNIQUE_NUM;
+                population.set_max_number(MAX_UNIQUE_NUM);
             } else if (monrace.population_flags.has(MonsterPopulationType::NAZGUL)) {
-                if (monrace.cur_num == monrace.mob_num) {
+                if (population.get_current_number() == monrace.mob_num) {
                     monrace.mob_num++;
                 }
-                monrace.max_num = monrace.mob_num;
+                population.set_max_number(monrace.mob_num);
             }
 
             const auto m_idx = place_specific_monster(creature, *qtwg_ptr->y, *qtwg_ptr->x, monrace_id, (PM_ALLOW_SLEEP | PM_NO_KAGE));
             if (clone && m_idx) {
                 floor.get_monster(*m_idx).set_constant_flag(MonsterConstantFlagType::CLONED);
-                monrace.cur_num = old_cur_num;
+                population.set_current_number(old_cur_num);
                 monrace.mob_num = old_mob_num;
-                monrace.max_num = old_max_num;
+                population.set_max_number(old_max_num);
             }
         }
 

@@ -32,6 +32,7 @@
 #include "system/monrace/monrace-configs.h"
 #include "system/monrace/monrace-definition.h"
 #include "system/monrace/monrace-list.h"
+#include "system/monrace/monrace-populations.h"
 #include "system/monrace/monrace-records.h"
 #include "system/services/baseitem-monrace-service.h"
 #include "system/system-variables.h"
@@ -224,6 +225,7 @@ void init_angband(CreatureEntity &creature, bool no_term)
     const auto monraces_size = MonraceList::get_instance().size();
     MonraceRecords::get_instance().initialize(monraces_size);
     MonraceConfigs::get_instance().initialize();
+    MonracePopulations::get_instance().initialize();
     const auto error = BaseitemMonraceService::check_specific_drop_gold_flags_duplication();
     if (error) {
         quit(*error);
