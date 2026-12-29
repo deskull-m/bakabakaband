@@ -1,16 +1,29 @@
 /*!
  * @file spells-death.cpp
- * @brief 暗黒領域の時限効果と呪文の威力の実装
+ * @brief 暗黒領域の時限効果と呪文の威力、呪文の処理の実装
  * @details 上流 (hengband#6389) は効果ごとの生フィールド (player_ptr->tim_night_sight 等) を
  * 書き換える方式だが、bakabakaband では全時限効果が CreatureEntity::timed_effects_map に
  * 単一管理されているため、CreatureTimedEffect のキーと set_timed_effect_duration() 経由で扱う。
  */
 
 #include "spell-realm/spells-death.h"
+#include "monster-floor/monster-summon.h"
+#include "monster-floor/place-monster-types.h"
+#include "spell-kind/spells-detection.h"
+#include "spell-kind/spells-floor.h"
+#include "spell/spells-util.h"
+#include "status/bad-status-setter.h"
+#include "status/element-resistance.h"
+#include "status/sight-setter.h"
+#include "status/temporary-resistance.h"
 #include "status/timed-effect-setter.h"
 #include "system/creature-entity.h"
 #include "system/creature-timed-effect-types.h"
+#include "system/enums/monrace/monrace-id.h"
+#include "term/z-rand.h"
+#include "view/display-messages.h"
 #include <algorithm>
+#include <array>
 #include <limits>
 
 namespace {
@@ -19,6 +32,21 @@ constexpr auto REAPER_HAND_STRONG_LEVEL = 45;
 
 //! 死の言魂が、モンスターの失ったHPを回復へ換えるときの除数
 constexpr auto NETHER_WAVE_HEAL_DIVISOR = 666;
+
+//! 不死者の精神に、エルドリッチホラーへの耐性が加わるレベル
+constexpr auto HORROR_RESISTANCE_LEVEL = 25;
+
+//! 不死者の目に、透明視認が加わるレベル
+constexpr auto SEE_INVISIBLE_LEVEL = 20;
+
+//! 不死者の衣に、毒への耐性が加わるレベル
+constexpr auto POISON_RESISTANCE_LEVEL = 25;
+
+//! 不死者の衣に、地獄への耐性が加わるレベル
+constexpr auto NETHER_RESISTANCE_LEVEL = 30;
+
+//! 骨の召喚で現れるスケルトン。群れを作らない下級のものに限る
+constexpr std::array BONE_MONRACES{ MonraceId::SKELETON_KOBOLD, MonraceId::SKELETON_ORC, MonraceId::SKELETON_HUMAN };
 
 /*!
  * @brief 継続時間を、時限効果の型に収める
@@ -180,4 +208,185 @@ int DeathSpellPower::get_darkness_storm_base(int level)
 Dice DeathSpellPower::get_darkness_storm_dice()
 {
     return Dice(10, 10);
+}
+
+/*!
+ * @brief 暗黒の霧のダメージを求める
+ * @param level プレイヤーのレベル
+ * @return ダメージ
+ */
+int DeathSpellPower::get_dark_mist_damage(int level)
+{
+    return 10 + level / 2;
+}
+
+/*!
+ * @brief 骨の召喚で呼ぶスケルトンの数を求める
+ * @param level プレイヤーのレベル
+ * @return スケルトンの数
+ * @details 階の深さでは変わらない
+ */
+int DeathSpellPower::get_bone_count(int level)
+{
+    return 3 + level / 10;
+}
+
+/*!
+ * @brief 闇の掌握のダメージを求める
+ * @param level プレイヤーのレベル
+ * @return ダメージ
+ */
+int DeathSpellPower::get_dark_grasp_damage(int level)
+{
+    return level * 5;
+}
+
+/*!
+ * @brief 霊魂焼却のダメージを求める
+ * @param level プレイヤーのレベル
+ * @return ダメージ
+ * @details 破邪の太陽降下と同じ式である
+ */
+int DeathSpellPower::get_soul_incineration_damage(int level)
+{
+    return 100 + level * 2;
+}
+
+/*!
+ * @brief 死の息吹のダメージを求める
+ * @param current_hp プレイヤーの現在のHP
+ * @return ダメージ
+ * @details 不滅モードでは現在のHPが負になるので、0 を下限にする
+ */
+int DeathSpellPower::get_death_breath_damage(int current_hp)
+{
+    return std::max(current_hp, 0);
+}
+
+/*!
+ * @brief 不死者の精神が、エルドリッチホラーへの耐性も与えるかを返す
+ * @param level プレイヤーのレベル
+ * @return 与えるなら true
+ */
+bool DeathSpellExtraEffect::has_horror_resistance(int level)
+{
+    return level >= HORROR_RESISTANCE_LEVEL;
+}
+
+/*!
+ * @brief 不死者の目が、透明視認も与えるかを返す
+ * @param level プレイヤーのレベル
+ * @return 与えるなら true
+ */
+bool DeathSpellExtraEffect::has_see_invisible(int level)
+{
+    return level >= SEE_INVISIBLE_LEVEL;
+}
+
+/*!
+ * @brief 不死者の衣が、毒への耐性も与えるかを返す
+ * @param level プレイヤーのレベル
+ * @return 与えるなら true
+ */
+bool DeathSpellExtraEffect::has_poison_resistance(int level)
+{
+    return level >= POISON_RESISTANCE_LEVEL;
+}
+
+/*!
+ * @brief 不死者の衣が、地獄への耐性も与えるかを返す
+ * @param level プレイヤーのレベル
+ * @return 与えるなら true
+ */
+bool DeathSpellExtraEffect::has_nether_resistance(int level)
+{
+    return level >= NETHER_RESISTANCE_LEVEL;
+}
+
+/*!
+ * @brief 不死者の精神を唱える
+ * @param creature クリーチャーへの参照
+ * @param duration 継続時間
+ * @details 恐怖を取り除き、恐怖への耐性を得る。レベルが足りていれば、同じ長さでエルドリッチホラーへの耐性も得る
+ */
+void DeathSpellCaster::cast_undead_mind(CreatureEntity &creature, int duration)
+{
+    (void)BadStatusSetter(creature).set_fear(0);
+    (void)set_tim_res_fear(creature, to_duration(duration), false);
+    if (DeathSpellExtraEffect::has_horror_resistance(creature.get_level())) {
+        (void)DeathRealmEffect::set_horror_resistance(creature, duration, false);
+    }
+}
+
+/*!
+ * @brief 不死者の目を唱える
+ * @param creature クリーチャーへの参照
+ * @param duration 継続時間
+ * @details 暗視を得る。レベルが足りていれば、同じ長さで透明視認も得る
+ */
+void DeathSpellCaster::cast_undead_eyes(CreatureEntity &creature, int duration)
+{
+    (void)DeathRealmEffect::set_night_sight(creature, duration, false);
+    if (DeathSpellExtraEffect::has_see_invisible(creature.get_level())) {
+        (void)set_tim_invis(creature, to_duration(duration), false);
+    }
+}
+
+/*!
+ * @brief 不死者の衣を唱える
+ * @param creature クリーチャーへの参照
+ * @param duration 継続時間
+ * @details 冷気への耐性を得る。レベルが足りていれば、同じ長さで毒と地獄への耐性も得る
+ */
+void DeathSpellCaster::cast_undead_shroud(CreatureEntity &creature, int duration)
+{
+    (void)set_oppose_cold(creature, to_duration(duration), false);
+    if (DeathSpellExtraEffect::has_poison_resistance(creature.get_level())) {
+        (void)set_oppose_pois(creature, to_duration(duration), false);
+    }
+
+    if (DeathSpellExtraEffect::has_nether_resistance(creature.get_level())) {
+        (void)set_tim_res_nether(creature, to_duration(duration), false);
+    }
+}
+
+/*!
+ * @brief 骨の召喚を唱える
+ * @param creature クリーチャーへの参照
+ * @details 下級のスケルトンは群れを作らないので、1 体ずつ種類を選んで配下として置く
+ */
+void DeathSpellCaster::summon_bones(CreatureEntity &creature)
+{
+    const auto count = DeathSpellPower::get_bone_count(creature.get_level());
+    const auto pos = creature.get_position();
+    auto has_summoned = false;
+    for (auto i = 0; i < count; i++) {
+        const auto monrace_id = rand_choice(BONE_MONRACES);
+        if (summon_named_creature(creature, 0, pos.y, pos.x, monrace_id, PM_FORCE_PET)) {
+            has_summoned = true;
+        }
+    }
+
+    if (has_summoned) {
+        msg_print(_("骨があなたに仕えるため土から甦った！", "Bones rise from the ground to serve you!"));
+        return;
+    }
+
+    msg_print(_("スケルトンは現れなかった。", "No skeletons arrive."));
+}
+
+/*!
+ * @brief 無生物感知を唱える
+ * @param creature クリーチャーへの参照
+ * @details 周辺の地形と、全感知から生命のあるモンスターを除いたものを感知する
+ */
+void DeathSpellCaster::detect_nonliving(CreatureEntity &creature)
+{
+    map_area(creature, DETECT_RAD_MAP);
+    (void)detect_traps(creature, DETECT_RAD_DEFAULT, true);
+    (void)detect_doors(creature, DETECT_RAD_DEFAULT);
+    (void)detect_stairs(creature, DETECT_RAD_DEFAULT);
+    (void)detect_objects_gold(creature, DETECT_RAD_DEFAULT);
+    (void)detect_objects_normal(creature, DETECT_RAD_DEFAULT);
+    (void)detect_monsters_nonliving(creature, DETECT_RAD_DEFAULT);
 }

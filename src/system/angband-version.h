@@ -99,6 +99,11 @@ constexpr std::string_view VARIANT_NAME("Bakabaka");
  * 70: 死体をプレイヤーが見つけたか (MonsterCorpse::found) を、各死体の亡骸の形の直後に
  *     bool で保存 (Issue #10050)。読込は older_than(70) なら、地形を覚えているマス
  *     (CAVE_MARK) の死体だけを見つけたことにする。
+ * 71: 暗黒領域の呪文を入れ替えて並べ直した (hengband#6395 相当)。セーブデータは呪文の
+ *     習得状態を呪文番号で持つため、older_than(71) なら DeathSpellRelocator::relocate_player()
+ *     で第1・第2領域の暗黒領域の習得・試行・忘却フラグ・熟練度・習得順を今の番号へ読み替える。
+ *     削除した呪文の習得枠は呪文1つにつき1戻し、足した呪文は未習得・熟練度0から始まる。
+ *     保存フォーマット自体は変えておらず、読込時の読み替えのみ。
  *
  * **採番の衝突に注意**: 作業ブランチごとに独立して番号を進めると、同じ番号で
  * 別フォーマットのセーブデータが 2 種類生まれ、どちらのビルドでも読めなくなる
@@ -106,7 +111,7 @@ constexpr std::string_view VARIANT_NAME("Bakabaka");
  * **バージョンを上げる前に必ず develop の最新を取り込み、この一覧の末尾に
  * 追記すること。**
  */
-constexpr uint32_t SAVEFILE_VERSION = 70;
+constexpr uint32_t SAVEFILE_VERSION = 71;
 
 /*!
  * @brief バージョンが開発版が安定版かを返す(廃止予定)

@@ -14,6 +14,7 @@
 #include "io/report.h"
 #include "io/uid-checker.h"
 #include "load/alliance-loader.h"
+#include "load/death-spell-relocator.h"
 #include "load/dummy-loader.h"
 #include "load/dungeon-loader.h"
 #include "load/extra-loader.h"
@@ -241,6 +242,10 @@ static errr exe_reading_savefile(CreatureEntity &creature)
     auto load_inventory_result = load_inventory(creature);
     if (load_inventory_result != 0) {
         return load_inventory_result;
+    }
+
+    if (loading_savefile_version_is_older_than(71)) {
+        DeathSpellRelocator::relocate_player(creature);
     }
 
     load_store(creature);
