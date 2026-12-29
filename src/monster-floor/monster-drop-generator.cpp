@@ -567,7 +567,7 @@ tl::optional<ArmamentCandidate> pick_stocked_armament(const std::vector<Armament
  *          単調に成り立ち (実データで防具AC計 17→42 / 武器ダイス 5→20)、同レベル帯の
  *          個体が全て同じ装備になることも避けられる。
  *          **性能 (`calc_armament_quality`) を選定基準にしてはならない。**
- *          本データには安価で高性能なフレーバー品 (鉄の甲羅 AC22 が 1G 等) が
+ *          本データには安価で高性能なフレーバー品 (サイコフレームヘルメット AC26 が 75G 等) が
  *          あるため、性能で選ぶと予算が効かず低レベル個体まで防具AC計 41〜86 に
  *          達してしまう。性能値は「装備しても無意味な AC0 の品」を候補から
  *          除くためだけに使う。
@@ -608,7 +608,7 @@ tl::optional<ArmamentCandidate> pick_armament(const ArmamentSlotEntry &entry, in
     }
 
     // 時代は品揃えを見ずに決める。選んだ時代の品が並ばなければ、そのスロットは空のままにする
-    // (古い時代へ下げると、安くて強い品 (鉄の甲羅等) が新しい時代の個体にまで行き渡る)。
+    // (古い時代へ下げると、古い時代の強い品 (鉄の甲羅等) が新しい時代の個体にまで行き渡る)。
     auto era = CivilizationLevel::NONE;
     for (const auto level : get_civilization_preference_order(civilization)) {
         if (std::any_of(affordable.begin(), affordable.end(), [level](const auto &candidate) { return candidate.civilization == level; })) {
