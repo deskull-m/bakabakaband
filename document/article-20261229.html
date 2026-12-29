@@ -1,0 +1,169 @@
+<h2>(2026/12/29)<br>
+    0.0.4.2-Alphaリリースのお知らせ</h2>
+
+<p>
+    今回も <a href="https://github.com/meetname">meetname</a> 氏から多数のバグ報告を頂きました。ありがとうございます。0.0.4.1 から 202 件の PR を取り込み、モンスターの種族と職業も大量に見直しましたが、淫夢要素はありません。
+</p>
+<p>
+    <img src="document/img/20261229-Alpha0042.jpg" alt="馬鹿馬鹿蛮怒 0.0.4.2-Alpha">
+</p>
+
+<h3>更新前にお読みください</h3>
+<ul>
+    <li><strong>Windows 版の日本語版は Windows 10 バージョン 1903 以降が必要になりました。</strong> 内部の文字コードを UTF-8 に替えたためで、それより古い環境では起動しません。設定ファイル (ini) は初回の起動時に UTF-16 へ自動で変換されます。</li>
+    <li>0.0.4.1 までのセーブデータはそのまま読めます。0.0.4.2 で保存したセーブデータは、以前の版では読めません。</li>
+    <li>以前の版で『メル子くん』を倒したのに＊勝利者＊になっていないセーブデータは、最初に読み込んだときに＊勝利者＊になります。</li>
+</ul>
+
+<h3>新要素</h3>
+<ul>
+    <li>新職業「踊り子」を追加。移動で溜めた「拍」を使って技を繰り出す、MP を持たない近接職 (変愚蛮怒 <a href="https://github.com/hengband/hengband/pull/6314">hengband#6314</a>) (<a href="https://github.com/deskull-m/bakabakaband/pull/10004">#10004</a>)</li>
+    <li>新種族「ケイオシアン」を追加。アンバライトと対をなす混沌の王族 (#3676) (<a href="https://github.com/deskull-m/bakabakaband/pull/9995">#9995</a>)</li>
+    <li>ゲーム開始時にチュートリアルから始められるようにする (<a href="https://github.com/deskull-m/bakabakaband/pull/9968">#9968</a>)</li>
+    <li>体・頭・腕・足を 1 つで覆う「全身鎧」を追加 (#568) (<a href="https://github.com/deskull-m/bakabakaband/pull/9984">#9984</a>)。アンガルタ装甲歩兵のパワードスーツと、空手家系モンスターの道着を追加 (<a href="https://github.com/deskull-m/bakabakaband/pull/9986">#9986</a>, <a href="https://github.com/deskull-m/bakabakaband/pull/9987">#9987</a>)</li>
+    <li>上に立つと魔法・白兵攻撃ができなくなる反魔法の床と反攻撃の床を虚空領域に追加 (#1298, #1299) (<a href="https://github.com/deskull-m/bakabakaband/pull/9999">#9999</a>)</li>
+    <li>辺境の地の生体研究所で、大金を払って性格を変えられる (#3208) (<a href="https://github.com/deskull-m/bakabakaband/pull/9994">#9994</a>)</li>
+    <li>武器匠でソウルを武器に合成できる (#159) (<a href="https://github.com/deskull-m/bakabakaband/pull/9969">#9969</a>)。ソウルは全ユニークと一部の種族だけが落とすようにする (#701) (<a href="https://github.com/deskull-m/bakabakaband/pull/9955">#9955</a>)</li>
+    <li>破壊のアミュレットに発動 *破壊* を実装。発動すると 50% の確率で砕ける (#1765) (<a href="https://github.com/deskull-m/bakabakaband/pull/9997">#9997</a>)</li>
+    <li>名前や解説文から持ち主が明らかな固定アーティファクトを各ユニークに持たせる (<a href="https://github.com/deskull-m/bakabakaband/pull/9990">#9990</a>)、『影のジャック』に影のジャックのクロークを着せる (<a href="https://github.com/deskull-m/bakabakaband/pull/9988">#9988</a>)</li>
+    <li>他者から略奪した品の名前に ▽ (英語版は (P)) を付ける (<a href="https://github.com/deskull-m/bakabakaband/pull/10016">#10016</a>)</li>
+    <li>死体の中身にも自動拾い・自動破壊を効かせる (#9866) (<a href="https://github.com/deskull-m/bakabakaband/pull/9867">#9867</a>)、死体が持つ金銭は上に乗ると常に自動で取得する (<a href="https://github.com/deskull-m/bakabakaband/pull/10062">#10062</a>)</li>
+    <li>アイテム 1 枠に重ねられる数を 99 から 9999 にする (#3650) (<a href="https://github.com/deskull-m/bakabakaband/pull/9953">#9953</a>)</li>
+    <li>プレイヤー以外の手で死んだモンスターを、倒した数とは別に記録する (#3380) (<a href="https://github.com/deskull-m/bakabakaband/pull/9992">#9992</a>)</li>
+    <li>既知のモンスターの検索に全種族分類のグループを追加 (#966) (<a href="https://github.com/deskull-m/bakabakaband/pull/9954">#9954</a>)</li>
+    <li>吸血鬼の「暗黒の光」のオーラを暗視と透明視認に替える (変愚蛮怒 <a href="https://github.com/hengband/hengband/pull/6394">hengband#6394</a>) (<a href="https://github.com/deskull-m/bakabakaband/pull/10048">#10048</a>)</li>
+</ul>
+
+<h3>モンスターとしてのプレイ (モンスター@) の改善</h3>
+<ul>
+    <li>社会性の無いモンスターは「職業なし」で始める (<a href="https://github.com/deskull-m/bakabakaband/pull/9785">#9785</a>)、職業の食い違いを直し魔法領域を指定する (<a href="https://github.com/deskull-m/bakabakaband/pull/9784">#9784</a>)</li>
+    <li>初期所持の食料を種族の食性で決める (<a href="https://github.com/deskull-m/bakabakaband/pull/9769">#9769</a>)、死体を食べたときの栄養を種族 ID から計算しないようにする (<a href="https://github.com/deskull-m/bakabakaband/pull/9757">#9757</a>)</li>
+    <li>アンドロイドが装備の価値で開始レベルより下がらないようにする (<a href="https://github.com/deskull-m/bakabakaband/pull/9768">#9768</a>)</li>
+    <li>キャラ作成の最後に中断・やり直しの確認を出す (<a href="https://github.com/deskull-m/bakabakaband/pull/9790">#9790</a>)</li>
+    <li>種族変化の履歴を全種族分記録する (<a href="https://github.com/deskull-m/bakabakaband/pull/9762">#9762</a>)</li>
+</ul>
+
+<h3>AC と完全な耐性の見直し</h3>
+<ul>
+    <li>高 AC のクリーチャーが物理ダメージをほぼ無効化できるようにする (#9727) (<a href="https://github.com/deskull-m/bakabakaband/pull/9979">#9979</a>)、属性・特殊打撃と矢のダメージも AC 150 を超えた分だけ軽減する (<a href="https://github.com/deskull-m/bakabakaband/pull/10024">#10024</a>)</li>
+    <li>モンスターの射撃がプレイヤーに当たるかを AC で判定する (<a href="https://github.com/deskull-m/bakabakaband/pull/10012">#10012</a>)</li>
+    <li>物理系のトラップ (<a href="https://github.com/deskull-m/bakabakaband/pull/10001">#10001</a>) と棘の地形のダメージを AC で軽減し、属性の地形のダメージを完全な耐性を持つ種族には無効にする (<a href="https://github.com/deskull-m/bakabakaband/pull/10010">#10010</a>)</li>
+    <li>物理的な爆発を AC で軽減し、完全な耐性で無効にする (<a href="https://github.com/deskull-m/bakabakaband/pull/10020">#10020</a>)、自爆による地震も完全な耐性で無効にする (<a href="https://github.com/deskull-m/bakabakaband/pull/10030">#10030</a>)</li>
+    <li>警告のアイテムの見積もりに敵の武器のダメージを含める (<a href="https://github.com/deskull-m/bakabakaband/pull/10026">#10026</a>)</li>
+</ul>
+
+<h3>モンスターの行動と装備</h3>
+<ul>
+    <li>モンスターの進化が機能していなかったのを復活させる (<a href="https://github.com/deskull-m/bakabakaband/pull/9782">#9782</a>)、進化したモンスターのプレイヤー種族を進化後の種族で決め直す (<a href="https://github.com/deskull-m/bakabakaband/pull/9781">#9781</a>)</li>
+    <li>装備をできるだけ同じ時代 (文明水準) の品から選ぶ (<a href="https://github.com/deskull-m/bakabakaband/pull/9877">#9877</a>)、役割装備 (<a href="https://github.com/deskull-m/bakabakaband/pull/9879">#9879</a>) と固定装備 (<a href="https://github.com/deskull-m/bakabakaband/pull/9882">#9882</a>) も同じ時代の品に揃える、一般ドロップの新しい時代の品は装備しない (<a href="https://github.com/deskull-m/bakabakaband/pull/9881">#9881</a>)</li>
+    <li>友好的なモンスターが敵対すると、そのモンスターが召喚した者も敵対する (#353) (<a href="https://github.com/deskull-m/bakabakaband/pull/9957">#9957</a>)</li>
+    <li>初期配置の護衛・増援に「召喚した」関係を付けない (#6699) (<a href="https://github.com/deskull-m/bakabakaband/pull/9952">#9952</a>)</li>
+    <li>モンスターのパーティがダンジョンの出現傾向に従う (#9598) (<a href="https://github.com/deskull-m/bakabakaband/pull/9980">#9980</a>)</li>
+    <li>サンタと化したモンスターの追加ドロップを復活させる (<a href="https://github.com/deskull-m/bakabakaband/pull/10034">#10034</a>)</li>
+</ul>
+
+<h3>モンスターの種族の見直し</h3>
+<ul>
+    <li>種族が決まらず人間になっていたモンスターに種族を付ける: 球体 (<a href="https://github.com/deskull-m/bakabakaband/pull/9755">#9755</a>)、物体・道具・兵器 (<a href="https://github.com/deskull-m/bakabakaband/pull/9756">#9756</a>)、目玉 (<a href="https://github.com/deskull-m/bakabakaband/pull/9758">#9758</a>)、地形・現象 (<a href="https://github.com/deskull-m/bakabakaband/pull/9759">#9759</a>)、泡 (<a href="https://github.com/deskull-m/bakabakaband/pull/9760">#9760</a>)、粘体・蟲の群れ (<a href="https://github.com/deskull-m/bakabakaband/pull/9761">#9761</a>)、獣・魚・爬虫類・節足動物 (<a href="https://github.com/deskull-m/bakabakaband/pull/9763">#9763</a>)、ザレン型 (<a href="https://github.com/deskull-m/bakabakaband/pull/9764">#9764</a>)、精霊・ジン (<a href="https://github.com/deskull-m/bakabakaband/pull/9765">#9765</a>)、神格 (<a href="https://github.com/deskull-m/bakabakaband/pull/9766">#9766</a>)、妖精・妖怪・亜人 (<a href="https://github.com/deskull-m/bakabakaband/pull/9767">#9767</a>)</li>
+    <li>NPC 専用の種族「ドラゴン」を新設し、竜をドラコニアンから移す (<a href="https://github.com/deskull-m/bakabakaband/pull/9941">#9941</a>)</li>
+    <li>種族と体構造を合わせる: ヒドラの類 (<a href="https://github.com/deskull-m/bakabakaband/pull/9772">#9772</a>)、体構造が人型のままだった 26 体 (<a href="https://github.com/deskull-m/bakabakaband/pull/9773">#9773</a>)、7 体の種族と人間 3 体の体構造 (<a href="https://github.com/deskull-m/bakabakaband/pull/9869">#9869</a>)</li>
+    <li>不死・神格: リッチ・幽霊・吸血鬼・骸骨・ゾンビ (<a href="https://github.com/deskull-m/bakabakaband/pull/9775">#9775</a>)、不死の竜 (<a href="https://github.com/deskull-m/bakabakaband/pull/9776">#9776</a>)、不死・異形・幽霊 (<a href="https://github.com/deskull-m/bakabakaband/pull/9862">#9862</a>)、クトゥルフの神格 (<a href="https://github.com/deskull-m/bakabakaband/pull/9777">#9777</a>)、吸血鬼・ゾンビとエルドラージ・ファイレクシア (<a href="https://github.com/deskull-m/bakabakaband/pull/9942">#9942</a>)、アンデッド・ロボット (<a href="https://github.com/deskull-m/bakabakaband/pull/9889">#9889</a>)、死のレプラコーン (<a href="https://github.com/deskull-m/bakabakaband/pull/9890">#9890</a>)</li>
+    <li>エルフ 36 体 (<a href="https://github.com/deskull-m/bakabakaband/pull/9886">#9886</a>)、エントと造られた竜 (<a href="https://github.com/deskull-m/bakabakaband/pull/9778">#9778</a>)、ガイチ軍のバイオ兵器 (<a href="https://github.com/deskull-m/bakabakaband/pull/9774">#9774</a>)、デーモン (<a href="https://github.com/deskull-m/bakabakaband/pull/9940">#9940</a>)、妖精・目玉・ビホルダー・マインドフレイヤー (<a href="https://github.com/deskull-m/bakabakaband/pull/9944">#9944</a>)</li>
+    <li>人間とその周辺: 人間とも取れる 8 体 (<a href="https://github.com/deskull-m/bakabakaband/pull/9770">#9770</a>)、分類が先に効いて人間になっていた 32 体 (<a href="https://github.com/deskull-m/bakabakaband/pull/9771">#9771</a>)、人間 (<a href="https://github.com/deskull-m/bakabakaband/pull/9937">#9937</a>)、街の人間 (<a href="https://github.com/deskull-m/bakabakaband/pull/9938">#9938</a>)、ヤーナムの自警団員 (<a href="https://github.com/deskull-m/bakabakaband/pull/9939">#9939</a>)</li>
+    <li>指輪物語の人物 (<a href="https://github.com/deskull-m/bakabakaband/pull/9931">#9931</a>)、『アンナタールの口』 (<a href="https://github.com/deskull-m/bakabakaband/pull/9936">#9936</a>)、パックンフラワー (<a href="https://github.com/deskull-m/bakabakaband/pull/9945">#9945</a>)、精霊牛 (<a href="https://github.com/deskull-m/bakabakaband/pull/9946">#9946</a>)、怒竜級陸軍空中戦艦 (<a href="https://github.com/deskull-m/bakabakaband/pull/9947">#9947</a>)、猫になっていた 3 体 (<a href="https://github.com/deskull-m/bakabakaband/pull/9916">#9916</a>)</li>
+    <li>解説文や分類に合わない種族を直す (<a href="https://github.com/deskull-m/bakabakaband/pull/9868">#9868</a>, <a href="https://github.com/deskull-m/bakabakaband/pull/9884">#9884</a>, <a href="https://github.com/deskull-m/bakabakaband/pull/9892">#9892</a>, <a href="https://github.com/deskull-m/bakabakaband/pull/9897">#9897</a>, <a href="https://github.com/deskull-m/bakabakaband/pull/9898">#9898</a>, <a href="https://github.com/deskull-m/bakabakaband/pull/9899">#9899</a>, <a href="https://github.com/deskull-m/bakabakaband/pull/9901">#9901</a>, <a href="https://github.com/deskull-m/bakabakaband/pull/9929">#9929</a>)</li>
+</ul>
+
+<h3>モンスターの職業の見直し</h3>
+<ul>
+    <li>暴走系などの人型の構造体・不死 (<a href="https://github.com/deskull-m/bakabakaband/pull/9786">#9786</a>)、ダークエルフとオーク (<a href="https://github.com/deskull-m/bakabakaband/pull/9789">#9789</a>)、小人・亜人・コボルド・オーガ・トロル・巨人・イーク (<a href="https://github.com/deskull-m/bakabakaband/pull/9791">#9791</a>)、人間 (<a href="https://github.com/deskull-m/bakabakaband/pull/9793">#9793</a>)、街の人間 (<a href="https://github.com/deskull-m/bakabakaband/pull/9794">#9794</a>)</li>
+    <li>混成獣・ゴーレム・悪魔 (<a href="https://github.com/deskull-m/bakabakaband/pull/9855">#9855</a>)、天使・吸血鬼・リッチ・ゾンビ (<a href="https://github.com/deskull-m/bakabakaband/pull/9857">#9857</a>)、骸骨・ナーガ等 (<a href="https://github.com/deskull-m/bakabakaband/pull/9859">#9859</a>)、竜 (<a href="https://github.com/deskull-m/bakabakaband/pull/9864">#9864</a>)、幽霊・ワイト・レイス (<a href="https://github.com/deskull-m/bakabakaband/pull/9865">#9865</a>)、残りのシンボル (<a href="https://github.com/deskull-m/bakabakaband/pull/9872">#9872</a>)</li>
+</ul>
+
+<h3>不具合修正 (馬鹿馬鹿蛮怒独自)</h3>
+<ul>
+    <li>『メル子くん』を倒しても＊勝利者＊にならない (<a href="https://github.com/deskull-m/bakabakaband/pull/10031">#10031</a>)</li>
+    <li>レベル 54 付近でフリーズする、時空崩壊度がマイナスになり通常のモンスターが出なくなる、5 桁の HP/MP が欠ける、怪我や満腹度が正しく表示されないなど、一括報告 (#9956) の 9 件を修正 (<a href="https://github.com/deskull-m/bakabakaband/pull/9972">#9972</a>)</li>
+    <li>ロード時にモンスターの思い出で範囲外へ書き込む (<a href="https://github.com/deskull-m/bakabakaband/pull/10002">#10002</a>)、ブラックマーケット入場時のフリーズ (#9686) (<a href="https://github.com/deskull-m/bakabakaband/pull/9978">#9978</a>)</li>
+    <li>クエストから街へ戻る位置が壁の中や空白になる (#214) (<a href="https://github.com/deskull-m/bakabakaband/pull/9950">#9950</a>)、テルモラの塔から戻る位置 (<a href="https://github.com/deskull-m/bakabakaband/pull/9951">#9951</a>)</li>
+    <li>モンスターが消えたとき、持っていた固定アーティファクトが二度と手に入らなくなる (<a href="https://github.com/deskull-m/bakabakaband/pull/10003">#10003</a>)</li>
+    <li>見つけていない死体が未探索の領域でも地図に浮き出る (#10050) (<a href="https://github.com/deskull-m/bakabakaband/pull/10052">#10052</a>)</li>
+    <li>モンスターの台詞が別の種族に付いている・台詞が出ない (<a href="https://github.com/deskull-m/bakabakaband/pull/10007">#10007</a>)、呪いなどのメッセージに %s がそのまま表示される (<a href="https://github.com/deskull-m/bakabakaband/pull/10028">#10028</a>)</li>
+    <li>ユニークが群れで出現する 4 体と、誤ってユニークだった仮面巨人を直す (<a href="https://github.com/deskull-m/bakabakaband/pull/10015">#10015</a>)、撃破時の経験値が 0 になっていた 5 体を直す (<a href="https://github.com/deskull-m/bakabakaband/pull/9783">#9783</a>)</li>
+    <li>火炎放射器など、威力が関係ない発動武器に上質・呪い・修正値を付けない (#1248) (<a href="https://github.com/deskull-m/bakabakaband/pull/9970">#9970</a>)</li>
+    <li>詐欺オプションの開放にデバッグオプションの許可を必須とする (#2629) (<a href="https://github.com/deskull-m/bakabakaband/pull/9971">#9971</a>)、ウィザードのアイテム情報表示が画面の下端を超える (#1954) (<a href="https://github.com/deskull-m/bakabakaband/pull/9973">#9973</a>)</li>
+</ul>
+
+<h3>変愚蛮怒からの取り込み: 不具合修正</h3>
+<ul>
+    <li>帰還と階段が同じターンに起きるとセーブデータが壊れる (<a href="https://github.com/deskull-m/bakabakaband/pull/9853">#9853</a>)、岩食いで外周の壁などへ移動してクラッシュする (<a href="https://github.com/deskull-m/bakabakaband/pull/9948">#9948</a>)、魔法・カオス武器でモンスターが変身すると異常終了する (<a href="https://github.com/deskull-m/bakabakaband/pull/10045">#10045</a>)</li>
+    <li>打撃: 能力値を下げる打撃のダメージが維持で軽減されない (<a href="https://github.com/deskull-m/bakabakaband/pull/10035">#10035</a>)、AC が 125 を超えると痛恨の一撃が軽減前の値を下回る (<a href="https://github.com/deskull-m/bakabakaband/pull/10041">#10041</a>)、素手の打撃では吸血の吸収量に打撃のダメージが入らない (<a href="https://github.com/deskull-m/bakabakaband/pull/10044">#10044</a>)</li>
+    <li>表示する値: 射撃のクリティカル発生率が 100% を超えると期待ダメージが過大になる (<a href="https://github.com/deskull-m/bakabakaband/pull/9854">#9854</a>)、未鑑定の弓の呪いによる命中低下が射撃攻撃修正に出る (<a href="https://github.com/deskull-m/bakabakaband/pull/9976">#9976</a>)、発動「ロケット」の説明の威力 (<a href="https://github.com/deskull-m/bakabakaband/pull/9975">#9975</a>)</li>
+    <li>発動・技: 「巨大スター・ボール」(ガエボルグ) が何も起きない (<a href="https://github.com/deskull-m/bakabakaband/pull/9974">#9974</a>)、飛飯綱と一閃が完全な耐性を持つモンスターに当たらない (<a href="https://github.com/deskull-m/bakabakaband/pull/9930">#9930</a>)、破滅の手のダメージが HP の端数を無視する (<a href="https://github.com/deskull-m/bakabakaband/pull/10058">#10058</a>)、練気術の気が 0 に戻らない・気の分が残る (<a href="https://github.com/deskull-m/bakabakaband/pull/10056">#10056</a>)、ゴゴのペンダントで「倍返し」の失敗率が表示ほど下がらない (<a href="https://github.com/deskull-m/bakabakaband/pull/10038">#10038</a>)</li>
+    <li>魔法: 第 2 領域を変えると第 1 領域の呪文を思い出せなくなる (<a href="https://github.com/deskull-m/bakabakaband/pull/9933">#9933</a>)、サイキック・ドレインに抵抗されても MP を吸い取れる (<a href="https://github.com/deskull-m/bakabakaband/pull/9943">#9943</a>)、重力ブレスの威力が半分になる・魔力吸収の量 (<a href="https://github.com/deskull-m/bakabakaband/pull/10043">#10043</a>)</li>
+    <li>恐怖耐性のあるモンスターに「恐怖して逃げ出した」と表示される (<a href="https://github.com/deskull-m/bakabakaband/pull/9932">#9932</a>)、攻撃のダメージで恐怖が消えたモンスターにも同じ表示が出る (<a href="https://github.com/deskull-m/bakabakaband/pull/10042">#10042</a>)</li>
+    <li>アイテム: 呪われた指輪とアミュレットにランダムに付いた耐性や ESP が残る (<a href="https://github.com/deskull-m/bakabakaband/pull/10036">#10036</a>)、店の新品の魔法棒にほかの枠の本数分の充填数が付く (<a href="https://github.com/deskull-m/bakabakaband/pull/10039">#10039</a>)</li>
+    <li>一時的な毒耐性があっても毒ガスの罠で毒になる (<a href="https://github.com/deskull-m/bakabakaband/pull/9934">#9934</a>)、休憩コマンドで指定した回数が無視される (<a href="https://github.com/deskull-m/bakabakaband/pull/10060">#10060</a>)、モンスターをテレポートさせても「勇気」の徳が下がらない (<a href="https://github.com/deskull-m/bakabakaband/pull/10037">#10037</a>)</li>
+</ul>
+
+<h3>Windows 版</h3>
+<ul>
+    <li>タイトル画像を文字の後ろに描く (<a href="https://github.com/deskull-m/bakabakaband/pull/10018">#10018</a>)、タイトル画面でウィンドウの大きさを変えると画面が黒くなる問題を直す (<a href="https://github.com/deskull-m/bakabakaband/pull/10023">#10023</a>)</li>
+    <li>グラフィックメニューの項目を日本語版と英語版で揃える (<a href="https://github.com/deskull-m/bakabakaband/pull/9787">#9787</a>)、配布物に Original32 (32×32 タイル) を同梱 (<a href="https://github.com/deskull-m/bakabakaband/pull/9792">#9792</a>)</li>
+</ul>
+
+<h3>X11 版・Linux</h3>
+<ul>
+    <li>AppImage / Flatpak のパッケージを追加 (変愚蛮怒 <a href="https://github.com/hengband/hengband/pull/6229">hengband#6229</a>) (<a href="https://github.com/deskull-m/bakabakaband/pull/9873">#9873</a>)</li>
+    <li>設定のメニューを付ける (<a href="https://github.com/deskull-m/bakabakaband/pull/9880">#9880</a>)、タイル・効果音・BGM を切り替えて保存する (<a href="https://github.com/deskull-m/bakabakaband/pull/9883">#9883</a>)、フォントの大きさを起動後に変える (<a href="https://github.com/deskull-m/bakabakaband/pull/9878">#9878</a>)、サブウィンドウを起動後に隠したり出したりする (<a href="https://github.com/deskull-m/bakabakaband/pull/9875">#9875</a>)、ウィンドウの設定を x11.json に保存 (<a href="https://github.com/deskull-m/bakabakaband/pull/9874">#9874</a>)</li>
+    <li>既定の TrueType フォント名の書き方を直す (<a href="https://github.com/deskull-m/bakabakaband/pull/9858">#9858</a>)</li>
+</ul>
+
+<h3>文字コード (内部文字コードを UTF-8 に一本化)</h3>
+<ul>
+    <li>Unix 系 (<a href="https://github.com/deskull-m/bakabakaband/pull/9996">#9996</a>) と Windows 版 (<a href="https://github.com/deskull-m/bakabakaband/pull/10014">#10014</a>) の日本語版の内部の文字コードを既定で UTF-8 にする</li>
+    <li>Windows 版の UTF-8 対応: 構成の追加 (<a href="https://github.com/deskull-m/bakabakaband/pull/9989">#9989</a>)、描画・キー入力・ini (<a href="https://github.com/deskull-m/bakabakaband/pull/10005">#10005</a>)、CI でのビルド・テスト (<a href="https://github.com/deskull-m/bakabakaband/pull/10006">#10006</a>)</li>
+    <li>付随する不具合の修正: 名前・銘の表示幅と X11 版のロケール (<a href="https://github.com/deskull-m/bakabakaband/pull/9985">#9985</a>)、魔法の一覧の熟練度の略記 (<a href="https://github.com/deskull-m/bakabakaband/pull/9991">#9991</a>)、噂・固定クエストの文章・Vault 名の文字化け (#10021) (<a href="https://github.com/deskull-m/bakabakaband/pull/10022">#10022</a>)、Unix 系で一部のテストがコンパイルされない (<a href="https://github.com/deskull-m/bakabakaband/pull/9977">#9977</a>)</li>
+    <li>EUC-JP・Shift_JIS の構成を撤去: ビルド構成 (<a href="https://github.com/deskull-m/bakabakaband/pull/10025">#10025</a>)、本体と Godot 版 (<a href="https://github.com/deskull-m/bakabakaband/pull/10027">#10027</a>)、テスト (<a href="https://github.com/deskull-m/bakabakaband/pull/10029">#10029</a>)、UTF8 マクロ (<a href="https://github.com/deskull-m/bakabakaband/pull/10032">#10032</a>)</li>
+</ul>
+
+<h3>内部の整理</h3>
+<ul>
+    <li>モンスター種族の定義とプレイ中の記録・表示設定を分ける (変愚蛮怒 <a href="https://github.com/hengband/hengband/pull/6345">hengband#6345</a>, <a href="https://github.com/hengband/hengband/pull/6346">hengband#6346</a>) (<a href="https://github.com/deskull-m/bakabakaband/pull/9998">#9998</a>, <a href="https://github.com/deskull-m/bakabakaband/pull/10000">#10000</a>)、思い出の出力先を引数で渡す (<a href="https://github.com/deskull-m/bakabakaband/pull/9861">#9861</a>)</li>
+    <li>時限効果の継続時間の設定 (<a href="https://github.com/deskull-m/bakabakaband/pull/9870">#9870</a>)、闘技場のフロア生成 (<a href="https://github.com/deskull-m/bakabakaband/pull/9871">#9871</a>)、対象の魔力を消去する処理 (<a href="https://github.com/deskull-m/bakabakaband/pull/10053">#10053</a>)、能力値を下げる打撃の処理 (<a href="https://github.com/deskull-m/bakabakaband/pull/10054">#10054</a>)、指輪とアミュレットを呪う処理 (<a href="https://github.com/deskull-m/bakabakaband/pull/10059">#10059</a>) を共通化</li>
+    <li>暗黒領域の調整の下準備として時限効果と特効を追加 (まだどの呪文からも使わない) (<a href="https://github.com/deskull-m/bakabakaband/pull/10049">#10049</a>)</li>
+    <li>アライアンス討伐クエストの仕組みを追加 (現状はデバッグコマンドからのみ作成できる) (#1139) (<a href="https://github.com/deskull-m/bakabakaband/pull/9900">#9900</a>)</li>
+    <li>Vault の反転を禁止するフラグを追加 (#6879) (<a href="https://github.com/deskull-m/bakabakaband/pull/9982">#9982</a>)</li>
+    <li>main-win.cpp を役割ごとのファイルへ分ける (変愚蛮怒 <a href="https://github.com/hengband/hengband/pull/6281">hengband#6281</a>, <a href="https://github.com/hengband/hengband/pull/6317">hengband#6317</a>, <a href="https://github.com/hengband/hengband/pull/6325">hengband#6325</a>, <a href="https://github.com/hengband/hengband/pull/6328">hengband#6328</a>) (<a href="https://github.com/deskull-m/bakabakaband/pull/9887">#9887</a>, <a href="https://github.com/deskull-m/bakabakaband/pull/9891">#9891</a>, <a href="https://github.com/deskull-m/bakabakaband/pull/9893">#9893</a>, <a href="https://github.com/deskull-m/bakabakaband/pull/9894">#9894</a>, <a href="https://github.com/deskull-m/bakabakaband/pull/9895">#9895</a>, <a href="https://github.com/deskull-m/bakabakaband/pull/9896">#9896</a>, <a href="https://github.com/deskull-m/bakabakaband/pull/9993">#9993</a>, <a href="https://github.com/deskull-m/bakabakaband/pull/10008">#10008</a>, <a href="https://github.com/deskull-m/bakabakaband/pull/10009">#10009</a>, <a href="https://github.com/deskull-m/bakabakaband/pull/10011">#10011</a>, <a href="https://github.com/deskull-m/bakabakaband/pull/10013">#10013</a>, <a href="https://github.com/deskull-m/bakabakaband/pull/10017">#10017</a>, <a href="https://github.com/deskull-m/bakabakaband/pull/10019">#10019</a>)</li>
+    <li>long と ulong を幅に応じた整数型に替える (<a href="https://github.com/deskull-m/bakabakaband/pull/9983">#9983</a>)、MSVC の std::array 初期化の警告を直す (<a href="https://github.com/deskull-m/bakabakaband/pull/10046">#10046</a>)</li>
+    <li>モンスターのデバッグコマンドをサブメニューにまとめる (<a href="https://github.com/deskull-m/bakabakaband/pull/9860">#9860</a>)</li>
+    <li>クリーチャーステータス JSON に装備・持ち物・これまでの出来事を加える (<a href="https://github.com/deskull-m/bakabakaband/pull/9856">#9856</a>)、ボットの state 出力を観測可能ワールドモデルから作る (#10040) (<a href="https://github.com/deskull-m/bakabakaband/pull/10047">#10047</a>)</li>
+</ul>
+
+<h3>Godot 版 (開発中)</h3>
+<blockquote>
+    Godot 版は引き続き開発中の実験的なインターフェースです。通常のプレイには従来のインターフェースをお使いください。
+</blockquote>
+<ul>
+    <li>3D の地図ビューに FPS モード (一人称の視点) を追加 (#8805) (<a href="https://github.com/deskull-m/bakabakaband/pull/9981">#9981</a>)</li>
+    <li>3D の地形の見た目 (#10051): ダンジョン・地形フラグごとに見た目を決められるようにする (<a href="https://github.com/deskull-m/bakabakaband/pull/10055">#10055</a>)、地形をローポリの形で描く (<a href="https://github.com/deskull-m/bakabakaband/pull/10057">#10057</a>)、地形の材質を PBR の素材で描く (<a href="https://github.com/deskull-m/bakabakaband/pull/10061">#10061</a>)</li>
+</ul>
+
+<h3>ドキュメント</h3>
+<ul>
+    <li>ファイル先頭の Doxygen から date と author を外す (<a href="https://github.com/deskull-m/bakabakaband/pull/9949">#9949</a>)、CLAUDE.md の記述を直す (<a href="https://github.com/deskull-m/bakabakaband/pull/9885">#9885</a>, <a href="https://github.com/deskull-m/bakabakaband/pull/9888">#9888</a>, <a href="https://github.com/deskull-m/bakabakaband/pull/10033">#10033</a>)</li>
+</ul>
+
+<h3>リリース作業</h3>
+<ul>
+    <li>バージョンを 0.0.4.2 (Alpha) に更新 (<a href="https://github.com/deskull-m/bakabakaband/pull/10064">#10064</a>)</li>
+    <li>Release/0.0.4.2 (<a href="https://github.com/deskull-m/bakabakaband/pull/10065">#10065</a>)</li>
+</ul>
+
+<p>
+    <strong>Full Changelog</strong>: <a href="https://github.com/deskull-m/bakabakaband/compare/0.0.4.1...0.0.4.2">https://github.com/deskull-m/bakabakaband/compare/0.0.4.1...0.0.4.2</a>
+</p>
+
+<p>
+    <a href="https://github.com/deskull-m/bakabakaband/releases/tag/0.0.4.2" style="z-index:100;">GitHub</a>
+</p>
