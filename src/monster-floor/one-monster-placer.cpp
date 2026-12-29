@@ -694,7 +694,7 @@ tl::optional<MONSTER_IDX> place_monster_one(CreatureEntity &player, POSITION y, 
         m_ptr->max_maxhp *= (randint1(3) + 5) / 8;
         m_ptr->max_maxhp = std::max(1, m_ptr->max_maxhp);
         // ゾンビ化したモンスターにUNDEADフラグを付与
-        m_ptr->get_monrace().kind_flags.set(MonsterKindType::UNDEAD);
+        MonraceList::get_instance().get_monrace(m_ptr->get_r_idx()).kind_flags.set(MonsterKindType::UNDEAD);
     }
     if (m_ptr->is_illegal_modified()) {
         m_ptr->max_maxhp *= (randint1(3) + 10) / 8; // 1.5倍～1.75倍のHPボーナス
@@ -707,12 +707,12 @@ tl::optional<MONSTER_IDX> place_monster_one(CreatureEntity &player, POSITION y, 
 
     // Set MALE kind flag based on monster's sex
     if (m_ptr->is_male()) {
-        m_ptr->get_monrace().kind_flags.set(MonsterKindType::MALE);
+        MonraceList::get_instance().get_monrace(m_ptr->get_r_idx()).kind_flags.set(MonsterKindType::MALE);
     }
 
     // Set FEMALE kind flag based on monster's sex
     if (m_ptr->is_female()) {
-        m_ptr->get_monrace().kind_flags.set(MonsterKindType::FEMALE);
+        MonraceList::get_instance().get_monrace(m_ptr->get_r_idx()).kind_flags.set(MonsterKindType::FEMALE);
     }
 
     if (ironman_nightmare) {
@@ -817,7 +817,7 @@ tl::optional<MONSTER_IDX> place_monster_one(CreatureEntity &player, POSITION y, 
     }
 
     update_monster(const_cast<CreatureEntity &>(player), g_ptr->m_idx, true);
-    m_ptr->get_real_monrace().increment_current_numbers();
+    MonraceList::get_instance().get_monrace(m_ptr->get_real_monrace_id()).increment_current_numbers();
 
     // 生成時装備指定 (equip_kinds / equip_tvals) のアイテムを持たせる。種族固有の
     // 「らしさ」を最優先するため、役割装備・武装度充填より先にスロットを確保させる。
@@ -856,7 +856,7 @@ tl::optional<MONSTER_IDX> place_monster_one(CreatureEntity &player, POSITION y, 
      * A unique monster move from old saved floor.
      */
     if (world.character_dungeon && (new_monrace.kind_flags.has(MonsterKindType::UNIQUE) || new_monrace.population_flags.has(MonsterPopulationType::NAZGUL))) {
-        m_ptr->get_real_monrace().floor_id = player.floor_id;
+        MonraceList::get_instance().get_monrace(m_ptr->get_real_monrace_id()).floor_id = player.floor_id;
     }
 
     if (new_monrace.misc_flags.has(MonsterMiscType::MULTIPLY)) {

@@ -24,6 +24,7 @@
 #include "system/floor/floor-info.h"
 #include "system/grid-type-definition.h"
 #include "system/monrace/monrace-definition.h"
+#include "system/monrace/monrace-list.h"
 #include "target/projection-path-calculator.h"
 #include "term/screen-processor.h"
 #include "view/display-messages.h"
@@ -451,7 +452,8 @@ bool probing(CreatureEntity &creature)
     auto probe = false;
     for (short i = 1; i < floor.m_max; i++) {
         auto &monster = floor.get_monster(i);
-        auto &monrace = monster.get_monrace();
+        // probe_lore() は思い出を記録するので可変の定義を取り直す
+        auto &monrace = MonraceList::get_instance().get_monrace(monster.get_r_idx());
         if (!monster.is_valid()) {
             continue;
         }

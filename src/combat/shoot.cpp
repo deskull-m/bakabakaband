@@ -53,6 +53,7 @@
 #include "system/grid-type-definition.h"
 #include "system/item-entity.h"
 #include "system/monrace/monrace-definition.h"
+#include "system/monrace/monrace-list.h"
 #include "target/projection-path-calculator.h"
 #include "target/target-checker.h"
 #include "target/target-getter.h"
@@ -153,7 +154,7 @@ static MULTIPLY calc_shot_damage_with_slay(
     CreatureEntity &creature, ItemEntity *bow_ptr, ItemEntity *arrow_ptr, int tdam, CreatureEntity &monster, SPELL_IDX snipe_type)
 {
     MULTIPLY mult = 10;
-    auto &monrace = monster.get_monrace();
+    const auto &monrace = monster.get_monrace();
 
     const auto arrow_flags = arrow_ptr->get_flags();
     const auto bow_flags = bow_ptr->get_flags();
@@ -450,7 +451,7 @@ void exe_fire(CreatureEntity &creature, INVENTORY_IDX i_idx, ItemEntity *j_ptr, 
                 Grid *c_mon_ptr = &floor.grid_array[y][x];
 
                 auto &monster = floor.get_monster(c_mon_ptr->m_idx);
-                auto &monrace = monster.get_monrace();
+                const auto &monrace = monster.get_monrace();
 
                 /* Check the visibility */
                 auto visible = monster.is_visible_on_map();
@@ -519,7 +520,7 @@ void exe_fire(CreatureEntity &creature, INVENTORY_IDX i_idx, ItemEntity *j_ptr, 
                             msg_print(_("{}の急所に突き刺さった！", "Your shot hit a fatal spot of {}!"), m_name);
                         } else {
                             if (no_instantly_death) {
-                                monrace.get_known_resistances().set(MonsterResistanceType::NO_INSTANTLY_DEATH);
+                                MonraceList::get_instance().get_monrace(monster.get_r_idx()).get_known_resistances().set(MonsterResistanceType::NO_INSTANTLY_DEATH);
                             }
                             tdam = 1;
                             base_dam = tdam;

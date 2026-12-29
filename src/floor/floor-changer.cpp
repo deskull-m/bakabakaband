@@ -124,7 +124,7 @@ static std::pair<short, Pos2D> decide_pet_index(CreatureEntity &creature, const 
     return { m_idx, pos };
 }
 
-static MonraceDefinition &set_pet_params(CreatureEntity &creature, const int current_monster, MONSTER_IDX m_idx, const POSITION cy, const POSITION cx)
+static const MonraceDefinition &set_pet_params(CreatureEntity &creature, const int current_monster, MONSTER_IDX m_idx, const POSITION cy, const POSITION cx)
 {
 
     creature.get_floor()->grid_array[cy][cx].m_idx = m_idx;
@@ -136,7 +136,7 @@ static MonraceDefinition &set_pet_params(CreatureEntity &creature, const int cur
     monster.set_visible_on_map(true);
     monster.set_timed_effect(CreatureTimedEffect::SLEEP_OR_PARALYSIS, 0);
     monster.reset_target();
-    auto &r_ref = monster.get_real_monrace();
+    const auto &r_ref = monster.get_real_monrace();
     if (!ironman_nightmare) {
         monster.set_temporary_flag(MonsterTemporaryFlagType::PREVENT_MAGIC);
     }
@@ -168,7 +168,8 @@ static void place_pet(CreatureEntity &creature)
             }
         } else {
             const auto &monster = party_monsters[current_monster];
-            auto &monrace = monster.get_real_monrace();
+            // decrement_current_numbers() は定義の改変なので可変の定義を取り直す
+            auto &monrace = MonraceList::get_instance().get_monrace(monster.get_real_monrace_id());
             msg_print(_("{}とはぐれてしまった。", "You have lost sight of {}."), monster_desc(creature, monster, 0));
             if (record_named_pet && monster.is_named()) {
                 exe_write_diary(floor, DiaryKind::NAMED_PET, RECORD_NAMED_PET_LOST_SIGHT, monster_desc(creature, monster, MD_INDEF_VISIBLE));
@@ -204,7 +205,8 @@ static void update_unique_artifact(const FloorType &floor, int16_t cur_floor_id)
             continue;
         }
 
-        auto &r_ref = m_ref.get_real_monrace();
+        // floor_id の記録は定義の改変なので可変の定義を取り直す
+        auto &r_ref = MonraceList::get_instance().get_monrace(m_ref.get_real_monrace_id());
         if (r_ref.kind_flags.has(MonsterKindType::UNIQUE) || (r_ref.population_flags.has(MonsterPopulationType::NAZGUL))) {
             r_ref.floor_id = cur_floor_id;
         }

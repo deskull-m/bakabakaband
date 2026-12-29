@@ -82,7 +82,8 @@ int mon_damage_mod(CreatureEntity &creature, const CreatureEntity &target, int d
         }
     }
 
-    auto &race_info = target.get_monrace();
+    // 思い出 (既知の特殊特性) を記録するため可変の定義を取り直す
+    auto &race_info = MonraceList::get_instance().get_monrace(target.get_r_idx());
 
     if (race_info.special_flags.has(MonsterSpecialType::DIMINISH_MAX_DAMAGE)) {
         race_info.get_known_special_traits().set(MonsterSpecialType::DIMINISH_MAX_DAMAGE);
@@ -124,7 +125,8 @@ static bool process_monsters_timed_effect_aux(CreatureEntity &creature, MONSTER_
     const auto cdis = Grid::calc_distance(creature.get_position(), monster.get_position());
     switch (mte) {
     case CreatureTimedEffect::SLEEP_OR_PARALYSIS: {
-        auto &monrace = monster.get_monrace();
+        // 思い出 (気付き・見逃し回数) を記録するため可変の定義を取り直す
+        auto &monrace = MonraceList::get_instance().get_monrace(monster.get_r_idx());
         auto is_wakeup = false;
         if (cdis < MAX_MONSTER_SENSING) {
             // [提案C3第2弾] テレパシー持ちは相手の「心」を直接感知するため、種族の索敵半径 (aaf) や
@@ -441,7 +443,8 @@ void monster_gain_exp(CreatureEntity &creature, MONSTER_IDX m_idx, MonraceId mon
         return;
     }
 
-    auto &old_monrace = monster.get_monrace(); //!< @details 現在 (進化前)の種族.
+    //!< @details 現在 (進化前)の種族。進化の既知化を記録するため可変の定義を取り直す
+    auto &old_monrace = MonraceList::get_instance().get_monrace(monster.get_r_idx());
     const auto &monraces = MonraceList::get_instance();
     const auto &monrace_defeated = monraces.get_monrace(monrace_id);
     if (AngbandSystem::get_instance().is_phase_out()) {
@@ -496,13 +499,13 @@ void monster_gain_exp(CreatureEntity &creature, MONSTER_IDX m_idx, MonraceId mon
     const auto old_sub_align = monster.get_sub_align();
 
     /* Hack -- Reduce the racial counter of previous monster */
-    monster.get_real_monrace().decrement_current_numbers();
+    MonraceList::get_instance().get_monrace(monster.get_real_monrace_id()).decrement_current_numbers();
 
     const auto m_name = monster_desc(creature, monster, 0);
     monster.set_r_idx(old_monrace.next_r_idx);
 
     /* Count the monsters on the level */
-    monster.get_real_monrace().increment_current_numbers();
+    MonraceList::get_instance().get_monrace(monster.get_real_monrace_id()).increment_current_numbers();
     monster.set_ap_r_idx(monster.get_r_idx());
 
     // 進化前にレベルアップ (HP成長) していた場合、level フィールドに旧レベルが残る。

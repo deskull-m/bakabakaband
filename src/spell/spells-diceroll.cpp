@@ -10,6 +10,7 @@
 #include "system/creature-entity.h"
 #include "system/floor/floor-info.h"
 #include "system/monrace/monrace-definition.h"
+#include "system/monrace/monrace-list.h"
 
 /*!
  * @brief モンスター魅了/服従用セービングスロー共通実装 (提案D5)
@@ -21,7 +22,8 @@
  */
 static bool common_saving_throw_impl(CreatureEntity &creature, int pow, const CreatureEntity &target, bool check_no_conf)
 {
-    auto &monrace = target.get_monrace();
+    // 思い出 (既知の耐性) を記録するため可変の定義を取り直す
+    auto &monrace = MonraceList::get_instance().get_monrace(target.get_r_idx());
 
     if (creature.get_floor()->inside_arena) {
         return true;

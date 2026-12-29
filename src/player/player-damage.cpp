@@ -73,6 +73,7 @@
 #include "system/inner-game-data.h"
 #include "system/item-entity.h"
 #include "system/monrace/monrace-definition.h"
+#include "system/monrace/monrace-list.h"
 #include "system/player-type-definition.h"
 #include "term/screen-processor.h"
 #include "term/term-color-types.h"
@@ -778,7 +779,7 @@ static bool source_has_aura_by_mutation(const CreatureEntity &source, MonsterAur
 
 static void process_aura_damage(const CreatureEntity &source, CreatureEntity &creature, bool immune, MonsterAuraType aura_flag, dam_func dam_func, concptr message)
 {
-    auto &monrace = source.get_monrace();
+    const auto &monrace = source.get_monrace();
     const auto has_native_aura = monrace.aura_flags.has(aura_flag);
     // [提案C5] FIRE_BODY→火オーラ / ELEC_TOUC→電オーラ 突然変異も native オーラと同様に反撃 (opt-in・既定OFF)
     if ((!has_native_aura && !source_has_aura_by_mutation(source, aura_flag)) || immune) {
@@ -790,7 +791,8 @@ static void process_aura_damage(const CreatureEntity &source, CreatureEntity &cr
     (*dam_func)(creature, aura_damage, monster_desc(creature, source, MD_WRONGDOER_NAME).data(), true);
     // 種族由来 (native) オーラのみ思い出フラグを記録する (mutation 由来は monrace 固有でないため記録しない)
     if (has_native_aura && is_original_ap_and_seen(creature, source)) {
-        monrace.get_known_auras().set(aura_flag);
+        // 思い出 (既知のオーラ) への記録は定義の改変なので可変の定義を取り直す
+        MonraceList::get_instance().get_monrace(source.get_r_idx()).get_known_auras().set(aura_flag);
     }
 
     handle_stuff(creature);
