@@ -286,6 +286,7 @@ libhengband_a_SOURCES = \
 	effect/effect-feature.cpp effect/effect-feature.h \
 	effect/effect-item.cpp effect/effect-item.h \
 	effect/spells-effect-util.cpp effect/spells-effect-util.h \
+	effect/death-ray-resistance.cpp effect/death-ray-resistance.h \
 	effect/effect-player.cpp effect/effect-player.h \
 	effect/effect-monster.cpp effect/effect-monster.h \
 	effect/effect-monster-curse.cpp effect/effect-monster-curse.h \
@@ -1411,6 +1412,8 @@ hengband_test_SOURCES = \
 	test/core/test-score-util.cpp \
 	\
 	test/dungeon/test-quest-alliance-subjugation.cpp \
+	\
+	test/effect/test-death-ray-resistance.cpp \
 	\
 	test/flavor/test-flavor-util.cpp \
 	\
