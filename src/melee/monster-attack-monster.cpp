@@ -40,6 +40,7 @@
 #include "system/floor/floor-info.h"
 #include "system/item-entity.h"
 #include "system/monrace/monrace-definition.h"
+#include "system/monrace/monrace-list.h"
 #include "tracking/health-bar-tracker.h"
 #include "util/string-processor.h"
 #include "view/display-messages.h"
@@ -97,8 +98,8 @@ static void aura_by_melee(CreatureEntity &creature, mam_type *mam_ptr, MonsterAu
     tl::optional<PlayerMutationType> mutation, fmt::format_string<std::string> message, AttributeType attribute)
 {
     const auto &monster = *mam_ptr->m_ptr;
-    auto &monrace = monster.get_monrace();
-    auto &monrace_target = mam_ptr->t_ptr->get_monrace();
+    auto &monrace = MonraceList::get_instance().get_monrace(monster.get_r_idx());
+    auto &monrace_target = MonraceList::get_instance().get_monrace(mam_ptr->t_ptr->get_r_idx());
     const auto has_native_aura = monrace_target.aura_flags.has(aura);
     const auto has_mutation_aura = mutation && mam_ptr->t_ptr->has_mutation(*mutation);
     if ((!has_native_aura && !has_mutation_aura) || !monster.is_valid()) {
@@ -353,7 +354,7 @@ static void explode_monster_by_melee(CreatureEntity &creature, mam_type *mam_ptr
 static void repeat_melee(CreatureEntity &creature, mam_type *mam_ptr)
 {
     const auto &monster = *mam_ptr->m_ptr;
-    auto &monrace = monster.get_monrace();
+    auto &monrace = MonraceList::get_instance().get_monrace(monster.get_r_idx());
     const auto blow_count = static_cast<int>(monrace.blows.size());
     for (int ap_cnt = 0; ap_cnt < blow_count; ap_cnt++) {
         mam_ptr->effect = monrace.blows[ap_cnt].effect;

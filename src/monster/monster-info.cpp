@@ -22,6 +22,7 @@
 #include "system/floor/floor-info.h"
 #include "system/grid-type-definition.h"
 #include "system/monrace/monrace-definition.h"
+#include "system/monrace/monrace-list.h"
 #include "system/terrain/terrain-definition.h"
 #include "system/terrain/terrain-list.h"
 #include "term/z-rand.h"
@@ -259,7 +260,7 @@ bool is_original_ap_and_seen(CreatureEntity &subject, const CreatureEntity &crea
  */
 TeleportResistance judge_teleport_resistance(CreatureEntity &subject, const CreatureEntity &monster)
 {
-    auto &monrace = monster.get_monrace();
+    const auto &monrace = monster.get_monrace();
     if (monrace.resistance_flags.has_not(MonsterResistanceType::RESIST_TELEPORT)) {
         return TeleportResistance::NONE;
     }
@@ -270,7 +271,8 @@ TeleportResistance judge_teleport_resistance(CreatureEntity &subject, const Crea
     }
 
     if (is_original_ap_and_seen(subject, monster)) {
-        monrace.get_known_resistances().set(MonsterResistanceType::RESIST_TELEPORT);
+        // 思い出 (既知の耐性) への記録は定義の改変なので可変の定義を取り直す
+        MonraceList::get_instance().get_monrace(monster.get_r_idx()).get_known_resistances().set(MonsterResistanceType::RESIST_TELEPORT);
     }
 
     return is_immune ? TeleportResistance::IMMUNE : TeleportResistance::RESISTED;

@@ -696,7 +696,7 @@ tl::optional<MONSTER_IDX> place_monster_one(CreatureEntity &player, POSITION y, 
         m_ptr->max_maxhp *= (randint1(3) + 5) / 8;
         m_ptr->max_maxhp = std::max(1, m_ptr->max_maxhp);
         // ゾンビ化したモンスターにUNDEADフラグを付与
-        m_ptr->get_monrace().kind_flags.set(MonsterKindType::UNDEAD);
+        MonraceList::get_instance().get_monrace(m_ptr->get_r_idx()).kind_flags.set(MonsterKindType::UNDEAD);
     }
     if (m_ptr->is_illegal_modified()) {
         m_ptr->max_maxhp *= (randint1(3) + 10) / 8; // 1.5倍～1.75倍のHPボーナス
@@ -709,12 +709,12 @@ tl::optional<MONSTER_IDX> place_monster_one(CreatureEntity &player, POSITION y, 
 
     // Set MALE kind flag based on monster's sex
     if (m_ptr->is_male()) {
-        m_ptr->get_monrace().kind_flags.set(MonsterKindType::MALE);
+        MonraceList::get_instance().get_monrace(m_ptr->get_r_idx()).kind_flags.set(MonsterKindType::MALE);
     }
 
     // Set FEMALE kind flag based on monster's sex
     if (m_ptr->is_female()) {
-        m_ptr->get_monrace().kind_flags.set(MonsterKindType::FEMALE);
+        MonraceList::get_instance().get_monrace(m_ptr->get_r_idx()).kind_flags.set(MonsterKindType::FEMALE);
     }
 
     if (ironman_nightmare) {
@@ -825,22 +825,25 @@ tl::optional<MONSTER_IDX> place_monster_one(CreatureEntity &player, POSITION y, 
     // 「らしさ」を最優先するため、役割装備・武装度充填より先にスロットを確保させる。
     equip_monster_fixed_items(player, *m_ptr);
 
-    // SOLDIER / WARRIOR 持ちのモンスターに初期装備の近接武器を持たせる。
-    // 一般ドロップより先に呼び、利き手を初期武器が確保できるようにする。
-    equip_armed_monster_initial_weapon(*m_ptr);
+    // 固定装備だけを装備する種族には、役割装備も武装度による装備も持たせない。
+    if (!m_ptr->get_monrace().equips_only_fixed_items) {
+        // SOLDIER / WARRIOR 持ちのモンスターに初期装備の近接武器を持たせる。
+        // 一般ドロップより先に呼び、利き手を初期武器が確保できるようにする。
+        equip_armed_monster_initial_weapon(*m_ptr);
 
-    // ARCHER / RANGER 持ちのモンスターに初期装備の弓を持たせる。
-    equip_ranged_monster_initial_bow(*m_ptr);
+        // ARCHER / RANGER 持ちのモンスターに初期装備の弓を持たせる。
+        equip_ranged_monster_initial_bow(*m_ptr);
 
-    // MAGE 持ちのモンスターに初期装備の軽装を着せる。
-    equip_spellcaster_monster_initial_robe(*m_ptr);
+        // MAGE 持ちのモンスターに初期装備の軽装を着せる。
+        equip_spellcaster_monster_initial_robe(*m_ptr);
 
-    // KARATEKA 持ちのモンスターに道着を着せる。
-    equip_karateka_monster_keikogi(*m_ptr);
+        // KARATEKA 持ちのモンスターに道着を着せる。
+        equip_karateka_monster_keikogi(*m_ptr);
 
-    // 種族の武装度を予算として、残る装備スロットを埋める。
-    // 役割装備の価値は予算から差し引かれるため、必ず上記 4 関数の後に呼ぶ。
-    equip_monster_by_armament_budget(*m_ptr);
+        // 種族の武装度を予算として、残る装備スロットを埋める。
+        // 役割装備の価値は予算から差し引かれるため、必ず上記 4 関数の後に呼ぶ。
+        equip_monster_by_armament_budget(*m_ptr);
+    }
 
     // [ドロップ品移行] 一般ドロップ品を生成時に所持品として前生成する。
     // 死亡時は drop_all_inventory() でまとめて床へ放出される。

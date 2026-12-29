@@ -15,6 +15,7 @@
 #include "system/floor/floor-info.h"
 #include "system/grid-type-definition.h"
 #include "system/monrace/monrace-definition.h"
+#include "system/monrace/monrace-list.h"
 #include "target/projection-path-calculator.h"
 
 /*!
@@ -154,7 +155,7 @@ static tl::optional<MonsterMovementDirectionList> get_enemy_dir(CreatureEntity &
  */
 static bool random_walk(CreatureEntity &creature, const CreatureEntity &monster)
 {
-    auto &monrace = monster.get_monrace();
+    auto &monrace = MonraceList::get_instance().get_monrace(monster.get_r_idx());
     if (monrace.behavior_flags.has_all_of({ MonsterBehaviorType::RAND_MOVE_50, MonsterBehaviorType::RAND_MOVE_25 }) && evaluate_percent(75)) {
         if (is_original_ap_and_seen(creature, monster)) {
             monrace.get_known_habits().set({ MonsterBehaviorType::RAND_MOVE_50, MonsterBehaviorType::RAND_MOVE_25 });

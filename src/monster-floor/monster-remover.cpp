@@ -68,7 +68,7 @@ void delete_monster_idx(CreatureEntity &creature, short m_idx, MonsterBelongings
 {
     auto &floor = *creature.get_floor();
     auto &monster = floor.get_monster(m_idx);
-    auto &monrace = monster.get_monrace();
+    const auto &monrace = monster.get_monrace();
     const auto m_pos = monster.get_position();
     MonracePopulations::get_instance().get_population(monster.get_real_monrace_id()).decrement_current_numbers();
     if (monrace.misc_flags.has(MonsterMiscType::MULTIPLY)) {

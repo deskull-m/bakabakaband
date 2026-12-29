@@ -26,6 +26,7 @@
 #include "system/grid-type-definition.h"
 #include "system/item-entity.h"
 #include "system/monrace/monrace-definition.h"
+#include "system/monrace/monrace-list.h"
 #include "system/monrace/monrace-populations.h"
 #include "util/angband-files.h"
 #include "util/enum-converter.h"

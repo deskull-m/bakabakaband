@@ -13,6 +13,7 @@
 #include "system/floor/floor-info.h"
 #include "system/grid-type-definition.h"
 #include "system/monrace/monrace-definition.h"
+#include "system/monrace/monrace-list.h"
 #include "util/bit-flags-calculator.h"
 
 /*!
@@ -28,7 +29,7 @@ void exe_monster_attack_to_player(CreatureEntity &creature, turn_flags *turn_fla
 {
     auto &floor = *creature.get_floor();
     const auto &monster = floor.get_monster(m_idx);
-    auto &monrace = monster.get_monrace();
+    auto &monrace = MonraceList::get_instance().get_monrace(monster.get_r_idx());
     if (!turn_flags_ptr->do_move || !creature.is_located_at(pos)) {
         return;
     }
@@ -70,7 +71,7 @@ static bool exe_monster_attack_to_monster(CreatureEntity &creature, MONSTER_IDX 
 {
     const auto &floor = *creature.get_floor();
     const auto &monster = floor.get_monster(m_idx);
-    auto &monrace = monster.get_monrace();
+    auto &monrace = MonraceList::get_instance().get_monrace(monster.get_r_idx());
     const auto &monster_target = creature.get_floor()->get_monster(grid.m_idx);
     if (monrace.behavior_flags.has(MonsterBehaviorType::NEVER_BLOW)) {
         return false;

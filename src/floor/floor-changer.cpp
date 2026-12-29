@@ -125,7 +125,7 @@ static std::pair<short, Pos2D> decide_pet_index(CreatureEntity &creature, const 
     return { m_idx, pos };
 }
 
-static MonraceDefinition &set_pet_params(CreatureEntity &creature, const int current_monster, MONSTER_IDX m_idx, const POSITION cy, const POSITION cx)
+static const MonraceDefinition &set_pet_params(CreatureEntity &creature, const int current_monster, MONSTER_IDX m_idx, const POSITION cy, const POSITION cx)
 {
 
     creature.get_floor()->grid_array[cy][cx].m_idx = m_idx;
@@ -137,7 +137,7 @@ static MonraceDefinition &set_pet_params(CreatureEntity &creature, const int cur
     monster.set_visible_on_map(true);
     monster.set_timed_effect(CreatureTimedEffect::SLEEP_OR_PARALYSIS, 0);
     monster.reset_target();
-    auto &r_ref = monster.get_real_monrace();
+    const auto &r_ref = monster.get_real_monrace();
     if (!ironman_nightmare) {
         monster.set_temporary_flag(MonsterTemporaryFlagType::PREVENT_MAGIC);
     }

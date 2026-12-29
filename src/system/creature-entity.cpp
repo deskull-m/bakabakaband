@@ -215,7 +215,7 @@ bool CreatureEntity::check_sub_alignments(const byte sub_align1, const byte sub_
     return this_good;
 }
 
-MonraceDefinition &CreatureEntity::get_monrace() const
+const MonraceDefinition &CreatureEntity::get_monrace() const
 {
     // 自己検証型の遅延キャッシュ (宣言部のコメント参照)。id が一致すれば map 探索を省く。
     if ((this->cached_monrace == nullptr) || (this->cached_monrace_id != this->r_idx)) {
@@ -236,7 +236,7 @@ std::shared_ptr<const MonraceDefinition> CreatureEntity::get_monrace_shared() co
     return MonraceList::get_instance().get_monrace_shared(this->r_idx);
 }
 
-MonraceDefinition &CreatureEntity::get_apparent_monrace() const
+const MonraceDefinition &CreatureEntity::get_apparent_monrace() const
 {
     // 自己検証型の遅延キャッシュ (get_monrace() と同様)。id が一致すれば map 探索を省く。
     if ((this->cached_apparent_monrace == nullptr) || (this->cached_apparent_monrace_id != this->ap_r_idx)) {
@@ -290,7 +290,7 @@ MonraceId CreatureEntity::get_real_monrace_id() const
     return this->get_monrace().kind_flags.has(MonsterKindType::UNIQUE) ? MonraceId::CHAMELEON_K : MonraceId::CHAMELEON;
 }
 
-MonraceDefinition &CreatureEntity::get_real_monrace() const
+const MonraceDefinition &CreatureEntity::get_real_monrace() const
 {
     return MonraceList::get_instance().get_monrace(this->get_real_monrace_id());
 }
@@ -1030,12 +1030,12 @@ void CreatureEntity::add_exp_with_frac(EXP delta, uint32_t delta_frac)
 
 void CreatureEntity::make_lore_treasure(int num_item, int num_gold) const
 {
-    auto &monrace = this->get_monrace();
     if (!this->is_original_ap()) {
         return;
     }
 
-    monrace.make_lore_treasure(num_item, num_gold);
+    // 思い出 (ドロップ数) の記録は定義の改変なので可変の定義を取り直す
+    MonraceList::get_instance().get_monrace(this->get_r_idx()).make_lore_treasure(num_item, num_gold);
 }
 
 bool CreatureEntity::is_valid() const

@@ -6,13 +6,17 @@
 #include "monster-floor/monster-drop-generator.h"
 #include "artifact/fixed-art-generator.h"
 #include "artifact/random-art-generator.h"
+#include "floor/floor-base-definitions.h"
 #include "floor/floor-object.h"
 #include "inventory/inventory-slot-types.h"
 #include "monster-race/race-drop-flags.h"
 #include "monster-race/race-kind-flags.h"
 #include "monster-race/race-misc-flags.h"
+#include "object-enchant/enchanter-base.h"
+#include "object-enchant/enchanter-factory.h"
 #include "object-enchant/item-apply-magic.h"
 #include "object-enchant/item-magic-applier.h"
+#include "object-enchant/object-ego.h"
 #include "object-enchant/tr-types.h"
 #include "object-enchant/trg-types.h"
 #include "object/object-info.h"
@@ -430,7 +434,7 @@ const std::vector<ArmamentSlotEntry> &get_monk_armament_slot_entries()
 
 /*!
  * @brief 武装度予算で購入できるベースアイテムか判定する
- * @details 通常のフロア生成に乗らない品 (生成確率が全て 0)・固定アーティファクト
+ * @details 通常のフロア生成に乗らない品 (品揃えに並ぶ確率が 0)・固定アーティファクト
  *          化する品・クエスト専用品・呪い付きの品は除外する。価値 0 の品は
  *          予算の意味が無くなるため除外する。
  */
@@ -440,9 +444,7 @@ bool is_purchasable_armament(const BaseitemDefinition &baseitem)
         return false;
     }
 
-    const auto &tables = baseitem.alloc_tables;
-    const auto has_allocation = std::any_of(tables.begin(), tables.end(), [](const auto &table) { return table.chance > 0; });
-    if (!has_allocation) {
+    if (calc_armament_stock_percent(baseitem) <= 0) {
         return false;
     }
 
@@ -461,6 +463,7 @@ struct ArmamentCandidate {
     int cost; //!< 予算から差し引く価値
     int quality; //!< 選定に使う性能 (防具は基本AC、武器は打撃ダイスの最大値)
     CivilizationLevel civilization; //!< 品の文明水準 (扱う側の水準との突き合わせに使う)
+    int stock_percent; //!< 希少度から決まる、品揃えに並ぶ確率 [%]
 };
 
 /*!
@@ -513,7 +516,7 @@ const std::map<int, std::vector<ArmamentCandidate>> &get_armament_candidates()
                     continue;
                 }
 
-                slot_candidates.push_back({ baseitem.bi_key, baseitem.cost, quality, baseitem.civilization });
+                slot_candidates.push_back({ baseitem.bi_key, baseitem.cost, quality, baseitem.civilization, calc_armament_stock_percent(baseitem) });
             }
         }
 
@@ -524,35 +527,33 @@ const std::map<int, std::vector<ArmamentCandidate>> &get_armament_candidates()
 }
 
 /*!
- * @brief 候補のうち条件に合うものから、予算内で最も上等な装備を 1 つ選ぶ
- * @param candidates スロットの購入候補
- * @param budget このスロットに使える上限価値
- * @param is_allowed 候補に含めるかの判定
- * @return 選ばれた候補。条件に合い予算内の候補が無ければ tl::nullopt
- * @details 予算内で最も高価な品の価値を基準とし、その半額以上の候補から等確率で選ぶ。
+ * @brief 候補のうち、その回の品揃えに並んだものから最も上等な装備を 1 つ選ぶ
+ * @param candidates 予算内で選べる候補
+ * @return 選ばれた候補。1 つも品揃えに並ばなければ tl::nullopt
+ * @details 候補ごとに希少度による確率で品揃えに並ぶかを決め、並んだうちで最も高価な品の
+ *          価値を基準として、その半額以上の品から等確率で選ぶ。
+ *          **品揃えは価値の基準を求めるより前に決める。** 後で弾くと、候補が希少な品
+ *          1 つだけの価格帯で、希少度に関わらずその品が選ばれてしまう。
  */
-template <typename Predicate>
-tl::optional<ArmamentCandidate> pick_affordable_armament(const std::vector<ArmamentCandidate> &candidates, int budget, Predicate is_allowed)
+tl::optional<ArmamentCandidate> pick_stocked_armament(const std::vector<ArmamentCandidate> &candidates)
 {
+    std::vector<ArmamentCandidate> stocked;
     auto best_cost = 0;
     for (const auto &candidate : candidates) {
-        if (is_allowed(candidate) && (candidate.cost <= budget) && (candidate.cost > best_cost)) {
-            best_cost = candidate.cost;
+        if (!evaluate_percent(candidate.stock_percent)) {
+            continue;
         }
+
+        stocked.push_back(candidate);
+        best_cost = std::max(best_cost, candidate.cost);
     }
 
-    if (best_cost <= 0) {
+    if (stocked.empty()) {
         return tl::nullopt;
     }
 
-    std::vector<ArmamentCandidate> affordable;
-    for (const auto &candidate : candidates) {
-        if (is_allowed(candidate) && (candidate.cost <= budget) && (candidate.cost * 2 >= best_cost)) {
-            affordable.push_back(candidate);
-        }
-    }
-
-    return rand_choice(affordable);
+    std::erase_if(stocked, [best_cost](const ArmamentCandidate &candidate) { return candidate.cost * 2 < best_cost; });
+    return rand_choice(stocked);
 }
 
 /*!
@@ -560,7 +561,7 @@ tl::optional<ArmamentCandidate> pick_affordable_armament(const std::vector<Armam
  * @param entry 対象の装備スロットと、そこへ装備できるアイテム種別
  * @param budget このスロットに使える上限価値
  * @param civilization 装備する側の文明水準
- * @return 選ばれた候補。予算内の候補が無ければ tl::nullopt
+ * @return 選ばれた候補。予算内の候補が無いか、1 つも品揃えに並ばなければ tl::nullopt
  * @details 予算内で最も高価な品の価値を基準とし、その半額以上の候補から等確率で
  *          選ぶ。価値を選定基準にすることで「武装度が高いほど上質な装備」が
  *          単調に成り立ち (実データで防具AC計 17→42 / 武器ダイス 5→20)、同レベル帯の
@@ -577,6 +578,9 @@ tl::optional<ArmamentCandidate> pick_affordable_armament(const std::vector<Armam
  *          未分類 (NONE) の品はどの時代の存在でも扱える品なので、選んだ時代の品と
  *          一緒に候補へ入れる。どの時代にも予算内の品が無ければ未分類の品だけから選ぶ。
  *          文明水準を持たない個体は従来どおり全候補から選ぶ。
+ *
+ *          **候補の品は希少度に応じた確率でしか並ばない** (pick_stocked_armament())。
+ *          希少な品 (ネタ装備等) は、床に出にくいのと同じだけモンスターも持ちにくい。
  */
 tl::optional<ArmamentCandidate> pick_armament(const ArmamentSlotEntry &entry, int budget, CivilizationLevel civilization)
 {
@@ -591,35 +595,32 @@ tl::optional<ArmamentCandidate> pick_armament(const ArmamentSlotEntry &entry, in
     // 文明水準の絞り込みも**ここ (best_cost の算出より前) で行う**。後段で弾くと
     // 「予算内で最高価な品の半額以上」の帯が空になり、そのスロットが裸になってしまう。
     // 前段で除けば帯が 1 つ下の品へ自動的に落ちる。
-    const auto is_slot_type = [&entry](const ArmamentCandidate &candidate) {
-        return std::find(entry.tvals.begin(), entry.tvals.end(), candidate.bi_key.tval()) != entry.tvals.end();
-    };
-
-    const auto &candidates = it->second;
-    for (const auto level : get_civilization_preference_order(civilization)) {
-        const auto has_same_era = std::any_of(candidates.begin(), candidates.end(), [&](const ArmamentCandidate &candidate) {
-            return is_slot_type(candidate) && (candidate.civilization == level) && (candidate.cost <= budget);
-        });
-        if (!has_same_era) {
-            continue;
+    std::vector<ArmamentCandidate> affordable;
+    for (const auto &candidate : it->second) {
+        const auto is_slot_type = std::find(entry.tvals.begin(), entry.tvals.end(), candidate.bi_key.tval()) != entry.tvals.end();
+        if (is_slot_type && (candidate.cost <= budget)) {
+            affordable.push_back(candidate);
         }
-
-        return pick_affordable_armament(candidates, budget, [&](const ArmamentCandidate &candidate) {
-            return is_slot_type(candidate) && ((candidate.civilization == level) || (candidate.civilization == CivilizationLevel::NONE));
-        });
     }
 
-    return pick_affordable_armament(candidates, budget, [&](const ArmamentCandidate &candidate) {
-        if (!is_slot_type(candidate)) {
-            return false;
-        }
+    if (civilization == CivilizationLevel::NONE) {
+        return pick_stocked_armament(affordable);
+    }
 
-        if (civilization == CivilizationLevel::NONE) {
-            return true;
+    // 時代は品揃えを見ずに決める。選んだ時代の品が並ばなければ、そのスロットは空のままにする
+    // (古い時代へ下げると、安くて強い品 (鉄の甲羅等) が新しい時代の個体にまで行き渡る)。
+    auto era = CivilizationLevel::NONE;
+    for (const auto level : get_civilization_preference_order(civilization)) {
+        if (std::any_of(affordable.begin(), affordable.end(), [level](const auto &candidate) { return candidate.civilization == level; })) {
+            era = level;
+            break;
         }
+    }
 
-        return candidate.civilization == CivilizationLevel::NONE;
+    std::erase_if(affordable, [era](const ArmamentCandidate &candidate) {
+        return (candidate.civilization != era) && (candidate.civilization != CivilizationLevel::NONE);
     });
+    return pick_stocked_armament(affordable);
 }
 
 /*!
@@ -736,6 +737,44 @@ int16_t give_item_to_monster(CreatureEntity &monster, ItemEntity &item)
 }
 
 /*!
+ * @brief 役割装備・武装度による装備の品を、確率で上質・高級品に強化する
+ * @param monster 品を持たせるモンスター
+ * @param item 強化する品
+ * @details 確率は武装度で決まる (calc_armament_quality_percents())。
+ *          強化の中身は通常のアイテム生成と同じで、強さの基準階には武装度に相当する
+ *          種族レベルを使う。呪いの品にはしない。規格品 (STANDARDIZED) は強化しない。
+ *          ランダムアーティファクトになった場合は、エゴになるまでやり直す。
+ */
+void enchant_armament(CreatureEntity &monster, ItemEntity &item)
+{
+    if (item.get_flags().has(TR_STANDARDIZED)) {
+        return;
+    }
+
+    const auto armament_level = monster.get_monrace().get_armament_level();
+    const auto [good_percent, great_percent] = calc_armament_quality_percents(armament_level);
+    if (!evaluate_percent(good_percent)) {
+        return;
+    }
+
+    const auto power = evaluate_percent(great_percent) ? 2 : 1;
+    const auto level = std::min(armament_level / MonraceDefinition::ARMAMENT_LEVEL_PER_LEVEL, MAX_DEPTH - 1);
+    const auto base_item = item;
+    while (true) {
+        EnchanterFactory::create_enchanter(monster, &item, level, power)->apply_magic();
+        if (!item.is_random_artifact()) {
+            break;
+        }
+
+        item = base_item;
+    }
+
+    if (item.is_ego()) {
+        apply_ego(&item, level);
+    }
+}
+
+/*!
  * @brief 一般ドロップの品をモンスターの持ち物として与える
  * @param monster 持たせる対象のモンスター
  * @param item 与える品
@@ -759,6 +798,10 @@ int16_t give_drop_item_to_monster(CreatureEntity &monster, ItemEntity &item)
 
     if (item.bi_key.tval() != ItemKindType::GOLD) {
         item.set_rightful_owner(monster.get_r_idx());
+    }
+
+    if (monster.get_monrace().equips_only_fixed_items) {
+        return monster.store_item(item);
     }
 
     const auto eq_slot = wield_slot(monster, item);
@@ -897,8 +940,7 @@ void equip_armed_monster_initial_weapon(CreatureEntity &monster)
     ItemEntity weapon(decide_initial_weapon(monrace.level, monrace.civilization, style));
     weapon.number = 1;
 
-    // エゴ・アーティファクト化や強化値は付けない。素の打撃ダイスのみを加える
-    // ことで、強化量をレベル帯テーブルの範囲に収める。
+    enchant_armament(monster, weapon);
     (void)give_item_to_monster(monster, weapon);
 }
 
@@ -922,7 +964,7 @@ void equip_ranged_monster_initial_bow(CreatureEntity &monster)
     ItemEntity bow(decide_initial_bow(monrace.level, monrace.civilization));
     bow.number = 1;
 
-    // 近接武器と同様、エゴ・アーティファクト化や強化値は付けない。
+    enchant_armament(monster, bow);
     (void)give_item_to_monster(monster, bow);
 }
 
@@ -946,7 +988,7 @@ void equip_spellcaster_monster_initial_robe(CreatureEntity &monster)
     ItemEntity robe(decide_initial_robe(monrace.level, monrace.civilization));
     robe.number = 1;
 
-    // 近接武器・弓と同様、エゴ・アーティファクト化や強化値は付けない。
+    enchant_armament(monster, robe);
     (void)give_item_to_monster(monster, robe);
 }
 
@@ -969,7 +1011,7 @@ void equip_karateka_monster_keikogi(CreatureEntity &monster)
     ItemEntity keikogi({ ItemKindType::SOFT_ARMOR, SV_KEIKOGI });
     keikogi.number = 1;
 
-    // 他の役割装備と同様、エゴ・アーティファクト化や強化値は付けない。
+    enchant_armament(monster, keikogi);
     (void)give_item_to_monster(monster, keikogi);
 }
 
@@ -1025,10 +1067,32 @@ void equip_monster_by_armament_budget(CreatureEntity &monster)
         ItemEntity item(candidate->bi_key);
         item.number = 1;
 
-        // 役割装備と同様、エゴ・アーティファクト化や強化値は付けない。
+        // 上質・高級品になっても、予算から引くのは素の品の価値だけにする。
+        enchant_armament(monster, item);
         (void)give_item_to_monster(monster, item);
         budget -= candidate->cost;
     }
+}
+
+std::pair<int, int> calc_armament_quality_percents(int armament_level)
+{
+    constexpr auto base_percent = 5;
+    constexpr auto armament_level_per_percent = 100;
+    constexpr auto max_percent = 75;
+    const auto good_percent = std::min(base_percent + armament_level / armament_level_per_percent, max_percent);
+    return { good_percent, good_percent * 2 / 3 };
+}
+
+int calc_armament_stock_percent(const BaseitemDefinition &baseitem)
+{
+    auto percent = 0;
+    for (const auto &table : baseitem.alloc_tables) {
+        if (table.chance > 0) {
+            percent = std::max(percent, 100 / table.chance);
+        }
+    }
+
+    return percent;
 }
 
 void apply_drop_kind_magic(CreatureEntity &creature, ItemEntity &item, const MonraceDropKind &entry)

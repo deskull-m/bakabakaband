@@ -25,6 +25,7 @@
 #include "system/grid-type-definition.h"
 #include "system/item-entity.h"
 #include "system/monrace/monrace-definition.h"
+#include "system/monrace/monrace-list.h"
 #include "system/player-type-definition.h"
 #include "util/string-processor.h"
 #include "view/display-messages.h"
@@ -42,13 +43,15 @@
  */
 static bool is_immune_to_aura(CreatureEntity &creature, MonsterAttackPlayer *monap_ptr, const EnumClassFlagGroup<MonsterResistanceType> &immune_mask)
 {
-    auto &monrace = monap_ptr->m_ptr->get_monrace();
+    const auto &monrace = monap_ptr->m_ptr->get_monrace();
     if (monrace.resistance_flags.has_none_of(immune_mask)) {
         return false;
     }
 
     if (is_original_ap_and_seen(creature, *monap_ptr->m_ptr)) {
-        monrace.get_known_resistances().set(monrace.resistance_flags & immune_mask);
+        // 思い出 (既知の耐性) への記録は定義の改変なので、可変の定義を取り直す
+        auto &known_monrace = MonraceList::get_instance().get_monrace(monap_ptr->m_ptr->get_r_idx());
+        known_monrace.get_known_resistances().set(monrace.resistance_flags & immune_mask);
     }
 
     return true;
@@ -124,7 +127,7 @@ static void aura_holy_by_monster_attack(CreatureEntity &creature, MonsterAttackP
         return;
     }
 
-    auto &monrace = monap_ptr->m_ptr->get_monrace();
+    const auto &monrace = monap_ptr->m_ptr->get_monrace();
     if (monrace.kind_flags.has_not(MonsterKindType::EVIL)) {
         return;
     }
@@ -135,7 +138,9 @@ static void aura_holy_by_monster_attack(CreatureEntity &creature, MonsterAttackP
     }
 
     if (is_original_ap_and_seen(creature, *monap_ptr->m_ptr)) {
-        monrace.get_known_creature_kinds().set(MonsterKindType::EVIL);
+        // 思い出 (既知の種族特性) への記録は定義の改変なので、可変の定義を取り直す
+        auto &known_monrace = MonraceList::get_instance().get_monrace(monap_ptr->m_ptr->get_r_idx());
+        known_monrace.get_known_creature_kinds().set(MonsterKindType::EVIL);
     }
 }
 
