@@ -26,6 +26,7 @@
 #include "system/grid-type-definition.h"
 #include "system/item-entity.h"
 #include "system/monrace/monrace-definition.h"
+#include "system/monrace/monrace-list.h"
 #include "util/angband-files.h"
 #include "util/enum-converter.h"
 #include "util/finalizer.h"
@@ -257,7 +258,8 @@ errr rd_saved_floor(CreatureEntity &creature, saved_floor_type *sf_ptr)
         monster.set_floor(creature.get_floor());
         auto &grid = floor.get_grid(monster.get_position());
         grid.m_idx = m_idx;
-        monster.get_real_monrace().increment_current_numbers();
+        // current_numbers の増加は定義の改変なので可変の定義を取り直す
+        MonraceList::get_instance().get_monrace(monster.get_real_monrace_id()).increment_current_numbers();
     }
 
     if (loading_savefile_version_is_older_than(62)) {

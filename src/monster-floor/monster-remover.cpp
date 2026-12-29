@@ -67,9 +67,10 @@ void delete_monster_idx(CreatureEntity &creature, short m_idx, MonsterBelongings
 {
     auto &floor = *creature.get_floor();
     auto &monster = floor.get_monster(m_idx);
-    auto &monrace = monster.get_monrace();
+    const auto &monrace = monster.get_monrace();
     const auto m_pos = monster.get_position();
-    monster.get_real_monrace().decrement_current_numbers();
+    // current_numbers の減算は定義の改変なので可変の定義を取り直す
+    MonraceList::get_instance().get_monrace(monster.get_real_monrace_id()).decrement_current_numbers();
     if (monrace.misc_flags.has(MonsterMiscType::MULTIPLY)) {
         floor.num_repro--;
     }

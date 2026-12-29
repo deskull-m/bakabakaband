@@ -25,6 +25,7 @@
 #include "system/floor/floor-info.h"
 #include "system/grid-type-definition.h"
 #include "system/monrace/monrace-definition.h"
+#include "system/monrace/monrace-list.h"
 #include "util/bit-flags-calculator.h"
 #include "util/string-processor.h"
 #include "view/display-messages.h"
@@ -45,7 +46,7 @@ bool genocide_aux(CreatureEntity &creature, MONSTER_IDX m_idx, int power, bool p
 {
     auto &floor = *creature.get_floor();
     auto &monster = floor.get_monster(m_idx);
-    auto &monrace = monster.get_monrace();
+    const auto &monrace = monster.get_monrace();
     if (monster.is_pet() && !player_cast) {
         return false;
     }
@@ -54,7 +55,7 @@ bool genocide_aux(CreatureEntity &creature, MONSTER_IDX m_idx, int power, bool p
     if (monrace.kind_flags.has(MonsterKindType::UNIQUE) || monrace.misc_flags.has(MonsterMiscType::QUESTOR)) {
         resist = true;
     } else if (monrace.resistance_flags.has(MonsterResistanceType::NO_INSTANTLY_DEATH)) {
-        monrace.get_known_resistances().set(MonsterResistanceType::NO_INSTANTLY_DEATH);
+        MonraceList::get_instance().get_monrace(monster.get_r_idx()).get_known_resistances().set(MonsterResistanceType::NO_INSTANTLY_DEATH);
         resist = true;
     } else if (monster.is_riding()) {
         resist = true;

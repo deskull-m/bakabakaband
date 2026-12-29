@@ -144,7 +144,7 @@ void update_lite_flags(turn_flags *turn_flags_ptr, const MonraceDefinition &monr
  */
 void update_monster_race_flags(CreatureEntity &creature, turn_flags *turn_flags_ptr, const CreatureEntity &target)
 {
-    auto &monrace = target.get_monrace();
+    auto &monrace = MonraceList::get_instance().get_monrace(target.get_r_idx());
     if (!is_original_ap_and_seen(creature, target)) {
         return;
     }
@@ -229,7 +229,7 @@ static void update_smart_stupid_flags(MonraceDefinition &monrace)
 static bool update_weird_telepathy(CreatureEntity &creature, um_type *um_ptr, MONSTER_IDX m_idx)
 {
     auto &monster = *um_ptr->m_ptr;
-    auto &monrace = monster.get_monrace();
+    auto &monrace = MonraceList::get_instance().get_monrace(monster.get_r_idx());
     if (monrace.misc_flags.has_not(MonsterMiscType::WEIRD_MIND)) {
         return false;
     }
@@ -251,7 +251,7 @@ static bool update_weird_telepathy(CreatureEntity &creature, um_type *um_ptr, MO
 static void update_telepathy_sight(CreatureEntity &creature, um_type *um_ptr, MONSTER_IDX m_idx)
 {
     auto &monster = *um_ptr->m_ptr;
-    auto &monrace = monster.get_monrace();
+    auto &monrace = MonraceList::get_instance().get_monrace(monster.get_r_idx());
     const auto is_hallucinated = creature.is_hallucinated();
     if (CreatureClass(creature).samurai_stance_is(SamuraiStanceType::MUSOU)) {
         um_ptr->flag = true;
@@ -289,7 +289,7 @@ static void update_telepathy_sight(CreatureEntity &creature, um_type *um_ptr, MO
 static void update_specific_race_telepathy(CreatureEntity &creature, um_type *um_ptr)
 {
     auto &monster = *um_ptr->m_ptr;
-    auto &monrace = monster.get_monrace();
+    auto &monrace = MonraceList::get_instance().get_monrace(monster.get_r_idx());
     const auto is_hallucinated = creature.is_hallucinated();
     if ((creature.has_esp_animal()) && monrace.kind_flags.has(MonsterKindType::ANIMAL)) {
         um_ptr->flag = true;
@@ -457,7 +457,7 @@ static void decide_sight_invisible_monster(CreatureEntity &creature, um_type *um
 {
     POSITION distance = decide_updated_distance(creature, um_ptr);
     auto &monster = *um_ptr->m_ptr;
-    auto &monrace = monster.get_monrace();
+    auto &monrace = MonraceList::get_instance().get_monrace(monster.get_r_idx());
 
     monster.reset_temporary_flag(MonsterTemporaryFlagType::ESP);
 

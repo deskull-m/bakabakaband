@@ -24,6 +24,7 @@
 #include "system/floor/floor-info.h"
 #include "system/grid-type-definition.h"
 #include "system/monrace/monrace-definition.h"
+#include "system/monrace/monrace-list.h"
 #include "target/projection-path-calculator.h"
 #include "tracking/lore-tracker.h"
 #include "util/bit-flags-calculator.h"
@@ -329,7 +330,7 @@ ProjectResult project(CreatureEntity &creature, const MONSTER_IDX src_idx, POSIT
             const auto &grid = floor.get_grid(pos);
             if (positions.size() <= 1) {
                 const auto &monster = floor.get_monster(grid.m_idx);
-                auto &monrace = monster.get_monrace();
+                const auto &monrace = monster.get_monrace();
                 if ((flag & PROJECT_REFLECTABLE) && grid.m_idx && (monrace.misc_flags.has(MonsterMiscType::REFLECTING) || monster.has_race_granted_reflection()) && (!monster.is_riding() || !(flag & PROJECT_PLAYER)) && (!src_idx || path_n > 1) && !one_in_(10)) {
 
                     Pos2D pos_reflection(0, 0);
@@ -356,7 +357,8 @@ ProjectResult project(CreatureEntity &creature, const MONSTER_IDX src_idx, POSIT
                     }
 
                     if (is_original_ap_and_seen(creature, monster)) {
-                        monrace.get_known_other_traits().set(MonsterMiscType::REFLECTING);
+                        // 思い出 (既知の特性) への記録は定義の改変なので、可変の定義を取り直す
+                        MonraceList::get_instance().get_monrace(monster.get_r_idx()).get_known_other_traits().set(MonsterMiscType::REFLECTING);
                     }
 
                     if (creature.is_located_at(pos) || one_in_(2)) {

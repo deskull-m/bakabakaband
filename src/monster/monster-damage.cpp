@@ -248,7 +248,8 @@ void MonsterDamageProcessor::death_special_flag_monster()
 void MonsterDamageProcessor::increase_kill_numbers()
 {
     auto &monster = creature.get_floor()->get_monster(this->m_idx);
-    auto &monrace = monster.get_real_monrace();
+    // 撃破数・思い出カウンタの更新は定義の改変なので可変の定義を取り直す
+    auto &monrace = MonraceList::get_instance().get_monrace(monster.get_real_monrace_id());
     monrace.increment_kills_this_game();
     creature.plus_incident_tree("KILL", 1);
 
@@ -635,7 +636,7 @@ bool MonsterDamageProcessor::check_and_process_hp_transform()
     const auto old_name = monster_desc(creature, monster, MD_INDEF_VISIBLE);
 
     // 種族カウンターの更新
-    monster.get_real_monrace().decrement_current_numbers();
+    MonraceList::get_instance().get_monrace(monster.get_real_monrace_id()).decrement_current_numbers();
     monster.set_r_idx(new_r_idx);
     new_monrace.increment_current_numbers();
     monster.set_ap_r_idx(new_r_idx);

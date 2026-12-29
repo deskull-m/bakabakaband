@@ -25,6 +25,7 @@
 #include "system/enums/monrace/monrace-id.h"
 #include "system/item-entity.h"
 #include "system/monrace/monrace-definition.h"
+#include "system/monrace/monrace-list.h"
 #include "term/z-rand.h"
 #include "util/bit-flags-calculator.h"
 #include "util/dice.h"
@@ -122,7 +123,7 @@ bool player_counts_as_kind(CreatureEntity &player, MonsterKindType kind)
  */
 MULTIPLY mult_slaying(CreatureEntity &creature, MULTIPLY mult, const TrFlags &flags, CreatureEntity &target, SlayingAttackType attack_type)
 {
-    auto &monrace = target.get_monrace();
+    const auto &monrace = target.get_monrace();
     for (const auto &slay : SLAY_MULTIPLIERS) {
         if (flags.has_not(slay.slay_flag)) {
             continue;
@@ -144,7 +145,8 @@ MULTIPLY mult_slaying(CreatureEntity &creature, MULTIPLY mult, const TrFlags &fl
         }
 
         if (is_original_ap_and_seen(creature, target)) {
-            monrace.get_known_creature_kinds().set(slay.affect_race_flag);
+            // 思い出 (既知の種族特性) への記録は定義の改変なので、可変の定義を取り直す
+            MonraceList::get_instance().get_monrace(target.get_r_idx()).get_known_creature_kinds().set(slay.affect_race_flag);
         }
 
         mult = std::max(mult, slay.get(attack_type));
@@ -219,7 +221,7 @@ MULTIPLY mult_brand(CreatureEntity &creature, MULTIPLY mult, const TrFlags &flag
         { TR_BRAND_POIS, RFR_EFF_IM_POISON_MASK, MonsterResistanceType::MAX },
     };
 
-    auto &monrace = target.get_monrace();
+    const auto &monrace = target.get_monrace();
     for (size_t i = 0; i < sizeof(brand_table) / sizeof(brand_table[0]); ++i) {
         const struct brand_table_t *p = &brand_table[i];
 
@@ -243,7 +245,8 @@ MULTIPLY mult_brand(CreatureEntity &creature, MULTIPLY mult, const TrFlags &flag
         /* Notice immunity */
         if (monrace.resistance_flags.has_any_of(p->resist_mask)) {
             if (is_original_ap_and_seen(creature, target)) {
-                monrace.get_known_resistances().set(monrace.resistance_flags & p->resist_mask);
+                // 思い出 (既知の耐性) への記録は定義の改変なので、可変の定義を取り直す
+                MonraceList::get_instance().get_monrace(target.get_r_idx()).get_known_resistances().set(monrace.resistance_flags & p->resist_mask);
             }
 
             continue;
@@ -252,7 +255,7 @@ MULTIPLY mult_brand(CreatureEntity &creature, MULTIPLY mult, const TrFlags &flag
         /* Otherwise, take the damage */
         if (monrace.resistance_flags.has(p->hurt_flag)) {
             if (is_original_ap_and_seen(creature, target)) {
-                monrace.get_known_resistances().set(p->hurt_flag);
+                MonraceList::get_instance().get_monrace(target.get_r_idx()).get_known_resistances().set(p->hurt_flag);
             }
 
             mult = std::max(mult, hurt_mult);

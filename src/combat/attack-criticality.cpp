@@ -15,6 +15,7 @@
 #include "system/creature-entity.h"
 #include "system/item-entity.h"
 #include "system/monrace/monrace-definition.h"
+#include "system/monrace/monrace-list.h"
 #include "view/display-messages.h"
 
 /*!
@@ -113,7 +114,7 @@ int critical_norm(CreatureEntity &creature, WEIGHT weight, int plus, int dam, in
  */
 static void ninja_critical(CreatureEntity &creature, player_attack_type *pa_ptr)
 {
-    auto &monrace = pa_ptr->m_ptr->get_monrace();
+    const auto &monrace = pa_ptr->m_ptr->get_monrace();
     int maxhp = pa_ptr->m_ptr->maxhp;
     if (one_in_(pa_ptr->backstab ? 13 : (pa_ptr->stab_fleeing || pa_ptr->surprise_attack) ? 15
                                                                                           : 27)) {
@@ -134,7 +135,7 @@ static void ninja_critical(CreatureEntity &creature, player_attack_type *pa_ptr)
 
     if (is_unique || !is_weaken) {
         if (no_instantly_death) {
-            monrace.get_known_resistances().set(MonsterResistanceType::NO_INSTANTLY_DEATH);
+            MonraceList::get_instance().get_monrace(pa_ptr->m_ptr->get_r_idx()).get_known_resistances().set(MonsterResistanceType::NO_INSTANTLY_DEATH);
         }
         pa_ptr->attack_damage = std::max(pa_ptr->attack_damage * 5, pa_ptr->m_ptr->hp / 2);
         pa_ptr->drain_result *= 2;
@@ -155,7 +156,7 @@ static void ninja_critical(CreatureEntity &creature, player_attack_type *pa_ptr)
 void critical_attack(CreatureEntity &creature, player_attack_type *pa_ptr)
 {
     auto *o_ptr = creature.inventory[enum2i(INVEN_MAIN_HAND) + pa_ptr->hand].get();
-    auto &monrace = pa_ptr->m_ptr->get_monrace();
+    const auto &monrace = pa_ptr->m_ptr->get_monrace();
     const auto no_instantly_death = monrace.resistance_flags.has(MonsterResistanceType::NO_INSTANTLY_DEATH);
     if ((o_ptr->bi_key == BaseitemKey(ItemKindType::SWORD, SV_POISON_NEEDLE)) || (pa_ptr->mode == HISSATSU_KYUSHO)) {
         if ((randint1(randint1(monrace.level / 7) + 5) == 1) && monrace.kind_flags.has_not(MonsterKindType::UNIQUE) && !no_instantly_death) {
@@ -164,7 +165,7 @@ void critical_attack(CreatureEntity &creature, player_attack_type *pa_ptr)
             sound(SoundKind::FATAL_SPOT);
         } else {
             if (no_instantly_death) {
-                monrace.get_known_resistances().set(MonsterResistanceType::NO_INSTANTLY_DEATH);
+                MonraceList::get_instance().get_monrace(pa_ptr->m_ptr->get_r_idx()).get_known_resistances().set(MonsterResistanceType::NO_INSTANTLY_DEATH);
             }
             pa_ptr->attack_damage = 1;
         }
