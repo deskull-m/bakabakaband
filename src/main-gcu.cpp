@@ -163,6 +163,7 @@
 #include "io/exit-panic.h"
 #include "io/files-util.h"
 #include "locale/character-encoding.h"
+#include "main-unix/gcu/gcu-terminal-operations.h"
 #include "main/sound-definitions-table.h"
 #include "main/sound-of-music.h"
 #include "system/angband-version.h"
@@ -174,6 +175,7 @@
 #include "util/enum-converter.h"
 #include "util/enum-range.h"
 #include "view/display-map.h"
+#include <algorithm>
 #include <filesystem>
 #include <fmt/format.h>
 #include <map>
@@ -601,7 +603,7 @@ static bool init_sound()
 /*
  * Init the "curses" system
  */
-static void game_term_init_gcu(term_type *t)
+void game_term_init_gcu(term_type *t)
 {
     term_data *td = (term_data *)(t->data);
 
@@ -626,7 +628,7 @@ static void game_term_init_gcu(term_type *t)
 /*
  * Nuke the "curses" system
  */
-static void game_term_nuke_gcu(term_type *t)
+void game_term_nuke_gcu(term_type *t)
 {
     term_data *td = (term_data *)(t->data);
 
@@ -939,7 +941,7 @@ static errr game_term_request_gcu_react(void)
 /*
  * Handle a "special request"
  */
-static errr game_term_request_gcu(TerminalRequest tr, int value)
+errr game_term_request_gcu(TerminalRequest tr, int value)
 {
     term_data *td = (term_data *)(game_term->data);
 
@@ -1014,7 +1016,7 @@ static errr game_term_request_gcu(TerminalRequest tr, int value)
 /*
  * Actually MOVE the hardware cursor
  */
-static errr game_term_curs_gcu(int x, int y)
+errr game_term_curs_gcu(int x, int y)
 {
     term_data *td = (term_data *)(game_term->data);
 
@@ -1029,7 +1031,7 @@ static errr game_term_curs_gcu(int x, int y)
  * Erase a grid of space
  * Hack -- try to be "semi-efficient".
  */
-static errr game_term_wipe_gcu(int x, int y, int n)
+errr game_term_wipe_gcu(int x, int y, int n)
 {
     term_data *td = (term_data *)(game_term->data);
 
@@ -1061,10 +1063,9 @@ static errr game_term_wipe_gcu(int x, int y, int n)
  * think hard about how map_info() in cave.c should handle the color
  * of something that we here draw in reverse. It's not so simple, alas.
  */
-static void game_term_acs_text_gcu(int x, int y, int n, byte a, concptr s)
+static void game_term_acs_text_gcu(int x, int y, int n, byte a, std::string_view text)
 {
     term_data *td = (term_data *)(game_term->data);
-    int i;
 
     /* position the cursor */
     curses::wmove(td->win, y, x);
@@ -1074,9 +1075,10 @@ static void game_term_acs_text_gcu(int x, int y, int n, byte a, concptr s)
     curses::wattrset(td->win, colortable[a & 0x0F]);
 #endif
 
-    for (i = 0; i < n; i++) {
+    const auto count = std::min(n, static_cast<int>(text.size()));
+    for (auto i = 0; i < count; i++) {
         /* add acs_map of a */
-        curses::waddch(td->win, acs_map[(int)s[i]]);
+        curses::waddch(td->win, acs_map[static_cast<unsigned char>(text[static_cast<size_t>(i)])]);
     }
     curses::wattrset(td->win, WA_NORMAL);
 }
@@ -1085,7 +1087,7 @@ static void game_term_acs_text_gcu(int x, int y, int n, byte a, concptr s)
 /*
  * Place some text on the screen using an attribute
  */
-static errr game_term_text_gcu(int x, int y, int n, byte a, concptr s)
+errr game_term_text_gcu(int x, int y, [[maybe_unused]] int n, byte a, std::string_view text)
 {
     term_data *td = (term_data *)(game_term->data);
 
@@ -1093,7 +1095,7 @@ static errr game_term_text_gcu(int x, int y, int n, byte a, concptr s)
     /* do we have colors + 16 ? */
     /* then call special routine for drawing special characters */
     if (a & 0x10) {
-        game_term_acs_text_gcu(x, y, n, a, s);
+        game_term_acs_text_gcu(x, y, n, a, text);
         return 0;
     }
 #endif
@@ -1109,20 +1111,20 @@ static errr game_term_text_gcu(int x, int y, int n, byte a, concptr s)
 #endif
 
 #ifdef JP
-    // s は画面バッファへのポインタで NUL 終端ではないため、z-term が渡す長さ n (バイト) で区切って変換する
-    const auto utf8 = sys_to_utf8(std::string_view(s, n));
+    // n はマス数なので、変換する長さは文字列から求める
+    const auto utf8 = sys_to_utf8(text);
     if (!utf8) {
         return -1;
     }
 
-    const auto *text = utf8->data();
-    const auto text_len = static_cast<int>(utf8->length());
+    const auto *utf8_bytes = utf8->data();
+    const auto utf8_length = static_cast<int>(utf8->length());
 
 #ifdef MACOS_TERMINAL_UTF8
     char corrected_text[2048];
     int j = 0;
 
-    for (int i = 0; i < text_len;) {
+    for (int i = 0; i < utf8_length;) {
         // Safety break before writing
         if (j >= (int)sizeof(corrected_text) - 4) {
             break;
@@ -1131,33 +1133,36 @@ static errr game_term_text_gcu(int x, int y, int n, byte a, concptr s)
         // Standard C-style UTF-8 3-byte sequence check for macOS terminal display correction
         // Target characters: ★ (0xE2 0x98 0x85), ☆ (0xE2 0x98 0x86), ▽ (0xE2 0x96 0xBD), … (0xE2 0x80 0xA6)
         bool is_target = false;
-        if (i + 2 < text_len && (unsigned char)text[i] == 0xe2) {
-            unsigned char c2 = (unsigned char)text[i + 1];
-            unsigned char c3 = (unsigned char)text[i + 2];
+        if (i + 2 < utf8_length && (unsigned char)utf8_bytes[i] == 0xe2) {
+            unsigned char c2 = (unsigned char)utf8_bytes[i + 1];
+            unsigned char c3 = (unsigned char)utf8_bytes[i + 2];
             if ((c2 == 0x98 && (c3 == 0x85 || c3 == 0x86)) || (c2 == 0x96 && c3 == 0xbd) || (c2 == 0x80 && c3 == 0xa6)) {
                 is_target = true;
             }
         }
 
         if (is_target) {
-            corrected_text[j++] = text[i++];
-            corrected_text[j++] = text[i++];
-            corrected_text[j++] = text[i++];
+            corrected_text[j++] = utf8_bytes[i++];
+            corrected_text[j++] = utf8_bytes[i++];
+            corrected_text[j++] = utf8_bytes[i++];
             corrected_text[j++] = ' ';
         } else {
-            corrected_text[j++] = text[i++];
+            corrected_text[j++] = utf8_bytes[i++];
         }
     }
     /* Add the text */
     curses::waddnstr(td->win, corrected_text, j);
 #else
     /* Add the text normally */
-    curses::waddnstr(td->win, text, text_len);
+    curses::waddnstr(td->win, utf8_bytes, utf8_length);
 #endif
 
 #else /* JP */
-    /* Add the text (Non-JP build) */
-    curses::waddnstr(td->win, s, n);
+    /* Add the text (Non-JP build). waddnstr は途中の NUL で止まるので、1 バイトずつ書く */
+    const auto count = std::min(n, static_cast<int>(text.size()));
+    for (auto i = 0; i < count; ++i) {
+        curses::waddch(td->win, static_cast<unsigned char>(text[static_cast<size_t>(i)]));
+    }
 #endif
 
     /* Success */
@@ -1189,6 +1194,7 @@ static errr term_data_init_gcu(term_data *td, int rows, int cols, int y, int x)
 
     /* Initialize the term */
     term_init(t, cols, rows, 256);
+    t->frontend = gcu_terminal_operations();
 
     /* Avoid the bottom right corner */
     t->icky_corner = true;
@@ -1196,16 +1202,6 @@ static errr term_data_init_gcu(term_data *td, int rows, int cols, int y, int x)
     /* Erase with "white space" */
     t->attr_blank = TERM_WHITE;
     t->char_blank = ' ';
-
-    /* Set some hooks */
-    t->init_hook = game_term_init_gcu;
-    t->nuke_hook = game_term_nuke_gcu;
-
-    /* Set some more hooks */
-    t->text_hook = game_term_text_gcu;
-    t->wipe_hook = game_term_wipe_gcu;
-    t->curs_hook = game_term_curs_gcu;
-    t->request_hook = game_term_request_gcu;
 
     /* Save the data */
     t->data = td;

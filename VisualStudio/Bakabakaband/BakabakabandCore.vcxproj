@@ -266,6 +266,7 @@
     <ClCompile Include="..\..\src\main-win\graphics-win.cpp" />
     <ClCompile Include="..\..\src\main-win\main-win-term.cpp" />
     <ClCompile Include="..\..\src\main-win\main-win-term-window.cpp" />
+    <ClCompile Include="..\..\src\main-win\main-win-terminal-operations.cpp" />
     <ClCompile Include="..\..\src\main-win\stack-trace-win.cpp" />
     <ClCompile Include="..\..\src\monster\monster-damage.cpp" />
     <ClCompile Include="..\..\src\object-enchant\others\apply-magic-amulet.cpp" />
@@ -1233,6 +1234,7 @@
     <ClInclude Include="..\..\src\main-win\graphics-win.h" />
     <ClInclude Include="..\..\src\main-win\main-win-term.h" />
     <ClInclude Include="..\..\src\main-win\main-win-term-window.h" />
+    <ClInclude Include="..\..\src\main-win\main-win-terminal-operations.h" />
     <ClInclude Include="..\..\src\monster\monster-damage.h" />
     <ClInclude Include="..\..\src\object-enchant\others\apply-magic-amulet.h" />
     <ClInclude Include="..\..\src\object-enchant\protector\abstract-protector-enchanter.h" />
@@ -2049,6 +2051,7 @@
     <ClCompile Include="..\..\src\world\world-movement-processor.cpp" />
     <ClCompile Include="..\..\src\world\world-turn-processor.cpp" />
     <ClCompile Include="..\..\src\term\z-rand.cpp" />
+    <ClCompile Include="..\..\src\term\terminal-frontend-operations-base.cpp" />
     <ClCompile Include="..\..\src\term\z-term.cpp" />
     <ClCompile Include="..\..\src\term\z-util.cpp" />
     <ClInclude Include="..\..\src\object-activation\activation-switcher.h" />
@@ -2344,6 +2347,7 @@
     <ClInclude Include="..\..\src\world\world.h" />
     <ClInclude Include="..\..\src\term\terminal-request.h" />
     <ClInclude Include="..\..\src\term\z-rand.h" />
+    <ClInclude Include="..\..\src\term\terminal-frontend-operations-base.h" />
     <ClInclude Include="..\..\src\term\z-term.h" />
     <ClInclude Include="..\..\src\term\z-util.h" />
   </ItemGroup>

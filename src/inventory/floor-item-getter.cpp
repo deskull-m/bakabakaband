@@ -38,6 +38,7 @@
 #include <algorithm>
 #include <array>
 #include <fmt/format.h>
+#include <ranges>
 #include <sstream>
 
 /*!
@@ -414,16 +415,17 @@ tl::optional<short> get_item_floor(CreatureEntity &creature, std::string_view pm
     while (!fis.done) {
         int ni = 0;
         int ne = 0;
-        for (auto i = 0U; i < angband_terms.size(); ++i) {
-            if (!angband_terms[i]) {
+        for (const auto &[index, term] : std::views::zip(std::views::iota(0), angband_terms)) {
+            if (term == nullptr) {
                 continue;
             }
 
-            if (g_window_flags[i].has(SubWindowRedrawingFlag::INVENTORY)) {
+            const auto &flags = g_window_flags[static_cast<size_t>(index)];
+            if (flags.has(SubWindowRedrawingFlag::INVENTORY)) {
                 ni++;
             }
 
-            if (g_window_flags[i].has(SubWindowRedrawingFlag::EQUIPMENT)) {
+            if (flags.has(SubWindowRedrawingFlag::EQUIPMENT)) {
                 ne++;
             }
         }

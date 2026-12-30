@@ -29,6 +29,14 @@
  * This file incorrectly handles output to column 80, I think.
  */
 
+#include "io/exit-panic.h"
+#include "main-unix/cap/cap-terminal-operations.h"
+#include "system/angband.h"
+#include "term/gameterm.h"
+#include <fmt/format.h>
+
+#ifdef USE_CAP
+
 /*
  * Require a "system"
  */
@@ -775,7 +783,7 @@ static errr game_term_request_cap_event(int v)
 /*
  * Actually move the hardware cursor
  */
-static errr game_term_curs_cap(int x, int y)
+errr game_term_curs_cap(int x, int y)
 {
     /* Literally move the cursor */
     do_move(curx, cury, x, y);
@@ -795,7 +803,7 @@ static errr game_term_curs_cap(int x, int y)
  * bottom line all the way to the bottom right edge, since we
  * have set the "avoid the bottom right corner" flag.
  */
-static errr game_term_wipe_cap(int x, int y, int n)
+errr game_term_wipe_cap(int x, int y, int n)
 {
     int dx;
 
@@ -822,17 +830,15 @@ static errr game_term_wipe_cap(int x, int y, int n)
 /*
  * Place some text on the screen using an attribute
  */
-static errr game_term_text_cap(int x, int y, int n, byte a, concptr s)
+errr game_term_text_cap(int x, int y, [[maybe_unused]] int n, byte a, std::string_view text)
 {
-    int i;
-
     /* Move the cursor */
     game_term_curs_cap(x, y);
 
-    /* Dump the text, advance the cursor */
-    for (i = 0; s[i]; i++) {
+    /* Dump the text, advance the cursor. 途中の NUL も含めて、ビューの範囲だけ書く */
+    for (const auto ch : text) {
         /* Dump the char */
-        putc(s[i], stdout);
+        putc(ch, stdout);
 
         /* Advance cursor 'X', and wrap */
         if (++curx >= cols) {
@@ -853,7 +859,7 @@ static errr game_term_text_cap(int x, int y, int n, byte a, concptr s)
 /*
  * Handle a "special request"
  */
-static errr game_term_request_cap(TerminalRequest tr, int value)
+errr game_term_request_cap(TerminalRequest tr, int value)
 {
     /* Analyze the tr */
     switch (tr) {
@@ -917,7 +923,7 @@ static errr game_term_request_cap(TerminalRequest tr, int value)
 /*
  * Init a "term" for this file
  */
-static void game_term_init_cap(term *t)
+void game_term_init_cap(term_type *initialized)
 {
     if (active) {
         return;
@@ -943,7 +949,7 @@ static void game_term_init_cap(term *t)
 /*
  * Nuke a "term" for this file
  */
-static void game_term_nuke_cap(term *t)
+void game_term_nuke_cap(term_type *t)
 {
     if (!active) {
         return;
@@ -999,6 +1005,7 @@ errr init_cap(void)
 
     /* Initialize the term */
     term_init(t, TERM_DEFAULT_COLS, TERM_DEFAULT_ROWS, 256);
+    t->frontend = cap_terminal_operations();
 
     /* Avoid the bottom right corner */
     t->icky_corner = true;
@@ -1006,16 +1013,6 @@ errr init_cap(void)
     /* Erase with "white space" */
     t->attr_blank = TERM_WHITE;
     t->char_blank = ' ';
-
-    /* Set some hooks */
-    t->init_hook = game_term_init_cap;
-    t->nuke_hook = game_term_nuke_cap;
-
-    /* Set some more hooks */
-    t->text_hook = game_term_text_cap;
-    t->wipe_hook = game_term_wipe_cap;
-    t->curs_hook = game_term_curs_cap;
-    t->request_hook = game_term_request_cap;
 
     /* Save the term */
     term_screen = t;
