@@ -29618,5 +29618,79 @@
         "en": "A uniform issued to the combatants of the Secret Society Megadeth, made in one set from mask to boots.  It is tailored from flame-resistant cloth.",
       },
     },
+    {
+      "id": 837,
+      "name": {
+        "ja": "しっと団員マスク",
+        "en": "& Sitto-Dan Member Mask~",
+      },
+      "symbol": {
+        "character": "]",
+        "color": "Dark Gray",
+      },
+      "alliance": "SHITTO-DAN",
+      "itemkind": {
+        "type_value": 32,
+        "subtype_value": 29,
+      },
+      "parameter_value": 0,
+      "level": 10,
+      "weight": 20,
+      "cost": 30,
+      "base_ac": 1,
+      "base_dice": "1d1",
+      "hit_bonus": 0,
+      "damage_bonus": 0,
+      "ac_bonus": 0,
+      "allocations": [
+        {
+          "depth": 10,
+          "rarity": 20,
+        },
+      ],
+      "civilization": "INDUSTRIAL",
+      "flags": ["JOKE", "STANDARDIZED"],
+      "flavor": {
+        "ja": "しっと団の団員に支給される覆面だ。アベックを襲う者の素顔を隠してくれる。",
+        "en": "A mask issued to the members of Sitto-Dan.  It hides the faces of those who assault couples.",
+      },
+    },
+    {
+      "id": 838,
+      "name": {
+        "ja": "黒パンツ",
+        "en": "& Pair~ of Black Trunks",
+      },
+      "symbol": {
+        "character": "(",
+        "color": "Dark Gray",
+      },
+      "alliance": "SHITTO-DAN",
+      "itemkind": {
+        "type_value": 36,
+        "subtype_value": 27,
+      },
+      "parameter_value": 0,
+      "level": 10,
+      "weight": 10,
+      "cost": 10,
+      "base_ac": 1,
+      "base_dice": "1d1",
+      "hit_bonus": 0,
+      "damage_bonus": 0,
+      "ac_bonus": 0,
+      "allocations": [
+        {
+          "depth": 10,
+          "rarity": 20,
+        },
+      ],
+      "civilization": "INDUSTRIAL",
+      "flags": ["JOKE", "STANDARDIZED"],
+      "flavor": {
+        "ja": "しっと団の団員に支給される黒いパンツだ。団員はマスクとこれだけの姿でアベックに襲いかかる。",
+        "en": "Black trunks issued to the members of Sitto-Dan.  They assault couples wearing nothing but these and a mask.",
+      },
+    },
   ],
 }

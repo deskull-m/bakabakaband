@@ -100168,6 +100168,23 @@
         "SPEAK_ALL",
         "HUMAN",
       ],
+      "equip_kind": [
+        {
+          "id": 837,
+          "probability": "1_IN_1",
+          "grade": 0,
+          "dice": "1d1",
+          "apply_magic": false,
+        },
+        {
+          "id": 838,
+          "probability": "1_IN_1",
+          "grade": 0,
+          "dice": "1d1",
+          "apply_magic": false,
+        },
+      ],
+      "equips_only_fixed_items": true,
     },
     {
       "id": 1563,
