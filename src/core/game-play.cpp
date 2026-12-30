@@ -321,7 +321,7 @@ static void generate_world(CreatureEntity &creature, bool new_game)
 
 static void init_io(CreatureEntity &creature)
 {
-    term_xtra(TERM_XTRA_REACT, 0);
+    term_request(TerminalRequest::REACT, 0);
     DeferredUpdateRequests::get_instance().fill_up_sub_flags();
     handle_stuff(creature);
     if (arg_force_original) {

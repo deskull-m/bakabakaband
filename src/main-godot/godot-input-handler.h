@@ -14,8 +14,8 @@
  *
  * スレッドモデル (Phase 7 まではスタブ):
  *   入力イベントは Godot メインスレッドで受信し term_key_push() で
- *   キューに積む。ゲームスレッドは TERM_XTRA_EVENT で条件変数を待つ。
- *   Phase 4 では TERM_XTRA_EVENT は即時リターン（スレッドなし）。
+ *   キューに積む。ゲームスレッドは TerminalRequest::EVENT で条件変数を待つ。
+ *   Phase 4 では TerminalRequest::EVENT は即時リターン（スレッドなし）。
  */
 
 #include <condition_variable>
@@ -44,13 +44,13 @@ public:
 
     // --- Phase 7 で使用するスレッド同期プリミティブ ---
 
-    /// TERM_XTRA_EVENT(wait=true) から呼ばれる。キーが来るまでブロック。
+    /// TerminalRequest::EVENT(wait=true) から呼ばれる。キーが来るまでブロック。
     void wait_for_key();
 
     /// wait_for_key() を最大 timeout_ms ミリ秒だけ待つ。キーが来た (または停止を求められた) なら true
     bool wait_for_key_for(int timeout_ms);
 
-    /// TERM_XTRA_EVENT(wait=false) の non-blocking 版。
+    /// TerminalRequest::EVENT(wait=false) の non-blocking 版。
     void poll_events();
 
     /// ゲームスレッド停止時に wait_for_key() のブロックを解除する

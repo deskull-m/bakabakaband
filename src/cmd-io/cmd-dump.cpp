@@ -160,7 +160,7 @@ void do_cmd_colors(CreatureEntity &creature)
             }
 
             (void)process_pref_file(creature, *ask_result, true);
-            term_xtra(TERM_XTRA_REACT, 0);
+            term_request(TerminalRequest::REACT, 0);
             term_redraw();
             break;
         }
@@ -258,7 +258,7 @@ void do_cmd_colors(CreatureEntity &creature)
                     break;
                 }
 
-                term_xtra(TERM_XTRA_REACT, 0);
+                term_request(TerminalRequest::REACT, 0);
                 term_redraw();
             }
 

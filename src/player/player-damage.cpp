@@ -541,7 +541,7 @@ void PlayerType::on_death(std::string_view cause)
     const auto q_idx = floor.get_quest_id();
     const auto is_seppuku = cause == "Seppuku";
     const auto is_seppuku_by_won = world.total_winner && is_seppuku;
-    play_music(TERM_XTRA_MUSIC_BASIC, MUSIC_BASIC_GAMEOVER);
+    play_music(TerminalRequest::MUSIC_BASIC, MUSIC_BASIC_GAMEOVER);
 
 #ifdef WORLD_SCORE
     capture_screen_dump(*this);

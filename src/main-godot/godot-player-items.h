@@ -3,7 +3,7 @@
  * @file godot-player-items.h
  * @brief 持ち物・装備・メッセージ (view/observable-inventory.h) の Godot 側へのブリッジ
  *
- * ゲームスレッドが画面の更新 (TERM_XTRA_FRESH) で取り出し、中身が変わったときだけ版を進めて公開する。
+ * ゲームスレッドが画面の更新 (TerminalRequest::FRESH) で取り出し、中身が変わったときだけ版を進めて公開する。
  * Godot メインスレッドは版を見て、変わったときだけ受け取る。
  * 作るのは player_items_set_enabled(true) の間だけ (既定は無効)。
  */

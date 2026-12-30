@@ -171,7 +171,7 @@ void player_birth(CreatureEntity &creature, std::optional<QuestId> initial_quest
     wipe_monsters_list(creature);
     player_wipe_without_name(creature);
     if (!ask_quick_start(creature)) {
-        play_music(TERM_XTRA_MUSIC_BASIC, MUSIC_BASIC_NEW_GAME);
+        play_music(TerminalRequest::MUSIC_BASIC, MUSIC_BASIC_NEW_GAME);
         const auto mode = ask_birth_mode();
         if (mode == BirthMode::AS_MONSTER) {
             while (true) {

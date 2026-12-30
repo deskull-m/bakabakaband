@@ -24,6 +24,7 @@
 #include "target/target-checker.h"
 #include "term/gameterm.h"
 #include "term/z-term.h"
+#include "util/enum-converter.h"
 #include "view/original-tiles.h"
 #include "window/main-window-util.h"
 
@@ -39,7 +40,7 @@ using namespace hengband_godot;
 
 /// シーン内の GodotInputHandler への参照（HengbandGame が設定する）
 static GodotInputHandler *s_input_handler = nullptr;
-/// term_data_godot 配列への参照（TERM_XTRA_REACT / resize_hook 用）
+/// term_data_godot 配列への参照（TerminalRequest::REACT / resize_hook 用）
 static term_data_godot *s_term_data = nullptr;
 static int s_term_count = 0;
 
@@ -55,11 +56,11 @@ std::vector<PendingTermResize> s_pending_resizes;
 }
 
 /// Godot スレッドからタイルモードが変更されたことをゲームスレッドに伝えるフラグ
-/// apply_tile_mode() がセット → TERM_XTRA_REACT がクリアして reset_visuals() を呼ぶ
+/// apply_tile_mode() がセット → TerminalRequest::REACT がクリアして reset_visuals() を呼ぶ
 static std::atomic<bool> s_graphics_mode_changed{ false };
 
 /// ビッグタイルの ON/OFF が変化したことをゲームスレッドに伝えるフラグ
-/// apply_bigtile_mode() がセット → TERM_XTRA_REACT がクリアして resize_map() を呼ぶ
+/// apply_bigtile_mode() がセット → TerminalRequest::REACT がクリアして resize_map() を呼ぶ
 static std::atomic<bool> s_bigtile_mode_changed{ false };
 
 namespace {
@@ -198,12 +199,12 @@ errr term_curs_godot(int x, int y)
 }
 
 // ---------------------------------------------------------------------------
-// xtra_hook: 拡張アクション
+// request_hook: 端末への依頼
 // ---------------------------------------------------------------------------
-errr term_xtra_godot(int n, int v)
+errr term_request_godot(TerminalRequest n, int v)
 {
     switch (n) {
-    case TERM_XTRA_CLEAR: {
+    case TerminalRequest::CLEAR: {
         auto *term = get_terminal(game_term);
         if (term) {
             term->clear_all();
@@ -214,8 +215,8 @@ errr term_xtra_godot(int n, int v)
         }
         return 0;
     }
-    case TERM_XTRA_FRESH:
-    case TERM_XTRA_FROSH: {
+    case TerminalRequest::FRESH:
+    case TerminalRequest::FROSH: {
         // 全ターミナルの再描画をメインスレッドにキュー
         auto *term = get_terminal(game_term);
         if (term) {
@@ -235,7 +236,7 @@ errr term_xtra_godot(int n, int v)
         }
         return 0;
     }
-    case TERM_XTRA_SHAPE:
+    case TerminalRequest::SHAPE:
         // カーソル表示/非表示 (v=0 で非表示)
         if (v == 0) {
             auto *term = get_terminal(game_term);
@@ -244,7 +245,7 @@ errr term_xtra_godot(int n, int v)
             }
         }
         return 0;
-    case TERM_XTRA_DELAY:
+    case TerminalRequest::DELAY:
         // v = ミリ秒
         // Phase 4: シングルスレッドのため sleep で実装
         // Phase 7: ゲームスレッド内での sleep に置き換える
@@ -252,7 +253,7 @@ errr term_xtra_godot(int n, int v)
             std::this_thread::sleep_for(std::chrono::milliseconds(v));
         }
         return 0;
-    case TERM_XTRA_EVENT:
+    case TerminalRequest::EVENT:
         // v=true: キーが来るまで待機、v=false: ノンブロッキング
         // Godot スレッドから頼まれた端末の大きさの変更は、ここ (ゲームスレッド) で反映する。
         // Godot スレッドで直接 term_resize() すると、ゲームスレッドが画面を読んでいる最中に配列が変わりうる
@@ -277,13 +278,13 @@ errr term_xtra_godot(int n, int v)
             }
         }
         return 0;
-    case TERM_XTRA_FLUSH:
-    case TERM_XTRA_BORED:
-    case TERM_XTRA_ALIVE:
-    case TERM_XTRA_LEVEL:
+    case TerminalRequest::FLUSH:
+    case TerminalRequest::BORED:
+    case TerminalRequest::ALIVE:
+    case TerminalRequest::LEVEL:
         return 0;
-    case TERM_XTRA_REACT:
-        // Windows 版 term_xtra_win_react() 相当:
+    case TerminalRequest::REACT:
+        // Windows 版 term_request_win_react() 相当:
         //   1. タイルモードが変化していれば prf ファイルを再ロード (reset_visuals)
         //      ※ このケースは必ずゲームスレッドから呼ばれるので安全
         //   2. 全ターミナルのサイズ同期
@@ -293,7 +294,7 @@ errr term_xtra_godot(int n, int v)
         }
         // ビッグタイル変更時: パネル境界のみ再計算し、スクロール幅を補正する。
         // resize_map() は内部で term_redraw() を呼ぶため、
-        // do_cmd_redraw 内から TERM_XTRA_REACT に来た場合に二重クリアが起きる。
+        // do_cmd_redraw 内から TerminalRequest::REACT に来た場合に二重クリアが起きる。
         // そのため verify_panel() だけ呼び、描画は do_cmd_redraw 本体に任せる。
         if (s_bigtile_mode_changed.exchange(false)) {
             auto &player = PlayerType::get_instance();
@@ -322,17 +323,17 @@ errr term_xtra_godot(int n, int v)
             }
         }
         return 0;
-    case TERM_XTRA_SOUND:
+    case TerminalRequest::SOUND:
         hengband_godot::audio_play_sound(v);
         return 0;
-    case TERM_XTRA_MUSIC_BASIC:
-    case TERM_XTRA_MUSIC_DUNGEON:
-    case TERM_XTRA_MUSIC_QUEST:
-    case TERM_XTRA_MUSIC_TOWN:
-    case TERM_XTRA_MUSIC_MONSTER:
-        hengband_godot::audio_play_music(n, v);
+    case TerminalRequest::MUSIC_BASIC:
+    case TerminalRequest::MUSIC_DUNGEON:
+    case TerminalRequest::MUSIC_QUEST:
+    case TerminalRequest::MUSIC_TOWN:
+    case TerminalRequest::MUSIC_MONSTER:
+        hengband_godot::audio_play_music(enum2i(n), v);
         return 0;
-    case TERM_XTRA_MUSIC_MUTE:
+    case TerminalRequest::MUSIC_MUTE:
         hengband_godot::audio_stop_music();
         return 0;
     default:
@@ -419,7 +420,7 @@ void request_original32_catalog(const original_tiles::CatalogState &state)
 void apply_tile_mode(bool enabled, const char *graf_name)
 {
     // フラグ類の設定は Godot メインスレッドから呼ばれても安全な単純代入のみ行う。
-    // reset_visuals() の呼び出しはゲームスレッドで TERM_XTRA_REACT が処理する。
+    // reset_visuals() の呼び出しはゲームスレッドで TerminalRequest::REACT が処理する。
 
     use_graphics = enabled;
     // graf_name が一時バッファを指している場合に備えて、
@@ -442,6 +443,6 @@ void apply_tile_mode(bool enabled, const char *graf_name)
         term_screen->higher_pict = enabled;
     }
 
-    // ゲームスレッドへの通知: 次の TERM_XTRA_REACT で reset_visuals() を呼ばせる
+    // ゲームスレッドへの通知: 次の TerminalRequest::REACT で reset_visuals() を呼ばせる
     s_graphics_mode_changed.store(true);
 }

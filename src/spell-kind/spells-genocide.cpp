@@ -111,7 +111,7 @@ bool genocide_aux(CreatureEntity &creature, MONSTER_IDX m_idx, int power, bool p
     dur.set_flag(MainWindowRedrawingFlag::HP);
     handle_stuff(creature);
     term_fresh();
-    term_xtra(TERM_XTRA_DELAY, delay_factor);
+    term_request(TerminalRequest::DELAY, delay_factor);
     return !resist;
 }
 

@@ -2348,6 +2348,7 @@
     <ClInclude Include="..\..\src\object\warning.h" />
     <ClInclude Include="..\..\src\floor\wild.h" />
     <ClInclude Include="..\..\src\world\world.h" />
+    <ClInclude Include="..\..\src\term\terminal-request.h" />
     <ClInclude Include="..\..\src\term\z-rand.h" />
     <ClInclude Include="..\..\src\term\z-term.h" />
     <ClInclude Include="..\..\src\term\z-util.h" />

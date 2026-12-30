@@ -196,7 +196,7 @@ ProjectResult project(CreatureEntity &creature, const MONSTER_IDX src_idx, POSIT
                     print_bolt_pict(creature, pos_path, pos, typ);
                     move_cursor_relative(pos.y, pos.x);
                     term_fresh();
-                    term_xtra(TERM_XTRA_DELAY, delay_factor);
+                    term_request(TerminalRequest::DELAY, delay_factor);
                     lite_spot(creature, pos);
                     term_fresh();
                     if (flag & (PROJECT_BEAM)) {
@@ -205,7 +205,7 @@ ProjectResult project(CreatureEntity &creature, const MONSTER_IDX src_idx, POSIT
 
                     visual = true;
                 } else if (visual) {
-                    term_xtra(TERM_XTRA_DELAY, delay_factor);
+                    term_request(TerminalRequest::DELAY, delay_factor);
                 }
             }
         }
@@ -277,7 +277,7 @@ ProjectResult project(CreatureEntity &creature, const MONSTER_IDX src_idx, POSIT
             move_cursor_relative(pos_impact.y, pos_impact.x);
             term_fresh();
             if (visual || drawn) {
-                term_xtra(TERM_XTRA_DELAY, delay_factor);
+                term_request(TerminalRequest::DELAY, delay_factor);
             }
         }
 

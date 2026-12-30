@@ -3,7 +3,7 @@
  * @file godot-screen-state.h
  * @brief 画面の状態 (view/screen-state.h) の Godot 側へのブリッジ (#9294)
  *
- * ゲームスレッドが入力待ちに入るとき (TERM_XTRA_EVENT) と画面の更新 (TERM_XTRA_FRESH) で
+ * ゲームスレッドが入力待ちに入るとき (TerminalRequest::EVENT) と画面の更新 (TerminalRequest::FRESH) で
  * 画面の状態を求めて公開し、Godot メインスレッドが screen_state_get() で受け取る。
  */
 

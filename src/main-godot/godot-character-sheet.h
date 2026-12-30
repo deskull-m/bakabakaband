@@ -3,7 +3,7 @@
  * @file godot-character-sheet.h
  * @brief ステータス画面のダンプ (C コマンドの画面、キャラクタダンプの先頭と同じ内容) の Godot 側へのブリッジ
  *
- * ゲームスレッドが画面の更新 (TERM_XTRA_FRESH) で、ゲームターンが進んだときだけ画面外の端末に描いて作り直し、
+ * ゲームスレッドが画面の更新 (TerminalRequest::FRESH) で、ゲームターンが進んだときだけ画面外の端末に描いて作り直し、
  * 中身が変わったときだけ版を進めて公開する。作るのは character_sheet_set_enabled(true) の間だけ。
  */
 
