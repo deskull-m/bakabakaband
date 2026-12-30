@@ -118,6 +118,9 @@
     <Filter Include="system\monrace">
       <UniqueIdentifier>{92ff44d3-839e-4000-9ff0-d6cdefda0a83}</UniqueIdentifier>
     </Filter>
+    <Filter Include="system\terrain">
+      <UniqueIdentifier>{cf40e41e-45c9-4097-a03a-26ba506479b2}</UniqueIdentifier>
+    </Filter>
     <Filter Include="term">
       <UniqueIdentifier>{8a4e1d2c-6b3f-4a7e-9c2d-1e5f7a0b3c9d}</UniqueIdentifier>
     </Filter>
@@ -481,6 +484,9 @@
     </ClCompile>
     <ClCompile Include="..\..\src\test\system\monrace\test-monrace-service.cpp">
       <Filter>system\monrace</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\test\system\terrain\test-terrain-config.cpp">
+      <Filter>system\terrain</Filter>
     </ClCompile>
     <ClCompile Include="..\..\src\test\term\test-gameterm.cpp">
       <Filter>term</Filter>

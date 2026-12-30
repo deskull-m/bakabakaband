@@ -43,6 +43,7 @@
 #include "system/item-entity.h"
 #include "system/monrace/monrace-configs.h"
 #include "system/monrace/monrace-definition.h"
+#include "system/terrain/terrain-configs.h"
 #include "system/terrain/terrain-definition.h"
 #include "system/terrain/terrain-list.h"
 #include "target/target-preparation.h"
@@ -550,7 +551,7 @@ static void display_dungeon(CreatureEntity &creature)
             const auto pos_drawing = pos - p_pos + Pos2DVec(game_term->hgt / 2 - 1, game_term->wid / 2 - 1);
             if (!floor.contains(pos, FloorBoundary::OUTER_WALL_INCLUSIVE)) {
                 const auto &terrain = TerrainList::get_instance().get_terrain(TerrainTag::NONE);
-                const auto &symbol_foreground = terrain.symbol_configs.at(F_LIT_STANDARD);
+                const auto &symbol_foreground = TerrainConfigs::get_instance().get_symbols(terrain.idx).at(F_LIT_STANDARD);
                 term_queue_char(pos_drawing.x, pos_drawing.y, { symbol_foreground, {} });
                 continue;
             }
