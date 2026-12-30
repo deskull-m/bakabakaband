@@ -73,6 +73,7 @@ void set_race_ability_info(CreatureEntity &creature, self_info_type *self_ptr)
 
         break;
     case PlayerRaceType::BARBARIAN:
+    case PlayerRaceType::SAIYAN:
         if (creature.get_level() >= 8) {
             self_ptr->info_list.emplace_back(_("あなたは狂暴化することができる。(10 MP) ", "You can enter a berserk fury (cost 10)."));
         }

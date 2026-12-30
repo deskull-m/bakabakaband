@@ -19,6 +19,7 @@ static int get_history_chart(CreatureEntity &creature)
         return 176;
     case PlayerRaceType::HUMAN:
     case PlayerRaceType::BARBARIAN:
+    case PlayerRaceType::SAIYAN:
     case PlayerRaceType::DUNADAN:
         return 1;
     case PlayerRaceType::HALF_ELF:

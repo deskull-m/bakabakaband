@@ -65567,7 +65567,7 @@
       "rarity": 3,
       "exp": 13500,
       "body_structure": "HUMANOID",
-      "player_race": "ALIEN",
+      "player_race": "SAIYAN",
       "civilization": "GALACTIC",
       "escorts": [],
       "blows": [
@@ -105967,7 +105967,7 @@
       "rarity": 2,
       "exp": 500,
       "body_structure": "HUMANOID",
-      "player_race": "ALIEN",
+      "player_race": "SAIYAN",
       "civilization": "GALACTIC",
       "escorts": [],
       "blows": [
@@ -124089,7 +124089,7 @@
       "rarity": 3,
       "exp": 110,
       "body_structure": "HUMANOID",
-      "player_race": "ALIEN",
+      "player_race": "SAIYAN",
       "civilization": "GALACTIC",
       "escorts": [],
       "blows": [
