@@ -40,7 +40,7 @@ const std::vector<ArenaMonsterEntry> ARENA_ENTRIES = {
     { MonraceId::NOBORTA, { ItemKindType::AMULET, SV_AMULET_ADORNMENT } },
     { MonraceId::MORI_TROLL, { ItemKindType::FOOD, SV_FOOD_PINT_OF_WINE } },
     { MonraceId::IMP, { ItemKindType::POTION, SV_POTION_SPEED } },
-    { MonraceId::LION_HEART, { ItemKindType::NONE, 0 } },
+    { MonraceId::LION_HEART, { ItemKindType::ROD, SV_ROD_DETECT_TRAP } },
     { MonraceId::MASTER_YEEK, { ItemKindType::POTION, SV_POTION_CURING } },
     { MonraceId::SABRE_TIGER, { ItemKindType::WAND, SV_WAND_STONE_TO_MUD } },
     { MonraceId::LIZARD_KING, { ItemKindType::WAND, SV_WAND_TELEPORT_AWAY } },
