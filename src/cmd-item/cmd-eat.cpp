@@ -589,11 +589,16 @@ static void record_eating_incident(CreatureEntity &creature, const ItemEntity &i
  */
 int calc_devour_nutrition(const ItemEntity &item)
 {
+    const auto is_corpse = item.bi_key == BaseitemKey(ItemKindType::MONSTER_REMAINS, SV_CORPSE);
+    if ((item.bi_key.tval() == ItemKindType::FOOD) || is_corpse) {
+        return calc_item_nutrition(item);
+    }
+
     constexpr auto nutrition_per_weight = 50;
     constexpr auto min_nutrition = 100;
     constexpr auto max_nutrition = 5000;
     const auto weight = std::clamp(item.weight, 0, max_nutrition / nutrition_per_weight);
-    return std::max({ calc_item_nutrition(item), weight * nutrition_per_weight, min_nutrition });
+    return std::max(weight * nutrition_per_weight, min_nutrition);
 }
 
 /*!
@@ -612,6 +617,21 @@ int calc_devour_exp(PRICE value, int level)
 }
 
 /*!
+ * @brief 全てのアイテムを捕食できる種族が、アイテム 1 つを捕食して得る経験値を返す
+ * @param item 捕食するアイテム
+ * @param level プレイヤーのレベル
+ * @return 経験値。呪われている品は、真の価値が正でも 0
+ */
+int calc_devour_exp(const ItemEntity &item, int level)
+{
+    if (item.is_cursed()) {
+        return 0;
+    }
+
+    return calc_devour_exp(object_value_real(&item), level);
+}
+
+/*!
  * @brief 全てのアイテムを捕食できる種族としてアイテムを捕食する
  * @param creature クリーチャーへの参照
  * @param item 捕食するアイテム (束なら 1 つだけ捕食する)
@@ -624,11 +644,11 @@ static void devour_item(CreatureEntity &creature, ItemEntity &item, INVENTORY_ID
 
     // ソウルは専用の経験値を既に得ているので、価値による経験値は得ない
     const auto is_soul = item.bi_key == BaseitemKey(ItemKindType::MONSTER_REMAINS, SV_SOUL);
-    const auto exp = is_soul ? 0 : calc_devour_exp(object_value_real(&item), creature.get_level());
+    const auto exp = is_soul ? 0 : calc_devour_exp(item, creature.get_level());
     (void)set_food(creature, creature.get_food() + calc_devour_nutrition(item));
     record_eating_incident(creature, item);
 
-    // 魔法棒の束は充填を共有しているので、捕食する 1 本分を減らす
+    // 魔法棒・ロッドの束は充填を共有しているので、捕食する 1 本分を減らす
     reduce_charges(&item, 1);
     vary_item(creature, i_idx, -1);
     if (exp > 0) {
