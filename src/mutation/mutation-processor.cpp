@@ -391,52 +391,14 @@ void process_world_aux_mutation(CreatureEntity &creature)
     }
 
     if (creature.get_mutations().has(PlayerMutationType::WASTING) && one_in_(3000)) {
-        int which_stat = randint0(A_MAX);
-        int sustained = false;
-
-        switch (which_stat) {
-        case A_STR:
-            if (has_sustain_str(creature)) {
-                sustained = true;
-            }
-            break;
-        case A_INT:
-            if (has_sustain_int(creature)) {
-                sustained = true;
-            }
-            break;
-        case A_WIS:
-            if (has_sustain_wis(creature)) {
-                sustained = true;
-            }
-            break;
-        case A_DEX:
-            if (has_sustain_dex(creature)) {
-                sustained = true;
-            }
-            break;
-        case A_CON:
-            if (has_sustain_con(creature)) {
-                sustained = true;
-            }
-            break;
-        case A_CHR:
-            if (has_sustain_chr(creature)) {
-                sustained = true;
-            }
-            break;
-        default:
-            msg_print(_("不正な状態！", "Invalid stat chosen!"));
-            sustained = true;
-        }
-
-        if (!sustained) {
+        const auto stat = randint0(A_MAX);
+        if (!has_sustain_stat(creature, stat)) {
             disturb(creature, false, true);
             msg_print(_("自分が衰弱していくのが分かる！", "You can feel yourself wasting away!"));
             msg_erase();
             const auto amount = randint1(6) + 6;
             const auto is_permanent = one_in_(3);
-            (void)dec_stat(creature, which_stat, amount, is_permanent);
+            (void)dec_stat(creature, stat, amount, is_permanent);
         }
     }
 
