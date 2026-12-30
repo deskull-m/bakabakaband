@@ -14940,6 +14940,7 @@
         "FORCE_MAXHP",
         "WALL",
         "OOZE",
+        "ALL_EAT",
         "DROP_1D2",
         "DROP_4D2",
         "STUPID",
@@ -30203,6 +30204,7 @@
       },
       "flags": [
         "OOZE",
+        "ALL_EAT",
         "FORCE_MAXHP",
         "TAKE_ITEM",
         "COLD_BLOOD",
@@ -37824,6 +37826,7 @@
         "en": "\"There, in the gray beginning of Earth, the formless mass that was Ubbo-Sathla reposed amid the slime and the vapors. Headless, without organs or members...\"",
       },
       "flags": [
+        "ALL_EAT",
         "UNIQUE",
         "SPEAK_ALL",
         "NO_STUN",
@@ -40048,6 +40051,7 @@
         "BASH_DOOR",
         "EVIL",
         "OOZE",
+        "ALL_EAT",
         "NO_CONF",
         "NO_FEAR",
         "NO_SLEEP",
@@ -55449,6 +55453,7 @@
       },
       "flags": [
         "OOZE",
+        "ALL_EAT",
         "FIXED_HP",
         "ONLY_ITEM",
         "DROP_1D2",

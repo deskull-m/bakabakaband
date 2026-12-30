@@ -16,6 +16,9 @@
     <Filter Include="cmd-action">
       <UniqueIdentifier>{29551d52-3134-550d-b7b4-e31d69fd59ce}</UniqueIdentifier>
     </Filter>
+    <Filter Include="cmd-item">
+      <UniqueIdentifier>{82229812-7858-459b-8e8b-0d0ba76fbe45}</UniqueIdentifier>
+    </Filter>
     <Filter Include="cmd-io">
       <UniqueIdentifier>{e069960f-7c8e-4a93-b43d-36b2f719cb12}</UniqueIdentifier>
     </Filter>
@@ -184,6 +187,9 @@
     </ClCompile>
     <ClCompile Include="..\..\src\test\cmd-action\test-cmd-hissatsu.cpp">
       <Filter>cmd-action</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\test\cmd-item\test-cmd-eat.cpp">
+      <Filter>cmd-item</Filter>
     </ClCompile>
     <ClCompile Include="..\..\src\test\cmd-io\test-cmd-autopick.cpp">
       <Filter>cmd-io</Filter>

@@ -1408,6 +1408,7 @@ hengband_test_SOURCES = \
 	test/cmd-action/test-cmd-hissatsu.cpp \
 	\
 	test/cmd-io/test-cmd-autopick.cpp \
+	test/cmd-item/test-cmd-eat.cpp \
 	\
 	test/combat/test-ac-damage-reduction.cpp \
 	test/combat/test-shoot.cpp \
