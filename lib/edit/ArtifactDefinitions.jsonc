@@ -10826,5 +10826,31 @@
         "en": "The dancing robe of the goddess who delighted the gods before the Heavenly Rock Cave.  Dance in it and no audience can look away; even when a dancer stands still, the beat hardly falters.",
       },
     },
+    {
+      "id": 296,
+      "name": {
+        "ja": "アベックの禍しっとマスク",
+        "en": "Mask of Sitto, the Bane of Avecs",
+      },
+      "base_item": {
+        "type_value": 32,
+        "subtype_value": 30,
+      },
+      "parameter_value": 3,
+      "level": 35,
+      "rarity": 20,
+      "weight": 20,
+      "cost": 50000,
+      "base_ac": 2,
+      "base_dice": "1d1",
+      "hit_bonus": 0,
+      "damage_bonus": 0,
+      "ac_bonus": 12,
+      "flags": ["STR", "CON", "HIDE_TYPE", "FULL_NAME", "RES_FIRE", "RES_POIS", "RES_FEAR", "SH_FIRE", "ESP_HUMAN", "REGEN", "AGGRAVATE"],
+      "flavor": {
+        "ja": "しっと団を率いる『しっとマスク』の覆面だ。被った者の胸には嫉妬の炎が燃え上がり、どこに隠れたアベックの気配も逃さなくなる。だが、その怒りの気配は周りの者すべてを呼び覚ましてしまう。",
+        "en": "The mask of the leader of Sitto-Dan.  Flames of envy blaze up in the heart of its wearer, and no couple can hide from them.  But such fury rouses everyone around.",
+      },
+    },
   ],
 }

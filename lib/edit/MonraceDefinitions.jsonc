@@ -99175,6 +99175,22 @@
         "IM_FIRE",
         "IM_POIS",
       ],
+      "equip_kind": [
+        {
+          "id": 839,
+          "probability": "1_IN_1",
+          "grade": 0,
+          "dice": "1d1",
+          "fixed_artifact": 296,
+        },
+        {
+          "id": 838,
+          "probability": "1_IN_1",
+          "grade": 0,
+          "dice": "1d1",
+          "apply_magic": false,
+        },
+      ],
     },
     {
       "id": 1547,
