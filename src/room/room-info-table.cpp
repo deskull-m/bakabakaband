@@ -39,27 +39,3 @@ const std::map<RoomType, room_info_type> room_info_normal = {
     { RoomType::HOUSE, { { { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 } }, 3 } }, /* ダンジョンでバイアス指定しない限り生成しない */
     { RoomType::THRONE_ROOM, { { { 0, 1, 1, 1, 2, 2, 3, 4, 5, 6, 7 } }, 15 } },
 };
-
-/*! 部屋の生成処理順 / Build rooms in descending order of difficulty. */
-const std::array<RoomType, ROOM_TYPE_MAX> room_build_order = {
-    RoomType::GREATER_VAULT,
-    RoomType::ARCADE,
-    RoomType::RANDOM_VAULT,
-    RoomType::THRONE_ROOM,
-    RoomType::LESSER_VAULT,
-    RoomType::TRAP_PIT,
-    RoomType::PIT,
-    RoomType::NEST,
-    RoomType::TRAP,
-    RoomType::MAZE,
-    RoomType::GLASS,
-    RoomType::INNER_FEAT,
-    RoomType::PERVO,
-    RoomType::FIXED,
-    RoomType::OVAL,
-    RoomType::CRYPT,
-    RoomType::OVERLAP,
-    RoomType::CROSS,
-    RoomType::FRACAVE,
-    RoomType::NORMAL,
-};

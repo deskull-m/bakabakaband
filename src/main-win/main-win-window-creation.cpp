@@ -14,7 +14,7 @@
 namespace {
 
 //! 各ターミナルのウィンドウ名。Windows API へは .data() で渡す
-constexpr std::array<std::wstring_view, MAX_TERM_DATA> term_names = {
+constexpr std::array<std::wstring_view, MAX_TERM_DATA> term_names = { {
     L"Bakabakaband",
     L"Term-1",
     L"Term-2",
@@ -23,7 +23,7 @@ constexpr std::array<std::wstring_view, MAX_TERM_DATA> term_names = {
     L"Term-5",
     L"Term-6",
     L"Term-7",
-};
+} };
 
 constexpr auto main_window_style = WS_OVERLAPPED | WS_THICKFRAME | WS_SYSMENU | WS_MINIMIZEBOX | WS_MAXIMIZEBOX | WS_CAPTION | WS_VISIBLE;
 constexpr auto sub_window_style = WS_OVERLAPPED | WS_THICKFRAME | WS_SYSMENU;

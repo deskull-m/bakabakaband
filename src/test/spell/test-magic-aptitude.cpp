@@ -50,14 +50,14 @@ TEST_CASE("derive_magic_by_aptitude moves the learn level most around level 30")
 {
     // 仕様の早見表 (段階 -3〜+3、PY_MAX_LEVEL == 60)
     // MSVC は std::pair の int → PLAYER_LEVEL(int16_t) 変換を C4242 (/WX で失敗) にするため、int で持つ
-    constexpr std::array<std::pair<int, std::array<int, 7>>, 6> table{ {
-        { 5, { 9, 8, 6, 5, 4, 2, 1 } },
-        { 10, { 18, 15, 13, 10, 7, 5, 2 } },
-        { 20, { 32, 28, 24, 20, 16, 12, 8 } },
-        { 30, { 44, 39, 35, 30, 25, 21, 16 } },
-        { 40, { 52, 48, 44, 40, 36, 32, 28 } },
-        { 45, { 55, 52, 48, 45, 42, 38, 35 } },
-    } };
+    constexpr auto table = std::to_array({
+        std::pair{ 5, std::to_array({ 9, 8, 6, 5, 4, 2, 1 }) },
+        std::pair{ 10, std::to_array({ 18, 15, 13, 10, 7, 5, 2 }) },
+        std::pair{ 20, std::to_array({ 32, 28, 24, 20, 16, 12, 8 }) },
+        std::pair{ 30, std::to_array({ 44, 39, 35, 30, 25, 21, 16 }) },
+        std::pair{ 40, std::to_array({ 52, 48, 44, 40, 36, 32, 28 }) },
+        std::pair{ 45, std::to_array({ 55, 52, 48, 45, 42, 38, 35 }) },
+    });
     for (const auto &[base_level, expected] : table) {
         for (auto aptitude = -3; aptitude <= 3; aptitude++) {
             CAPTURE(base_level);
