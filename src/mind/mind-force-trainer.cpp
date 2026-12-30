@@ -143,6 +143,7 @@ bool set_tim_sh_force(CreatureEntity &creature, TIME_EFFECT v, bool do_dec)
  * @brief 衝波
  * @param creature クリーチャーへの参照
  * @return 方向の入力を取り消したらfalse、それ以外は命中しなくてもtrue
+ * @details 離れたマスをターゲットにしたときも、ビームが当たるのは隣のマスだけなので、そこにいるモンスターを吹き飛ばす
  */
 bool shock_power(CreatureEntity &creature)
 {
@@ -151,17 +152,26 @@ bool shock_power(CreatureEntity &creature)
         boost /= 2;
     }
 
-    project_length = 1;
+    constexpr auto range = 1;
+    project_length = range;
     const auto dir = get_aim_dir(creature);
     if (!dir) {
         return false;
     }
 
-    auto pos = creature.get_neighbor(dir);
+    // ターゲットのモンスターをビームで倒すと位置が分からなくなるので、経路は撃つ前に求める
+    const auto p_pos = creature.get_position();
+    auto &floor = *creature.get_floor();
+    const ProjectionPath path(floor, range, p_pos, dir.get_target_position(p_pos));
     PLAYER_LEVEL plev = creature.get_level();
     const auto dam = Dice::roll(8 + ((plev - 5) / 4) + boost / 12, 8);
     fire_beam(creature, AttributeType::MISSILE, dir, dam);
-    auto &floor = *creature.get_floor();
+    if (path.path_num() == 0) {
+        return true;
+    }
+
+    auto pos = path.front();
+    const auto vec = pos - p_pos;
     const auto &grid = floor.get_grid(pos);
     if (!grid.has_monster()) {
         return true;
@@ -180,9 +190,8 @@ bool shock_power(CreatureEntity &creature)
         return true;
     }
 
-    const auto p_pos = creature.get_position();
     for (auto i = 0; i < 5; i++) {
-        pos += dir.vec();
+        pos += vec;
         if (floor.is_empty_at(pos) && (pos != p_pos)) {
             pos_target = pos;
         } else {
