@@ -167,7 +167,7 @@ static char inkey_aux()
                 break;
             }
 
-            term_xtra(TERM_XTRA_DELAY, w);
+            term_request(TerminalRequest::DELAY, w);
         }
     }
 
@@ -287,7 +287,7 @@ char inkey(bool do_all_term_refresh)
                         break;
                     }
 
-                    term_xtra(TERM_XTRA_DELAY, w);
+                    term_request(TerminalRequest::DELAY, w);
                 }
             }
 
@@ -401,7 +401,7 @@ char inkey_for_image()
             break;
         }
         // 短い遅延
-        term_xtra(TERM_XTRA_DELAY, 10);
+        term_request(TerminalRequest::DELAY, 10);
     }
 
     term_activate(old);

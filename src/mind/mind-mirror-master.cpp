@@ -155,7 +155,7 @@ bool binding_field(CreatureEntity &creature, int dam)
                     print_bolt_pict(creature, pos, pos, AttributeType::MANA);
                     move_cursor_relative(y, x);
                     term_fresh();
-                    term_xtra(TERM_XTRA_DELAY, delay_factor);
+                    term_request(TerminalRequest::DELAY, delay_factor);
                 }
             }
         }

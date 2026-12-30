@@ -445,7 +445,7 @@ void do_cmd_building(CreatureEntity &creature)
     // 施設の画面は入った時に 1 回だけ描く (上流と同じ)。コマンドごとに描き直すと、
     // コマンドが出したメッセージや画面への表示がキー入力を待たずに消えてしまう
     display_building_service(creature, bldg);
-    play_music(TERM_XTRA_MUSIC_BASIC, MUSIC_BASIC_BUILD);
+    play_music(TerminalRequest::MUSIC_BASIC, MUSIC_BASIC_BUILD);
     while (true) {
         prt("", 1, 0);
         building_prt_gold(creature.get_au());

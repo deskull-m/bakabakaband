@@ -7,6 +7,7 @@
 
 #include "main/sound-definitions-table.h"
 #include "term/z-term.h"
+#include "util/enum-converter.h"
 
 #include <godot_cpp/classes/audio_stream_mp3.hpp>
 #include <godot_cpp/classes/audio_stream_ogg_vorbis.hpp>
@@ -237,13 +238,13 @@ std::string GodotAudioManager::pick_music_file(int type, int val) const
     std::string key;
 
     switch (type) {
-    case TERM_XTRA_MUSIC_BASIC:
+    case enum2i(TerminalRequest::MUSIC_BASIC):
         section = "Basic";
         if (val >= 0 && val < MUSIC_BASIC_MAX) {
             key = MUSIC_BASIC_KEYS[val];
         }
         break;
-    case TERM_XTRA_MUSIC_DUNGEON:
+    case enum2i(TerminalRequest::MUSIC_DUNGEON):
         section = "Dungeon";
         {
             char buf[16];
@@ -251,7 +252,7 @@ std::string GodotAudioManager::pick_music_file(int type, int val) const
             key = buf;
         }
         break;
-    case TERM_XTRA_MUSIC_QUEST:
+    case enum2i(TerminalRequest::MUSIC_QUEST):
         section = "Quest";
         {
             char buf[16];
@@ -259,7 +260,7 @@ std::string GodotAudioManager::pick_music_file(int type, int val) const
             key = buf;
         }
         break;
-    case TERM_XTRA_MUSIC_TOWN:
+    case enum2i(TerminalRequest::MUSIC_TOWN):
         section = "Town";
         {
             char buf[16];
@@ -267,7 +268,7 @@ std::string GodotAudioManager::pick_music_file(int type, int val) const
             key = buf;
         }
         break;
-    case TERM_XTRA_MUSIC_MONSTER:
+    case enum2i(TerminalRequest::MUSIC_MONSTER):
         section = "Monster";
         {
             char buf[16];
@@ -360,7 +361,7 @@ bool GodotAudioManager::load_sound_config(const String &cfg_path)
 // ---------------------------------------------------------------------------
 bool GodotAudioManager::play_music(int type, int val)
 {
-    if (type == TERM_XTRA_MUSIC_MUTE) {
+    if (type == enum2i(TerminalRequest::MUSIC_MUTE)) {
         stop_music();
         return true;
     }

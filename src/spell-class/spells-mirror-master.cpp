@@ -268,7 +268,7 @@ void SpellsMirrorMaster::project_seeker_ray(int target_x, int target_y, int dam)
                     print_bolt_pict(*this->creature_ptr, pos_src, pos_dst, typ);
                     move_cursor_relative(pos_dst.y, pos_dst.x);
                     term_fresh();
-                    term_xtra(TERM_XTRA_DELAY, delay_factor);
+                    term_request(TerminalRequest::DELAY, delay_factor);
                     lite_spot(*this->creature_ptr, pos_dst);
                     term_fresh();
 
@@ -276,7 +276,7 @@ void SpellsMirrorMaster::project_seeker_ray(int target_x, int target_y, int dam)
 
                     visual = true;
                 } else if (visual) {
-                    term_xtra(TERM_XTRA_DELAY, delay_factor);
+                    term_request(TerminalRequest::DELAY, delay_factor);
                 }
             }
 
@@ -357,7 +357,7 @@ static void draw_super_ray_pict(CreatureEntity &creature, const std::map<int, st
             }
         }
         term_fresh();
-        term_xtra(TERM_XTRA_DELAY, delay_factor);
+        term_request(TerminalRequest::DELAY, delay_factor);
 
         for (const auto &pos : drawn_last_pos_list) {
             if (panel_contains(pos) && floor.has_los_at(pos)) {
@@ -368,7 +368,7 @@ static void draw_super_ray_pict(CreatureEntity &creature, const std::map<int, st
     }
 
     term_fresh();
-    term_xtra(TERM_XTRA_DELAY, delay_factor);
+    term_request(TerminalRequest::DELAY, delay_factor);
 
     for (const auto &pos : drawn_pos_list) {
         lite_spot(creature, pos);
@@ -440,14 +440,14 @@ void SpellsMirrorMaster::project_super_ray(int target_x, int target_y, int dam)
                 print_bolt_pict(*this->creature_ptr, pos_src, pos_dst, typ);
                 move_cursor_relative(pos_dst.y, pos_dst.x);
                 term_fresh();
-                term_xtra(TERM_XTRA_DELAY, delay_factor);
+                term_request(TerminalRequest::DELAY, delay_factor);
                 lite_spot(*this->creature_ptr, pos_dst);
                 term_fresh();
                 print_bolt_pict(*this->creature_ptr, pos_dst, pos_dst, typ);
                 drawn_pos_list.push_back(pos_dst);
                 visual = true;
             } else if (visual) {
-                term_xtra(TERM_XTRA_DELAY, delay_factor);
+                term_request(TerminalRequest::DELAY, delay_factor);
             }
         }
 

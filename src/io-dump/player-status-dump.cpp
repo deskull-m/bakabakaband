@@ -102,7 +102,7 @@ std::vector<PlayerStatusDumpLine> collect_player_status_dump(CreatureEntity &cre
 /*!
  * @brief 画面外の端末に描いてステータス表示を行ごとに作る
  * @details 画面に出していない端末 (term_init() の既定のフックだけを持つ) に切り替えて描き、元の端末に戻す。
- * いまの端末の内容・カーソルには触れないので、ゲームの画面の更新中 (TERM_XTRA_FRESH) からも呼べる
+ * いまの端末の内容・カーソルには触れないので、ゲームの画面の更新中 (TerminalRequest::FRESH) からも呼べる
  */
 std::vector<PlayerStatusDumpLine> collect_player_status_dump_offscreen(CreatureEntity &creature)
 {

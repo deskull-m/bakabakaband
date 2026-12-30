@@ -3,7 +3,7 @@
  * @file godot-audio-manager.h
  * @brief BGM・SE管理ノード (Godot AudioStreamPlayer バックエンド)
  *
- * music.cfg / sound.cfg を読み込み、TERM_XTRA_SOUND / TERM_XTRA_MUSIC_* を処理する。
+ * music.cfg / sound.cfg を読み込み、TerminalRequest::SOUND / TerminalRequest::MUSIC_* を処理する。
  * - BGM: AudioStreamPlayer 1台 (ループ再生)
  * - SE: AudioStreamPlayer 8台のプール (ポリフォニー)
  */
@@ -38,11 +38,11 @@ public:
     /// sound.cfg を読み込む
     bool load_sound_config(const godot::String &cfg_path);
 
-    /// BGMを再生する (TERM_XTRA_MUSIC_* から呼ばれる)
+    /// BGMを再生する (TerminalRequest::MUSIC_* から呼ばれる)
     bool play_music(int type, int val);
-    /// BGMを停止する (TERM_XTRA_MUSIC_MUTE から呼ばれる)
+    /// BGMを停止する (TerminalRequest::MUSIC_MUTE から呼ばれる)
     void stop_music();
-    /// SEを再生する (TERM_XTRA_SOUND から呼ばれる)
+    /// SEを再生する (TerminalRequest::SOUND から呼ばれる)
     void play_sound(int val);
 
     /// BGM音量を設定する (level: 0=100%, 9=最小)
@@ -95,7 +95,7 @@ private:
 /// GodotAudioManager をグローバル参照として登録する
 void set_audio_manager(GodotAudioManager *manager);
 
-/// TERM_XTRA_SOUND / MUSIC_* 用のグローバルアクセス関数
+/// TerminalRequest::SOUND / MUSIC_* 用のグローバルアクセス関数
 bool audio_play_music(int type, int val);
 void audio_stop_music();
 void audio_play_sound(int val);

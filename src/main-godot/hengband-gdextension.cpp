@@ -134,14 +134,14 @@ void HengbandGame::_ready()
         setup_terminal(i, nullptr, nullptr, 80, 24);
     }
 
-    // InputHandler を取得して TERM_XTRA_EVENT に登録
+    // InputHandler を取得して TerminalRequest::EVENT に登録
     input_handler_ = Object::cast_to<GodotInputHandler>(
         get_node_or_null(NodePath("InputHandler")));
     if (input_handler_) {
         set_input_handler(input_handler_);
     }
 
-    // term_data 配列を TERM_XTRA_REACT / resize_hook に登録
+    // term_data 配列を TerminalRequest::REACT / resize_hook に登録
     set_term_data_array(term_data_.data(), HENGBAND_TERM_COUNT);
 }
 
@@ -1014,7 +1014,7 @@ void HengbandGame::setup_terminal(int idx, GodotTerminal *term,
     t->wipe_hook = term_wipe_godot;
     t->curs_hook = term_curs_godot;
     t->pict_hook = term_pict_godot;
-    t->xtra_hook = term_xtra_godot;
+    t->request_hook = term_request_godot;
     t->resize_hook = term_resize_hook_godot;
     t->data = static_cast<vptr>(&td);
 

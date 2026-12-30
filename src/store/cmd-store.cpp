@@ -126,7 +126,7 @@ void do_cmd_store(CreatureEntity &creature, std::optional<StoreSaleType> specifi
     const std::string store_tag = get_store_sale_type_tag(store_num);
     creature.plus_incident_tree("STORE/ENTER/" + store_tag, 1);
 
-    play_music(TERM_XTRA_MUSIC_BASIC, MUSIC_BASIC_BUILD);
+    play_music(TerminalRequest::MUSIC_BASIC, MUSIC_BASIC_BUILD);
     display_store(creature, screen);
     auto should_leave = false;
     auto &dur = DeferredUpdateRequests::get_instance();
