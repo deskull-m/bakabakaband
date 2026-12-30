@@ -157,6 +157,7 @@
  * XXX XXX XXX Consider the use of "savetty()" and "resetty()".
  */
 
+#include "main-gcu.h"
 #include "bot/bot-control-server.h"
 #include "game-option/runtime-arguments.h"
 #include "game-option/special-options.h"
@@ -176,11 +177,13 @@
 #include "util/enum-range.h"
 #include "view/display-map.h"
 #include <algorithm>
+#include <charconv>
 #include <filesystem>
 #include <fmt/format.h>
 #include <map>
 #include <string>
 #include <string_view>
+#include <system_error>
 
 #ifdef USE_GCU
 
@@ -1278,27 +1281,23 @@ static void hook_quit(std::string_view str)
  *
  * Someone should really check the semantics of "initscr()"
  */
-errr init_gcu(int argc, char *argv[])
+bool init_gcu(const std::vector<std::string> &arguments)
 {
-    int num_term = 4, next_win = 0;
-
-    /* Unused */
-    (void)argc;
-    (void)argv;
+    auto num_term = 4, next_win = 0;
 
     setlocale(LC_ALL, "");
 
     ANGBAND_DIR_XTRA_SOUND = path_build(ANGBAND_DIR_XTRA, "sound").string().c_str();
     keymap_norm_prepare();
     auto nobigscreen = false;
-    for (auto i = 1; i < argc; i++) {
-        if (prefix(argv[i], "-o")) {
+    for (const auto &argument : arguments) {
+        if (prefix(argument, "-o")) {
             nobigscreen = true;
         }
     }
 
     if (curses::initscr() == (curses::WINDOW *)ERR) {
-        return -1;
+        return false;
     }
 
     quit_aux = hook_quit;
@@ -1495,29 +1494,43 @@ errr init_gcu(int argc, char *argv[])
     */
     {
         rect_t remaining = rect(0, 0, curses::COLS, curses::LINES);
-        int spacer_cx = 1;
-        int spacer_cy = 1;
-        int next_term = 1;
-        int term_ct = 1;
+        auto spacer_cx = 1;
+        auto spacer_cy = 1;
+        auto next_term = 1;
+        auto term_ct = 1;
 
-        for (auto i = 1; i < argc; i++) {
-            if (streq(argv[i], "-spacer")) {
+        for (size_t i = 0; i < arguments.size(); i++) {
+            if (arguments[i] == "-spacer") {
                 i++;
-                if (i >= argc) {
+                if (i >= arguments.size()) {
                     quit("Missing size specifier for -spacer");
                 }
-                sscanf(argv[i], "%dx%d", &spacer_cx, &spacer_cy);
-            } else if (streq(argv[i], "-right") || streq(argv[i], "-left")) {
+                const auto &size_text = arguments[i];
+                const auto mark = size_text.find('x');
+                const auto width_text = size_text.substr(0, mark);
+                const auto height_text = mark == std::string::npos ? std::string_view{} : std::string_view(size_text).substr(mark + 1);
+                auto width = 0;
+                auto height = 0;
+                const auto width_parsed = std::from_chars(width_text.data(), width_text.data() + width_text.size(), width);
+                const auto height_parsed = std::from_chars(height_text.data(), height_text.data() + height_text.size(), height);
+                const auto width_ok = (width_parsed.ec == std::errc{}) && (width_parsed.ptr == width_text.data() + width_text.size());
+                const auto height_ok = (height_parsed.ec == std::errc{}) && (height_parsed.ptr == height_text.data() + height_text.size());
+                if ((mark == std::string::npos) || !width_ok || !height_ok) {
+                    quit("Expected something like -spacer 1x1");
+                }
+                spacer_cx = width;
+                spacer_cy = height;
+            } else if ((arguments[i] == "-right") || (arguments[i] == "-left")) {
                 const char *arg, *tmp;
-                bool left = streq(argv[i], "-left");
+                auto left = arguments[i] == "-left";
                 int cx, cys[MAX_TERM_DATA] = { 0 }, ct, j, x, y;
 
                 i++;
-                if (i >= argc) {
+                if (i >= arguments.size()) {
                     quit(fmt::format("Missing size specifier for -{}", left ? "left" : "right"));
                 }
 
-                arg = argv[i];
+                arg = arguments[i].data();
                 tmp = strchr(arg, 'x');
                 if (!tmp) {
                     quit(fmt::format("Expected something like -{0} 60x27,* for two {0} hand terminals of 60 columns, the first 27 lines and the second whatever is left.", left ? "left" : "right"));
@@ -1540,7 +1553,7 @@ errr init_gcu(int argc, char *argv[])
                 tmp++;
                 ct = _parse_size_list(tmp, cys, MAX_TERM_DATA);
                 for (j = 0; j < ct; j++) {
-                    int cy = cys[j];
+                    auto cy = cys[j];
                     if (y + cy > remaining.y + remaining.cy) {
                         cy = remaining.y + remaining.cy - y;
                     }
@@ -1554,17 +1567,17 @@ errr init_gcu(int argc, char *argv[])
                     y += cy + spacer_cy;
                     term_ct++;
                 }
-            } else if (streq(argv[i], "-top") || streq(argv[i], "-bottom")) {
+            } else if ((arguments[i] == "-top") || (arguments[i] == "-bottom")) {
                 const char *arg, *tmp;
-                bool top = streq(argv[i], "-top");
+                auto top = arguments[i] == "-top";
                 int cy, cxs[MAX_TERM_DATA] = { 0 }, ct, j, x, y;
 
                 i++;
-                if (i >= argc) {
+                if (i >= arguments.size()) {
                     quit(fmt::format("Missing size specifier for -{}", top ? "top" : "bottom"));
                 }
 
-                arg = argv[i];
+                arg = arguments[i].data();
                 tmp = strchr(arg, 'x');
                 if (!tmp) {
                     quit(fmt::format("Expected something like -{0} *x7 for a single {0} terminal of 7 lines using as many columns as are available.", top ? "top" : "bottom"));
@@ -1589,7 +1602,7 @@ errr init_gcu(int argc, char *argv[])
 
                 tmp++;
                 for (j = 0; j < ct; j++) {
-                    int cx = cxs[j];
+                    auto cx = cxs[j];
                     if (x + cx > remaining.x + remaining.cx) {
                         cx = remaining.x + remaining.cx - x;
                     }
@@ -1627,8 +1640,7 @@ errr init_gcu(int argc, char *argv[])
     /* Store */
     term_screen = &data[0].t;
 
-    /* Success */
-    return 0;
+    return true;
 }
 
 #endif /* USE_GCU */
