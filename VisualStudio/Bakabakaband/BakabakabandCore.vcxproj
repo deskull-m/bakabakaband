@@ -659,6 +659,7 @@
     <ClCompile Include="..\..\src\lore\monster-lore.cpp" />
     <ClCompile Include="..\..\src\monster\monster-describer.cpp" />
     <ClCompile Include="..\..\src\monster-floor\monster-generator.cpp" />
+    <ClCompile Include="..\..\src\monster-floor\monster-knockback.cpp" />
     <ClCompile Include="..\..\src\monster-floor\monster-remover.cpp" />
     <ClCompile Include="..\..\src\monster\monster-util.cpp" />
     <ClCompile Include="..\..\src\mspell\summon-checker.cpp" />
@@ -1682,6 +1683,7 @@
     <ClInclude Include="..\..\src\monster\monster-description-types.h" />
     <ClInclude Include="..\..\src\monster\monster-flag-types.h" />
     <ClInclude Include="..\..\src\monster-floor\monster-generator.h" />
+    <ClInclude Include="..\..\src\monster-floor\monster-knockback.h" />
     <ClInclude Include="..\..\src\monster-floor\monster-remover.h" />
     <ClInclude Include="..\..\src\monster\monster-timed-effects.h" />
     <ClInclude Include="..\..\src\monster\monster-util.h" />

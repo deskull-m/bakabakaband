@@ -1213,6 +1213,9 @@
     <ClCompile Include="..\..\src\monster-floor\monster-generator.cpp">
       <Filter>monster-floor</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\src\monster-floor\monster-knockback.cpp">
+      <Filter>monster-floor</Filter>
+    </ClCompile>
     <ClCompile Include="..\..\src\monster-floor\monster-move.cpp">
       <Filter>monster-floor</Filter>
     </ClCompile>
@@ -4492,6 +4495,9 @@
       <Filter>monster-floor</Filter>
     </ClInclude>
     <ClInclude Include="..\..\src\monster-floor\monster-generator.h">
+      <Filter>monster-floor</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\monster-floor\monster-knockback.h">
       <Filter>monster-floor</Filter>
     </ClInclude>
     <ClInclude Include="..\..\src\monster-floor\monster-move.h">
