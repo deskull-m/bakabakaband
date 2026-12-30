@@ -15,6 +15,7 @@
 #include "system/monrace/monrace-configs.h"
 #include "system/monrace/monrace-definition.h"
 #include "system/monrace/monrace-list.h"
+#include "system/terrain/terrain-configs.h"
 #include "system/terrain/terrain-definition.h"
 #include "system/terrain/terrain-list.h"
 #include "term/term-color-types.h"
@@ -292,7 +293,7 @@ DisplaySymbolPair map_info(CreatureEntity &creature, const MapVisibilityContext 
     const auto map_terrain_lighting = is_visible ? decide_visible_map_terrain_lighting(context, grid, terrain_mimic, pos) : F_LIT_STANDARD;
     const auto *terrain_shown_ptr = is_visible ? &terrain_mimic : &terrains.get_terrain(tag_unsafe);
 
-    auto symbol_config = terrain_shown_ptr->symbol_configs.at(map_terrain_lighting);
+    auto symbol_config = TerrainConfigs::get_instance().get_symbols(terrain_shown_ptr->idx).at(map_terrain_lighting);
     symbol_config = original_tiles::terrain_symbol(context, pos, *terrain_shown_ptr, map_terrain_lighting, symbol_config);
     if (feat_priority == -1) {
         feat_priority = terrain_shown_ptr->priority;

@@ -9,6 +9,7 @@
 #include "system/monrace/monrace-list.h"
 #include "system/player-type-definition.h"
 #include "system/system-variables.h"
+#include "system/terrain/terrain-configs.h"
 #include "system/terrain/terrain-definition.h"
 #include "system/terrain/terrain-list.h"
 #include "term/gameterm.h"
@@ -1114,7 +1115,7 @@ TEST_CASE("Original tiles keep unseen pit neighbors private and preserve glyphs"
         terrain.mimic = id;
         terrain.tag = id == pit_id ? "DARK_PIT" : "FLOOR";
         terrain.flags.set(TerrainCharacteristics::REMEMBER);
-        for (auto &symbol : terrain.symbol_configs) {
+        for (auto &symbol : TerrainConfigs::get_instance().get_symbols(terrain.idx)) {
             symbol = { 1, id == pit_id ? ' ' : '.' };
         }
     }

@@ -1212,8 +1212,11 @@ libhengband_a_SOURCES = \
 	system/services/dungeon-service.cpp system/services/dungeon-service.h \
 	system/services/dungeon-monrace-service.cpp system/services/dungeon-monrace-service.h \
 	\
+	system/terrain/terrain-config.cpp system/terrain/terrain-config.h \
+	system/terrain/terrain-configs.cpp system/terrain/terrain-configs.h \
 	system/terrain/terrain-definition.cpp system/terrain/terrain-definition.h \
 	system/terrain/terrain-list.cpp system/terrain/terrain-list.h \
+	system/terrain/terrain-service.cpp system/terrain/terrain-service.h \
 	\
 	terrain/terrain-processor.cpp terrain/terrain-processor.h \
 	\
@@ -1573,6 +1576,8 @@ hengband_test_SOURCES = \
 	test/system/monrace/test-monrace-max-level.cpp \
 	test/system/monrace/test-monrace-population.cpp \
 	test/system/monrace/test-monrace-service.cpp \
+	\
+	test/system/terrain/test-terrain-config.cpp \
 	\
 	test/term/test-gameterm.cpp \
 	test/term/test-term-char.cpp \

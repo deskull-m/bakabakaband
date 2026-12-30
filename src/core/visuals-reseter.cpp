@@ -6,6 +6,7 @@
 #include "system/creature-entity.h"
 #include "system/deferred-update-requests.h"
 #include "system/monrace/monrace-list.h"
+#include "system/terrain/terrain-configs.h"
 #include "system/terrain/terrain-definition.h"
 #include "system/terrain/terrain-list.h"
 #include <exception>
@@ -16,12 +17,7 @@
  */
 void reset_visuals(CreatureEntity &creature)
 {
-    for (auto &terrain : TerrainList::get_instance()) {
-        for (int j = 0; j < F_LIT_MAX; j++) {
-            terrain.symbol_configs[j] = terrain.symbol_definitions[j];
-        }
-    }
-
+    TerrainConfigs::get_instance().reset_from_definitions();
     BaseitemService::reset_all_visuals();
     MonraceList::get_instance().reset_all_visuals();
     const auto pref_file = use_graphics ? "graf.prf" : "font.prf";

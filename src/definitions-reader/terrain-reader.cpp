@@ -6,6 +6,7 @@
 #include "definitions-reader/terrain-tokens-table.h"
 #include "system/terrain/terrain-definition.h"
 #include "system/terrain/terrain-list.h"
+#include "system/terrain/terrain-service.h"
 #include "view/display-messages.h"
 #include <algorithm>
 #include <cstdint>
@@ -74,7 +75,7 @@ static ParseErrorType set_terrain_symbol(const nlohmann::json &symbol_obj, Terra
 
     const bool lit = lit_obj.get<bool>();
     if (lit) {
-        terrain.reset_lighting(false);
+        TerrainService::apply_defined_lighting(terrain.idx);
         return ParseErrorType::NONE;
     }
 
