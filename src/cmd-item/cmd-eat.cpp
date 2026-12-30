@@ -5,6 +5,7 @@
 
 #include "cmd-item/cmd-eat.h"
 #include "avatar/avatar.h"
+#include "core/asking-player.h"
 #include "core/window-redrawer.h"
 #include "flavor/flavor-describer.h"
 #include "flavor/object-flavor-types.h"
@@ -15,11 +16,14 @@
 #include "main/sound-definitions-table.h"
 #include "main/sound-of-music.h"
 #include "monster-floor/monster-corpse-leaver.h"
+#include "object-enchant/item-feeling.h"
 #include "object-enchant/special-object-flags.h"
 #include "object-hook/hook-expendable.h"
 #include "object/item-tester-hooker.h"
 #include "object/item-use-flags.h"
 #include "object/object-info.h"
+#include "object/object-stack.h"
+#include "object/object-value.h"
 #include "perception/object-perception.h"
 #include "player-base/player-class.h"
 #include "player-base/player-dancer.h"
@@ -60,6 +64,7 @@
 #include "util/string-processor.h"
 #include "view/display-messages.h"
 #include "view/object-describer.h"
+#include <algorithm>
 
 /*!
  * @brief ゴミみてえなものを食べたときの効果を発動
@@ -578,11 +583,105 @@ static void record_eating_incident(CreatureEntity &creature, const ItemEntity &i
 }
 
 /*!
+ * @brief 全てのアイテムを捕食できる種族が、アイテム 1 つを捕食して得る栄養を返す
+ * @param item 捕食するアイテム
+ * @return 栄養。食料と死体は本来の栄養、それ以外は重さに比例し、100 以上食料 1 つ分以下
+ */
+int calc_devour_nutrition(const ItemEntity &item)
+{
+    const auto is_corpse = item.bi_key == BaseitemKey(ItemKindType::MONSTER_REMAINS, SV_CORPSE);
+    if ((item.bi_key.tval() == ItemKindType::FOOD) || is_corpse) {
+        return calc_item_nutrition(item);
+    }
+
+    constexpr auto nutrition_per_weight = 50;
+    constexpr auto min_nutrition = 100;
+    constexpr auto max_nutrition = 5000;
+    const auto weight = std::clamp(item.weight, 0, max_nutrition / nutrition_per_weight);
+    return std::max(weight * nutrition_per_weight, min_nutrition);
+}
+
+/*!
+ * @brief 全てのアイテムを捕食できる種族が、アイテム 1 つを捕食して得る経験値を返す
+ * @param value アイテムの真の価値
+ * @param level プレイヤーのレベル
+ * @return 経験値。価値をレベルで割った値 (価値があれば 1 以上)。無価値なら 0
+ */
+int calc_devour_exp(PRICE value, int level)
+{
+    if (value <= 0) {
+        return 0;
+    }
+
+    return std::max<int>(1, std::min<int>(value, PY_MAX_EXP) / std::max(1, level));
+}
+
+/*!
+ * @brief 全てのアイテムを捕食できる種族が、アイテム 1 つを捕食して得る経験値を返す
+ * @param item 捕食するアイテム
+ * @param level プレイヤーのレベル
+ * @return 経験値。呪われている品は、真の価値が正でも 0
+ */
+int calc_devour_exp(const ItemEntity &item, int level)
+{
+    if (item.is_cursed()) {
+        return 0;
+    }
+
+    return calc_devour_exp(object_value_real(&item), level);
+}
+
+/*!
+ * @brief 全てのアイテムを捕食できる種族としてアイテムを捕食する
+ * @param creature クリーチャーへの参照
+ * @param item 捕食するアイテム (束なら 1 つだけ捕食する)
+ * @param i_idx オブジェクトの所持品ID
+ */
+static void devour_item(CreatureEntity &creature, ItemEntity &item, INVENTORY_IDX i_idx)
+{
+    const auto item_name = describe_flavor(creature, item, (OD_OMIT_PREFIX | OD_NAME_ONLY));
+    msg_print(_("{}を取り込んで消化した。", "You engulf and digest {}."), item_name);
+
+    // ソウルは専用の経験値を既に得ているので、価値による経験値は得ない
+    const auto is_soul = item.bi_key == BaseitemKey(ItemKindType::MONSTER_REMAINS, SV_SOUL);
+    const auto exp = is_soul ? 0 : calc_devour_exp(item, creature.get_level());
+    (void)set_food(creature, creature.get_food() + calc_devour_nutrition(item));
+    record_eating_incident(creature, item);
+
+    // 魔法棒・ロッドの束は充填を共有しているので、捕食する 1 本分を減らす
+    reduce_charges(&item, 1);
+    vary_item(creature, i_idx, -1);
+    if (exp > 0) {
+        gain_exp(creature, exp);
+    }
+}
+
+/*!
+ * @brief 捕食してよいかを確かめる
+ * @details アーティファクトは失うと取り返しがつかないので、それと分かっている品だけ確認する
+ */
+static bool confirm_devouring(CreatureEntity &creature, const ItemEntity &item)
+{
+    const auto is_noticed = item.is_known() || (item.feeling == FEEL_SPECIAL) || (item.feeling == FEEL_TERRIBLE);
+    if (!item.is_fixed_or_random_artifact() || !is_noticed) {
+        return true;
+    }
+
+    const auto item_name = describe_flavor(creature, item, OD_OMIT_PREFIX);
+    return input_check(fmt::format(_("本当に{}を捕食しますか？ ", "Really devour {}? "), item_name));
+}
+
+/*!
  * @brief 食料を食べるコマンドのサブルーチン
  * @param i_idx 食べるオブジェクトの所持品ID
  */
 void exe_eat_food(CreatureEntity &creature, INVENTORY_IDX i_idx)
 {
+    const auto can_eat_all = can_eat_all_items_as_player(creature);
+    if (can_eat_all && !confirm_devouring(creature, *ref_item(creature, i_idx))) {
+        return;
+    }
+
     PlayerDancer(creature).reset_beat();
 
     if (music_singing_any(creature)) {
@@ -639,6 +738,11 @@ void exe_eat_food(CreatureEntity &creature, INVENTORY_IDX i_idx)
     auto &dur = DeferredUpdateRequests::get_instance();
     dur.request_inventory_arrangement();
     dur.set_item_related_sub_window_flags();
+
+    if (can_eat_all) {
+        devour_item(creature, *item, i_idx);
+        return;
+    }
 
     /* Undeads drain recharge of magic device */
     if (exe_eat_charge_of_magic_device(creature, item.get(), i_idx)) {

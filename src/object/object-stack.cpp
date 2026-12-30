@@ -65,5 +65,10 @@ void reduce_charges(ItemEntity *o_ptr, int amt)
 {
     if (o_ptr->is_wand_rod() && (amt < o_ptr->number)) {
         o_ptr->pval -= o_ptr->pval * amt / o_ptr->number;
+
+        // ロッドの充填待ちは、残った本数分 (= 残った pval) を超えない
+        if ((o_ptr->bi_key.tval() == ItemKindType::ROD) && (o_ptr->timeout > o_ptr->pval)) {
+            o_ptr->timeout = o_ptr->pval;
+        }
     }
 }

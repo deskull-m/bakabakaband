@@ -693,6 +693,7 @@ const std::unordered_map<std::string_view, MonsterMiscType> monrace_misc_flags =
     { "NOCTURNAL", MonsterMiscType::NOCTURNAL },
     { "FIXED_HP", MonsterMiscType::FIXED_HP },
     { "TELEPATHY", MonsterMiscType::TELEPATHY },
+    { "ALL_EAT", MonsterMiscType::ALL_EAT },
 };
 
 const std::unordered_map<std::string_view, MonsterSex> monrace_sex = {
