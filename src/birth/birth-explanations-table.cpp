@@ -328,6 +328,8 @@ const std::vector<std::string_view> race_explanations = {
         "Aircraft are machines built to fly. Their abilities follow those of birds and they levitate free of the ground, but being nonliving they run on mana instead of food. They cannot be chosen at character creation and exist mainly as flying-machine monsters."),
     _("ドラゴンは鱗に覆われた巨体と翼を持つ竜そのものです。竜の血を引く人型のドラコニアンとは別の種族で、長い寿命と強靭な肉体を持ち、四大元素への耐性を生まれ持ち、成長すると毒や恐怖にも強くなります。肉食で、ブレスを吐くことができます。プレイヤーが作成時に選ぶことはできず、もっぱら竜のモンスターとして存在します。",
         "Dragons are true dragons, with huge scaled bodies and wings. They are a race apart from the humanoid Draconians who merely carry dragon blood. Long-lived and mighty, they are born resistant to the four elements and grow resistant to poison and fear. They eat meat and can breathe. They cannot be chosen at character creation and exist mainly as dragon monsters."),
+    _("サイヤ人は惑星ベジータに生まれた戦闘民族で、猿の尻尾を持つほかは人間とよく似ています。戦いを生きがいとして恐れを知らず、野蛮人を上回る力と頑強さを持ち、傷の治りも早いです。そのかわり、魔法の道具を使うのは苦手です。プレイヤーが作成時に選ぶことはできません。",
+        "Saiyans are a warrior race born on Planet Vegeta, much like humans but for their monkey tails. They live for battle and know no fear. They are stronger and tougher than Barbarians and heal quickly, but are poor at using magical devices. This race cannot be chosen at character creation."),
 };
 
 /*! 職業の解説メッセージテーブル */

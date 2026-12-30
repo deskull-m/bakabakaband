@@ -2390,6 +2390,24 @@ const player_race_info race_info[MAX_RACES] =
 			{ TR_LEVITATION },
 		},
     },
+	{
+		{ "サイヤ人", "Saiyan" }, "p",
+		{ 4, -2,  -1,  2,  3, 0 },
+		-2, -10, 2,  -1,  1, 7, 15, 10,
+		12, 140,
+		14, 8,
+		82, 5, 200, 20,
+		78,  6, 190, 15,
+		0,
+		0x25C0A09D,
+		PlayerRaceLifeType::LIVING,
+		PlayerRaceFoodType::RATION,
+		false,
+        {
+			{ TR_RES_FEAR },
+			{ TR_REGEN },
+		},
+    },
 };
 
 // clang-format on

@@ -946,7 +946,7 @@ void teleport_creature_to(CreatureEntity &target, const Pos2D &pos, teleport_fla
   **今後は kind_flags を足すのではなく `player_race` を書いて直す**。kind_flags は敵の
   生成時の体格・スレイ・思い出の表示等にも効くため、種族の割り当てだけを変えたいときは
   `player_race` の方が副作用が無い。
-- トークンは `PlayerRaceType` の全 134 種 (ウーズ・バルログ・ゴーレム等の NPC 専用種族を含む)。
+- トークンは `PlayerRaceType` の全 136 種 (ウーズ・バルログ・ゴーレム等の NPC 専用種族を含む)。
 - **既存の種族に合うものが無ければ、NPC 専用の種族を新設してよい**。例: ビーブル (`BEEBLE` = 132)、
   航空機 (`AIRCRAFT` = 133。惑星封鎖機構大型武装ヘリ 2011 / 羽ばたき飛行機械 2127 用。能力値・技能・HP ダイス・
   経験値係数・体格・浮遊は鳥 (`BIRD`) と同じで、生き物ではないので `NONLIVING` / 食性は魔力 (`MANA`)。
@@ -957,6 +957,10 @@ void teleport_creature_to(CreatureEntity &target, const Pos2D &pos, teleport_fla
   `race_explanations` (`birth-explanations-table.cpp`)、店の価格表 `rgold_adj`
   (`gold-magnification-table.cpp`、行と列を 1 つずつ足す。ビーブルはイークの値を写した)、
   トークン (`monrace_player_race`) の 5 箇所が要る。
+- **サイヤ人は NPC 専用の種族「サイヤ人」(`SAIYAN` = 135)**。サイヤ人『ナッパ』1022・惑星戦士『ラディッツ』1653・原始サイヤ人 1938 が該当する。
+  野蛮人を基に、腕力 +4・器用 +2・耐久 +3 (野蛮人より 1 ずつ高い)、打撃命中 15、ヒットダイス 12、経験値係数 140 (野蛮人は 120) にし、
+  耐恐怖に加えて急回復を生まれ持つ。ほかの能力値・技能・体格と、レイシャルパワー (狂戦士化)・徳・生い立ち・死の大鎌の反動倍率・店の価格表は野蛮人と同じ。
+  作成時には選べない (`playable: false`)。選べるようにするときは、ヘルプ (`jraceclas.txt`) の追加も要る。
 - **竜そのものは NPC 専用の種族「ドラゴン」(`DRAGON` = 134) にする**。以前は分類フラグ `DRAGON` からドラコニアン (竜の血を引く人型の
   プレイヤー種族) になっていたが、竜とドラコニアンは別物なので種族を分けた。
   - 分類フラグ `DRAGON` の対応先を、モンスターとして始めたとき (`determine_player_race_from_monrace()`) も
@@ -1421,7 +1425,7 @@ void teleport_creature_to(CreatureEntity &target, const Pos2D &pos, teleport_fla
   ナイトストーカー 514・ナイトウィング 722・ナイトクローラー 744・ナイトウォーカー 768 → `NIGHTSHADE` /
   『シュブ=ニグラス』848・『ナイアルラトホテップ』851・『偉大なるクトゥルフ』857 → `GREAT_OLD_ONE` /
   アンデッド・ビホルダー 781・腐敗ビホルダー 1184 → `BEHOLDER` /
-  サイヤ人『ナッパ』1022・惑星戦士『ラディッツ』1653・原始サイヤ人 1938 → `ALIEN` /
+  サイヤ人『ナッパ』1022・惑星戦士『ラディッツ』1653・原始サイヤ人 1938 → `ALIEN` (のちに専用の種族 `SAIYAN` に改めた) /
   『ガラク』2163・『ダブリエル』2187 → `PLANESWALKER` / 『アトラクサ』1894 → `PHYREXIAN` /
   クイルスルグ人間 572 → `QUYLTHLUG` / 水棲ナーガ 919 → `NAGA` / シグマウイルス 2316 → `VIRUS` /
   バイアクヘー 659 → `HORROR` / 州民を滅ぼすもの 1485 → `ELDRAZI` / ニセドラゴン 193 → `LIZARD`。

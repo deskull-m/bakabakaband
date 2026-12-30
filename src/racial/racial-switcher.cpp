@@ -373,6 +373,7 @@ bool switch_race_racial_execution(CreatureEntity &creature, const int32_t comman
         return true;
     }
     case PlayerRaceType::BARBARIAN:
+    case PlayerRaceType::SAIYAN:
         msg_print(_("うぉぉおお！", "Raaagh!"));
         (void)berserk(creature, 10 + randint1(creature.get_level()));
         return true;

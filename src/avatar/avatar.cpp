@@ -326,6 +326,7 @@ void initialize_virtues(CreatureEntity &creature)
         break;
     case PlayerRaceType::HALF_TROLL:
     case PlayerRaceType::BARBARIAN:
+    case PlayerRaceType::SAIYAN:
         add_virtue(Virtue::VALOUR);
         break;
     case PlayerRaceType::HIGH_ELF:

@@ -104,6 +104,7 @@ void set_race_racial_command(CreatureEntity &creature, rc_type *rc_ptr)
         rc_ptr->add_power(rpi, RC_IDX_RACE_0);
         break;
     case PlayerRaceType::BARBARIAN:
+    case PlayerRaceType::SAIYAN:
         rpi = rpi_type(_("狂戦士化", "Berserk"));
         rpi.info = fmt::format("{}{}+d{}", KWD_DURATION, 10, rc_ptr->lvl);
         rpi.text = _("狂戦士化し、恐怖を除去する。防御力が少し低下する。", "Gives a bonus to hit and HP, immunity to fear for a while. But decreases AC.");
