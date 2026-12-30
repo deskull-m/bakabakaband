@@ -5,15 +5,39 @@
  * 闘技場の強さ (calc_power()) が大きな値でもあふれないこと、
  * 打撃を見た回数 (get_seen_blows()) がプレイヤーの枠でも呼ぶたびに消えないこと、
  * テレポートが必ず効かないかの判定 (is_teleport_immune())、
+ * 魔法などへの抵抗 (try_saving_throw()) が必ず失敗・成功する範囲、
  * ラスボスがメル子くんだけであること (is_last_boss()) を検証する。
  */
 
 #include "system/creature-entity.h"
 #include "system/enums/monrace/monrace-id.h"
 #include "system/monrace/monrace-definition.h"
+#include "test/scoped-rng.h"
 #include "test/system/monrace-records-test-access.h"
 
 #include <doctest/doctest.h>
+
+namespace {
+constexpr auto SAVING_THROW_TRIALS = 200;
+
+/*!
+ * @brief 魔法などへの抵抗を繰り返し判定し、抵抗した回数を数える
+ * @param level 種族のレベル
+ * @param power 効果の強さ
+ * @return SAVING_THROW_TRIALS 回のうち抵抗した回数
+ */
+int count_resistances(int level, int power)
+{
+    MonraceDefinition monrace;
+    monrace.level = level;
+    auto count = 0;
+    for (auto i = 0; i < SAVING_THROW_TRIALS; i++) {
+        count += monrace.try_saving_throw(power) ? 1 : 0;
+    }
+
+    return count;
+}
+}
 
 TEST_CASE("MonraceDefinition::probe_lore() records auras")
 {
@@ -179,5 +203,35 @@ TEST_CASE("MonraceDefinition::is_last_boss() is true only for Melko")
     for (const auto monrace_id : { MonraceId::PLAYER, MonraceId::OBERON, MonraceId::MORGOTH, MonraceId::SERPENT }) {
         monrace.idx = monrace_id;
         CHECK_FALSE(monrace.is_last_boss());
+    }
+}
+
+TEST_CASE("MonraceDefinition::try_saving_throw() always fails or succeeds outside the random range")
+{
+    const auto restore_rng = test::scoped_rng();
+
+    SUBCASE("a race of level 11 never resists even a weak power")
+    {
+        CHECK_EQ(count_resistances(11, -5), 0);
+        CHECK_EQ(count_resistances(11, 11), 0);
+        CHECK_EQ(count_resistances(11, 100), 0);
+    }
+
+    SUBCASE("a race of level 12 always resists a power of 11 or lower")
+    {
+        CHECK_EQ(count_resistances(12, -5), SAVING_THROW_TRIALS);
+        CHECK_EQ(count_resistances(12, 11), SAVING_THROW_TRIALS);
+    }
+
+    SUBCASE("a race whose level is higher than the power always resists")
+    {
+        CHECK_EQ(count_resistances(51, 50), SAVING_THROW_TRIALS);
+    }
+
+    SUBCASE("a race whose level equals the power sometimes fails and sometimes resists")
+    {
+        const auto resistances = count_resistances(20, 20);
+        CHECK_GT(resistances, 0);
+        CHECK_LT(resistances, SAVING_THROW_TRIALS);
     }
 }
