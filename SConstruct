@@ -45,7 +45,6 @@ def collect_hengband_sources():
         "src/market/arena-info-table.cpp",
         "src/monster-race/monster-era-type-name.cpp",
         "src/store/owner-insults.cpp",
-        "src/window/display-sub-window-spells.cpp",
         # BGM 設定 (music.cfg) の読み込み。端末版の音楽バックエンド専用で、Godot 版は
         # main-godot/godot-audio-manager が独自に音楽を扱うため参照しない。
         # read_music_cfg() が CfgReader::read_sections() の 1 引数版 (値取得が環境依存で
