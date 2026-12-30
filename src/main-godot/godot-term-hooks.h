@@ -78,7 +78,7 @@ bool apply_pending_term_resizes();
 void term_resize_hook_godot();
 
 /// text_hook: テキスト描画
-errr term_text_godot(int x, int y, int n, TERM_COLOR a, concptr s);
+errr term_text_godot(int column, int row, int cell_count, TERM_COLOR color, std::string_view text);
 
 /// wipe_hook: 消去
 errr term_wipe_godot(int x, int y, int n);

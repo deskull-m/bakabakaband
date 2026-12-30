@@ -101,12 +101,15 @@ bool is_main_term(term_data *td)
 /*!
  * @brief ゲームが画面を組み立て直せない間に寸法が変わったメインのターミナルを、画面の内容から描き直す
  * @param td 寸法が変わったターミナル
- * @details 組み立て直す処理 (resize_hook) は play_game() の中で登録される。それより前は描く側がいないため、
- * 画面が黒くなり、背景の画像も元の位置に残る。行列数が変わらなくても背景の画像の位置は変わるので描き直す。
+ * @details 画面を組み立て直す操作 (install_resize による ResizeOperations) は play_game() の中で登録される。
+ * それより前は描く側がいないため、画面が黒くなり、背景の画像も元の位置に残る。行列数が変わらなくても
+ * 背景の画像の位置は変わるので描き直す。frontend->next_operations() が非 null なら ResizeOperations が
+ * 被さっている (= 登録済み) とみなす。
  */
 void redraw_resized_main_term(term_data *td)
 {
-    if (!is_main_term(td) || IsIconic(td->w) || (td->t.resize_hook && !has_png_images())) {
+    const auto resize_installed = td->t.frontend && td->t.frontend->next_operations();
+    if (!is_main_term(td) || IsIconic(td->w) || (resize_installed && !has_png_images())) {
         return;
     }
 

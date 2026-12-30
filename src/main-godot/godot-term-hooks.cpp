@@ -153,22 +153,21 @@ void term_resize_hook_godot()
 // ---------------------------------------------------------------------------
 // text_hook: テキスト描画
 // ---------------------------------------------------------------------------
-errr term_text_godot(int x, int y, int n, TERM_COLOR a, concptr s)
+errr term_text_godot(int column, int row, int cell_count, TERM_COLOR color, std::string_view text)
 {
     auto *term = get_terminal(game_term);
     if (!term) {
         return 1;
     }
 #ifdef JP
-    // z-term から渡される s は SJIS(CP932) エンコード、n はバイト数 = セル数。
-    // Godot のフォント描画は UTF-8 を要求するため変換する。
-    // n バイト分だけを変換対象とし、null 終端に依存しない。
-    const auto utf8 = sys_to_utf8(std::string_view(s, static_cast<size_t>(n)));
-    const char *str = utf8 ? utf8->c_str() : s;
-    term->draw_text(x, y, n, static_cast<uint8_t>(a), str);
+    // text は内部の文字コード (UTF-8)。Godot のフォント描画も UTF-8 なのでそのまま使う。
+    // sys_to_utf8 は UTF-8 構成では恒等だが、将来の構成差に備えて通す。
+    const auto utf8 = sys_to_utf8(text);
+    const std::string str = utf8 ? *utf8 : std::string(text);
 #else
-    term->draw_text(x, y, n, static_cast<uint8_t>(a), s);
+    const std::string str(text);
 #endif
+    term->draw_text(column, row, cell_count, static_cast<uint8_t>(color), str.c_str());
     return 0;
 }
 

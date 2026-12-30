@@ -77,12 +77,12 @@ void do_cmd_redraw(CreatureEntity &creature)
     }
 
     term_type *old = game_term;
-    for (auto i = 0U; i < angband_terms.size(); ++i) {
-        if (!angband_terms[i]) {
+    for (auto *term : angband_terms) {
+        if (term == nullptr) {
             continue;
         }
 
-        term_activate(angband_terms[i]);
+        term_activate(term);
         term_redraw();
         term_fresh();
         term_activate(old);

@@ -13,6 +13,7 @@
 #include "main-godot/godot-player-status.h"
 #include "main-godot/godot-screen-state.h"
 #include "main-godot/godot-term-hooks.h"
+#include "main-godot/godot-terminal-operations.h"
 #include "main-godot/godot-terminal.h"
 #include "main-godot/godot-tile-layer.h"
 #include "main-godot/godot-world-snapshot.h"
@@ -1008,14 +1009,7 @@ void HengbandGame::setup_terminal(int idx, GodotTerminal *term,
     t->soft_cursor = true;
     t->attr_blank = 1; // TERM_WHITE
     t->char_blank = ' ';
-    t->init_hook = term_init_godot;
-    t->nuke_hook = term_nuke_godot;
-    t->text_hook = term_text_godot;
-    t->wipe_hook = term_wipe_godot;
-    t->curs_hook = term_curs_godot;
-    t->pict_hook = term_pict_godot;
-    t->request_hook = term_request_godot;
-    t->resize_hook = term_resize_hook_godot;
+    t->frontend = godot_terminal_operations();
     t->data = static_cast<vptr>(&td);
 
     if (idx < HENGBAND_TERM_COUNT) {
