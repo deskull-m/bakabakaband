@@ -29,8 +29,8 @@
  * This file incorrectly handles output to column 80, I think.
  */
 
-#include "main-cap.h"
 #include "io/exit-panic.h"
+#include "main-cap.h"
 #include "main-unix/cap/cap-terminal-operations.h"
 #include "system/angband.h"
 #include "system/player-type-definition.h"
