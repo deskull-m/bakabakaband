@@ -28841,7 +28841,7 @@
       "parameter_value": 0,
       "level": 10,
       "weight": 120,
-      "cost": 1,
+      "cost": 1200,
       "base_ac": 22,
       "base_dice": "0d0",
       "hit_bonus": -2,
