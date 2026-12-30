@@ -50,13 +50,12 @@
 #include "system/creature-entity.h"
 #include "system/deferred-update-requests.h"
 #include "system/floor/floor-info.h"
-#include "system/grid-type-definition.h"
 #include "system/item-entity.h"
 #include "system/monrace/monrace-definition.h"
-#include "target/projection-path-calculator.h"
 #include "target/target-getter.h"
 #include "target/target-setter.h"
 #include "target/target-types.h"
+#include "target/targetable-monster-finder.h"
 #include "term/screen-processor.h"
 #include "util/enum-converter.h"
 #include "util/int-char-converter.h"
@@ -450,16 +449,12 @@ static bool use_mane(CreatureEntity &creature, MonsterAbilityType spell)
         }
 
         const auto &floor = *creature.get_floor();
-        const auto &grid_target = floor.get_grid(*pos);
-        const auto p_pos = creature.get_position();
-        auto should_teleport = grid_target.has_monster();
-        should_teleport &= grid_target.has_los();
-        should_teleport &= projectable(floor, p_pos, *pos);
-        if (!should_teleport) {
+        const auto m_idx = TargetableMonsterFinder::find(floor, creature.get_position(), *pos);
+        if (!m_idx) {
             break;
         }
 
-        const auto &monster = floor.get_monster(grid_target.m_idx);
+        const auto &monster = floor.get_monster(*m_idx);
         const auto m_name = monster_desc(creature, monster, 0);
         const auto resistance = judge_teleport_resistance(creature, monster);
         if (resistance == TeleportResistance::IMMUNE) {
@@ -474,7 +469,7 @@ static bool use_mane(CreatureEntity &creature, MonsterAbilityType spell)
 
         msg_print(_("{}を引き戻した。", "You command {} to return."), m_name);
 
-        teleport_monster_to(creature, grid_target.m_idx, creature.y, creature.x, 100, TELEPORT_PASSIVE);
+        teleport_monster_to(creature, *m_idx, creature.y, creature.x, 100, TELEPORT_PASSIVE);
         break;
     }
     case MonsterAbilityType::TELE_AWAY:

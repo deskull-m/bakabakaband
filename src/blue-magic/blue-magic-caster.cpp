@@ -28,12 +28,11 @@
 #include "status/buff-setter.h"
 #include "system/creature-entity.h"
 #include "system/floor/floor-info.h"
-#include "system/grid-type-definition.h"
 #include "system/monrace/monrace-definition.h"
-#include "target/projection-path-calculator.h"
 #include "target/target-getter.h"
 #include "target/target-setter.h"
 #include "target/target-types.h"
+#include "target/targetable-monster-finder.h"
 #include "view/display-messages.h"
 
 static bool cast_blue_rocket(CreatureEntity &creature, bmc_type *bmc_ptr)
@@ -75,16 +74,8 @@ static bool cast_blue_hand_doom(CreatureEntity &creature, bmc_type *bmc_ptr)
 }
 
 /* 効果が抵抗された場合、返される tl::optional には値がありません。*/
-static tl::optional<std::string> exe_blue_teleport_back(CreatureEntity &creature, const Pos2D &pos)
+static tl::optional<std::string> exe_blue_teleport_back(CreatureEntity &creature, const CreatureEntity &monster)
 {
-    const auto &floor = *creature.get_floor();
-    const auto &grid = floor.get_grid(pos);
-    const auto p_pos = creature.get_position();
-    if (!grid.has_monster() || !grid.has_los() || !projectable(floor, p_pos, pos)) {
-        return tl::nullopt;
-    }
-
-    const auto &monster = floor.get_monster(grid.m_idx);
     auto m_name = monster_desc(creature, monster, 0);
     switch (judge_teleport_resistance(creature, monster)) {
     case TeleportResistance::IMMUNE:
@@ -106,14 +97,19 @@ static bool cast_blue_teleport_back(CreatureEntity &creature)
         return false;
     }
 
-    const auto m_name = exe_blue_teleport_back(creature, *pos);
+    const auto &floor = *creature.get_floor();
+    const auto m_idx = TargetableMonsterFinder::find(floor, creature.get_position(), *pos);
+    if (!m_idx) {
+        return true;
+    }
+
+    const auto m_name = exe_blue_teleport_back(creature, floor.get_monster(*m_idx));
     if (!m_name) {
         return true;
     }
 
     msg_print(_("{}を引き戻した。", "You command {} to return."), *m_name);
-    teleport_monster_to(
-        creature, creature.get_floor()->get_grid(*pos).m_idx, creature.y, creature.x, 100, TELEPORT_PASSIVE);
+    teleport_monster_to(creature, *m_idx, creature.y, creature.x, 100, TELEPORT_PASSIVE);
     return true;
 }
 
