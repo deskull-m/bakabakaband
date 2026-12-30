@@ -47,10 +47,10 @@
 #include "system/grid-type-definition.h"
 #include "system/item-entity.h"
 #include "system/player-type-definition.h"
-#include "target/projection-path-calculator.h"
 #include "target/target-getter.h"
 #include "target/target-setter.h"
 #include "target/target-types.h"
+#include "target/targetable-monster-finder.h"
 #include "util/bit-flags-calculator.h"
 #include "util/string-processor.h"
 #include "view/display-messages.h"
@@ -83,13 +83,12 @@ bool dispel_target_monster(CreatureEntity &creature)
     }
 
     const auto &floor = *creature.get_floor();
-    const auto &grid = floor.get_grid(*pos);
-    const auto p_pos = creature.get_position();
-    if (!grid.has_monster() || !grid.has_los() || !projectable(floor, p_pos, *pos)) {
+    const auto m_idx = TargetableMonsterFinder::find(floor, creature.get_position(), *pos);
+    if (!m_idx) {
         return true;
     }
 
-    dispel_monster_status(creature, grid.m_idx);
+    dispel_monster_status(creature, *m_idx);
     return true;
 }
 

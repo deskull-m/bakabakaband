@@ -611,6 +611,7 @@
     <ClCompile Include="..\..\src\target\target-preparation.cpp" />
     <ClCompile Include="..\..\src\target\target-setter.cpp" />
     <ClCompile Include="..\..\src\target\target.cpp" />
+    <ClCompile Include="..\..\src\target\targetable-monster-finder.cpp" />
     <ClCompile Include="..\..\src\terrain\terrain-processor.cpp" />
     <ClCompile Include="..\..\src\timed-effect\player-cut.cpp" />
     <ClCompile Include="..\..\src\timed-effect\player-stun.cpp" />
@@ -1635,6 +1636,7 @@
     <ClInclude Include="..\..\src\target\target-setter.h" />
     <ClInclude Include="..\..\src\target\target-types.h" />
     <ClInclude Include="..\..\src\target\target.h" />
+    <ClInclude Include="..\..\src\target\targetable-monster-finder.h" />
     <ClInclude Include="..\..\src\term\screen-processor.h" />
     <ClInclude Include="..\..\src\terrain\terrain-processor.h" />
     <ClInclude Include="..\..\src\timed-effect\player-cut.h" />

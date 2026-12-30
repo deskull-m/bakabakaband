@@ -17,6 +17,7 @@
 #include "target/projection-path-calculator.h"
 #include "target/target-setter.h"
 #include "target/target-types.h"
+#include "target/targetable-monster-finder.h"
 #include "tracking/lore-tracker.h"
 #include "util/string-processor.h"
 #include "view/display-messages.h"
@@ -117,20 +118,14 @@ bool fetch_monster(CreatureEntity &creature)
     }
 
     auto &floor = *creature.get_floor();
-    const auto m_idx = floor.get_grid(*pos).m_idx;
-    if (!is_monster(m_idx)) {
-        return false;
-    }
-    auto &monster = floor.get_monster(m_idx);
-    if (monster.is_riding()) {
-        return false;
-    }
-    if (!floor.has_los_at(*pos)) {
+    const auto p_pos = creature.get_position();
+    const auto m_idx = TargetableMonsterFinder::find(floor, p_pos, *pos);
+    if (!m_idx) {
         return false;
     }
 
-    const auto p_pos = creature.get_position();
-    if (!projectable(floor, p_pos, *pos)) {
+    auto &monster = floor.get_monster(*m_idx);
+    if (monster.is_riding()) {
         return false;
     }
 
@@ -145,7 +140,7 @@ bool fetch_monster(CreatureEntity &creature)
         }
     }
 
-    (void)set_monster_csleep(floor, m_idx, 0);
+    (void)set_monster_csleep(floor, *m_idx, 0);
     move_monster_to(creature, monster, pos_target);
 
     if (monster.is_visible_on_map()) {
@@ -153,7 +148,7 @@ bool fetch_monster(CreatureEntity &creature)
             LoreTracker::get_instance().set_trackee(monster.get_ap_r_idx());
         }
 
-        health_track(creature, m_idx);
+        health_track(creature, *m_idx);
     }
 
     return true;

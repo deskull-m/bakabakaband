@@ -2854,6 +2854,9 @@
     <ClCompile Include="..\..\src\target\target.cpp">
       <Filter>target</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\src\target\targetable-monster-finder.cpp">
+      <Filter>target</Filter>
+    </ClCompile>
     <ClCompile Include="..\..\src\io\macro-configurations-store.cpp">
       <Filter>io</Filter>
     </ClCompile>
@@ -6457,6 +6460,9 @@
       <Filter>monster-floor</Filter>
     </ClInclude>
     <ClInclude Include="..\..\src\target\target.h">
+      <Filter>target</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\target\targetable-monster-finder.h">
       <Filter>target</Filter>
     </ClInclude>
     <ClInclude Include="..\..\src\io\macro-configurations-store.h">
