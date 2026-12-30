@@ -1092,6 +1092,7 @@ libhengband_a_SOURCES = \
 	status/buff-setter.cpp status/buff-setter.h \
 	status/element-resistance.cpp status/element-resistance.h \
 	status/experience.cpp status/experience.h \
+	status/poison-resistance-checker.cpp status/poison-resistance-checker.h \
 	status/shape-changer.cpp status/shape-changer.h \
 	status/sight-setter.cpp status/sight-setter.h \
 	status/status-change-notice.cpp status/status-change-notice.h \

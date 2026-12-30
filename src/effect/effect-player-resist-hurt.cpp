@@ -27,6 +27,7 @@
 #include "status/base-status.h"
 #include "status/element-resistance.h"
 #include "status/experience.h"
+#include "status/poison-resistance-checker.h"
 #include "status/shape-changer.h"
 #include "system/creature-entity.h"
 #include "system/deferred-update-requests.h"
@@ -50,27 +51,26 @@ void effect_player_elements(
 
 void effect_player_poison(CreatureEntity &creature, EffectPlayerType *ep_ptr)
 {
-    bool double_resist = is_oppose_pois(creature);
+    const auto has_resistance = PoisonResistanceChecker::has_resistance(creature);
     if (creature.is_blind()) {
         msg_print(_("毒で攻撃された！", "You are hit by poison!"));
     }
 
     ep_ptr->dam = ep_ptr->dam * calc_pois_damage_rate(creature) / 100;
 
-    if ((!(double_resist || creature.has_resist_pois())) && one_in_(CHANCE_ABILITY_SCORE_DECREASE) && !check_multishadow(creature)) {
+    if (!has_resistance && one_in_(CHANCE_ABILITY_SCORE_DECREASE) && !check_multishadow(creature)) {
         do_dec_stat(creature, A_CON);
     }
 
     ep_ptr->get_damage = take_hit(creature, DAMAGE_ATTACK, ep_ptr->dam, ep_ptr->killer);
 
-    if (!(double_resist || creature.has_resist_pois()) && !check_multishadow(creature)) {
+    if (!has_resistance && !check_multishadow(creature)) {
         (void)BadStatusSetter(creature).mod_poison(randint0(ep_ptr->dam) + 10);
     }
 }
 
 void effect_player_nuke(CreatureEntity &creature, EffectPlayerType *ep_ptr)
 {
-    bool double_resist = is_oppose_pois(creature);
     if (creature.is_blind()) {
         msg_print(_("放射能で攻撃された！", "You are hit by radiation!"));
     }
@@ -78,7 +78,7 @@ void effect_player_nuke(CreatureEntity &creature, EffectPlayerType *ep_ptr)
     ep_ptr->dam = ep_ptr->dam * calc_nuke_damage_rate(creature) / 100;
 
     ep_ptr->get_damage = take_hit(creature, DAMAGE_ATTACK, ep_ptr->dam, ep_ptr->killer);
-    if ((double_resist || creature.has_resist_pois()) || check_multishadow(creature)) {
+    if (PoisonResistanceChecker::has_resistance(creature) || check_multishadow(creature)) {
         return;
     }
 

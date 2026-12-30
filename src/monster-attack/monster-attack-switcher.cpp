@@ -28,6 +28,7 @@
 #include "status/bad-status-setter.h"
 #include "status/element-resistance.h"
 #include "status/experience.h"
+#include "status/poison-resistance-checker.h"
 #include "system/creature-entity.h"
 #include "system/dungeon/quest-definition.h"
 #include "system/floor/floor-info.h"
@@ -46,7 +47,7 @@ static void calc_blow_poison(CreatureEntity &creature, MonsterAttackPlayer *mona
         return;
     }
 
-    if (!(creature.has_resist_pois() || is_oppose_pois(creature)) && !check_multishadow(creature) && BadStatusSetter(creature).mod_poison(randint1(monap_ptr->rlev) + 5)) {
+    if (!PoisonResistanceChecker::has_resistance(creature) && !check_multishadow(creature) && BadStatusSetter(creature).mod_poison(randint1(monap_ptr->rlev) + 5)) {
         monap_ptr->obvious = true;
     }
 
