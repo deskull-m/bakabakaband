@@ -54,19 +54,19 @@ public:
         redraw_window();
     }
 
-    void init(term_type &term) override
+    void initialize(term_type &term) override
     {
-        this->inner->init(term);
+        this->inner->initialize(term);
     }
 
-    void nuke(term_type &term) override
+    void shutdown(term_type &term) override
     {
-        this->inner->nuke(term);
+        this->inner->shutdown(term);
     }
 
-    void user(int code) override
+    void perform_user_action(int code) override
     {
-        this->inner->user(code);
+        this->inner->perform_user_action(code);
     }
 
     int request(TerminalRequest tr, int value) override
@@ -407,7 +407,7 @@ void term_user()
         return;
     }
 
-    game_term->frontend->user(0);
+    game_term->frontend->perform_user_action(0);
 }
 
 /*!
@@ -2481,11 +2481,10 @@ void term_activate(term_type *t)
         term_request(TerminalRequest::LEVEL, 0);
     }
 
-    /* Call the special "init" hook */
+    // 最初に有効にするときだけ、フロントエンドを使い始める
     if (t && !t->active_flag) {
-        /* Call the "init" hook */
         if (t->frontend) {
-            t->frontend->init(*t);
+            t->frontend->initialize(*t);
         }
 
         /* Remember */
@@ -2590,7 +2589,7 @@ errr term_nuke(term_type *t)
 {
     if (t->active_flag) {
         if (t->frontend) {
-            t->frontend->nuke(*t);
+            t->frontend->shutdown(*t);
         }
 
         t->active_flag = false;

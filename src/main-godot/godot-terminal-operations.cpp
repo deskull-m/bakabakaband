@@ -16,12 +16,12 @@ namespace {
  */
 class GodotTerminalOperations : public TerminalFrontendNoOperation {
 public:
-    void init(term_type &term) override
+    void initialize(term_type &term) override
     {
         term_init_godot(&term);
     }
 
-    void nuke(term_type &term) override
+    void shutdown(term_type &term) override
     {
         term_nuke_godot(&term);
     }
