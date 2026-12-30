@@ -142,6 +142,7 @@ enum class PlayerRaceType : int {
     AIRCRAFT = 133, //!< 航空機。NPC専用 (鳥に準ずる)
     DRAGON = 134, //!< ドラゴン。NPC専用 (竜そのもの。ドラコニアンとは別)
     SAIYAN = 135, //!< サイヤ人。NPC専用 (野蛮人に準ずる)
+    STARFOLK = 136, //!< スターフォーク。NPC専用 (人に近い文明を持つ宇宙人。異星人とは別)
     MAX,
     NONE = -1,
 };

@@ -330,6 +330,8 @@ const std::vector<std::string_view> race_explanations = {
         "Dragons are true dragons, with huge scaled bodies and wings. They are a race apart from the humanoid Draconians who merely carry dragon blood. Long-lived and mighty, they are born resistant to the four elements and grow resistant to poison and fear. They eat meat and can breathe. They cannot be chosen at character creation and exist mainly as dragon monsters."),
     _("サイヤ人は惑星ベジータに生まれた戦闘民族で、猿の尻尾を持つほかは人間とよく似ています。戦いを生きがいとして恐れを知らず、野蛮人を上回る力と頑強さを持ち、傷の治りも早いです。そのかわり、魔法の道具を使うのは苦手です。プレイヤーが作成時に選ぶことはできません。",
         "Saiyans are a warrior race born on Planet Vegeta, much like humans but for their monkey tails. They live for battle and know no fear. They are stronger and tougher than Barbarians and heal quickly, but are poor at using magical devices. This race cannot be chosen at character creation."),
+    _("スターフォークは星々の間に文明を築いた宇宙人で、姿も体つきも人間に近い人々です。死体を貪る異星人とは異なり、人間と同じ食事を摂ります。人間よりも知能に優れますが、成長はわずかに遅くなります。プレイヤーが作成時に選ぶことはできず、もっぱら同系のモンスターとして存在します。",
+        "Starfolk are people from other worlds who have built civilizations among the stars, close to humans in form and build. Unlike Aliens, who devour corpses, they eat the same food as humans. They are more intelligent than humans, but advance slightly more slowly. They cannot be chosen at character creation and exist mainly as such monsters."),
 };
 
 /*! 職業の解説メッセージテーブル */

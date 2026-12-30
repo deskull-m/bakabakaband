@@ -38,6 +38,7 @@ static int calc_death_scythe_reflection_magnification_mimic_none(CreatureEntity 
     case PlayerRaceType::DUNADAN:
     case PlayerRaceType::BARBARIAN:
     case PlayerRaceType::SAIYAN:
+    case PlayerRaceType::STARFOLK:
     case PlayerRaceType::BEASTMAN:
         return 25;
     case PlayerRaceType::HALF_ORC:
