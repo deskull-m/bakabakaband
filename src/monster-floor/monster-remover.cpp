@@ -16,6 +16,7 @@
 #include "system/item-entity.h"
 #include "system/monrace/monrace-definition.h"
 #include "system/monrace/monrace-list.h"
+#include "system/monrace/monrace-populations.h"
 #include "target/target-checker.h"
 #include "tracking/health-bar-tracker.h"
 #include "world/world.h"
@@ -69,8 +70,7 @@ void delete_monster_idx(CreatureEntity &creature, short m_idx, MonsterBelongings
     auto &monster = floor.get_monster(m_idx);
     const auto &monrace = monster.get_monrace();
     const auto m_pos = monster.get_position();
-    // current_numbers の減算は定義の改変なので可変の定義を取り直す
-    MonraceList::get_instance().get_monrace(monster.get_real_monrace_id()).decrement_current_numbers();
+    MonracePopulations::get_instance().get_population(monster.get_real_monrace_id()).decrement_current_numbers();
     if (monrace.misc_flags.has(MonsterMiscType::MULTIPLY)) {
         floor.num_repro--;
     }
@@ -161,7 +161,6 @@ void delete_monster_idx(CreatureEntity &creature, short m_idx, MonsterBelongings
  */
 void wipe_monsters_list(CreatureEntity &creature)
 {
-    auto &monraces = MonraceList::get_instance();
     auto &floor = *creature.get_floor();
     for_each_item_held_by_monsters(floor, [](ItemEntity &item) {
         release_lost_fixed_artifact(item);
@@ -179,7 +178,7 @@ void wipe_monsters_list(CreatureEntity &creature)
 
     wipe_corpses(floor);
 
-    monraces.reset_current_numbers();
+    MonracePopulations::get_instance().reset_current_numbers();
     floor.m_max = 1;
     floor.m_cnt = 0;
     floor.reset_mproc_max();

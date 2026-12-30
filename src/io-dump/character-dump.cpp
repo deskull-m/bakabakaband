@@ -39,6 +39,7 @@
 #include "system/item-entity.h"
 #include "system/monrace/monrace-definition.h"
 #include "system/monrace/monrace-list.h"
+#include "system/monrace/monrace-service.h"
 #include "system/services/dungeon-service.h"
 #include "term/gameterm.h"
 #include "util/buffer-shaper.h"
@@ -320,7 +321,7 @@ static void dump_aux_monsters(std::ostream &fff)
         }
 
         if (monrace->kind_flags.has(MonsterKindType::UNIQUE)) {
-            if (monrace->is_dead_unique()) {
+            if (MonraceService::is_dead_unique(monrace_id)) {
                 norm_total++;
 
                 /* Add a unique monster to the list */

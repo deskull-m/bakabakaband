@@ -18,6 +18,7 @@
 #include "system/grid-type-definition.h"
 #include "system/monrace/monrace-definition.h"
 #include "system/monrace/monrace-list.h"
+#include "system/monrace/monrace-populations.h"
 #include "system/player-type-definition.h"
 #include "util/string-processor.h"
 #include "view/display-messages.h"
@@ -81,7 +82,8 @@ MONSTER_NUMBER summon_guardian(CreatureEntity &creature, POSITION y, POSITION x,
     bool mon_to_mon = (target_type == MONSTER_TO_MONSTER);
     bool mon_to_player = (target_type == MONSTER_TO_PLAYER);
 
-    if (MonraceList::get_instance().get_monrace(MonraceId::JORMUNGAND).cur_num < MonraceList::get_instance().get_monrace(MonraceId::JORMUNGAND).max_num && one_in_(6)) {
+    const auto &jormungand = MonracePopulations::get_instance().get_population(MonraceId::JORMUNGAND);
+    if (jormungand.get_current_number() < jormungand.get_max_number() && one_in_(6)) {
         mspell_cast_msg_simple msg(_("地面から水が吹き出した！", "Water blew off from the ground!"),
             _("地面から水が吹き出した！", "Water blew off from the ground!"));
 
@@ -362,7 +364,7 @@ MONSTER_NUMBER summon_LAFFEY_II(CreatureEntity &creature, const Pos2D &position,
     auto &floor = *creature.get_floor();
     auto count = 0;
     constexpr auto summon_num = 2;
-    auto real_num = summon_num - MonraceList::get_instance().get_monrace(MonraceId::BUNBUN_STRIKERS).cur_num;
+    auto real_num = summon_num - MonracePopulations::get_instance().get_population(MonraceId::BUNBUN_STRIKERS).get_current_number();
 
     if (!floor.inside_arena && real_num < MAX_BUNBUN_NUM) {
         for (auto &monster : floor.m_list) {

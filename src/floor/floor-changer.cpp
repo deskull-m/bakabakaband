@@ -49,6 +49,7 @@
 #include "system/item-entity.h"
 #include "system/monrace/monrace-definition.h"
 #include "system/monrace/monrace-list.h"
+#include "system/monrace/monrace-populations.h"
 #include "system/terrain/terrain-definition.h"
 #include "system/terrain/terrain-list.h"
 #include "target/target.h"
@@ -168,8 +169,6 @@ static void place_pet(CreatureEntity &creature)
             }
         } else {
             const auto &monster = party_monsters[current_monster];
-            // decrement_current_numbers() は定義の改変なので可変の定義を取り直す
-            auto &monrace = MonraceList::get_instance().get_monrace(monster.get_real_monrace_id());
             msg_print(_("{}とはぐれてしまった。", "You have lost sight of {}."), monster_desc(creature, monster, 0));
             if (record_named_pet && monster.is_named()) {
                 exe_write_diary(floor, DiaryKind::NAMED_PET, RECORD_NAMED_PET_LOST_SIGHT, monster_desc(creature, monster, MD_INDEF_VISIBLE));
@@ -179,8 +178,9 @@ static void place_pet(CreatureEntity &creature)
                 release_held_fixed_artifacts(monster);
             }
 
-            if (monrace.has_entity()) {
-                monrace.decrement_current_numbers();
+            auto &population = MonracePopulations::get_instance().get_population(monster.get_real_monrace_id());
+            if (population.has_entity()) {
+                population.decrement_current_numbers();
             }
         }
     }
@@ -205,10 +205,9 @@ static void update_unique_artifact(const FloorType &floor, int16_t cur_floor_id)
             continue;
         }
 
-        // floor_id の記録は定義の改変なので可変の定義を取り直す
-        auto &r_ref = MonraceList::get_instance().get_monrace(m_ref.get_real_monrace_id());
+        const auto &r_ref = m_ref.get_real_monrace();
         if (r_ref.kind_flags.has(MonsterKindType::UNIQUE) || (r_ref.population_flags.has(MonsterPopulationType::NAZGUL))) {
-            r_ref.floor_id = cur_floor_id;
+            MonracePopulations::get_instance().get_population(m_ref.get_real_monrace_id()).set_floor_id(cur_floor_id);
         }
     }
 
@@ -283,7 +282,7 @@ static void reset_unique_by_floor_change(CreatureEntity &creature)
             continue;
         }
 
-        if (monrace.floor_id != new_floor_id) {
+        if (MonracePopulations::get_instance().get_population(monster.get_real_monrace_id()).get_floor_id() != new_floor_id) {
             // 所持品の生成済みフラグはこの階を離れたときに処理済み。
             // 離れている間に別の場所で生成し直された品を未生成に戻さないよう、ここでは触らない
             delete_monster_idx(creature, i, MonsterBelongings::KEPT);

@@ -1198,6 +1198,8 @@ libhengband_a_SOURCES = \
 	system/monrace/monrace-configs.cpp system/monrace/monrace-configs.h \
 	system/monrace/monrace-definition.cpp system/monrace/monrace-definition.h \
 	system/monrace/monrace-list.cpp system/monrace/monrace-list.h \
+	system/monrace/monrace-population.cpp system/monrace/monrace-population.h \
+	system/monrace/monrace-populations.cpp system/monrace/monrace-populations.h \
 	system/monrace/monrace-message.cpp system/monrace/monrace-message.h \
 	system/monrace/monrace-record.cpp system/monrace/monrace-record.h \
 	system/monrace/monrace-record-knowledge.cpp \
@@ -1566,6 +1568,8 @@ hengband_test_SOURCES = \
 	test/system/monrace/test-monrace-config.cpp \
 	test/system/monrace/test-monrace-definition.cpp \
 	test/system/monrace/test-monrace-max-level.cpp \
+	test/system/monrace/test-monrace-population.cpp \
+	test/system/monrace/test-monrace-service.cpp \
 	\
 	test/term/test-gameterm.cpp \
 	test/term/test-term-char.cpp \

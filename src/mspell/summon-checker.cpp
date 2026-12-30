@@ -8,6 +8,7 @@
 #include "system/enums/monrace/monrace-id.h"
 #include "system/monrace/monrace-definition.h"
 #include "system/monrace/monrace-list.h"
+#include "system/monrace/monrace-service.h"
 #include "util/bit-flags-calculator.h"
 #include "util/string-processor.h"
 
@@ -178,7 +179,7 @@ bool check_summon_specific(CreatureEntity &creature, MonraceId summoner_idx, Mon
         return r_idx == MonraceId::TURBAN_KID;
         break;
     case SUMMON_DEAD_UNIQUE: {
-        return monrace.is_dead_unique();
+        return MonraceService::is_dead_unique(r_idx);
     }
     case SUMMON_ALLIANCE: {
         return (monrace.alliance_idx == smonrace.alliance_idx);

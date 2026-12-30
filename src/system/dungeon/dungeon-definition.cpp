@@ -8,6 +8,7 @@
 #include "system/enums/terrain/terrain-tag.h"
 #include "system/monrace/monrace-definition.h"
 #include "system/monrace/monrace-list.h"
+#include "system/monrace/monrace-service.h"
 #include "system/terrain/terrain-definition.h"
 #include "system/terrain/terrain-list.h"
 #include "term/z-rand.h"
@@ -139,7 +140,7 @@ bool DungeonDefinition::is_conquered() const
         return false;
     }
 
-    return this->get_guardian().is_dead_unique();
+    return MonraceService::is_dead_unique(this->final_guardian);
 }
 
 std::string DungeonDefinition::build_entrance_message() const

@@ -29,6 +29,8 @@
 #include "system/item-entity.h"
 #include "system/monrace/monrace-definition.h"
 #include "system/monrace/monrace-list.h"
+#include "system/monrace/monrace-populations.h"
+#include "system/monrace/monrace-service.h"
 #include "util/enum-range.h"
 #include "util/string-processor.h"
 #include "world/world.h"
@@ -56,18 +58,21 @@ void player_wipe_without_name(CreatureEntity &creature)
 
     ArtifactRecords::get_instance().reset_generated_flags();
     BaseitemRecords::get_instance().reset_identification_flags();
-    for (auto &[_, monrace] : MonraceList::get_instance()) {
+    for (auto &[monrace_id, monrace] : MonraceList::get_instance()) {
         if (!monrace->is_valid()) {
             continue;
         }
 
+        auto &population = MonracePopulations::get_instance().get_population(monrace_id);
+
         // 馬鹿馬鹿独自仕様 ... ユニークは常にモブ数1と生成最大数1
         if (monrace->kind_flags.has(MonsterKindType::UNIQUE)) {
-            monrace->mob_num = monrace->max_num = MAX_UNIQUE_NUM;
+            monrace->mob_num = MAX_UNIQUE_NUM;
+            population.set_max_number(MAX_UNIQUE_NUM);
         }
 
-        monrace->reset_current_numbers();
-        monrace->reset_max_number();
+        population.reset_current_numbers();
+        MonraceService::reset_max_number(monrace_id);
         monrace->clear_defeat();
         monrace->clear_this_game_kills();
     }

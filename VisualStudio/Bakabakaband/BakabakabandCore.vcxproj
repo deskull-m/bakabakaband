@@ -258,6 +258,8 @@
     <ClCompile Include="..\..\src\system\floor\town-records.cpp" />
     <ClCompile Include="..\..\src\system\inner-game-data.cpp" />
     <ClCompile Include="..\..\src\system\monrace\monrace-list.cpp" />
+    <ClCompile Include="..\..\src\system\monrace\monrace-population.cpp" />
+    <ClCompile Include="..\..\src\system\monrace\monrace-populations.cpp" />
     <ClCompile Include="..\..\src\system\deferred-update-requests.cpp" />
     <ClCompile Include="..\..\src\system\floor\floor-info.cpp" />
     <ClCompile Include="..\..\src\system\grid-type-definition.cpp" />
@@ -1614,6 +1616,8 @@
     <ClInclude Include="..\..\src\system\enums\grid-flow.h" />
     <ClInclude Include="..\..\src\system\inner-game-data.h" />
     <ClInclude Include="..\..\src\system\monrace\monrace-list.h" />
+    <ClInclude Include="..\..\src\system\monrace\monrace-population.h" />
+    <ClInclude Include="..\..\src\system\monrace\monrace-populations.h" />
     <ClInclude Include="..\..\src\system\deferred-update-requests.h" />
     <ClInclude Include="..\..\src\system\dungeon\dungeon-data-definition.h" />
     <ClInclude Include="..\..\src\system\floor\floor-info.h" />

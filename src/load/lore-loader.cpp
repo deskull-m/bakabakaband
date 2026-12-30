@@ -7,8 +7,10 @@
 #include "system/gamevalue.h"
 #include "system/monrace/monrace-definition.h"
 #include "system/monrace/monrace-list.h"
+#include "system/monrace/monrace-populations.h"
 #include "system/monrace/monrace-record.h"
 #include "system/monrace/monrace-records.h"
+#include "system/monrace/monrace-service.h"
 #include "system/system-variables.h"
 #include "util/bit-flags-calculator.h"
 #include "util/enum-converter.h"
@@ -327,7 +329,7 @@ static void migrate_old_behavior_flags(MonraceDefinition &monrace, BIT_FLAGS old
  * @param r_ptr 読み込み先モンスター種族情報へのポインタ
  * @param r_idx 読み込み先モンスターID(種族特定用)
  */
-static void rd_lore(MonraceDefinition &monrace)
+static void rd_lore(MonraceDefinition &monrace, MonraceId monrace_id)
 {
     auto &records = MonraceRecords::get_instance();
     records.set_seen_count(monrace.idx, rd_s16b());
@@ -389,17 +391,21 @@ static void rd_lore(MonraceDefinition &monrace)
         rd_FlagGroup(monrace.get_known_other_traits(), rd_byte);
     }
 
+    const auto has_population = MonraceList::get_instance().contains(monrace_id);
     if (loading_savefile_version_is_older_than(26)) {
         (void)rd_byte();
         if (monrace.kind_flags.has(MonsterKindType::UNIQUE)) {
             monrace.mob_num = 1;
-        } else {
-            monrace.mob_num = monrace.max_num;
+        } else if (has_population) {
+            monrace.mob_num = MonracePopulations::get_instance().get_population(monrace_id).get_max_number();
         }
     } else {
         monrace.mob_num = rd_s16b();
     }
-    monrace.floor_id = rd_s16b();
+    const auto floor_id = rd_s16b();
+    if (has_population) {
+        MonracePopulations::get_instance().get_population(monrace_id).set_floor_id(floor_id);
+    }
 
     if (!loading_savefile_version_is_older_than(4)) {
         monrace.set_defeat_level(rd_s16b());
@@ -429,13 +435,12 @@ void load_lore()
     for (size_t i = 0; i < loading_max_monrace_id; i++) {
         const auto monrace_id = static_cast<MonraceId>(i);
         auto &monrace = i < monraces_size ? monraces.get_monrace(monrace_id) : dummy;
-        rd_lore(monrace);
+        rd_lore(monrace, monrace_id);
     }
 
     for (size_t i = loading_max_monrace_id; i < monraces_size; i++) {
         const auto monrace_id = i2enum<MonraceId>(i);
-        auto &monrace = monraces.get_monrace(monrace_id);
-        monrace.reset_max_number();
+        MonraceService::reset_max_number(monrace_id);
     }
 
     load_note(_("モンスターの思い出をロードしました", "Loaded Monster Memory"));

@@ -8,6 +8,7 @@
 #include "system/creature-entity.h"
 #include "system/monrace/monrace-definition.h"
 #include "system/monrace/monrace-list.h"
+#include "system/monrace/monrace-populations.h"
 #include <fmt/printf.h>
 #include <ostream>
 #include <sstream>
@@ -73,7 +74,7 @@ void do_cmd_knowledge_alliance(CreatureEntity &creature, bool detail)
                     if (r_ref->mob_num > 0) {
                         fff << fmt::sprintf("x %d\n", r_ref->mob_num);
                     } else {
-                        if (r_ref->max_num > 0) {
+                        if (MonracePopulations::get_instance().get_population(r_idx).get_max_number() > 0) {
                             fff << fmt::sprintf(_(" 全滅\n", " Wiped\n"));
                         } else {
                             fff << fmt::sprintf(_(" ----\n", " ----\n"));
