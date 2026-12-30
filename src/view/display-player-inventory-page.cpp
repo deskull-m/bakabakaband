@@ -10,6 +10,7 @@
 #include "flavor/object-flavor-types.h"
 #include "inventory/inventory-describer.h"
 #include "inventory/inventory-slot-types.h"
+#include "locale/multibyte-char.h"
 #include "system/creature-entity.h"
 #include "system/item-entity.h"
 #include "system/monrace/extended-slot.h"
@@ -17,12 +18,15 @@
 #include "term/term-color-types.h"
 #include "view/display-messages.h"
 #include <fmt/format.h>
+#include <string_view>
 
 namespace {
 
 constexpr int HEADER_ROW = 2;
 constexpr int EQUIPMENT_COL = 1;
 constexpr int INVENTORY_COL = 41;
+constexpr size_t EQUIPMENT_NAME_WIDTH = 24; //!< 装備品の名前を表示する桁数
+constexpr size_t INVENTORY_NAME_WIDTH = 33; //!< 所持品の名前を表示する桁数
 
 void put_section_header(int row, int col, std::string_view title)
 {
@@ -40,14 +44,14 @@ void display_equipment_section(CreatureEntity &creature)
             continue;
         }
         const auto &item = *creature.inventory[slot];
-        const auto label = fmt::format("{:<12} :", fmt::bytes(mention_use(creature, slot)));
+        const auto label = fmt::format("{:<12} :", mention_use(creature, slot));
         c_put_str(TERM_WHITE, label, row, EQUIPMENT_COL);
         if (!item.is_valid()) {
             const auto description = creature.is_slot_covered(slot) ? _("(全身鎧)", "(covered)") : _("(なし)", "(empty)");
             c_put_str(TERM_L_DARK, description, row, EQUIPMENT_COL + 14);
         } else {
             const auto desc = describe_flavor(creature, item, OD_OMIT_PREFIX | OD_NAME_AND_ENCHANT);
-            c_put_str(TERM_L_GREEN, desc.substr(0, 24), row, EQUIPMENT_COL + 14);
+            c_put_str(TERM_L_GREEN, str_prefix_by_width(desc, EQUIPMENT_NAME_WIDTH), row, EQUIPMENT_COL + 14);
         }
         ++row;
     }
@@ -57,13 +61,13 @@ void display_equipment_section(CreatureEntity &creature)
     for (size_t i = 0; i < slot_count; ++i) {
         const auto slot_type = creature.get_extended_slot_type(i);
         const auto name = get_extended_slot_name(slot_type);
-        const auto label = fmt::format("{:<12} :", fmt::bytes(name));
+        const auto label = fmt::format("{:<12} :", name);
         c_put_str(TERM_WHITE, label, row, EQUIPMENT_COL);
         if (i >= creature.get_extended_inventory_size() || !creature.get_extended_item(i) || !creature.get_extended_item(i)->is_valid()) {
             c_put_str(TERM_L_DARK, _("(なし)", "(empty)"), row, EQUIPMENT_COL + 14);
         } else {
             const auto desc = describe_flavor(creature, *creature.get_extended_item(i), OD_OMIT_PREFIX | OD_NAME_AND_ENCHANT);
-            c_put_str(TERM_L_GREEN, desc.substr(0, 24), row, EQUIPMENT_COL + 14);
+            c_put_str(TERM_L_GREEN, str_prefix_by_width(desc, EQUIPMENT_NAME_WIDTH), row, EQUIPMENT_COL + 14);
         }
         ++row;
     }
@@ -82,7 +86,7 @@ void display_inventory_section(CreatureEntity &creature)
 
         const auto letter = static_cast<char>('a' + slot);
         const auto desc = describe_flavor(creature, item, 0);
-        const auto line = fmt::format("{}) {}", letter, desc.substr(0, 33));
+        const auto line = fmt::format("{}) {}", letter, str_prefix_by_width(desc, INVENTORY_NAME_WIDTH));
         c_put_str(TERM_L_GREEN, line, row, INVENTORY_COL);
         ++item_count;
     }
