@@ -188,7 +188,6 @@
     <ClCompile Include="..\..\src\load\creature-common-loader.cpp" />
     <ClCompile Include="..\..\src\monster-floor\monster-movement-direction-list.cpp" />
     <ClCompile Include="..\..\src\monster-floor\party-generator.cpp" />
-    <ClCompile Include="..\..\src\monster-race\monster-era-type-name.cpp" />
     <ClCompile Include="..\..\src\mutation\mutation-data.cpp" />
     <ClCompile Include="..\..\src\save\alliance-writer.cpp" />
     <ClCompile Include="..\..\src\system\creature-entity.cpp" />
@@ -1093,7 +1092,6 @@
     <ClInclude Include="..\..\src\load\creature-common-loader.h" />
     <ClInclude Include="..\..\src\monster-floor\monster-movement-direction-list.h" />
     <ClInclude Include="..\..\src\monster-floor\party-generator.h" />
-    <ClInclude Include="..\..\src\monster-race\monster-era-type-name.h" />
     <ClInclude Include="..\..\src\monster-race\race-era-flags.h" />
     <ClInclude Include="..\..\src\mutation\mutation-data.h" />
     <ClInclude Include="..\..\src\save\alliance-writer.h" />
