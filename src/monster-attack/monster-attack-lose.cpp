@@ -14,6 +14,7 @@
 #include "status/bad-status-setter.h"
 #include "status/base-status.h"
 #include "status/element-resistance.h"
+#include "status/poison-resistance-checker.h"
 #include "system/creature-entity.h"
 #include "view/display-messages.h"
 
@@ -38,7 +39,7 @@ void calc_blow_disease(CreatureEntity &creature, MonsterAttackPlayer *monap_ptr)
         return;
     }
 
-    if (!(creature.has_resist_pois() || is_oppose_pois(creature)) && BadStatusSetter(creature).mod_poison(randint1(monap_ptr->rlev) + 5)) {
+    if (!PoisonResistanceChecker::has_resistance(creature) && BadStatusSetter(creature).mod_poison(randint1(monap_ptr->rlev) + 5)) {
         monap_ptr->obvious = true;
     }
 

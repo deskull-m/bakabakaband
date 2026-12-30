@@ -1465,6 +1465,9 @@
     <ClCompile Include="..\..\src\status\element-resistance.cpp">
       <Filter>status</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\src\status\poison-resistance-checker.cpp">
+      <Filter>status</Filter>
+    </ClCompile>
     <ClCompile Include="..\..\src\status\temporary-resistance.cpp">
       <Filter>status</Filter>
     </ClCompile>
@@ -4819,6 +4822,9 @@
       <Filter>spell-realm</Filter>
     </ClInclude>
     <ClInclude Include="..\..\src\status\element-resistance.h">
+      <Filter>status</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\status\poison-resistance-checker.h">
       <Filter>status</Filter>
     </ClInclude>
     <ClInclude Include="..\..\src\status\temporary-resistance.h">

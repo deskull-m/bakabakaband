@@ -16,6 +16,7 @@
 #include "player/player-damage.h"
 #include "player/player-status-flags.h"
 #include "status/element-resistance.h"
+#include "status/poison-resistance-checker.h"
 #include "system/creature-entity.h"
 #include "system/deferred-update-requests.h"
 #include "system/item-entity.h"
@@ -106,7 +107,7 @@ static void compensate_death_scythe_reflection_magnification(CreatureEntity &cre
         *magnification = 25;
     }
 
-    if (!(creature.has_resist_pois() || is_oppose_pois(creature)) && (*magnification < 25)) {
+    if (!PoisonResistanceChecker::has_resistance(creature) && (*magnification < 25)) {
         *magnification = 25;
     }
 

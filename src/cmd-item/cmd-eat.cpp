@@ -46,6 +46,7 @@
 #include "status/buff-setter.h"
 #include "status/element-resistance.h"
 #include "status/experience.h"
+#include "status/poison-resistance-checker.h"
 #include "status/shape-changer.h"
 #include "sv-definition/sv-food-types.h"
 #include "sv-definition/sv-junk-types.h"
@@ -75,7 +76,7 @@ static bool exe_eat_junk_type_object(CreatureEntity &creature, ItemEntity *o_ptr
     if (o_ptr->bi_key.sval() == SV_JUNK_FECES || o_ptr->bi_key.sval() == SV_KMR_CURRY) {
         msg_print("ワーォ！貴方は糞を喰った！");
         msg_print("『涙が出るほどうめぇ……』");
-        if (!(creature.has_resist_pois() || is_oppose_pois(creature))) {
+        if (!PoisonResistanceChecker::has_resistance(creature)) {
             (void)BadStatusSetter(creature).mod_poison(10 + randint1(10));
         }
         creature.plus_incident_tree("EAT_FECES", 1);
@@ -85,7 +86,7 @@ static bool exe_eat_junk_type_object(CreatureEntity &creature, ItemEntity *o_ptr
     if (o_ptr->bi_key.sval() == SV_JUNK_VOMITTING) {
         msg_print("ワーォ！貴方はゲロを喰った！");
         msg_print("『涙が出るほどうめぇ……』");
-        if (!(creature.has_resist_pois() || is_oppose_pois(creature))) {
+        if (!PoisonResistanceChecker::has_resistance(creature)) {
             (void)BadStatusSetter(creature).mod_poison(10 + randint1(10));
         }
         creature.plus_incident_tree("EAT_FECES", 1);
@@ -223,7 +224,7 @@ static bool exe_eat_corpse_type_object(CreatureEntity &creature, ItemEntity *o_p
     }
 
     if (monrace.meat_feed_flags.has(MonsterFeedType::POISONOUS)) {
-        if (!(creature.has_resist_pois() || is_oppose_pois(creature))) {
+        if (!PoisonResistanceChecker::has_resistance(creature)) {
             (void)BadStatusSetter(creature).mod_poison(10 + randint1(15));
         }
     }
@@ -302,7 +303,7 @@ static bool exe_eat_food_type_object(CreatureEntity &creature, const BaseitemKey
     BadStatusSetter bss(creature);
     switch (bi_key.sval().value()) {
     case SV_FOOD_POISON:
-        if (!(creature.has_resist_pois() || is_oppose_pois(creature))) {
+        if (!PoisonResistanceChecker::has_resistance(creature)) {
             if (bss.mod_poison(randint0(10) + 10)) {
                 creature.plus_incident_tree("EAT_POISON", 1);
                 return true;

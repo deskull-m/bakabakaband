@@ -572,6 +572,7 @@
     <ClCompile Include="..\..\src\spell\magic-type.cpp" />
     <ClCompile Include="..\..\src\spell\spell-info.cpp" />
     <ClCompile Include="..\..\src\status\element-resistance.cpp" />
+    <ClCompile Include="..\..\src\status\poison-resistance-checker.cpp" />
     <ClCompile Include="..\..\src\status\shape-changer.cpp" />
     <ClCompile Include="..\..\src\status\sight-setter.cpp" />
     <ClCompile Include="..\..\src\status\status-change-notice.cpp" />
@@ -1588,6 +1589,7 @@
     <ClInclude Include="..\..\src\spell-realm\spells-chaos.h" />
     <ClInclude Include="..\..\src\spell\spell-info.h" />
     <ClInclude Include="..\..\src\status\element-resistance.h" />
+    <ClInclude Include="..\..\src\status\poison-resistance-checker.h" />
     <ClInclude Include="..\..\src\status\shape-changer.h" />
     <ClInclude Include="..\..\src\status\sight-setter.h" />
     <ClInclude Include="..\..\src\status\status-change-notice.h" />
