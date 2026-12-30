@@ -91,7 +91,9 @@ public:
             game_term_pict_x11(column, row, foreground_attributes, foreground_characters, background_attributes, background_characters);
             return;
         case PictKind::ORIGINAL32:
+#ifdef HAVE_LIBPNG
             game_term_pict_original32_x11(column, row, foreground_attributes, foreground_characters, background_attributes, background_characters);
+#endif
             return;
         case PictKind::NONE:
             return;

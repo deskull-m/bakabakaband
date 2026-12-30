@@ -616,9 +616,10 @@ static void store_text_to_screen(int column, int row, int len, uint8_t col, std:
     auto &scr_cc = game_term->scr->c[row];
     const auto end = std::min<int>(column + len, std::ssize(scr_cc));
 
-    // 全角文字の右のマスから書き始めるなら、左のマスを空白にする
+    // 全角文字の右のマスから書き始めるなら、左のマスを空白にして全角印も落とす
     if ((column > 0) && (column < end) && scr_cc[column].is_wide_trail()) {
         scr_cc[column - 1] = TermChar::from_byte(' ');
+        scr_aa[column - 1] &= AF_KANJIC;
     }
 
     auto i = column;
@@ -629,12 +630,16 @@ static void store_text_to_screen(int column, int row, int len, uint8_t col, std:
         if (is_multibyte_char_at(ch) && (ch.find('\0') == std::string_view::npos) && (i + 1 < end)) {
             scr_cc[i] = TermChar::wide(ch);
             scr_cc[i + 1] = TermChar::wide_trail();
+            // get_cell() / append_text() が全角文字を復元できるよう、色に全角印を重ねる (#9713)
+            scr_aa[i] = static_cast<uint8_t>(col | AF_KANJI1);
+            scr_aa[i + 1] = static_cast<uint8_t>(col | AF_KANJI2);
             i += 2;
             continue;
         }
 
         // 収まらない全角文字は、前半のバイトだけを残さずに空白にする
         scr_cc[i] = TermChar::from_byte(is_mb_char_lead(ch.front()) ? ' ' : ch.front());
+        scr_aa[i] = col;
         i++;
     }
 
@@ -643,7 +648,8 @@ static void store_text_to_screen(int column, int row, int len, uint8_t col, std:
         scr_cc[i] = TermChar::from_byte(' ');
     }
 
-    for (auto col_x = column; col_x < end; col_x++) {
+    // 文字を書かなかった残りのマスは色だけ塗る (全角印は付けない)
+    for (auto col_x = i; col_x < end; col_x++) {
         scr_aa[col_x] = col;
     }
 }

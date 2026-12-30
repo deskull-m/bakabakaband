@@ -49,15 +49,16 @@ public:
      * @brief 文章を描く
      * @param column 桁
      * @param row 行
-     * @param cell_count マス数
+     * @param cell_count マス数 (term_text_win はバイト列から数え直すので使わない)
      * @param color 色
-     * @param text 文章。終端より前の NUL を含められる
-     * @details 切り方は TermTextSpan が行う。日本語版は最初の NUL まで、英語版はマス数ぶん。
+     * @param text 連結したバイト列
+     * @details term_text_win は第 3 引数にバイト数を取り (flush_text_run の run.length() 相当)、
+     * 内部でマス数を数え直す。cell_count ではなくバイト長を渡すこと。
      */
     void draw_text(int column, int row, int cell_count, TERM_COLOR color, std::string_view text) override
     {
-        const TermTextSpan span(text, cell_count);
-        term_text_win(column, row, cell_count, color, span.view());
+        (void)cell_count;
+        term_text_win(column, row, static_cast<int>(text.length()), color, text.data());
     }
 
     void draw_tile(int column, int row, const std::vector<uint8_t> &foreground_attributes, std::string_view foreground_characters,
