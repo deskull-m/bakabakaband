@@ -73,14 +73,14 @@ static std::unordered_map<tr_type, tr_type> flag_to_lesser_flag = {
 /*!
  * pbrief 光源扱いするフラグ一覧
  */
-static std::array<tr_type, 6> lite_flags = {
+constexpr auto lite_flags = std::to_array({
     TR_LITE_1,
     TR_LITE_2,
     TR_LITE_3,
     TR_LITE_M1,
     TR_LITE_M2,
     TR_LITE_M3,
-};
+});
 
 /*!
  * @brief 装備品の呪い状況文字列を作成する
