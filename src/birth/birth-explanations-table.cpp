@@ -334,6 +334,8 @@ const std::vector<std::string_view> race_explanations = {
         "Starfolk are people from other worlds who have built civilizations among the stars, close to humans in form and build. Unlike Aliens, who devour corpses, they eat the same food as humans. They are more intelligent than humans, but advance slightly more slowly. They cannot be chosen at character creation and exist mainly as such monsters."),
     _("マイアはヴァラールに次ぐ下級の神霊で、世界の創造に携わった古き存在です。人に近い姿を取ることが多く、不死にして恐れを知らず、見えざるものを見通します。魔力そのものを糧とします。アヴァターほどではないにせよあらゆる面で傑出しており、プレイヤーが作成時に選ぶことはできず、もっぱら同系のモンスターとして存在します。",
         "Maiar are lesser divine spirits ranking just below the Valar, ancient beings who took part in the shaping of the world. They usually take forms close to humans, are immortal, know no fear, and can see the unseen. They feed on magical power itself. Excellent in all aspects, if not quite to the degree of Avatars, they cannot be chosen at character creation and exist mainly as such monsters."),
+    _("ティーフリングは悪魔の血を引く人型の mortal で、角や尾など仄かに魔性の特徴を帯びています。悪魔の血ゆえに炎に耐性を持ち、暗がりでも目が利き、怜悧で人を惹きつける一方、信心深さには欠けます。生命の形態は悪魔に属するため、悪魔スレイが効き、邪神の恐怖には強くなります。プレイヤーが作成時に選ぶことはできず、もっぱら同系のモンスターとして存在します。",
+        "Tieflings are mortal humanoids descended from fiends, bearing faint infernal marks such as horns and tails. Their demonic blood grants resistance to fire and sight in the dark, and they are cunning and charismatic, if lacking in piety. Because their life form is demonic, demon-slaying weapons bite them, but they resist the fear of evil gods. They cannot be chosen at character creation and exist mainly as such monsters."),
 };
 
 /*! 職業の解説メッセージテーブル */

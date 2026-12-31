@@ -2441,6 +2441,23 @@ const player_race_info race_info[MAX_RACES] =
 			{ TR_RES_FEAR },
 		},
 	},
+	{
+		{ "ティーフリング", "Tiefling" }, "p",
+		{  0,  1, -1,  1,  1,  2 },
+		2,  5,  2,  1, 0,  10, 2,  0,
+		11,  120,
+		14,  6,
+		70,  6, 170, 25,
+		64,  4, 140, 20,
+		3,
+		0x3FFFFFFF,
+		PlayerRaceLifeType::DEMON,
+		PlayerRaceFoodType::RATION,
+		false,
+		{
+			{ TR_RES_FIRE },
+		},
+	},
 };
 
 // clang-format on
