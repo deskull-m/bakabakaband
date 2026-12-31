@@ -7688,7 +7688,7 @@
       "key": "SKELTAL_WASTE",
       "name": {
         "ja": "白骨めいた荒れ地",
-        "en": "",
+        "en": "skeletal waste",
       },
       "symbol": {
         "character": ".",
@@ -7704,7 +7704,7 @@
       "key": "BISMUTH_CRYSTAL_WASTE",
       "name": {
         "ja": "ビスマス結晶のような荒れ地",
-        "en": "",
+        "en": "bismuth crystal waste",
       },
       "symbol": {
         "character": ".",
