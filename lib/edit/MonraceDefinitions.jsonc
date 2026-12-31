@@ -12619,6 +12619,26 @@
         "list": ["CONF", "SCARE"],
         "probability": "1_IN_8",
       },
+      "final_summon": [
+        {
+          "id": 189,
+          "probability": 100,
+          "min_num": 2,
+          "max_num": 2,
+          "radius": 1,
+        },
+      ],
+      "message": [
+        {
+          "action": "SPEAK_SPAWN",
+          "chance": 1,
+          "use_name": false,
+          "message": {
+            "ja": "ピンク・ホラーは分裂した！",
+            "en": "The Pink horror divides!",
+          },
+        },
+      ],
     },
     {
       "id": 243,
@@ -40661,6 +40681,26 @@
         "BASH_DOOR",
         "WARRIOR",
       ],
+      "final_summon": [
+        {
+          "id": 693,
+          "probability": 85,
+          "min_num": 1,
+          "max_num": 1,
+          "radius": 20,
+        },
+      ],
+      "message": [
+        {
+          "action": "SPEAK_SPAWN",
+          "chance": 1,
+          "use_name": false,
+          "message": {
+            "ja": "新たな戦士が現れた！",
+            "en": "A new warrior steps forth!",
+          },
+        },
+      ],
     },
     {
       "id": 694,
@@ -61009,6 +61049,26 @@
         ],
         "probability": "1_IN_5",
       },
+      "final_summon": [
+        {
+          "id": 945,
+          "probability": 100,
+          "min_num": 1,
+          "max_num": 1,
+          "radius": 1,
+        },
+      ],
+      "message": [
+        {
+          "action": "SPEAK_SPAWN",
+          "chance": 1,
+          "use_name": false,
+          "message": {
+            "ja": "「ハァッハッハッハ！！私がバイケタルだ！！」",
+            "en": "Uwa-hahaha!  *I* am Biketal!",
+          },
+        },
+      ],
     },
     {
       "id": 950,
@@ -73986,6 +74046,26 @@
         "NO_FEAR",
         "RES_WATE",
       ],
+      "final_summon": [
+        {
+          "id": 1151,
+          "probability": 100,
+          "min_num": 4,
+          "max_num": 4,
+          "radius": 5,
+        },
+      ],
+      "message": [
+        {
+          "action": "SPEAK_SPAWN",
+          "chance": 1,
+          "use_name": false,
+          "message": {
+            "ja": "泡が弾けた！",
+            "en": "The bubble pops!",
+          },
+        },
+      ],
     },
     {
       "id": 1153,
@@ -74031,6 +74111,26 @@
         "NO_FEAR",
         "RES_WATE",
       ],
+      "final_summon": [
+        {
+          "id": 1152,
+          "probability": 100,
+          "min_num": 4,
+          "max_num": 4,
+          "radius": 5,
+        },
+      ],
+      "message": [
+        {
+          "action": "SPEAK_SPAWN",
+          "chance": 1,
+          "use_name": false,
+          "message": {
+            "ja": "泡が弾けた！",
+            "en": "The bubble pops!",
+          },
+        },
+      ],
     },
     {
       "id": 1154,
@@ -74075,6 +74175,26 @@
         "NO_SLEEP",
         "NO_FEAR",
         "RES_WATE",
+      ],
+      "final_summon": [
+        {
+          "id": 1153,
+          "probability": 100,
+          "min_num": 4,
+          "max_num": 4,
+          "radius": 5,
+        },
+      ],
+      "message": [
+        {
+          "action": "SPEAK_SPAWN",
+          "chance": 1,
+          "use_name": false,
+          "message": {
+            "ja": "泡が弾けた！",
+            "en": "The bubble pops!",
+          },
+        },
       ],
     },
     {
@@ -74187,6 +74307,26 @@
         "list": ["MISSILE"],
         "probability": "1_IN_5",
       },
+      "final_summon": [
+        {
+          "id": 1155,
+          "probability": 100,
+          "min_num": 4,
+          "max_num": 4,
+          "radius": 5,
+        },
+      ],
+      "message": [
+        {
+          "action": "SPEAK_SPAWN",
+          "chance": 1,
+          "use_name": false,
+          "message": {
+            "ja": "泡が弾けた！",
+            "en": "The bubble pops!",
+          },
+        },
+      ],
     },
     {
       "id": 1157,
@@ -74242,6 +74382,26 @@
         "list": ["MISSILE"],
         "probability": "1_IN_5",
       },
+      "final_summon": [
+        {
+          "id": 1156,
+          "probability": 100,
+          "min_num": 4,
+          "max_num": 4,
+          "radius": 5,
+        },
+      ],
+      "message": [
+        {
+          "action": "SPEAK_SPAWN",
+          "chance": 1,
+          "use_name": false,
+          "message": {
+            "ja": "泡が弾けた！",
+            "en": "The bubble pops!",
+          },
+        },
+      ],
     },
     {
       "id": 1158,
@@ -74297,6 +74457,26 @@
         "list": ["MISSILE"],
         "probability": "1_IN_5",
       },
+      "final_summon": [
+        {
+          "id": 1157,
+          "probability": 100,
+          "min_num": 4,
+          "max_num": 4,
+          "radius": 5,
+        },
+      ],
+      "message": [
+        {
+          "action": "SPEAK_SPAWN",
+          "chance": 1,
+          "use_name": false,
+          "message": {
+            "ja": "泡が弾けた！",
+            "en": "The bubble pops!",
+          },
+        },
+      ],
     },
     {
       "id": 1159,
@@ -74439,6 +74619,26 @@
         "list": ["BR_ELEC", "BR_PLAS"],
         "probability": "1_IN_2",
       },
+      "final_summon": [
+        {
+          "id": 1161,
+          "probability": 87,
+          "min_num": 1,
+          "max_num": 1,
+          "radius": 5,
+        },
+      ],
+      "message": [
+        {
+          "action": "SPEAK_SPAWN",
+          "chance": 1,
+          "use_name": false,
+          "message": {
+            "ja": "新たなモアイが現れた！",
+            "en": "A new moai steps forth!",
+          },
+        },
+      ],
     },
     {
       "id": 1162,
@@ -80953,6 +81153,26 @@
         "list": ["BA_ACID"],
         "probability": "1_IN_3",
       },
+      "final_summon": [
+        {
+          "id": 1255,
+          "probability": 100,
+          "min_num": 2,
+          "max_num": 2,
+          "radius": 1,
+        },
+      ],
+      "message": [
+        {
+          "action": "SPEAK_SPAWN",
+          "chance": 1,
+          "use_name": true,
+          "message": {
+            "ja": "が再生した！",
+            "en": "reproduced!",
+          },
+        },
+      ],
     },
     {
       "id": 1257,
@@ -81028,6 +81248,26 @@
         "list": ["BA_ACID"],
         "probability": "1_IN_3",
       },
+      "final_summon": [
+        {
+          "id": 1256,
+          "probability": 100,
+          "min_num": 2,
+          "max_num": 2,
+          "radius": 1,
+        },
+      ],
+      "message": [
+        {
+          "action": "SPEAK_SPAWN",
+          "chance": 1,
+          "use_name": true,
+          "message": {
+            "ja": "が再生した！",
+            "en": "reproduced!",
+          },
+        },
+      ],
     },
     {
       "id": 1258,
@@ -87719,6 +87959,26 @@
         "list": ["INVULNER"],
         "probability": "1_IN_8",
       },
+      "final_summon": [
+        {
+          "id": 1367,
+          "probability": 100,
+          "min_num": 1,
+          "max_num": 1,
+          "radius": 1,
+        },
+      ],
+      "message": [
+        {
+          "action": "SPEAK_SPAWN",
+          "chance": 1,
+          "use_name": false,
+          "message": {
+            "ja": "「これは『試練』だ　過去に打ち勝てという『試練』とオレは受けとった」",
+            "en": "This is a 'trial'. I took it as a 'trial' to overcome in the past.",
+          },
+        },
+      ],
     },
     {
       "id": 1367,
@@ -98103,6 +98363,26 @@
         "list": ["BLIND", "CONF", "SCARE", "CAUSE_2", "BA_POIS", "S_MONSTER"],
         "probability": "1_IN_5",
       },
+      "final_summon": [
+        {
+          "id": 965,
+          "probability": 100,
+          "min_num": 1,
+          "max_num": 1,
+          "radius": 1,
+        },
+      ],
+      "message": [
+        {
+          "action": "SPEAK_SPAWN",
+          "chance": 1,
+          "use_name": false,
+          "message": {
+            "ja": "箱の中から新たなミミックが現れた！",
+            "en": "A new mimic appears in the dead mimic!",
+          },
+        },
+      ],
     },
     {
       "id": 1530,
@@ -98165,6 +98445,26 @@
         "list": ["BLIND", "CONF", "SCARE", "CAUSE_2", "BA_POIS", "S_MONSTER"],
         "probability": "1_IN_4",
       },
+      "final_summon": [
+        {
+          "id": 1529,
+          "probability": 100,
+          "min_num": 1,
+          "max_num": 1,
+          "radius": 1,
+        },
+      ],
+      "message": [
+        {
+          "action": "SPEAK_SPAWN",
+          "chance": 1,
+          "use_name": false,
+          "message": {
+            "ja": "箱の中から新たなミミックが現れた！",
+            "en": "A new mimic appears in the dead mimic!",
+          },
+        },
+      ],
     },
     {
       "id": 1531,
@@ -98227,6 +98527,26 @@
         "list": ["BLIND", "CONF", "SCARE", "CAUSE_2", "BA_POIS", "S_MONSTER"],
         "probability": "1_IN_3",
       },
+      "final_summon": [
+        {
+          "id": 1530,
+          "probability": 100,
+          "min_num": 2,
+          "max_num": 3,
+          "radius": 1,
+        },
+      ],
+      "message": [
+        {
+          "action": "SPEAK_SPAWN",
+          "chance": 1,
+          "use_name": false,
+          "message": {
+            "ja": "箱の中から新たなミミックが現れた！",
+            "en": "A new mimic appears in the dead mimic!",
+          },
+        },
+      ],
     },
     {
       "id": 1532,
