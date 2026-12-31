@@ -91,6 +91,7 @@ const std::unordered_map<std::string_view, RaceBlowMethodType> monrace_blow_meth
     { "FECES", RaceBlowMethodType::FECES },
     { "PUTAWAY", RaceBlowMethodType::PUTAWAY },
     { "CHOKE", RaceBlowMethodType::CHOKE },
+    { "FIRECRACKER", RaceBlowMethodType::FIRECRACKER },
 };
 
 /*!

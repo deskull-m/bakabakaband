@@ -527,6 +527,12 @@ void MonsterAttackPlayer::process_player_stun()
 
     auto total = this->damage_dice.maxroll();
     auto accumulation_rank = PlayerStun::get_accumulation_rank(total, this->damage);
+    const auto is_firecracker = this->method == RaceBlowMethodType::FIRECRACKER;
+    if (is_firecracker) {
+        // 爆竹は朦朧を主目的とする攻撃種別。ダメージが小さくても確実に朦朧させるため下限を設ける。
+        accumulation_rank = calc_firecracker_stun_rank(accumulation_rank);
+    }
+
     if (accumulation_rank == 0) {
         return;
     }
@@ -545,6 +551,11 @@ void MonsterAttackPlayer::process_player_stun()
     auto is_powerful_body = str + dex + con > 80;
     if (is_powerful_body) {
         accumulation_rank--;
+    }
+
+    if (is_firecracker) {
+        // 痛恨の一撃や偶発の加算で往年の変愚のような permanent-stun にならないよう頭打ちにする。
+        accumulation_rank = std::min(accumulation_rank, FIRECRACKER_STUN_RANK_CAP);
     }
 
     auto stun_plus = PlayerStun::get_accumulation(accumulation_rank);
