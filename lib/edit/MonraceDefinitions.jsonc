@@ -69547,6 +69547,7 @@
       "rarity": 8,
       "exp": 20,
       "body_structure": "HUMANOID",
+      "player_race": "STARFOLK",
       "civilization": "GALACTIC",
       "escorts": [],
       "blows": [
@@ -69995,6 +69996,7 @@
       "rarity": 3,
       "exp": 100,
       "body_structure": "HUMANOID",
+      "player_race": "STARFOLK",
       "civilization": "GALACTIC",
       "escorts": [],
       "blows": [
@@ -82647,7 +82649,7 @@
       "rarity": 4,
       "exp": 150,
       "body_structure": "HUMANOID",
-      "player_race": "ALIEN",
+      "player_race": "STARFOLK",
       "civilization": "INDUSTRIAL",
       "escorts": [],
       "blows": [
@@ -99446,7 +99448,7 @@
       "rarity": 1,
       "exp": 80,
       "body_structure": "HUMANOID",
-      "player_race": "ALIEN",
+      "player_race": "STARFOLK",
       "civilization": "GALACTIC",
       "escorts": [],
       "blows": [
@@ -119678,7 +119680,7 @@
       "rarity": 2,
       "exp": 0,
       "body_structure": "HUMANOID",
-      "player_race": "ALIEN",
+      "player_race": "STARFOLK",
       "player_class": "NOBLE",
       "civilization": "INDUSTRIAL",
       "evolve": {
@@ -129806,7 +129808,7 @@
       "rarity": 2,
       "exp": 14500,
       "body_structure": "HUMANOID",
-      "player_race": "ALIEN",
+      "player_race": "STARFOLK",
       "civilization": "GALACTIC",
       "escorts": [],
       "blows": [
@@ -146743,6 +146745,7 @@
       "rarity": 2,
       "exp": 600,
       "body_structure": "HUMANOID",
+      "player_race": "STARFOLK",
       "civilization": "GALACTIC",
       "escorts": [],
       "blows": [

@@ -2408,6 +2408,21 @@ const player_race_info race_info[MAX_RACES] =
 			{ TR_REGEN },
 		},
     },
+	{
+		{ "スターフォーク", "Starfolk" }, "p",
+		{  0,  2,  0,  0,  0,  0 },
+		0,  0,  0,  0,  0,  10,  0,  0,
+		10,  110,
+		14,  6,
+		72,  6, 180, 25,
+		66,  4, 150, 20,
+		0,
+		0x3FFFFFFF,
+		PlayerRaceLifeType::LIVING,
+		PlayerRaceFoodType::RATION,
+		false,
+		{},
+	},
 };
 
 // clang-format on
