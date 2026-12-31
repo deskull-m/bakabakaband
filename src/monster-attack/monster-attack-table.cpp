@@ -1,6 +1,7 @@
 #include "monster-attack/monster-attack-table.h"
 #include "effect/attribute-types.h"
 #include "monster-attack/monster-attack-effect.h"
+#include <algorithm>
 
 /*!
  * @brief モンスターの打撃効力テーブル /
@@ -292,6 +293,8 @@ std::string get_blow_method_name(RaceBlowMethodType method)
         return "収納";
     case RaceBlowMethodType::CHOKE:
         return "絞殺";
+    case RaceBlowMethodType::FIRECRACKER:
+        return "爆竹";
     case RaceBlowMethodType::MAX:
         return "不明";
     }
@@ -370,10 +373,17 @@ std::string get_blow_method_tag(RaceBlowMethodType method)
         return "PUTAWAY";
     case RaceBlowMethodType::CHOKE:
         return "CHOKE";
+    case RaceBlowMethodType::FIRECRACKER:
+        return "FIRECRACKER";
     case RaceBlowMethodType::MAX:
         return "UNKNOWN";
     }
     return "UNKNOWN";
+}
+
+int calc_firecracker_stun_rank(int base_rank)
+{
+    return std::clamp(base_rank + FIRECRACKER_STUN_RANK_BONUS, FIRECRACKER_STUN_RANK_MIN, FIRECRACKER_STUN_RANK_CAP);
 }
 
 /*!

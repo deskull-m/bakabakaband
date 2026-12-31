@@ -114941,9 +114941,9 @@
           "damage_dice": "1d10",
         },
         {
-          "method": "SLASH",
+          "method": "FIRECRACKER",
           "effect": "HURT",
-          "damage_dice": "1d10",
+          "damage_dice": "1d5",
         },
       ],
       "skill": {

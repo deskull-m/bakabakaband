@@ -210,6 +210,11 @@ void describe_melee_method(mam_type *mam_ptr)
         mam_ptr->touched = true;
         break;
     }
+    case RaceBlowMethodType::FIRECRACKER: {
+        mam_ptr->act = MonsterBlowFormat(_("{}に爆竹を鳴らした。", "sets off firecrackers at {}."));
+        mam_ptr->touched = false;
+        break;
+    }
     case RaceBlowMethodType::NONE:
     case RaceBlowMethodType::MAX:
         break;

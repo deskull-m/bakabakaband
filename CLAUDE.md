@@ -4922,6 +4922,37 @@ $65000 / ランク 3 に達する (= 正業の店が盗品を買わなくなる)
   旧 `on_dead_earth_destroyer()` の `is_player()` ガードは、
   `monster_death()` の全呼出元がプレイヤーを渡すため元から no-op だった。
 
+### モンスターの攻撃種別「爆竹」(`RaceBlowMethodType::FIRECRACKER`) — Issue #1771
+
+SEKIRO ネタの打撃方法。朦朧を主目的とする搦め手で、**ダメージが小さくても確実に朦朧させ、
+ただし往年の変愚のような permanent-stun にならない程度に高め**の朦朧値を与える
+(`src/monster-attack/monster-attack-table.h`、`RaceBlowMethodType::FIRECRACKER = 33`)。
+
+- JSON の `blows` の `method` に `"FIRECRACKER"` と書く。`effect` は任意 (小ダメージの
+  `HURT` 等)。トークンは `monrace_blow_method`
+  (`src/definitions-reader/monrace-tokens-table.cpp`)。スキーマの `method` は enum 制約が
+  無い自由文字列なので**スキーマ変更は不要** (reader がトークン表で検証)。
+- 朦朧は打撃**方法**が決める (`PUNCH` / `KICK` / `BUTT` / `CRUSH` / `CHOKE` と同じく
+  describer が `do_stun = true` を立てる)。爆竹は非接触の炸裂なので `touched = false`
+  (オーラの反撃を受けない。音は `SoundKind::EXPLODE` を流すが `explode` 挙動は付けない)。
+- **朦朧値の高さ**は `process_player_stun()` (`monster-attack-player.cpp`) で、爆竹のときだけ
+  蓄積ランクを `calc_firecracker_stun_rank()` でクランプして実現する
+  (`monster-attack-table.{h,cpp}`)。既定定数は下限 `FIRECRACKER_STUN_RANK_MIN = 3` /
+  加算 `FIRECRACKER_STUN_RANK_BONUS = 2` / 上限 `FIRECRACKER_STUN_RANK_CAP = 5`。
+  素のランク (ダメージ由来) が 0 でも下限 3 (= 朦朧 21〜30 ターン) を保証し、痛恨の一撃や
+  偶発加算で rank 8 (= 朦朧 71〜80、往年の extreme) に達しないよう上限 5 で頭打ちにする。
+  バランス調整はこの 3 定数で行う。境界は
+  `src/test/monster-attack/test-monster-attack-table.cpp` で検証。
+- **朦朧はプレイヤーが被害者のときの機構**。monster-vs-monster では従来どおり打撃方法由来の
+  朦朧を被害モンスターへ付与しない (describe (`melee-switcher.cpp`) のみ対応)。
+- メソッドを足したので `RaceBlowMethodType` を網羅する switch に case を追加した
+  (describer / melee describe / `get_blow_method_name` / `get_blow_method_tag` /
+  lore の `combat-types-setter.cpp`)。`default` を持つ switch
+  (`display-lore-attacks.cpp` / `creature-entity.cpp` の `select_melee_weapon_slot`) は
+  従来どおり (爆竹は武器スロットを使わない素手系なので -1)。
+- **付与済み**: 「忍びの者」と自称するホビットの隠密 (id 1794, Lv14) の 2 本目の打撃を
+  `SLASH 1d10` → `FIRECRACKER 1d5` に差し替え (忍具としての爆竹。小ダメージ + 朦朧)。
+
 ### モンスターのレベル別HPダイス指定 (`hit_point_per_level`)
 
 `MonraceDefinition` に `Dice hit_dice_per_level`
