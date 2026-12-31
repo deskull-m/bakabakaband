@@ -5670,6 +5670,12 @@ bool shatter_magic_device(CreatureEntity &creature, const ItemEntity &item, int 
 - 詰所 (pit) の種類 `GAY` / `LES` は `pit` に書ける。`LES` は現状、入る種族が無いので部屋は作られない。
 - 百合天国☆ (22) は同じ広い条件のまま。
 
+### 砂漠・雪原の出現条件 (`monster_flags`)
+
+砂漠 (27) は火炎、雪原 (28) は冷気の耐性・免疫を持つ種族 (`IM_*` / `RES_*`) に寄せる (`flags_mode: "OR"`、それ以外は重み 5%)。
+OR なので、`ANIMAL` 等の広い条件を足すと偏りが薄れる (以前は `ANIMAL` だけで、耐性持ちは 1 割前後だった)。
+浅い階は耐性持ちの種族が少ないので、重みは下北沢 (2%) より緩めてある。
+
 ### 人工物のダンジョン (`ARTIFICIAL`) と整った水路 — Issue #1960
 
 #### 「人工物」を表すダンジョンフラグ (`ARTIFICIAL`)

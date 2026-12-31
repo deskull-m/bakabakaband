@@ -2448,8 +2448,8 @@
         "ALWAYS_LIGHT",
         "POLARIZED_STAIRS",
       ],
-      "monster_flags": ["ANIMAL"],
-      "normal_monster_rate": 25,
+      "monster_flags": ["IM_FIRE", "RES_FIRE"],
+      "normal_monster_rate": 5,
     },
     {
       "id": 28,
@@ -2545,8 +2545,8 @@
         "ALWAYS_LIGHT",
         "POLARIZED_STAIRS",
       ],
-      "monster_flags": ["ANIMAL"],
-      "normal_monster_rate": 25,
+      "monster_flags": ["IM_COLD", "RES_COLD"],
+      "normal_monster_rate": 5,
     },
     {
       "id": 29,
