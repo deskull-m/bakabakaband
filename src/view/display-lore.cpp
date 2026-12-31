@@ -1541,7 +1541,7 @@ void display_monster_spawn_items(lore_type *lore_ptr)
 {
     display_turn_action_entries(lore_ptr, lore_ptr->monrace->spawn_items,
         _("{}は行動する度に、", "On each turn, {} may produce "), _("を生み出す。", ".  "),
-        [](short bi_id) { return BaseitemList::get_instance().get_baseitem(bi_id).stripped_name(); });
+        [](short bi_id) { return str_rtrim(BaseitemList::get_instance().get_baseitem(bi_id).stripped_name()); });
 }
 
 /*!

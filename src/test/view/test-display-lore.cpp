@@ -81,6 +81,7 @@ TEST_CASE("display_monster_spawn_monsters lists every monster spawned on each tu
     test::MonraceRecordsTestAccess records;
     auto &monrace_list = MonraceList::get_instance();
     auto &monrace = monrace_list.emplace(static_cast<MonraceId>(1));
+    monrace.idx = static_cast<MonraceId>(1); // 撃破数は種族IDごとの記録に付くため必要
     monrace_list.emplace(static_cast<MonraceId>(2)).name = LocalizedString("larva", "larva");
     monrace_list.emplace(static_cast<MonraceId>(3)).name = LocalizedString("pupa", "pupa");
 
