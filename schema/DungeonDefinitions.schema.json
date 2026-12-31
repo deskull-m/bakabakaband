@@ -110,7 +110,7 @@
                             },
                             "pit": {
                                 "type": "array",
-                                "description": "pit 種別フラグ名の配列 (ORC / TROLL / GIANT / HORROR / SYMBOL_GOOD / SYMBOL_EVIL / CHAPEL / DRAGON / DEMON / DARK_ELF)",
+                                "description": "pit 種別フラグ名の配列 (ORC / TROLL / GIANT / HORROR / SYMBOL_GOOD / SYMBOL_EVIL / CHAPEL / DRAGON / DEMON / DARK_ELF / GAY / LES)",
                                 "items": {
                                     "type": "string",
                                     "enum": [
@@ -123,7 +123,9 @@
                                         "CHAPEL",
                                         "DRAGON",
                                         "DEMON",
-                                        "DARK_ELF"
+                                        "DARK_ELF",
+                                        "GAY",
+                                        "LES"
                                     ]
                                 }
                             },
