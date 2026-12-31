@@ -81,6 +81,8 @@ const std::unordered_map<std::string_view, PitKind> dungeon_pit_kinds = {
     { "DRAGON", PitKind::DRAGON },
     { "DEMON", PitKind::DEMON },
     { "DARK_ELF", PitKind::DARK_ELF },
+    { "GAY", PitKind::GAY },
+    { "LES", PitKind::LES },
 };
 
 /*!

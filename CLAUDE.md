@@ -5660,6 +5660,16 @@ bool shatter_magic_device(CreatureEntity &creature, const ItemEntity &item, int 
 (残り回数・生成レベルについての単調性、下限 1 と上限 500 での飽和、
 自傷量が常に威力より小さいこと、半径の段差)。
 
+### 下北沢の出現条件 (`monster_flags`)
+
+下北沢 (21) は `NASTY` (クッソ汚い) か `HOMO_SEXUAL` を持つ種族に絞る (`flags_mode: "OR"`、それ以外は重み 2%)。
+
+- **`MALE` や `monster_symbols` を足さないこと**。OR なので 1 つでも広い条件があると、ほぼ半数の種族が合ってしまい偏りが消える
+  (以前は `MALE` と `p` `h` `H` `g` があり、狙いの種族は実測で約 1 割だった。現在は 7〜8 割)。
+- 女性で `HOMO_SEXUAL` の種族は全て `NASTY` も持つので、「男性かつ同性愛」の複合条件は要らない。
+- 詰所 (pit) の種類 `GAY` / `LES` は `pit` に書ける。`LES` は現状、入る種族が無いので部屋は作られない。
+- 百合天国☆ (22) は同じ広い条件のまま。
+
 ### 人工物のダンジョン (`ARTIFICIAL`) と整った水路 — Issue #1960
 
 #### 「人工物」を表すダンジョンフラグ (`ARTIFICIAL`)

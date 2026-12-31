@@ -1781,27 +1781,8 @@
         "extra_spawn_probability": 6250,
         "obj_good": 75,
         "obj_great": 20,
-        "pit": [
-          "ORC",
-          "TROLL",
-          "GIANT",
-          "HORROR",
-          "SYMBOL_GOOD",
-          "SYMBOL_EVIL",
-          "CHAPEL",
-          "DEMON",
-          "DARK_ELF",
-        ],
-        "nest": [
-          "CLONE",
-          "JELLY",
-          "SYMBOL_GOOD",
-          "SYMBOL_EVIL",
-          "MIMIC",
-          "HORROR",
-          "CHAPEL",
-          "UNDEAD",
-        ],
+        "pit": ["SYMBOL_GOOD", "SYMBOL_EVIL", "GAY"],
+        "nest": ["CLONE", "JELLY", "SYMBOL_GOOD", "SYMBOL_EVIL", "MIMIC"],
       },
       "floor": {
         "tiles": [
@@ -1844,8 +1825,7 @@
         ],
       },
       "flags": ["ALWAY_ARENA", "NO_CAVE", "CURTAIN", "GLASS_ROOM", "ARTIFICIAL"],
-      "monster_flags": ["MALE", "NASTY", "HOMO_SEXUAL"],
-      "monster_symbols": ["p", "h", "H", "g"],
+      "monster_flags": ["NASTY", "HOMO_SEXUAL"],
       "specific_vaults": [
         {
           "floor": 50,

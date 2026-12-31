@@ -86181,6 +86181,7 @@
         "NO_SLEEP",
         "NO_FEAR",
         "INSECT",
+        "NASTY",
       ],
       "skill": {
         "list": ["SHRIEK"],
@@ -87139,6 +87140,7 @@
         "IM_FIRE",
         "NO_CONF",
         "NO_SLEEP",
+        "NASTY",
       ],
     },
     {
@@ -95509,6 +95511,7 @@
         "NO_SLEEP",
         "NO_FEAR",
         "MIMIC",
+        "NASTY",
       ],
     },
     {
@@ -104701,6 +104704,7 @@
         "FORCE_MAXHP",
         "UNIQUE",
         "HUMAN",
+        "NASTY",
       ],
     },
     {
@@ -104767,6 +104771,7 @@
         "BASH_DOOR",
         "NO_CONF",
         "NO_FEAR",
+        "NASTY",
       ],
       "skill": {
         "list": ["BO_MANA"],
@@ -105555,6 +105560,7 @@
         "NO_FEAR",
         "RAND_25",
         "QUANTUM",
+        "NASTY",
       ],
       "skill": {
         "list": ["BLINK"],
@@ -105629,6 +105635,7 @@
         "RES_NETH",
         "NO_CONF",
         "NO_SLEEP",
+        "NASTY",
       ],
       "skill": {
         "list": ["MIND_BLAST", "DRAIN_MANA"],
@@ -105727,6 +105734,7 @@
         "NONLIVING",
         "RES_TELE",
         "NEVER_BLOW",
+        "NASTY",
       ],
       "skill": {
         "list": ["BLINK", "S_UNDEAD"],
@@ -110901,6 +110909,7 @@
         "NONLIVING",
         "SCATOLOGIST",
         "VORTEX",
+        "NASTY",
       ],
       "skill": {
         "list": ["BR_FECES"],
@@ -113114,7 +113123,16 @@
       },
       "alliance": "DOKACHANS",
       "mob": 1000,
-      "flags": ["SCATOLOGIST", "FRIENDS", "CAN_FLY", "DOG", "FECES", "BASH_DOOR", "IM_POIS"],
+      "flags": [
+        "SCATOLOGIST",
+        "FRIENDS",
+        "CAN_FLY",
+        "DOG",
+        "FECES",
+        "BASH_DOOR",
+        "IM_POIS",
+        "NASTY",
+      ],
       "skill": {
         "list": ["BR_FECES"],
         "probability": "1_IN_7",
@@ -114080,6 +114098,7 @@
         "NO_SLEEP",
         "NO_FEAR",
         "NONLIVING",
+        "NASTY",
       ],
       "skill": {
         "list": ["CONF", "SLOW", "MIND_BLAST", "DRAIN_MANA"],
@@ -114969,6 +114988,7 @@
         "WILD_TOWN",
         "WILD_ONLY",
         "UNIQUE",
+        "NASTY",
       ],
     },
     {
@@ -117161,6 +117181,7 @@
         "JOKE",
         "DROP_GOOD",
         "DROP_3D2",
+        "NASTY",
       ],
     },
     {
@@ -117231,6 +117252,7 @@
         "JOKE",
         "DROP_GOOD",
         "DROP_3D2",
+        "NASTY",
       ],
     },
     {
@@ -120916,6 +120938,7 @@
         "TAKE_ITEM",
         "OPEN_DOOR",
         "HENTAI",
+        "NASTY",
       ],
       "equip_kind": [
         {
@@ -133950,6 +133973,7 @@
         "NO_SLEEP",
         "NO_FEAR",
         "MIMIC",
+        "NASTY",
       ],
       "drop_tval": [
         {
@@ -134180,6 +134204,7 @@
         "NO_SLEEP",
         "NONLIVING",
         "FECES",
+        "NASTY",
       ],
     },
     {
@@ -138351,6 +138376,7 @@
         "IM_POIS",
         "RES_LITE",
         "HENTAI",
+        "NASTY",
       ],
     },
     {
