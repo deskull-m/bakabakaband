@@ -32,6 +32,7 @@ std::pair<std::string, std::string> roff_lines(std::string_view str)
     term_type term{};
     term_init(&term, 80, 24, 16);
     game_term = &term;
+    term_clear();
     c_roff(TERM_WHITE, str);
 
     const auto read_line = [](int y) {
