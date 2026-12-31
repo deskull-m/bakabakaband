@@ -922,6 +922,7 @@ const std::unordered_map<std::string_view, PlayerRaceType> monrace_player_race =
     { "DRAGON", PlayerRaceType::DRAGON },
     { "SAIYAN", PlayerRaceType::SAIYAN },
     { "STARFOLK", PlayerRaceType::STARFOLK },
+    { "MAIAR", PlayerRaceType::MAIAR },
 };
 
 /*!

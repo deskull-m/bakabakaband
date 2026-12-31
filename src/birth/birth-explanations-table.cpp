@@ -332,6 +332,8 @@ const std::vector<std::string_view> race_explanations = {
         "Saiyans are a warrior race born on Planet Vegeta, much like humans but for their monkey tails. They live for battle and know no fear. They are stronger and tougher than Barbarians and heal quickly, but are poor at using magical devices. This race cannot be chosen at character creation."),
     _("スターフォークは星々の間に文明を築いた宇宙人で、姿も体つきも人間に近い人々です。死体を貪る異星人とは異なり、人間と同じ食事を摂ります。人間よりも知能に優れますが、成長はわずかに遅くなります。プレイヤーが作成時に選ぶことはできず、もっぱら同系のモンスターとして存在します。",
         "Starfolk are people from other worlds who have built civilizations among the stars, close to humans in form and build. Unlike Aliens, who devour corpses, they eat the same food as humans. They are more intelligent than humans, but advance slightly more slowly. They cannot be chosen at character creation and exist mainly as such monsters."),
+    _("マイアはヴァラールに次ぐ下級の神霊で、世界の創造に携わった古き存在です。人に近い姿を取ることが多く、不死にして恐れを知らず、見えざるものを見通します。魔力そのものを糧とします。アヴァターほどではないにせよあらゆる面で傑出しており、プレイヤーが作成時に選ぶことはできず、もっぱら同系のモンスターとして存在します。",
+        "Maiar are lesser divine spirits ranking just below the Valar, ancient beings who took part in the shaping of the world. They usually take forms close to humans, are immortal, know no fear, and can see the unseen. They feed on magical power itself. Excellent in all aspects, if not quite to the degree of Avatars, they cannot be chosen at character creation and exist mainly as such monsters."),
 };
 
 /*! 職業の解説メッセージテーブル */
