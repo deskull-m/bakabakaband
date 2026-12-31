@@ -143,6 +143,7 @@ enum class PlayerRaceType : int {
     DRAGON = 134, //!< ドラゴン。NPC専用 (竜そのもの。ドラコニアンとは別)
     SAIYAN = 135, //!< サイヤ人。NPC専用 (野蛮人に準ずる)
     STARFOLK = 136, //!< スターフォーク。NPC専用 (人に近い文明を持つ宇宙人。異星人とは別)
+    MAIAR = 137, //!< マイア。NPC専用 (ヴァラールに次ぐ下級の神霊)
     MAX,
     NONE = -1,
 };

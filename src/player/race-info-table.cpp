@@ -2423,6 +2423,24 @@ const player_race_info race_info[MAX_RACES] =
 		false,
 		{},
 	},
+	{
+		{ "マイア", "Maia" }, "A",
+		{  3,  3,  3,  2,  3,  3 },
+		4,  7,  8,  2, 6,  12, 2,  0,
+		13,  230,
+		200, 100,
+		78,  8, 180, 12,
+		74,  8, 160, 10,
+		2,
+		0x00000000,
+		PlayerRaceLifeType::NONLIVING,
+		PlayerRaceFoodType::MANA,
+		false,
+		{
+			{ TR_SEE_INVIS },
+			{ TR_RES_FEAR },
+		},
+	},
 };
 
 // clang-format on
