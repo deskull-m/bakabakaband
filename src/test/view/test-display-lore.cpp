@@ -46,6 +46,17 @@ std::string kind_tags_of(MonsterSex sex, bool is_unique = false)
     return text;
 }
 
+// 落とし子の表示を得る
+std::string spawn_monsters_text_of(monster_lore_mode mode)
+{
+    std::string text;
+    const auto output = LoreOutputFactory::create_text(text);
+    lore_type lore(static_cast<MonraceId>(1), mode, *output);
+    lore.know_everything = (mode == MONSTER_LORE_DEBUG);
+    display_monster_spawn_monsters(&lore);
+    return text;
+}
+
 }
 
 TEST_CASE("display_monster_kind_tags shows the sex of the monster")
@@ -62,4 +73,34 @@ TEST_CASE("display_monster_kind_tags shows the sex of the monster")
     CHECK(kind_tags_of(MonsterSex::MALE, true) == test::cat(TAG_UNIQUE, TAG_MALE, "\n"));
     CHECK(kind_tags_of(MonsterSex::FEMALE, true) == test::cat(TAG_UNIQUE, TAG_FEMALE, "\n"));
     CHECK(kind_tags_of(MonsterSex::NONE, true) == test::cat(TAG_UNIQUE, "\n"));
+}
+
+TEST_CASE("display_monster_spawn_monsters lists every monster spawned on each turn")
+{
+    test::MonraceListTestAccess monraces;
+    test::MonraceRecordsTestAccess records;
+    auto &monrace_list = MonraceList::get_instance();
+    auto &monrace = monrace_list.emplace(static_cast<MonraceId>(1));
+    monrace_list.emplace(static_cast<MonraceId>(2)).name = LocalizedString("larva", "larva");
+    monrace_list.emplace(static_cast<MonraceId>(3)).name = LocalizedString("pupa", "pupa");
+
+    // 産み落とすモンスターが無ければ何も表示しない
+    CHECK(spawn_monsters_text_of(MONSTER_LORE_DEBUG).empty());
+
+    monrace.spawn_monsters.emplace_back(5, 16, static_cast<MonraceId>(2));
+    monrace.spawn_monsters.emplace_back(1, 30, static_cast<MonraceId>(3));
+
+    // 倒したことが無ければ表示しない
+    CHECK(spawn_monsters_text_of(MONSTER_LORE_NORMAL).empty());
+
+    const auto check_text = [](const std::string &text) {
+        CHECK(text.contains("5/16"));
+        CHECK(text.contains("larva"));
+        CHECK(text.contains("1/30"));
+        CHECK(text.contains("pupa"));
+    };
+    check_text(spawn_monsters_text_of(MONSTER_LORE_DEBUG));
+
+    monrace.increment_kills_all_games();
+    check_text(spawn_monsters_text_of(MONSTER_LORE_NORMAL));
 }

@@ -1446,7 +1446,7 @@ bool process_monster_spawn_monster(CreatureEntity &creature, MONSTER_IDX m_idx, 
 {
 
     CreatureEntity *m_ptr = &creature.get_floor()->get_monster(m_idx);
-    MonraceDefinition *r_ptr = &MonraceList::get_instance().get_monrace(m_ptr->get_r_idx());
+    const MonraceDefinition *r_ptr = &MonraceList::get_instance().get_monrace(m_ptr->get_r_idx());
     if ((r_ptr->spawn_monsters.size() == 0) || (creature.get_floor()->num_repro >= MAX_REPRODUCTION)) {
         return false;
     }
@@ -1480,10 +1480,6 @@ bool process_monster_spawn_monster(CreatureEntity &creature, MONSTER_IDX m_idx, 
         auto idx = std::get<2>(spawn_info);
         if (randint1(deno) <= num) {
             if (multiply_monster(creature, m_idx, idx, false, (m_ptr->is_pet() ? PM_FORCE_PET : 0))) {
-                auto &monster = creature.get_floor()->get_monster(m_idx);
-                if (monster.is_visible_on_map() && is_original_ap_and_seen(creature, *m_ptr)) {
-                    r_ptr->misc_flags.set(MonsterMiscType::MULTIPLY);
-                }
                 return true;
             }
         }

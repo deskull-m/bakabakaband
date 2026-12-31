@@ -30,6 +30,8 @@
 #include "system/monrace/monrace-populations.h"
 #include "system/monrace/monrace-record.h"
 #include "system/player-type-definition.h"
+#include "system/terrain/terrain-definition.h"
+#include "system/terrain/terrain-list.h"
 #include "term/term-color-types.h"
 #include "term/z-term.h"
 #include "tracking/lore-tracker.h"
@@ -1479,6 +1481,78 @@ void display_monster_dead_spawns(lore_type *lore_ptr)
             numerator, denominator));
 #endif
     }
+}
+
+/*!
+ * @brief 行動する度に確率で起こす処理の一覧を思い出として表示する
+ * @param lore_ptr モンスターの思い出構造体への参照ポインタ
+ * @param entries 表示対象の指定 (分子, 分母, 対象のID)
+ * @param lead_format 導入句の書式 (人称代名詞を {} で 1 つだけ取る)
+ * @param tail 結びの語
+ * @param describe_target 対象のIDから表示名を得る関数
+ * @details 撃破時の生成と同じく、1 体でも倒すまでは表示しない。
+ */
+template <typename Id, typename TargetDescriber>
+static void display_turn_action_entries(lore_type *lore_ptr, const std::vector<std::tuple<int, int, Id>> &entries, concptr lead_format, concptr tail, TargetDescriber describe_target)
+{
+    if (entries.empty()) {
+        return;
+    }
+
+    if (!lore_ptr->know_everything && lore_ptr->monrace->get_kills_all_games() == 0) {
+        return;
+    }
+
+    lore_ptr->output.write(fmt::format(fmt::runtime(lead_format), _(str_upcase_first(Who::who(lore_ptr->msex)), Who::who(lore_ptr->msex))));
+    auto is_first = true;
+    for (const auto &[numerator, denominator, target_id] : entries) {
+        if (!is_first) {
+            lore_ptr->output.write(_("、", ", "));
+        }
+
+        is_first = false;
+        const std::string target_name = describe_target(target_id);
+#ifdef JP
+        lore_ptr->output.write(fmt::format("確率{}/{}で{}", numerator, denominator, target_name));
+#else
+        lore_ptr->output.write(fmt::format("{} (probability {}/{})", target_name, numerator, denominator));
+#endif
+    }
+
+    lore_ptr->output.write(tail);
+}
+
+/*!
+ * @brief モンスターの思い出に、行動する度に産み落とすモンスターを表示する
+ * @param lore_ptr モンスターの思い出構造体への参照ポインタ
+ */
+void display_monster_spawn_monsters(lore_type *lore_ptr)
+{
+    display_turn_action_entries(lore_ptr, lore_ptr->monrace->spawn_monsters,
+        _("{}は行動する度に、", "On each turn, {} may spawn "), _("を産み落とす。", ".  "),
+        [](MonraceId monrace_id) { return MonraceList::get_instance().get_monrace(monrace_id).name.string(); });
+}
+
+/*!
+ * @brief モンスターの思い出に、行動する度に生み出すアイテムを表示する
+ * @param lore_ptr モンスターの思い出構造体への参照ポインタ
+ */
+void display_monster_spawn_items(lore_type *lore_ptr)
+{
+    display_turn_action_entries(lore_ptr, lore_ptr->monrace->spawn_items,
+        _("{}は行動する度に、", "On each turn, {} may produce "), _("を生み出す。", ".  "),
+        [](short bi_id) { return BaseitemList::get_instance().get_baseitem(bi_id).stripped_name(); });
+}
+
+/*!
+ * @brief モンスターの思い出に、行動する度に起こす足元の地形の変化を表示する
+ * @param lore_ptr モンスターの思い出構造体への参照ポインタ
+ */
+void display_monster_terrain_changes(lore_type *lore_ptr)
+{
+    display_turn_action_entries(lore_ptr, lore_ptr->monrace->change_feats,
+        _("{}は行動する度に、足元の地形を", "On each turn, {} may turn the terrain underfoot into "), _("に変える。", ".  "),
+        [](FEAT_IDX terrain_id) { return TerrainList::get_instance().get_terrain(terrain_id).name; });
 }
 
 /*!

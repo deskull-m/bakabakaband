@@ -193,6 +193,9 @@ void process_monster_lore(CreatureEntity &creature, MonraceId r_idx, monster_lor
     display_monster_immunities(lore_ptr);
     display_monster_alert(lore_ptr);
     display_monster_drops(lore_ptr);
+    display_monster_spawn_monsters(lore_ptr);
+    display_monster_spawn_items(lore_ptr);
+    display_monster_terrain_changes(lore_ptr);
     display_monster_dead_spawns(lore_ptr);
     display_monster_blows(lore_ptr);
     display_monster_guardian(lore_ptr);
