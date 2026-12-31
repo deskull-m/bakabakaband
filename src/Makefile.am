@@ -1586,6 +1586,7 @@ hengband_test_SOURCES = \
 	test/system/terrain/test-terrain-config.cpp \
 	\
 	test/term/test-gameterm.cpp \
+	test/term/test-screen-processor.cpp \
 	test/term/test-term-char.cpp \
 	test/term/test-terminal-request.cpp \
 	test/term/test-z-rand.cpp \

@@ -254,11 +254,12 @@ static std::vector<TermCellSymbol> c_roff_wrap(int x, int y, int w, std::string_
 
     // 次の行の先頭が行頭禁則文字になるとき、または行末が行末禁則文字になるときは、行末の１文字を次の行へ送る。
     // 半角の始め括弧は下の語単位の折り返しがそのまま次の行へ送るので、全角のときだけここで送る。
-    const auto wraps_at_last_char = (((ch.length() == 2) && is_kinsoku(ch)) || line_ends_with_kinsoku) && ((ch.length() == 2) || last_is_full_width);
+    const auto is_full_width = is_multibyte_char_at(ch);
+    const auto wraps_at_last_char = ((is_full_width && is_kinsoku(ch)) || line_ends_with_kinsoku) && (is_full_width || last_is_full_width);
     if (wraps_at_last_char) {
         wrap_chars = last_cells;
         wrap_col = x - static_cast<int>(last_cells.size());
-    } else if (ch.length() == 1) {
+    } else if (!is_full_width) {
         /* 現在が半角文字の場合 */
         for (auto i = 0; i < x; i++) {
             const auto cell = term_what_cell(i, y).value_or(TermCellSymbol{ 0, TermChar::from_byte(' ') });
@@ -302,10 +303,10 @@ void c_roff(TERM_COLOR a, std::string_view str)
         return;
     }
 
-    for (auto s = str.begin(); s != str.end(); ++s) {
-        const auto is_kanji = is_multibyte_char_at(std::string_view(s, str.end()));
-
-        if (*s == '\n') {
+    for (auto rest = str; !rest.empty();) {
+        auto ch = mb_first_char(rest);
+        rest.remove_prefix(ch.length());
+        if (ch.front() == '\n') {
             if (y + 1 < hgt) {
                 term_erase(0, y + 1);
             }
@@ -313,10 +314,14 @@ void c_roff(TERM_COLOR a, std::string_view str)
             return;
         }
 
-        const auto ch = (is_kanji || isprint(*s)) ? *s : ' ';
+        // 全角文字は文字全体を、1バイトの文字は表示できなければ空白を置く
+        if (!is_multibyte_char_at(ch) && !isprint(static_cast<unsigned char>(ch.front()))) {
+            ch = " ";
+        }
 
-        if ((x >= ((is_kanji) ? wid - 2 : wid - 1)) && (ch != ' ')) {
-            const auto wrap_chars = c_roff_wrap(x, y, wid, std::string_view(s, std::next(s, is_kanji ? 2 : 1)));
+        const auto char_width = static_cast<int>(str_display_width(ch));
+        if ((x >= wid - char_width) && (ch != " ")) {
+            const auto wrap_chars = c_roff_wrap(x, y, wid, ch);
 
             y++;
             if (y == hgt) {
@@ -333,17 +338,8 @@ void c_roff(TERM_COLOR a, std::string_view str)
             x = wrap_chars.size();
         }
 
-        if (is_kanji) {
-            term_addstr(2, a, std::string_view(s, std::next(s, 2)));
-            s++;
-            x++;
-        } else {
-            term_addstr(1, a, std::string_view(&ch, 1));
-        }
-
-        if (++x > wid) {
-            x = wid;
-        }
+        term_addstr(char_width, a, ch);
+        x = std::min(x + char_width, wid);
     }
 }
 
