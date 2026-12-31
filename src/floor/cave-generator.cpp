@@ -250,13 +250,19 @@ static void make_doors(CreatureEntity &creature, DungeonData *dd_ptr, dt_type *d
     }
 }
 
+/*!
+ * @brief 部屋の無いフロアで、通路の起点と終点になる点を無作為に決める
+ * @details 点は必ず外周の内側から選ぶ。通路は外周の内側にしか掘れないので、
+ *          四隅を起点にすると build_tunnel() がどの方向へも進めず無限ループになり、
+ *          外周を終点にすると決して届かない。
+ */
 static void make_only_tunnel_points(const FloorType &floor, DungeonData *dd_ptr)
 {
     int point_num = (floor.width * floor.height) / 200 + randint1(3);
     dd_ptr->cent_n = point_num;
     for (int i = 0; i < point_num; i++) {
-        dd_ptr->centers[i].y = randint0(floor.height);
-        dd_ptr->centers[i].x = randint0(floor.width);
+        dd_ptr->centers[i].y = rand_range(1, floor.height - 2);
+        dd_ptr->centers[i].x = rand_range(1, floor.width - 2);
     }
 }
 

@@ -6,6 +6,7 @@
 #include "core/asking-player.h"
 #include "io/input-key-acceptor.h"
 #include "io/input-key-requester.h"
+#include "locale/multibyte-char.h"
 #include "mutation/mutation-flag-types.h"
 #include "mutation/mutation-investor-remover.h"
 #include "system/creature-entity.h"
@@ -189,9 +190,8 @@ static void display_mutations_for_selection(CreatureEntity &creature)
         for (int i = page_start; i < page_end; i++) {
             const auto &[id, name, has_mutation] = all_mutations[i];
 
-            // Very compact truncation - 15 chars max
-            auto truncated_name = name.length() > 15 ? name.substr(0, 15) : name;
-            const auto display_text = fmt::format("{:02}:{:<15}", id, fmt::bytes(truncated_name));
+            // Very compact truncation - 15 columns max
+            const auto display_text = fmt::format("{:02}:{:<15}", id, str_prefix_by_width(name, 15));
 
             // Use color: white for owned, dark gray for unowned
             const auto color = has_mutation ? TERM_WHITE : TERM_SLATE;

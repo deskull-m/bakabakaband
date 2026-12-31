@@ -87,8 +87,7 @@ public:
     uint8_t door_power{}; /*!< 扉の強度 */
     uint8_t trap_power{}; /*!< 罠の解除難易度 */
     uint8_t tunnel_power{}; /*!< トンネル掘削難易度 */
-    TerrainSymbols symbol_definitions; //!< デフォルトの地形シンボル (色/文字).
-    TerrainSymbols symbol_configs; //!< 設定変更後の地形シンボル (色/文字).
+    TerrainSymbols symbol_definitions; //!< デフォルトの地形シンボル (色/文字). 設定変更後のシンボルは TerrainConfigs が持つ.
     int change_priority;
     int hygiene = 0;
 
@@ -108,10 +107,4 @@ public:
     bool is_closed_door() const;
     bool has(TerrainCharacteristics tc) const;
     bool set_specific_type(uint8_t specific_type);
-
-    void reset_lighting(bool is_config = true);
-
-private:
-    void reset_lighting_ascii(TerrainSymbols &symbols);
-    void reset_lighting_graphics(TerrainSymbols &symbols);
 };

@@ -80,7 +80,7 @@ bool can_save = false;
 
 static void process_fishing(CreatureEntity &creature)
 {
-    term_xtra(TERM_XTRA_DELAY, 10);
+    term_request(TerminalRequest::DELAY, 10);
     if (one_in_(1000)) {
         bool success = false;
         get_mon_num_prep_enum(creature, MonraceHook::FISHING);

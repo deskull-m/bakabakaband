@@ -14,7 +14,7 @@
 #include "system/floor/floor-info.h"
 #include "system/grid-type-definition.h"
 #include "system/item-entity.h"
-#include "system/monrace/monrace-definition.h"
+#include "system/monrace/monrace-service.h"
 #include "system/terrain/terrain-definition.h"
 #include "system/terrain/terrain-list.h"
 #include "term/z-rand.h"
@@ -152,8 +152,7 @@ bool alloc_stairs(CreatureEntity &creature, FEAT_IDX feat, int num, int walls, t
         auto quest_id = floor.get_quest_id();
         const auto &quests = QuestList::get_instance();
         if (floor.dun_level > 1 && inside_quest(quest_id)) {
-            const auto &monrace = quests.get_quest(quest_id).get_bounty();
-            if (!monrace.is_dead_unique()) {
+            if (!MonraceService::is_dead_unique(quests.get_quest(quest_id).r_idx)) {
                 return true;
             }
         }

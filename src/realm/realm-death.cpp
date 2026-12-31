@@ -1,15 +1,17 @@
+/*!
+ * @file realm-death.cpp
+ * @brief 暗黒領域魔法の実装
+ */
+
 #include "realm/realm-death.h"
 #include "avatar/avatar.h"
 #include "cmd-action/cmd-spell.h"
-#include "effect/effect-characteristics.h"
-#include "effect/effect-processor.h"
 #include "hpmp/hp-mp-processor.h"
 #include "player-base/player-class.h"
 #include "player-info/race-info.h"
-#include "player/digestion-processor.h"
 #include "player/player-damage.h"
-#include "realm/realm-types.h"
-#include "spell-kind/spells-charm.h"
+#include "player/player-realm.h"
+#include "racial/racial-vampire.h"
 #include "spell-kind/spells-detection.h"
 #include "spell-kind/spells-genocide.h"
 #include "spell-kind/spells-launcher.h"
@@ -17,18 +19,30 @@
 #include "spell-kind/spells-perception.h"
 #include "spell-kind/spells-sight.h"
 #include "spell-kind/spells-specific-bolt.h"
+#include "spell-realm/spells-death.h"
 #include "spell/spells-diceroll.h"
-#include "spell/spells-object.h"
-#include "spell/spells-status.h"
 #include "spell/spells-summon.h"
+#include "status/body-improvement.h"
 #include "status/buff-setter.h"
-#include "status/element-resistance.h"
-#include "status/experience.h"
-#include "status/shape-changer.h"
 #include "system/creature-entity.h"
 #include "target/target-getter.h"
 #include "util/dice.h"
 #include <fmt/format.h>
+
+namespace {
+/*!
+ * @brief モンスター消滅・抹殺・周辺抹殺の威力を、プレイヤーの職業とレベルから求める
+ * @param creature クリーチャーへの参照
+ * @return 威力
+ * @details 暗黒領域を第一領域・第二領域のどちらとして使うかで、職業の得意さの段階を引き分ける
+ */
+int calc_genocide_power(CreatureEntity &creature)
+{
+    const auto position = PlayerRealm(creature).position_of(RealmType::DEATH);
+    const auto aptitude = PlayerRealm::get_aptitude(RealmType::DEATH, position);
+    return DeathSpellPower::get_genocide_power(creature.get_level(), aptitude);
+}
+}
 
 /*!
  * @brief 暗黒領域魔法の各処理を行う
@@ -53,7 +67,7 @@ tl::optional<std::string> do_death_spell(CreatureEntity &creature, SPELL_IDX spe
         }
 
         if (cast) {
-            detect_monsters_nonliving(creature, rad);
+            detect_monsters_evil(creature, rad);
         }
     } break;
 
@@ -99,20 +113,8 @@ tl::optional<std::string> do_death_spell(CreatureEntity &creature, SPELL_IDX spe
     } break;
 
     case 2: {
-        POSITION rad = DETECT_RAD_DEFAULT;
-
-        if (info) {
-            return info_radius(rad);
-        }
-
-        if (cast) {
-            detect_monsters_evil(creature, rad);
-        }
-    } break;
-
-    case 3: {
-        int dam = 10 + plev / 2;
-        POSITION rad = 2;
+        const auto dam = DeathSpellPower::get_dark_mist_damage(plev);
+        constexpr auto rad = 2;
 
         if (info) {
             return info_damage(dam);
@@ -124,72 +126,64 @@ tl::optional<std::string> do_death_spell(CreatureEntity &creature, SPELL_IDX spe
                 return tl::nullopt;
             }
 
-            fire_ball(creature, AttributeType::POIS, dir, dam, rad);
+            fire_ball(creature, AttributeType::DARK, dir, dam, rad);
         }
     } break;
 
-    case 4: {
-        int power = plev;
-
-        if (info) {
-            return info_power(power);
-        }
-
-        if (cast) {
-            const auto dir = get_aim_dir(creature);
-            if (!dir) {
-                return tl::nullopt;
-            }
-
-            sleep_monster(creature, dir, plev);
-        }
-    } break;
-
-    case 5: {
-        int base = 20;
-        const Dice dice(1, 20);
+    case 3: {
+        constexpr auto base = 50;
+        const Dice dice(1, 50);
 
         if (info) {
             return info_duration(base, dice);
         }
 
         if (cast) {
-            set_oppose_pois(creature, dice.roll() + base, false);
+            DeathSpellCaster::cast_undead_mind(creature, base + dice.roll());
+        }
+    } break;
+
+    case 4: {
+        constexpr auto base = 50;
+        const Dice dice(1, 50);
+
+        if (info) {
+            return info_duration(base, dice);
+        }
+
+        if (cast) {
+            DeathSpellCaster::cast_undead_eyes(creature, base + dice.roll());
+        }
+    } break;
+
+    case 5: {
+        constexpr auto base = 80;
+        const Dice dice(1, 80);
+
+        if (info) {
+            return info_duration(base, dice);
+        }
+
+        if (cast) {
+            set_tim_regen(creature, base + dice.roll(), false);
         }
     } break;
 
     case 6: {
-        int power = plev;
-
         if (info) {
-            return info_power(power);
+            return info_damage(VampiricDrain::get_damage(plev));
         }
 
         if (cast) {
-            const auto dir = get_aim_dir(creature);
-            if (!dir) {
+            if (!VampiricDrain::bite(creature, true)) {
                 return tl::nullopt;
             }
-
-            fear_monster(creature, dir, plev);
-            stun_monster(creature, dir, plev);
         }
     } break;
 
     case 7: {
-        int power = plev;
-
-        if (info) {
-            return info_power(power);
-        }
-
         if (cast) {
-            const auto dir = get_aim_dir(creature);
-            if (!dir) {
-                return tl::nullopt;
-            }
-
-            control_one_undead(creature, dir, plev);
+            DeathSpellCaster::summon_bones(creature);
         }
     } break;
 
@@ -219,149 +213,7 @@ tl::optional<std::string> do_death_spell(CreatureEntity &creature, SPELL_IDX spe
     } break;
 
     case 9: {
-        const Dice dice(8 + (plev - 5) / 4, 8);
-
-        if (info) {
-            return info_damage(dice);
-        }
-
-        if (cast) {
-            const auto dir = get_aim_dir(creature);
-            if (!dir) {
-                return tl::nullopt;
-            }
-
-            fire_bolt_or_beam(creature, beam_chance(creature), AttributeType::NETHER, dir, dice.roll());
-        }
-    } break;
-
-    case 10: {
-        int dam = (30 + plev) * 2;
-        POSITION rad = plev / 10 + 2;
-
-        if (info) {
-            return info_damage(dam / 2);
-        }
-
-        if (cast) {
-            project(creature, 0, rad, creature.y, creature.x, dam, AttributeType::POIS, PROJECT_KILL | PROJECT_ITEM);
-        }
-    } break;
-
-    case 11: {
-        int power = plev + 50;
-
-        if (info) {
-            return info_power(power);
-        }
-
-        if (cast) {
-            const auto dir = get_aim_dir(creature);
-            if (!dir) {
-                return tl::nullopt;
-            }
-
-            fire_ball_hide(creature, AttributeType::GENOCIDE, dir, power, 0);
-        }
-    } break;
-
-    case 12: {
-        if (cast) {
-            brand_weapon(creature, 3);
-        }
-    } break;
-
-    case 13: {
-        const Dice dice(1, plev * 2);
-        int base = plev * 2;
-
-        if (info) {
-            return info_damage(dice, base);
-        }
-
-        if (cast) {
-            int dam = base + dice.roll();
-
-            const auto dir = get_aim_dir(creature);
-            if (!dir) {
-                return tl::nullopt;
-            }
-
-            if (hypodynamic_bolt(creature, dir, dam)) {
-                chg_virtue(creature, Virtue::SACRIFICE, -1);
-                chg_virtue(creature, Virtue::VITALITY, -1);
-
-                hp_player(creature, dam);
-
-                /*
-                 * Gain nutritional sustenance:
-                 * 150/hp drained
-                 *
-                 * A Food ration gives 5000
-                 * food points (by contrast)
-                 * Don't ever get more than
-                 * "Full" this way But if we
-                 * ARE Gorged, it won't cure
-                 * us
-                 */
-                dam = creature.get_food() + std::min(5000, 100 * dam);
-
-                /* Not gorged already */
-                if (creature.get_food() < PY_FOOD_MAX) {
-                    set_food(creature, dam >= PY_FOOD_MAX ? PY_FOOD_MAX - 1 : dam);
-                }
-            }
-        }
-    } break;
-
-    case 14: {
-        if (cast) {
-            animate_dead(creature, 0, creature.y, creature.x);
-        }
-    } break;
-
-    case 15: {
-        int power = plev + 50;
-
-        if (info) {
-            return info_power(power);
-        }
-
-        if (cast) {
-            symbol_genocide(creature, power, true);
-        }
-    } break;
-
-    case 16: {
-        int base = 25;
-        const Dice dice(1, 25);
-
-        if (info) {
-            return info_duration(base, dice);
-        }
-
-        if (cast) {
-            (void)berserk(creature, base + dice.roll());
-        }
-    } break;
-
-    case 17: {
-        if (info) {
-            return KWD_RANDOM;
-        }
-
-        if (cast) {
-            const auto dir = get_aim_dir(creature);
-            if (!dir) {
-                return tl::nullopt;
-            }
-
-            cast_invoke_spirits(creature, dir);
-        }
-    } break;
-
-    case 18: {
-        const Dice dice(4 + (plev - 5) / 4, 8);
+        const auto dice = DeathSpellPower::get_dark_bolt_dice(plev);
 
         if (info) {
             return info_damage(dice);
@@ -377,25 +229,165 @@ tl::optional<std::string> do_death_spell(CreatureEntity &creature, SPELL_IDX spe
         }
     } break;
 
-    case 19: {
-        int b_base = 25;
-        const Dice b_dice(1, 25);
-        int sp_base = plev / 2;
-        const Dice sp_dice(1, 20 + plev / 2);
+    case 10: {
+        constexpr auto base = 20;
+        const Dice dice(1, 20);
 
         if (info) {
-            return info_duration(b_base, b_dice);
+            return info_duration(base, dice);
         }
 
         if (cast) {
-            (void)berserk(creature, b_base + b_dice.roll());
-            set_acceleration(creature, sp_dice.roll() + sp_base, false);
+            DeathSpellCaster::cast_undead_shroud(creature, base + dice.roll());
+        }
+    } break;
+
+    case 11: {
+        const auto dam = DeathSpellPower::get_vampiric_bolt_damage(plev);
+
+        if (info) {
+            return info_damage(dam);
+        }
+
+        if (cast) {
+            const auto dir = get_aim_dir(creature);
+            if (!dir) {
+                return tl::nullopt;
+            }
+
+            if (hypodynamic_bolt(creature, dir, dam)) {
+                chg_virtue(creature, Virtue::SACRIFICE, -1);
+                chg_virtue(creature, Virtue::VITALITY, -1);
+
+                hp_player(creature, dam);
+                VampiricDrain::gain_nutrition(creature, dam);
+            }
+        }
+    } break;
+
+    case 12: {
+        const auto power = calc_genocide_power(creature);
+
+        if (info) {
+            return info_power(power);
+        }
+
+        if (cast) {
+            const auto dir = get_aim_dir(creature);
+            if (!dir) {
+                return tl::nullopt;
+            }
+
+            fire_ball_hide(creature, AttributeType::GENOCIDE, dir, power, 0);
+        }
+    } break;
+
+    case 13: {
+        if (cast) {
+            if (randint1(50) > plev) {
+                if (!ident_spell(creature, false)) {
+                    return tl::nullopt;
+                }
+            } else {
+                if (!identify_fully(creature, false)) {
+                    return tl::nullopt;
+                }
+            }
+        }
+    } break;
+
+    case 14: {
+        if (cast) {
+            const auto pos = creature.get_position();
+            animate_dead(creature, 0, pos.y, pos.x);
+        }
+    } break;
+
+    case 15: {
+        const auto dice = DeathSpellPower::get_nether_wave_dice(plev);
+
+        if (info) {
+            return info_damage(dice);
+        }
+
+        if (cast) {
+            const auto result = project_all_los_with_result(creature, AttributeType::HYPODYNAMIA, dice.roll());
+            const auto heal = DeathSpellPower::calc_nether_wave_heal(result.lost_hp, plev);
+            if (heal > 0) {
+                hp_player(creature, heal);
+            }
+        }
+    } break;
+
+    case 16: {
+        if (info) {
+            return KWD_RANDOM;
+        }
+
+        if (cast) {
+            const auto dir = get_aim_dir(creature);
+            if (!dir) {
+                return tl::nullopt;
+            }
+
+            cast_invoke_spirits(creature, dir);
+        }
+    } break;
+
+    case 17: {
+        constexpr auto base = 20;
+        const Dice dice(1, 20);
+
+        if (info) {
+            return info_duration(base, dice);
+        }
+
+        if (cast) {
+            DeathRealmEffect::set_dark_aura(creature, base + dice.roll(), false);
+        }
+    } break;
+
+    case 18: {
+        const auto dam = DeathSpellPower::get_dark_grasp_damage(plev);
+        constexpr auto rad = 0;
+
+        if (info) {
+            return info_damage(dam);
+        }
+
+        if (cast) {
+            const auto dir = get_aim_dir(creature);
+            if (!dir) {
+                return tl::nullopt;
+            }
+
+            fire_ball(creature, AttributeType::DARK, dir, dam, rad);
+        }
+    } break;
+
+    case 19: {
+        constexpr auto base = 20;
+        const Dice dice(1, 20);
+
+        if (info) {
+            return info_duration(base, dice);
+        }
+
+        if (cast) {
+            DeathRealmEffect::set_reaper_hand(creature, base + dice.roll(), false);
         }
     } break;
 
     case 20: {
+        const auto base = 10 + plev / 2;
+        const Dice dice(1, 10 + plev / 2);
+
+        if (info) {
+            return info_duration(base, dice);
+        }
+
         if (cast) {
-            brand_weapon(creature, 4);
+            set_mimic(creature, base + dice.roll(), MimicKindType::VAMPIRE, false);
         }
     } break;
 
@@ -426,19 +418,19 @@ tl::optional<std::string> do_death_spell(CreatureEntity &creature, SPELL_IDX spe
     } break;
 
     case 22: {
-        const Dice dice(1, plev * 3);
+        const auto power = calc_genocide_power(creature);
 
         if (info) {
-            return info_damage(dice);
+            return info_power(power);
         }
 
         if (cast) {
-            dispel_living(creature, dice.roll());
+            symbol_genocide(creature, power, true);
         }
     } break;
 
     case 23: {
-        int dam = 100 + plev * 2;
+        const auto dam = DeathSpellPower::get_soul_incineration_damage(plev);
         POSITION rad = 4;
 
         if (info) {
@@ -451,7 +443,7 @@ tl::optional<std::string> do_death_spell(CreatureEntity &creature, SPELL_IDX spe
                 return tl::nullopt;
             }
 
-            fire_ball(creature, AttributeType::DARK, dir, dam, rad);
+            fire_ball(creature, AttributeType::HELL_FIRE, dir, dam, rad);
         }
     } break;
 
@@ -473,40 +465,19 @@ tl::optional<std::string> do_death_spell(CreatureEntity &creature, SPELL_IDX spe
         break;
 
     case 26: {
+        constexpr auto rad = DETECT_RAD_DEFAULT;
+
+        if (info) {
+            return info_radius(rad);
+        }
+
         if (cast) {
-            if (randint1(50) > plev) {
-                if (!ident_spell(creature, false)) {
-                    return tl::nullopt;
-                }
-            } else {
-                if (!identify_fully(creature, false)) {
-                    return tl::nullopt;
-                }
-            }
+            DeathSpellCaster::detect_nonliving(creature);
         }
     } break;
 
     case 27: {
-        int base = 10 + plev / 2;
-        const Dice dice(1, 10 + plev / 2);
-
-        if (info) {
-            return info_duration(base, dice);
-        }
-
-        if (cast) {
-            set_mimic(creature, base + dice.roll(), MimicKindType::VAMPIRE, false);
-        }
-    } break;
-
-    case 28: {
-        if (cast) {
-            restore_level(creature);
-        }
-    } break;
-
-    case 29: {
-        int power = plev + 50;
+        const auto power = calc_genocide_power(creature);
 
         if (info) {
             return info_power(power);
@@ -514,6 +485,43 @@ tl::optional<std::string> do_death_spell(CreatureEntity &creature, SPELL_IDX spe
 
         if (cast) {
             mass_genocide(creature, power, true);
+        }
+    } break;
+
+    case 28: {
+        const auto base = DeathSpellPower::get_darkness_storm_base(plev);
+        const auto dice = DeathSpellPower::get_darkness_storm_dice();
+        constexpr auto rad = 4;
+
+        if (info) {
+            return info_damage(dice, base);
+        }
+
+        if (cast) {
+            const auto dir = get_aim_dir(creature);
+            if (!dir) {
+                return tl::nullopt;
+            }
+
+            fire_ball(creature, AttributeType::DARK, dir, base + dice.roll(), rad);
+        }
+    } break;
+
+    case 29: {
+        const auto dam = DeathSpellPower::get_death_breath_damage(creature.get_current_hp());
+        constexpr auto rad = 3;
+
+        if (info) {
+            return info_damage(dam);
+        }
+
+        if (cast) {
+            const auto dir = get_aim_dir(creature);
+            if (!dir) {
+                return tl::nullopt;
+            }
+
+            fire_breath(creature, AttributeType::HYPODYNAMIA, dir, dam, rad);
         }
     } break;
 

@@ -283,6 +283,7 @@ public:
     bool grows_stats = false; //!< レベルアップ時に能力値も成長させるか (提案C2。既定false=オプトイン。既定バランス不変)
     bool consumes_mp = false;
     bool drops_sacred_treasures = false; //!< 撃破者が「なまけもの」なら未生成のナマケ装備を 1 つ落とすか //!< 呪文詠唱時に MP を消費するか (提案C4。既定false=オプトイン。既定バランス不変)
+    bool equips_only_fixed_items = false; //!< 生成時装備指定 (equip_kinds / equip_tvals) の品だけを装備するか。役割装備・武装度充填をせず、一般ドロップと拾った品は所持品に入れる
     EnumClassFlagGroup<PlayerMutationType> mutations{}; //!< 生成時に付与する突然変異 (提案C5。空=なし=オプトイン)
     RealmType realm_abilities = RealmType::NONE; //!< 詠唱能力を付与する魔法領域 (提案C6。NONE=なし=オプトイン。詠唱時に realm 由来の MonsterAbilityType を追加)
     RealmType realm_abilities2 = RealmType::NONE; //!< 詠唱能力を付与する第2魔法領域 (提案C6第2弾。NONE=なし=オプトイン。realm_abilities と併用して二重詠唱者に)
@@ -338,14 +339,11 @@ public:
     tl::optional<DEPTH> max_level{}; //!< 生成上限階層 (この階層より深い階では通常生成されない。未指定なら無制限)
     RARITY rarity{}; //!< レアリティ / Rarity of creature
     DisplaySymbol symbol_definition{}; //!< 定義上のシンボル (色/文字).
-    MONSTER_NUMBER max_num{}; //!< 階に最大存在できる数 / Maximum population allowed per level
     MONSTER_NUMBER mob_num{}; //!< 動員可能数
-    MONSTER_NUMBER cur_num{}; //!< 階に現在いる数 / Monster population on current level
     MonraceId father{}; //!< 父親モンスター種族ID
     MonraceId mother{}; //!< 母親モンスター種族ID
     int32_t collapse_over = 0; //!< 生成条件：時空崩壊度加減
     int32_t plus_collapse{}; //!< 死亡時の時空崩壊度進行値
-    FLOOR_IDX floor_id{}; //!< 存在している保存階ID /  Location of unique monster
     PERCENTAGE cur_hp_per{}; //!< 生成時現在HP率(%)
     AllianceType alliance_idx = AllianceType::NONE;
     //! 6 能力値 (STR/INT/WIS/DEX/CON/CHR) の生成時補正値 (内部 10 単位 = 表示 1.0 単位)。
@@ -401,7 +399,7 @@ public:
     bool has_undead_flag() const;
     bool is_explodable() const;
     bool is_angel_superficially() const;
-    bool try_saving_throw(int caster_level) const;
+    bool try_saving_throw(int power) const;
     bool is_teleport_immune(const EnumClassFlagGroup<MonsterResistanceType> &flags) const;
     bool symbol_char_is_any_of(std::string_view symbol_characters) const;
     std::string get_died_message() const;
@@ -421,7 +419,6 @@ public:
     tl::optional<std::string> get_message(std::string_view monster_name, const MonsterMessageType message_type) const;
     const std::vector<DropArtifact> &get_drop_artifacts() const;
     const std::vector<Reinforce> &get_reinforces() const;
-    bool can_generate() const;
     GridFlow get_grid_flow_type() const;
     bool is_suitable_for_floor() const;
     bool is_suitable_for_random_quest() const;
@@ -475,19 +472,9 @@ public:
     tl::optional<MonraceDeathExplosion> death_explosion; //!< 死亡時爆発 (未指定なら爆発しない)
     tl::optional<MonraceDeathRandomArtifact> death_random_artifact; //!< 死亡時ランダムアーティファクト (未指定なら生成しない)
 
-    //!< @todo ここから先はミュータブルなフィールドなので分離すべき.
-    bool has_entity() const;
-    bool should_display(bool is_alive) const;
     bool is_details_known() const;
     bool is_blow_damage_known(int num_blow) const;
-    void kill_unique();
     void clear_defeat();
-    bool is_dead_unique() const;
-
-    void reset_current_numbers();
-    void increment_current_numbers();
-    void decrement_current_numbers();
-    void reset_max_number();
 
     // 撃破数・被殺害数の記録 (MonraceRecord へ this->idx で委譲する facade)
     int get_killed_player_count() const;

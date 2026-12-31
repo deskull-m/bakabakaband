@@ -102,16 +102,19 @@
 #include "world/world.h"
 #include <ctime>
 #include <fmt/format.h>
+#include <ranges>
 
 static void restore_windows(CreatureEntity &creature)
 {
     creature.set_hack_mutation(false);
     AngbandWorld::get_instance().character_icky_depth = 1;
     term_activate(angband_terms[0]);
-    angband_terms[0]->resize_hook = resize_map;
-    for (auto i = 1U; i < angband_terms.size(); ++i) {
-        if (angband_terms[i]) {
-            angband_terms[i]->resize_hook = redraw_window;
+    if (angband_terms[0] != nullptr) {
+        angband_terms[0]->install_resize(0, true);
+    }
+    for (const auto &[index, term] : std::views::zip(std::views::iota(1), angband_terms | std::views::drop(1))) {
+        if (term != nullptr) {
+            term->install_resize(index, false);
         }
     }
 
@@ -321,7 +324,7 @@ static void generate_world(CreatureEntity &creature, bool new_game)
 
 static void init_io(CreatureEntity &creature)
 {
-    term_xtra(TERM_XTRA_REACT, 0);
+    term_request(TerminalRequest::REACT, 0);
     DeferredUpdateRequests::get_instance().fill_up_sub_flags();
     handle_stuff(creature);
     if (arg_force_original) {

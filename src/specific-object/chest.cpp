@@ -21,6 +21,7 @@
 #include "status/bad-status-setter.h"
 #include "status/base-status.h"
 #include "status/element-resistance.h"
+#include "status/poison-resistance-checker.h"
 #include "sv-definition/sv-other-types.h"
 #include "system/creature-entity.h"
 #include "system/deferred-update-requests.h"
@@ -146,7 +147,7 @@ void Chest::fire_trap(const Pos2D &pos, short item_idx)
     /* Poison */
     if (trap.has(ChestTrapType::POISON)) {
         msg_print(_("突如吹き出した緑色のガスに包み込まれた！", "A puff of green gas surrounds you!"));
-        if (!(this->creature_ptr->has_resist_pois() || is_oppose_pois(*this->creature_ptr))) {
+        if (!PoisonResistanceChecker::has_resistance(*this->creature_ptr)) {
             (void)BadStatusSetter(*this->creature_ptr).mod_poison(10 + randint1(20));
         }
     }

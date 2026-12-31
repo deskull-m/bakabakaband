@@ -16,6 +16,9 @@
     <Filter Include="cmd-action">
       <UniqueIdentifier>{29551d52-3134-550d-b7b4-e31d69fd59ce}</UniqueIdentifier>
     </Filter>
+    <Filter Include="cmd-item">
+      <UniqueIdentifier>{82229812-7858-459b-8e8b-0d0ba76fbe45}</UniqueIdentifier>
+    </Filter>
     <Filter Include="cmd-io">
       <UniqueIdentifier>{e069960f-7c8e-4a93-b43d-36b2f719cb12}</UniqueIdentifier>
     </Filter>
@@ -118,6 +121,9 @@
     <Filter Include="system\monrace">
       <UniqueIdentifier>{92ff44d3-839e-4000-9ff0-d6cdefda0a83}</UniqueIdentifier>
     </Filter>
+    <Filter Include="system\terrain">
+      <UniqueIdentifier>{cf40e41e-45c9-4097-a03a-26ba506479b2}</UniqueIdentifier>
+    </Filter>
     <Filter Include="term">
       <UniqueIdentifier>{8a4e1d2c-6b3f-4a7e-9c2d-1e5f7a0b3c9d}</UniqueIdentifier>
     </Filter>
@@ -184,6 +190,9 @@
     </ClCompile>
     <ClCompile Include="..\..\src\test\cmd-action\test-cmd-hissatsu.cpp">
       <Filter>cmd-action</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\test\cmd-item\test-cmd-eat.cpp">
+      <Filter>cmd-item</Filter>
     </ClCompile>
     <ClCompile Include="..\..\src\test\cmd-io\test-cmd-autopick.cpp">
       <Filter>cmd-io</Filter>
@@ -476,13 +485,28 @@
     <ClCompile Include="..\..\src\test\system\monrace\test-monrace-max-level.cpp">
       <Filter>system\monrace</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\src\test\system\monrace\test-monrace-population.cpp">
+      <Filter>system\monrace</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\test\system\monrace\test-monrace-service.cpp">
+      <Filter>system\monrace</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\test\system\terrain\test-terrain-config.cpp">
+      <Filter>system\terrain</Filter>
+    </ClCompile>
     <ClCompile Include="..\..\src\test\term\test-gameterm.cpp">
+      <Filter>term</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\test\term\test-screen-processor.cpp">
       <Filter>term</Filter>
     </ClCompile>
     <ClCompile Include="..\..\src\test\term\test-term-char.cpp">
       <Filter>term</Filter>
     </ClCompile>
     <ClCompile Include="..\..\src\test\term\test-z-rand.cpp">
+      <Filter>term</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\test\term\test-terminal-request.cpp">
       <Filter>term</Filter>
     </ClCompile>
     <ClCompile Include="..\..\src\test\term\test-z-term.cpp">

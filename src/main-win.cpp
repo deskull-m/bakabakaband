@@ -52,7 +52,7 @@
  * </p>
  *
  * <p>
- * The "term_xtra_win_clear()" function should probably do a low-level
+ * The "term_request_win_clear()" function should probably do a low-level
  * clear of the current window, and redraw the borders and other things,
  * if only for efficiency.
  * </p>

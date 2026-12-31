@@ -1,3 +1,8 @@
+/*!
+ * @file effect-monster-charm.cpp
+ * @brief 魅了・支配・捕獲など、モンスターを従わせる効果
+ */
+
 #include "effect/effect-monster-charm.h"
 #include "avatar/avatar.h"
 #include "effect/effect-monster-util.h"
@@ -320,7 +325,7 @@ ProcessResult effect_monster_domination(CreatureEntity &creature, EffectMonster 
     const auto is_unique = em_ptr->monrace->kind_flags.has(MonsterKindType::UNIQUE);
     const auto is_questor = em_ptr->monrace->misc_flags.has(MonsterMiscType::QUESTOR);
     const auto is_no_confusion = em_ptr->monrace->resistance_flags.has(MonsterResistanceType::NO_CONF);
-    if (is_unique || is_questor || is_no_confusion || (em_ptr->monrace->level > randint1((em_ptr->dam - 10) < 1 ? 1 : (em_ptr->dam - 10)) + 10)) {
+    if (is_unique || is_questor || is_no_confusion || em_ptr->monrace->try_saving_throw(em_ptr->dam)) {
         if ((em_ptr->monrace->resistance_flags.has(MonsterResistanceType::NO_CONF)) && is_original_ap_and_seen(creature, *em_ptr->m_ptr)) {
             em_ptr->monrace->get_known_resistances().set(MonsterResistanceType::NO_CONF);
         }

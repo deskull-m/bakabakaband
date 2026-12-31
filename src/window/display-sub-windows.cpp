@@ -43,6 +43,7 @@
 #include "system/item-entity.h"
 #include "system/monrace/monrace-configs.h"
 #include "system/monrace/monrace-definition.h"
+#include "system/terrain/terrain-configs.h"
 #include "system/terrain/terrain-definition.h"
 #include "system/terrain/terrain-list.h"
 #include "target/target-preparation.h"
@@ -69,6 +70,7 @@
 #include <concepts>
 #include <fmt/format.h>
 #include <mutex>
+#include <ranges>
 #include <sstream>
 #include <string>
 #include <tl/optional.hpp>
@@ -107,13 +109,12 @@ static void display_sub_windows(SubWindowRedrawingFlag pw_flag, std::invocable a
 {
     auto current_term = game_term;
 
-    for (auto i = 0U; i < angband_terms.size(); ++i) {
-        auto term = angband_terms[i];
+    for (const auto &[index, term] : std::views::zip(std::views::iota(0), angband_terms)) {
         if (term == nullptr) {
             continue;
         }
 
-        if (!g_window_flags[i].has(pw_flag)) {
+        if (!g_window_flags[static_cast<size_t>(index)].has(pw_flag)) {
             continue;
         }
 
@@ -550,7 +551,7 @@ static void display_dungeon(CreatureEntity &creature)
             const auto pos_drawing = pos - p_pos + Pos2DVec(game_term->hgt / 2 - 1, game_term->wid / 2 - 1);
             if (!floor.contains(pos, FloorBoundary::OUTER_WALL_INCLUSIVE)) {
                 const auto &terrain = TerrainList::get_instance().get_terrain(TerrainTag::NONE);
-                const auto &symbol_foreground = terrain.symbol_configs.at(F_LIT_STANDARD);
+                const auto &symbol_foreground = TerrainConfigs::get_instance().get_symbols(terrain.idx).at(F_LIT_STANDARD);
                 term_queue_char(pos_drawing.x, pos_drawing.y, { symbol_foreground, {} });
                 continue;
             }
@@ -967,21 +968,22 @@ void fix_spell(CreatureEntity &creature)
 void toggle_inventory_equipment()
 {
     auto &dur = DeferredUpdateRequests::get_instance();
-    for (auto i = 0U; i < angband_terms.size(); ++i) {
-        if (!angband_terms[i]) {
+    for (const auto &[index, term] : std::views::zip(std::views::iota(0), angband_terms)) {
+        if (term == nullptr) {
             continue;
         }
 
-        if (g_window_flags[i].has(SubWindowRedrawingFlag::INVENTORY)) {
-            g_window_flags[i].reset(SubWindowRedrawingFlag::INVENTORY);
-            g_window_flags[i].set(SubWindowRedrawingFlag::EQUIPMENT);
+        auto &flags = g_window_flags[static_cast<size_t>(index)];
+        if (flags.has(SubWindowRedrawingFlag::INVENTORY)) {
+            flags.reset(SubWindowRedrawingFlag::INVENTORY);
+            flags.set(SubWindowRedrawingFlag::EQUIPMENT);
             dur.set_flag(SubWindowRedrawingFlag::EQUIPMENT);
             continue;
         }
 
-        if (g_window_flags[i].has(SubWindowRedrawingFlag::EQUIPMENT)) {
-            g_window_flags[i].reset(SubWindowRedrawingFlag::EQUIPMENT);
-            g_window_flags[i].set(SubWindowRedrawingFlag::INVENTORY);
+        if (flags.has(SubWindowRedrawingFlag::EQUIPMENT)) {
+            flags.reset(SubWindowRedrawingFlag::EQUIPMENT);
+            flags.set(SubWindowRedrawingFlag::INVENTORY);
             dur.set_flag(SubWindowRedrawingFlag::INVENTORY);
         }
     }

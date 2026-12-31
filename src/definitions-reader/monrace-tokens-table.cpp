@@ -91,6 +91,7 @@ const std::unordered_map<std::string_view, RaceBlowMethodType> monrace_blow_meth
     { "FECES", RaceBlowMethodType::FECES },
     { "PUTAWAY", RaceBlowMethodType::PUTAWAY },
     { "CHOKE", RaceBlowMethodType::CHOKE },
+    { "FIRECRACKER", RaceBlowMethodType::FIRECRACKER },
 };
 
 /*!
@@ -693,6 +694,7 @@ const std::unordered_map<std::string_view, MonsterMiscType> monrace_misc_flags =
     { "NOCTURNAL", MonsterMiscType::NOCTURNAL },
     { "FIXED_HP", MonsterMiscType::FIXED_HP },
     { "TELEPATHY", MonsterMiscType::TELEPATHY },
+    { "ALL_EAT", MonsterMiscType::ALL_EAT },
 };
 
 const std::unordered_map<std::string_view, MonsterSex> monrace_sex = {
@@ -918,6 +920,10 @@ const std::unordered_map<std::string_view, PlayerRaceType> monrace_player_race =
     { "BEEBLE", PlayerRaceType::BEEBLE },
     { "AIRCRAFT", PlayerRaceType::AIRCRAFT },
     { "DRAGON", PlayerRaceType::DRAGON },
+    { "SAIYAN", PlayerRaceType::SAIYAN },
+    { "STARFOLK", PlayerRaceType::STARFOLK },
+    { "MAIAR", PlayerRaceType::MAIAR },
+    { "TIEFLING", PlayerRaceType::TIEFLING },
 };
 
 /*!

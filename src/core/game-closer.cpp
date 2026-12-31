@@ -1,6 +1,6 @@
-/*
+/*!
  * @file game-closer.cpp
- * @brief ゲーム終了処理
+ * @brief ゲーム終了処理の実装
  */
 
 #include "core/game-closer.h"
@@ -78,7 +78,7 @@ static bool check_death(CreatureEntity &creature)
     do_cmd_save_game(creature, false);
     constexpr auto prompt = _("リターンキーか ESC キーを押して下さい。", "Press Return (or Escape).");
     prt(prompt, 0, 40);
-    play_music(TERM_XTRA_MUSIC_BASIC, MUSIC_BASIC_EXIT);
+    play_music(TerminalRequest::MUSIC_BASIC, MUSIC_BASIC_EXIT);
     if (input_key_with_context(InputKind::ANY_KEY, prompt) != ESCAPE) {
         world.character_icky_depth = 1;
         predict_score(creature);
@@ -89,10 +89,11 @@ static bool check_death(CreatureEntity &creature)
 }
 
 /*!
- * @brief 勝利者用の引退演出処理 /
- * Change the player into a King! -RAK-
+ * @brief 勝利者が引退するときの演出を行う
+ * @param creature クリーチャーへの参照
+ * @details 切腹のときは死亡理由を残す。それ以外は引退として死亡理由と日記を書く。
  */
-static void kingly(CreatureEntity &creature)
+static void retire_as_winner(CreatureEntity &creature)
 {
     bool seppuku = streq(creature.died_from, "Seppuku");
     auto &floor = *creature.get_floor();
@@ -164,7 +165,7 @@ void close_game(CreatureEntity &creature)
 
     TermCenteredOffsetSetter tcos(MAIN_TERM_MIN_COLS, MAIN_TERM_MIN_ROWS);
     if (world.total_winner) {
-        kingly(creature);
+        retire_as_winner(creature);
     }
 
     print_tomb(creature);

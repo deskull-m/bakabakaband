@@ -32,9 +32,11 @@
 #include "system/monrace/monrace-configs.h"
 #include "system/monrace/monrace-definition.h"
 #include "system/monrace/monrace-list.h"
+#include "system/monrace/monrace-populations.h"
 #include "system/monrace/monrace-records.h"
 #include "system/services/baseitem-monrace-service.h"
 #include "system/system-variables.h"
+#include "system/terrain/terrain-configs.h"
 #include "term/gameterm.h"
 #include "term/screen-processor.h"
 #include "term/term-color-types.h"
@@ -204,6 +206,7 @@ void init_angband(CreatureEntity &creature, bool no_term)
     try {
         init_terrains_info();
         init_feat_variables();
+        TerrainConfigs::get_instance().initialize();
     } catch (const std::exception &e) {
         quit(fmt::format(_("地形初期化不能: {}", "Cannot initialize terrains: {}"), e.what()));
     }
@@ -224,6 +227,7 @@ void init_angband(CreatureEntity &creature, bool no_term)
     const auto monraces_size = MonraceList::get_instance().size();
     MonraceRecords::get_instance().initialize(monraces_size);
     MonraceConfigs::get_instance().initialize();
+    MonracePopulations::get_instance().initialize();
     const auto error = BaseitemMonraceService::check_specific_drop_gold_flags_duplication();
     if (error) {
         quit(*error);

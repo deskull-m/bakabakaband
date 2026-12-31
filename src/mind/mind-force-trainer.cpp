@@ -12,10 +12,10 @@
 #include "main/sound-of-music.h"
 #include "mind/mind-magic-resistance.h"
 #include "mind/mind-numbers.h"
+#include "monster-floor/monster-knockback.h"
 #include "monster-floor/monster-summon.h"
 #include "monster-floor/place-monster-types.h"
 #include "monster/monster-describer.h"
-#include "monster/monster-util.h"
 #include "pet/pet-util.h"
 #include "player-base/player-class.h"
 #include "player-info/equipment-info.h"
@@ -143,6 +143,7 @@ bool set_tim_sh_force(CreatureEntity &creature, TIME_EFFECT v, bool do_dec)
  * @brief 衝波
  * @param creature クリーチャーへの参照
  * @return 方向の入力を取り消したらfalse、それ以外は命中しなくてもtrue
+ * @details 離れたマスをターゲットにしたときも、ビームが当たるのは隣のマスだけなので、そこにいるモンスターを吹き飛ばす
  */
 bool shock_power(CreatureEntity &creature)
 {
@@ -151,53 +152,40 @@ bool shock_power(CreatureEntity &creature)
         boost /= 2;
     }
 
-    project_length = 1;
+    constexpr auto range = 1;
+    project_length = range;
     const auto dir = get_aim_dir(creature);
     if (!dir) {
         return false;
     }
 
-    auto pos = creature.get_neighbor(dir);
+    // ターゲットのモンスターをビームで倒すと位置が分からなくなるので、経路は撃つ前に求める
+    const auto p_pos = creature.get_position();
+    auto &floor = *creature.get_floor();
+    const ProjectionPath path(floor, range, p_pos, dir.get_target_position(p_pos));
     PLAYER_LEVEL plev = creature.get_level();
     const auto dam = Dice::roll(8 + ((plev - 5) / 4) + boost / 12, 8);
     fire_beam(creature, AttributeType::MISSILE, dir, dam);
-    auto &floor = *creature.get_floor();
+    if (path.path_num() == 0) {
+        return true;
+    }
+
+    const auto pos = path.front();
     const auto &grid = floor.get_grid(pos);
     if (!grid.has_monster()) {
         return true;
     }
 
-    auto pos_target = pos;
-    const auto pos_origin = pos;
-    const auto m_idx = grid.m_idx;
-    auto &monster = floor.get_monster(m_idx);
+    auto &monster = floor.get_monster(grid.m_idx);
     const auto &monrace = monster.get_monrace();
-    const auto m_name = monster_desc(creature, monster, 0);
-
     const auto resistance_power = randint1(monrace.level * 3 / 2);
     if (resistance_power > randint0(dam / 2) + dam / 2) {
+        const auto m_name = monster_desc(creature, monster, 0);
         msg_print(_("{}は飛ばされなかった。", "{} was not blown away."), str_upcase_first(m_name));
         return true;
     }
 
-    const auto p_pos = creature.get_position();
-    for (auto i = 0; i < 5; i++) {
-        pos += dir.vec();
-        if (floor.is_empty_at(pos) && (pos != p_pos)) {
-            pos_target = pos;
-        } else {
-            break;
-        }
-    }
-
-    if (pos_target == pos_origin) {
-        return true;
-    }
-
-    msg_print(_("{}を吹き飛ばした！", "You blow {} away!"), m_name);
-    monster.set_target(creature.get_position());
-    move_monster_to(creature, monster, pos_target);
-
+    MonsterKnockback::push(creature, monster, pos - p_pos);
     return true;
 }
 

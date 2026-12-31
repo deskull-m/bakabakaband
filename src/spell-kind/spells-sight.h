@@ -1,12 +1,24 @@
+/*!
+ * @file spells-sight.h
+ * @brief 視界とモンスター調査の魔法の定義
+ */
+
 #pragma once
 
 #include "effect/attribute-types.h"
 #include "system/angband.h"
 #include <string>
 
+//! 視界内のモンスターへ効果を与えた結果
+struct SightProjectionResult {
+    bool obvious = false; //!< 効力があったか
+    int lost_hp = 0; //!< モンスターが失ったHPの合計
+};
+
 class CreatureEntity;
 class MonraceDefinition;
 class PlayerType;
+SightProjectionResult project_all_los_with_result(CreatureEntity &creature, AttributeType typ, int dam);
 bool project_all_los(CreatureEntity &creature, AttributeType typ, int dam);
 bool speed_monsters(CreatureEntity &creature);
 bool slow_monsters(CreatureEntity &creature, int power);
@@ -18,7 +30,6 @@ bool dispel_evil(CreatureEntity &creature, int dam);
 bool dispel_good(CreatureEntity &creature, int dam);
 bool dispel_undead(CreatureEntity &creature, int dam);
 bool dispel_monsters(CreatureEntity &creature, int dam);
-bool dispel_living(CreatureEntity &creature, int dam);
 bool dispel_demons(CreatureEntity &creature, int dam);
 bool crusade(CreatureEntity &creature);
 bool confuse_monsters(CreatureEntity &creature, int dam);

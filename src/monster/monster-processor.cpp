@@ -1171,7 +1171,7 @@ bool vanish_summoned_children(CreatureEntity &creature, MONSTER_IDX m_idx, bool 
 bool awake_monster(CreatureEntity &creature, MONSTER_IDX m_idx)
 {
     const auto &monster = creature.get_floor()->get_monster(m_idx);
-    auto &monrace = monster.get_monrace();
+    auto &monrace = MonraceList::get_instance().get_monrace(monster.get_r_idx());
     if (!monster.is_asleep()) {
         return true;
     }
@@ -1273,7 +1273,7 @@ void process_special(CreatureEntity &creature, MONSTER_IDX m_idx)
 {
 
     const auto &monster = creature.get_floor()->get_monster(m_idx);
-    auto &monrace = monster.get_monrace();
+    auto &monrace = MonraceList::get_instance().get_monrace(monster.get_r_idx());
     auto can_do_special = monrace.ability_flags.has(MonsterAbilityType::SPECIAL);
     can_do_special &= monster.get_r_idx() == MonraceId::OHMU;
     can_do_special &= !creature.get_floor()->inside_arena;
@@ -1334,7 +1334,7 @@ bool decide_monster_multiplication(CreatureEntity &creature, MONSTER_IDX m_idx, 
 
     const auto &floor = *creature.get_floor();
     const auto &monster = floor.get_monster(m_idx);
-    auto &monrace = monster.get_monrace();
+    auto &monrace = MonraceList::get_instance().get_monrace(monster.get_r_idx());
     if (monrace.misc_flags.has_not(MonsterMiscType::MULTIPLY) || (floor.num_repro >= MAX_REPRODUCTION)) {
         return false;
     }

@@ -8,19 +8,129 @@
  */
 
 #include "term/z-term.h"
+#include "core/window-redrawer.h"
 #include "game-option/map-screen-options.h"
 #include "game-option/runtime-arguments.h"
 #include "game-option/special-options.h"
+#include "io/screen-util.h"
 #include "locale/multibyte-char.h"
 #include "term/gameterm.h"
 #include "term/screen-processor.h"
 #include "term/term-color-types.h"
 #include "term/tile-layout.h"
 #include "view/display-symbol.h"
+#include <algorithm>
+#include <array>
 #include <cstdint>
+#include <string>
 #include <string_view>
 #include <utility>
 #include <vector>
+
+namespace {
+
+/*!
+ * @brief 画面サイズの変更だけを差し替え、ほかの操作は内側へ渡す
+ */
+class ResizeOperations : public TerminalFrontendOperationsBase {
+public:
+    void bind(std::shared_ptr<TerminalFrontendOperationsBase> next, bool main_map)
+    {
+        this->inner = std::move(next);
+        this->resize_main_map = main_map;
+    }
+
+    std::shared_ptr<TerminalFrontendOperationsBase> next_operations() const override
+    {
+        return this->inner;
+    }
+
+    void resize() override
+    {
+        if (this->resize_main_map) {
+            resize_map();
+            return;
+        }
+        redraw_window();
+    }
+
+    void initialize(term_type &term) override
+    {
+        this->inner->initialize(term);
+    }
+
+    void shutdown(term_type &term) override
+    {
+        this->inner->shutdown(term);
+    }
+
+    void perform_user_action(int code) override
+    {
+        this->inner->perform_user_action(code);
+    }
+
+    int request(TerminalRequest tr, int value) override
+    {
+        return this->inner->request(tr, value);
+    }
+
+    void draw_cursor(int column, int row) override
+    {
+        this->inner->draw_cursor(column, row);
+    }
+
+    void draw_big_cursor(int column, int row) override
+    {
+        this->inner->draw_big_cursor(column, row);
+    }
+
+    void wipe(int column, int row, int cell_count) override
+    {
+        this->inner->wipe(column, row, cell_count);
+    }
+
+    void draw_text(int column, int row, int cell_count, TERM_COLOR color, std::string_view text) override
+    {
+        this->inner->draw_text(column, row, cell_count, color, text);
+    }
+
+    void draw_tile(int column, int row, const std::vector<uint8_t> &foreground_attributes, std::string_view foreground_characters,
+        const std::vector<uint8_t> &background_attributes, std::string_view background_characters) override
+    {
+        this->inner->draw_tile(column, row, foreground_attributes, foreground_characters, background_attributes, background_characters);
+    }
+
+private:
+    std::shared_ptr<TerminalFrontendOperationsBase> inner;
+    bool resize_main_map = false;
+};
+
+std::array<std::shared_ptr<ResizeOperations>, MAX_TERM_DATA> resize_operations = [] {
+    std::array<std::shared_ptr<ResizeOperations>, MAX_TERM_DATA> layers{};
+    for (auto &layer : layers) {
+        layer = std::make_shared<ResizeOperations>();
+    }
+    return layers;
+}();
+
+}
+
+void term_type::install_resize(int index, bool resize_main_map)
+{
+    if (!this->frontend) {
+        return;
+    }
+
+    const auto &layer = resize_operations[static_cast<size_t>(index)];
+    for (auto cursor = this->frontend; cursor; cursor = cursor->next_operations()) {
+        if (cursor == layer) {
+            return;
+        }
+    }
+
+    layer->bind(this->frontend, resize_main_map);
+    this->frontend = layer;
+}
 
 // 属性 (a[y][x]) に重ねる印 (AF_BIGTILE2 / AF_TILE1 / AF_KANJI1 / AF_KANJI2 / AF_KANJIC) は
 // 画面バッファを直接読み書きする側と共有するため z-term.h で定義している。
@@ -293,86 +403,25 @@ TermCellSymbol term_win::get_cell(int x, int y) const
 
 void term_user()
 {
-    if (!game_term->user_hook) {
+    if (!game_term->frontend) {
         return;
     }
 
-    (*game_term->user_hook)(0);
+    game_term->frontend->perform_user_action(0);
 }
 
-void term_xtra(int n, int v)
+/*!
+ * @brief フロントエンドへ依頼する
+ * @param tr 頼む仕事
+ * @param value 仕事に添える値。意味は依頼による
+ */
+void term_request(TerminalRequest tr, int value)
 {
-    if (!game_term->xtra_hook) {
+    if (!game_term->frontend) {
         return;
     }
 
-    (*game_term->xtra_hook)(n, v);
-}
-
-/*** Fake hooks ***/
-
-/*
- * Fake hook for "term_curs()" (see above)
- */
-static errr term_curs_hack(TERM_LEN x, TERM_LEN y)
-{
-    /* Unused */
-    (void)x;
-    (void)y;
-
-    return -1;
-}
-
-/*
- * Fake hook for "term_bigcurs()" (see above)
- */
-static errr term_bigcurs_hack(TERM_LEN x, TERM_LEN y)
-{
-    return (*game_term->curs_hook)(x, y);
-}
-
-/*
- * Fake hook for "term_wipe()" (see above)
- */
-static errr term_wipe_hack(TERM_LEN x, TERM_LEN y, int n)
-{
-    /* Unused */
-    (void)x;
-    (void)y;
-    (void)n;
-
-    return -1;
-}
-
-/*
- * Fake hook for "term_text()" (see above)
- */
-static errr term_text_hack(TERM_LEN x, TERM_LEN y, int n, TERM_COLOR a, concptr cp)
-{
-    /* Unused */
-    (void)x;
-    (void)y;
-    (void)n;
-    (void)a;
-    (void)cp;
-
-    return -1;
-}
-
-/*
- * Fake hook for "term_pict()" (see above)
- */
-static errr term_pict_hack(TERM_LEN x, TERM_LEN y, const std::vector<uint8_t> &foreground_attributes, std::string_view foreground_characters, const std::vector<uint8_t> &background_attributes, std::string_view background_characters)
-{
-    /* Unused */
-    (void)x;
-    (void)y;
-    (void)foreground_attributes;
-    (void)foreground_characters;
-    (void)background_attributes;
-    (void)background_characters;
-
-    return -1;
+    game_term->frontend->request(tr, value);
 }
 
 /*** Efficient routines ***/
@@ -804,7 +853,8 @@ static std::pair<const std::vector<uint8_t> &, const std::vector<uint8_t> &> mak
 static void flush_text_run(TERM_LEN fx, TERM_LEN y, int fn, byte fa, const std::vector<TermChar> &scr_cc)
 {
     const auto run = collect_row_bytes(scr_cc, fx, fn);
-    (void)((*game_term->text_hook)(fx, y, static_cast<int>(run.length()), fa, run.data()));
+    // マス数 fn と、連結したバイト列 (NUL を含みうるので全長の string_view) を渡す
+    game_term->frontend->draw_text(fx, y, fn, fa, run);
 }
 
 // pict_hook に [fx, fx+fn) のマスをまとめて描かせる。属性配列はマス単位なので n はマス数のまま渡す。
@@ -812,7 +862,7 @@ static void flush_pict_run(TERM_LEN fx, TERM_LEN y, int fn, const std::vector<TE
 {
     const auto run = collect_row_bytes(scr_cc, fx, fn);
     const auto &[foreground_attributes, background_attributes] = make_cell_attributes(scr_aa, scr_taa, fx, fn);
-    (void)((*game_term->pict_hook)(fx, y, foreground_attributes, std::string_view(run), background_attributes, std::string_view(scr_tcc.data() + fx, static_cast<size_t>(fn))));
+    (void)(game_term->frontend->draw_tile(fx, y, foreground_attributes, std::string_view(run), background_attributes, std::string_view(scr_tcc.data() + fx, static_cast<size_t>(fn))));
 }
 
 /*
@@ -1028,7 +1078,7 @@ static void term_fresh_row_both(TERM_LEN y, int x1, int x2)
 
                 /* Draw pending chars (black) */
                 else {
-                    (void)((*game_term->wipe_hook)(fx, y, fn));
+                    (void)(game_term->frontend->wipe(fx, y, fn));
                 }
 
                 /* Forget */
@@ -1061,7 +1111,7 @@ static void term_fresh_row_both(TERM_LEN y, int x1, int x2)
                 if (fa || always_text) {
                     flush_text_run(fx, y, fn, fa, scr_cc);
                 } else {
-                    (void)((*game_term->wipe_hook)(fx, y, fn));
+                    (void)(game_term->frontend->wipe(fx, y, fn));
                 }
                 fn = 0;
             }
@@ -1079,7 +1129,7 @@ static void term_fresh_row_both(TERM_LEN y, int x1, int x2)
 
                 /* Draw pending chars (black) */
                 else {
-                    (void)((*game_term->wipe_hook)(fx, y, fn));
+                    (void)(game_term->frontend->wipe(fx, y, fn));
                 }
 
                 /* Forget */
@@ -1089,7 +1139,7 @@ static void term_fresh_row_both(TERM_LEN y, int x1, int x2)
             /* Draw the special attr/char pair (タイルは1バイトなので先頭バイトを渡す) */
             const char nc_byte = nc.front();
             const auto &[foreground_attributes, background_attributes] = make_cell_attributes(scr_aa, scr_taa, x, 1);
-            (void)((*game_term->pict_hook)(x, y, foreground_attributes, std::string_view(&nc_byte, 1), background_attributes, std::string_view(&ntc, 1)));
+            (void)(game_term->frontend->draw_tile(x, y, foreground_attributes, std::string_view(&nc_byte, 1), background_attributes, std::string_view(&ntc, 1)));
 
             /* Skip */
             continue;
@@ -1112,7 +1162,7 @@ static void term_fresh_row_both(TERM_LEN y, int x1, int x2)
 
                 /* Erase "leading" spaces */
                 else {
-                    (void)((*game_term->wipe_hook)(fx, y, fn));
+                    (void)(game_term->frontend->wipe(fx, y, fn));
                 }
 
                 /* Forget */
@@ -1142,7 +1192,7 @@ static void term_fresh_row_both(TERM_LEN y, int x1, int x2)
 
         /* Draw pending chars (black) */
         else {
-            (void)((*game_term->wipe_hook)(fx, y, fn));
+            (void)(game_term->frontend->wipe(fx, y, fn));
         }
     }
 }
@@ -1234,7 +1284,7 @@ static void term_fresh_row_text(TERM_LEN y, TERM_LEN x1, TERM_LEN x2)
 
                 /* Draw pending chars (black) */
                 else {
-                    (void)((*game_term->wipe_hook)(fx, y, fn));
+                    (void)(game_term->frontend->wipe(fx, y, fn));
                 }
 
                 /* Forget */
@@ -1274,7 +1324,7 @@ static void term_fresh_row_text(TERM_LEN y, TERM_LEN x1, TERM_LEN x2)
 
                 /* Erase "leading" spaces */
                 else {
-                    (void)((*game_term->wipe_hook)(fx, y, fn));
+                    (void)(game_term->frontend->wipe(fx, y, fn));
                 }
 
                 /* Forget */
@@ -1304,7 +1354,7 @@ static void term_fresh_row_text(TERM_LEN y, TERM_LEN x1, TERM_LEN x2)
 
         /* Draw pending chars (black) */
         else {
-            (void)((*game_term->wipe_hook)(fx, y, fn));
+            (void)(game_term->frontend->wipe(fx, y, fn));
         }
     }
 }
@@ -1347,7 +1397,7 @@ void term_fresh()
         const auto nc = game_term->char_blank;
 
         /* Physically erase the entire window */
-        term_xtra(TERM_XTRA_CLEAR, 0);
+        term_request(TerminalRequest::CLEAR, 0);
 
         /* clear all "cursor" data */
         old->cv = old->cu = false;
@@ -1427,13 +1477,13 @@ void term_fresh()
              * wipe_hook でカーソルを消去して text_hook で書き直す。
              */
             else if (old_aa[tx] || game_term->always_text) {
-                (void)((*game_term->wipe_hook)(tx, ty, 1));
+                (void)(game_term->frontend->wipe(tx, ty, 1));
                 flush_text_run(tx, ty, csize, (unsigned char)(old_aa[tx] & 0xf), old_cc);
             }
 
             /* Erase the grid */
             else {
-                (void)((*game_term->wipe_hook)(tx, ty, 1));
+                (void)(game_term->frontend->wipe(tx, ty, 1));
             }
         }
     }
@@ -1441,7 +1491,7 @@ void term_fresh()
     /* Hide the hardware cursor while drawing */
     else {
         /* Cursor will be invisible */
-        term_xtra(TERM_XTRA_SHAPE, 0);
+        term_request(TerminalRequest::SHAPE, 0);
     }
 
     pict_source = nullptr;
@@ -1491,7 +1541,7 @@ void term_fresh()
 
                 /* Flush that row (if allowed) */
                 if (!game_term->never_frosh) {
-                    term_xtra(TERM_XTRA_FROSH, y);
+                    term_request(TerminalRequest::FROSH, y);
                 }
             }
         }
@@ -1512,10 +1562,10 @@ void term_fresh()
 #endif
             {
                 /* Double width cursor for the Bigtile mode */
-                (void)((*game_term->bigcurs_hook)(scr->cx, scr->cy));
+                (void)(game_term->frontend->draw_big_cursor(scr->cx, scr->cy));
             } else {
                 /* Call the cursor display routine */
-                (void)((*game_term->curs_hook)(scr->cx, scr->cy));
+                (void)(game_term->frontend->draw_cursor(scr->cx, scr->cy));
             }
         }
     }
@@ -1524,10 +1574,10 @@ void term_fresh()
     else {
         if (scr->cu) {
             /* Paranoia -- Put the cursor NEAR where it belongs */
-            (void)((*game_term->curs_hook)(w - 1, scr->cy));
+            (void)(game_term->frontend->draw_cursor(w - 1, scr->cy));
         } else {
             /* Put the cursor where it belongs */
-            (void)((*game_term->curs_hook)(scr->cx, scr->cy));
+            (void)(game_term->frontend->draw_cursor(scr->cx, scr->cy));
         }
     }
 
@@ -1538,11 +1588,11 @@ void term_fresh()
     old->cy = scr->cy;
 
     /* Actually flush the output */
-    term_xtra(TERM_XTRA_FRESH, 0);
+    term_request(TerminalRequest::FRESH, 0);
 
     if (!game_term->soft_cursor && !scr->cu && scr->cv) {
         /* The cursor is visible, display it correctly */
-        term_xtra(TERM_XTRA_SHAPE, 1);
+        term_request(TerminalRequest::SHAPE, 1);
     }
 }
 
@@ -2123,7 +2173,7 @@ void term_win::append_text(int x, int y, int n, std::string &text) const
 void term_flush()
 {
     /* Flush all events */
-    term_xtra(TERM_XTRA_FLUSH, 0);
+    term_request(TerminalRequest::FLUSH, 0);
 
     /* Forget all keypresses */
     game_term->key_head = game_term->key_tail = 0;
@@ -2240,16 +2290,16 @@ errr term_keys_append(std::string_view keys)
  * @brief 保留中のイベントを1件だけ取り出す
  * @return 取り出した場合0、保留中のイベントが無い場合または取り出せない場合は非0
  * @details
- * term_xtra()は戻り値を捨てるため、イベントを取り切ったか否かを判定できない。
+ * term_request()は戻り値を捨てるため、イベントを取り切ったか否かを判定できない。
  * ポーリングによる入力待ちでは打ち切る条件が要るため、ここだけフックを直接呼ぶ。
  */
 static errr take_pending_event()
 {
-    if (!game_term->xtra_hook) {
+    if (!game_term->frontend) {
         return 1;
     }
 
-    return (*game_term->xtra_hook)(TERM_XTRA_EVENT, false);
+    return game_term->frontend->request(TerminalRequest::EVENT, false);
 }
 
 /*
@@ -2263,13 +2313,13 @@ char term_inkey(bool wait, bool take)
     /* get bored */
     if (!game_term->never_bored) {
         /* Process random events */
-        term_xtra(TERM_XTRA_BORED, 0);
+        term_request(TerminalRequest::BORED, 0);
     }
 
     if (wait) {
         while (game_term->key_head == game_term->key_tail) {
             if (term_inkey_wait_hook == nullptr) {
-                term_xtra(TERM_XTRA_EVENT, true);
+                term_request(TerminalRequest::EVENT, true);
                 continue;
             }
 
@@ -2285,7 +2335,7 @@ char term_inkey(bool wait, bool take)
             }
         }
     } else if (game_term->key_head == game_term->key_tail) {
-        term_xtra(TERM_XTRA_EVENT, false);
+        term_request(TerminalRequest::EVENT, false);
     }
 
     /* No keys are ready */
@@ -2404,9 +2454,9 @@ void term_resize(int w, int h)
     game_term->y1 = 0;
     game_term->y2 = h - 1;
 
-    /* Execute the "resize_hook" hook, if available */
-    if (game_term->resize_hook) {
-        game_term->resize_hook();
+    /* 画面サイズの変更を frontend へ伝える */
+    if (game_term->frontend) {
+        game_term->frontend->resize();
     }
 }
 
@@ -2428,14 +2478,13 @@ void term_activate(term_type *t)
 
     /* Deactivate the old Term */
     if (game_term) {
-        term_xtra(TERM_XTRA_LEVEL, 0);
+        term_request(TerminalRequest::LEVEL, 0);
     }
 
-    /* Call the special "init" hook */
+    // 最初に有効にするときだけ、フロントエンドを使い始める
     if (t && !t->active_flag) {
-        /* Call the "init" hook */
-        if (t->init_hook) {
-            (*t->init_hook)(t);
+        if (t->frontend) {
+            t->frontend->initialize(*t);
         }
 
         /* Remember */
@@ -2450,7 +2499,7 @@ void term_activate(term_type *t)
 
     /* Activate the new Term */
     if (game_term) {
-        term_xtra(TERM_XTRA_LEVEL, 1);
+        term_request(TerminalRequest::LEVEL, 1);
     }
 }
 
@@ -2507,11 +2556,7 @@ void term_init(term_type *t, int w, int h, int k)
     t->char_blank = ' ';
 
     /* Prepare "fake" hooks to prevent core dumps */
-    t->curs_hook = term_curs_hack;
-    t->bigcurs_hook = term_bigcurs_hack;
-    t->wipe_hook = term_wipe_hack;
-    t->text_hook = term_text_hack;
-    t->pict_hook = term_pict_hack;
+    t->frontend = default_term_frontend_operations();
 }
 
 #ifdef JP
@@ -2543,8 +2588,8 @@ void term_putstr_v(int x, int y_initial, uint8_t color, std::string_view sv)
 errr term_nuke(term_type *t)
 {
     if (t->active_flag) {
-        if (t->nuke_hook) {
-            (*t->nuke_hook)(t);
+        if (t->frontend) {
+            t->frontend->shutdown(*t);
         }
 
         t->active_flag = false;

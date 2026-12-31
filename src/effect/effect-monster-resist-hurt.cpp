@@ -1,3 +1,8 @@
+/*!
+ * @file effect-monster-resist-hurt.cpp
+ * @brief 耐性や弱点でダメージが変わる属性の、モンスターへの効果
+ */
+
 #include "effect/effect-monster-resist-hurt.h"
 #include "combat/ac-damage-reduction.h"
 #include "effect/effect-monster-util.h"
@@ -529,7 +534,7 @@ ProcessResult effect_monster_inertial(CreatureEntity &creature, EffectMonster *e
     }
 
     bool cancel_effect = em_ptr->monrace->kind_flags.has(MonsterKindType::UNIQUE);
-    cancel_effect |= (em_ptr->monrace->level > randint1(std::max(1, em_ptr->dam - 10)) + 10);
+    cancel_effect |= em_ptr->monrace->try_saving_throw(em_ptr->dam);
     if (cancel_effect) {
         em_ptr->obvious = false;
         return ProcessResult::PROCESS_CONTINUE;
@@ -576,7 +581,7 @@ static bool effect_monster_gravity_resist_teleport(CreatureEntity &creature, Eff
 static void effect_monster_gravity_slow(CreatureEntity &creature, EffectMonster *em_ptr)
 {
     bool cancel_effect = em_ptr->monrace->kind_flags.has(MonsterKindType::UNIQUE);
-    cancel_effect |= (em_ptr->monrace->level > randint1(std::max(1, em_ptr->dam - 10)) + 10);
+    cancel_effect |= em_ptr->monrace->try_saving_throw(em_ptr->dam);
     if (cancel_effect) {
         em_ptr->obvious = false;
         return;
@@ -592,7 +597,7 @@ static void effect_monster_gravity_stun(EffectMonster *em_ptr)
 {
     em_ptr->do_stun = Dice::roll((em_ptr->caster_lev / 20) + 3, (em_ptr->dam)) + 1;
     bool has_resistance = em_ptr->monrace->kind_flags.has(MonsterKindType::UNIQUE);
-    has_resistance |= (em_ptr->monrace->level > randint1(std::max(1, em_ptr->dam - 10)) + 10);
+    has_resistance |= em_ptr->monrace->try_saving_throw(em_ptr->dam);
     has_resistance |= em_ptr->monrace->resistance_flags.has(MonsterResistanceType::RESIST_GRAVITY);
     if (has_resistance) {
         em_ptr->do_stun = 0;

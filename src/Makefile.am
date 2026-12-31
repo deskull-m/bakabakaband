@@ -286,6 +286,7 @@ libhengband_a_SOURCES = \
 	effect/effect-feature.cpp effect/effect-feature.h \
 	effect/effect-item.cpp effect/effect-item.h \
 	effect/spells-effect-util.cpp effect/spells-effect-util.h \
+	effect/death-ray-resistance.cpp effect/death-ray-resistance.h \
 	effect/effect-player.cpp effect/effect-player.h \
 	effect/effect-monster.cpp effect/effect-monster.h \
 	effect/effect-monster-curse.cpp effect/effect-monster-curse.h \
@@ -494,6 +495,7 @@ libhengband_a_SOURCES = \
 	\
 	load/alliance-loader.cpp load/alliance-loader.h \
 	load/birth-loader.cpp load/birth-loader.h \
+	load/death-spell-relocator.cpp load/death-spell-relocator.h \
 	load/dummy-loader.cpp load/dummy-loader.h \
 	load/dungeon-loader.cpp load/dungeon-loader.h \
 	load/creature-common-loader.cpp load/creature-common-loader.h \
@@ -547,6 +549,8 @@ libhengband_a_SOURCES = \
 	lore/monster-lore.cpp lore/monster-lore.h \
 	\
 	main-x11.cpp main-gcu.cpp \
+	main-unix/gcu/gcu-terminal-operations.cpp main-unix/gcu/gcu-terminal-operations.h \
+	main-unix/x11/x11-terminal-operations.cpp main-unix/x11/x11-terminal-operations.h \
 	\
 	main/angband-initializer.cpp main/angband-initializer.h \
 	main/cfg-reader.cpp main/cfg-reader.h \
@@ -685,6 +689,7 @@ libhengband_a_SOURCES = \
 	monster-floor/monster-safety-hiding.cpp monster-floor/monster-safety-hiding.h \
 	monster-floor/monster-summon.cpp monster-floor/monster-summon.h \
 	monster-floor/monster-sweep-grid.cpp monster-floor/monster-sweep-grid.h \
+	monster-floor/monster-knockback.cpp monster-floor/monster-knockback.h \
 	monster-floor/monster-lite.cpp monster-floor/monster-lite.h \
 	monster-floor/monster-lite-util.cpp monster-floor/monster-lite-util.h \
 	monster-floor/one-monster-placer.cpp monster-floor/one-monster-placer.h \
@@ -1073,6 +1078,7 @@ libhengband_a_SOURCES = \
 	spell-realm/spells-arcane.cpp spell-realm/spells-arcane.h \
 	spell-realm/spells-chaos.cpp spell-realm/spells-chaos.h \
 	spell-realm/spells-craft.cpp spell-realm/spells-craft.h \
+	spell-realm/death-spell-backlash.cpp spell-realm/death-spell-backlash.h \
 	spell-realm/spells-crusade.cpp spell-realm/spells-crusade.h \
 	spell-realm/spells-death.cpp spell-realm/spells-death.h \
 	spell-realm/spells-demon.cpp spell-realm/spells-demon.h \
@@ -1089,6 +1095,7 @@ libhengband_a_SOURCES = \
 	status/buff-setter.cpp status/buff-setter.h \
 	status/element-resistance.cpp status/element-resistance.h \
 	status/experience.cpp status/experience.h \
+	status/poison-resistance-checker.cpp status/poison-resistance-checker.h \
 	status/shape-changer.cpp status/shape-changer.h \
 	status/sight-setter.cpp status/sight-setter.h \
 	status/status-change-notice.cpp status/status-change-notice.h \
@@ -1195,6 +1202,8 @@ libhengband_a_SOURCES = \
 	system/monrace/monrace-configs.cpp system/monrace/monrace-configs.h \
 	system/monrace/monrace-definition.cpp system/monrace/monrace-definition.h \
 	system/monrace/monrace-list.cpp system/monrace/monrace-list.h \
+	system/monrace/monrace-population.cpp system/monrace/monrace-population.h \
+	system/monrace/monrace-populations.cpp system/monrace/monrace-populations.h \
 	system/monrace/monrace-message.cpp system/monrace/monrace-message.h \
 	system/monrace/monrace-record.cpp system/monrace/monrace-record.h \
 	system/monrace/monrace-record-knowledge.cpp \
@@ -1205,8 +1214,11 @@ libhengband_a_SOURCES = \
 	system/services/dungeon-service.cpp system/services/dungeon-service.h \
 	system/services/dungeon-monrace-service.cpp system/services/dungeon-monrace-service.h \
 	\
+	system/terrain/terrain-config.cpp system/terrain/terrain-config.h \
+	system/terrain/terrain-configs.cpp system/terrain/terrain-configs.h \
 	system/terrain/terrain-definition.cpp system/terrain/terrain-definition.h \
 	system/terrain/terrain-list.cpp system/terrain/terrain-list.h \
+	system/terrain/terrain-service.cpp system/terrain/terrain-service.h \
 	\
 	terrain/terrain-processor.cpp terrain/terrain-processor.h \
 	\
@@ -1220,11 +1232,14 @@ libhengband_a_SOURCES = \
 	target/target-sorter.cpp target/target-sorter.h \
 	target/target-types.h \
 	target/target.cpp target/target.h \
+	target/targetable-monster-finder.cpp target/targetable-monster-finder.h \
 	\
 	term/gameterm.cpp term/gameterm.h \
 	term/screen-processor.cpp term/screen-processor.h \
 	term/term-char.h \
 	term/term-color-types.h \
+	term/terminal-frontend-operations-base.cpp term/terminal-frontend-operations-base.h \
+	term/terminal-request.h \
 	term/z-rand.cpp term/z-rand.h \
 	term/z-term.cpp term/z-term.h term/z-util.cpp term/z-util.h \
 	\
@@ -1367,6 +1382,7 @@ EXTRA_libhengband_a_SOURCES = \
 	main-win/main-win-state.cpp main-win/main-win-state.h \
 	main-win/main-win-term.cpp main-win/main-win-term.h \
 	main-win/main-win-term-window.cpp main-win/main-win-term-window.h \
+	main-win/main-win-terminal-operations.cpp main-win/main-win-terminal-operations.h \
 	main-win/main-win-utils.cpp main-win/main-win-utils.h \
 	main-win/stack-trace-win.cpp \
 	wall.bmp \
@@ -1400,6 +1416,7 @@ hengband_test_SOURCES = \
 	test/cmd-action/test-cmd-hissatsu.cpp \
 	\
 	test/cmd-io/test-cmd-autopick.cpp \
+	test/cmd-item/test-cmd-eat.cpp \
 	\
 	test/combat/test-ac-damage-reduction.cpp \
 	test/combat/test-shoot.cpp \
@@ -1410,12 +1427,16 @@ hengband_test_SOURCES = \
 	\
 	test/dungeon/test-quest-alliance-subjugation.cpp \
 	\
+	test/effect/test-death-ray-resistance.cpp \
+	\
 	test/flavor/test-flavor-util.cpp \
 	\
 	test/floor/test-floor-events.cpp \
 	test/floor/test-object-allocator.cpp \
 	\
 	test/game-option/test-runtime-arguments.cpp \
+	\
+	test/monster/test-monster-damage.cpp \
 	\
 	test/monster-attack/test-monster-attack-table.cpp \
 	test/monster-floor/test-monster-corpse.cpp \
@@ -1454,6 +1475,7 @@ hengband_test_SOURCES = \
 	\
 	test/knowledge/test-knowledge-features.cpp \
 	\
+	test/load/test-death-spell-relocator.cpp \
 	test/load/test-floor-loader.cpp \
 	test/load/test-load-util.cpp \
 	test/load/test-savefile-version.cpp \
@@ -1521,6 +1543,7 @@ hengband_test_SOURCES = \
 	test/player/test-player-status-table.cpp \
 	\
 	test/racial/test-racial-android.cpp \
+	test/racial/test-racial-vampire.cpp \
 	\
 	test/save/test-item-writer.cpp \
 	\
@@ -1528,6 +1551,7 @@ hengband_test_SOURCES = \
 	test/spell/test-magic-aptitude.cpp \
 	test/spell/test-spell-info.cpp \
 	\
+	test/spell-realm/test-death-spell-backlash.cpp \
 	test/spell-realm/test-spells-death.cpp \
 	test/spell-realm/test-spells-hex.cpp \
 	\
@@ -1556,9 +1580,15 @@ hengband_test_SOURCES = \
 	test/system/monrace/test-monrace-config.cpp \
 	test/system/monrace/test-monrace-definition.cpp \
 	test/system/monrace/test-monrace-max-level.cpp \
+	test/system/monrace/test-monrace-population.cpp \
+	test/system/monrace/test-monrace-service.cpp \
+	\
+	test/system/terrain/test-terrain-config.cpp \
 	\
 	test/term/test-gameterm.cpp \
+	test/term/test-screen-processor.cpp \
 	test/term/test-term-char.cpp \
+	test/term/test-terminal-request.cpp \
 	test/term/test-z-rand.cpp \
 	test/term/test-z-term.cpp \
 	test/term/test-z-util.cpp \
@@ -1615,6 +1645,11 @@ CLEANFILES = main-window-wipe-probe$(EXEEXT)
 TESTS = $(check_PROGRAMS)
 
 EXTRA_DIST = \
+	$(top_srcdir)/tools/tests/main-window-wipe-probe.cpp \
+	main-cap.h \
+	main-gcu.h \
+	main-x11.h \
+	main-unix/cap/cap-terminal-operations.cpp main-unix/cap/cap-terminal-operations.h \
 	test/README.md
 
 DEFAULT_INCLUDES = \

@@ -31,6 +31,7 @@
 #include "system/item-entity.h"
 #include "system/monrace/monrace-definition.h"
 #include "system/monrace/monrace-list.h"
+#include "system/monrace/monrace-service.h"
 #include "system/terrain/terrain-definition.h"
 #include "util/bit-flags-calculator.h"
 #include "view/display-messages.h"
@@ -182,7 +183,7 @@ void complete_quest(CreatureEntity &creature, QuestId quest_id)
     // 威信値アップ
     creature.add_prestige(10 + (quest.level / 2));
 
-    play_music(TERM_XTRA_MUSIC_BASIC, MUSIC_BASIC_QUEST_CLEAR);
+    play_music(TerminalRequest::MUSIC_BASIC, MUSIC_BASIC_QUEST_CLEAR);
     msg_print(_("クエストを達成した！", "You just completed your quest!"));
     msg_erase();
 }
@@ -234,7 +235,7 @@ void quest_discovery(QuestId quest_id)
         return;
     }
 
-    if (!monrace.is_dead_unique()) {
+    if (!MonraceService::is_dead_unique(quest.r_idx)) {
         msg_print(_("注意せよ！この階は{}によって守られている！", "Beware, this level is protected by {}!"), name);
         return;
     }

@@ -24,6 +24,7 @@
 #include "system/floor/floor-info.h"
 #include "system/grid-type-definition.h"
 #include "system/monrace/monrace-definition.h"
+#include "system/monrace/monrace-list.h"
 #include "target/projection-path-calculator.h"
 #include "tracking/lore-tracker.h"
 #include "util/bit-flags-calculator.h"
@@ -195,7 +196,7 @@ ProjectResult project(CreatureEntity &creature, const MONSTER_IDX src_idx, POSIT
                     print_bolt_pict(creature, pos_path, pos, typ);
                     move_cursor_relative(pos.y, pos.x);
                     term_fresh();
-                    term_xtra(TERM_XTRA_DELAY, delay_factor);
+                    term_request(TerminalRequest::DELAY, delay_factor);
                     lite_spot(creature, pos);
                     term_fresh();
                     if (flag & (PROJECT_BEAM)) {
@@ -204,7 +205,7 @@ ProjectResult project(CreatureEntity &creature, const MONSTER_IDX src_idx, POSIT
 
                     visual = true;
                 } else if (visual) {
-                    term_xtra(TERM_XTRA_DELAY, delay_factor);
+                    term_request(TerminalRequest::DELAY, delay_factor);
                 }
             }
         }
@@ -276,7 +277,7 @@ ProjectResult project(CreatureEntity &creature, const MONSTER_IDX src_idx, POSIT
             move_cursor_relative(pos_impact.y, pos_impact.x);
             term_fresh();
             if (visual || drawn) {
-                term_xtra(TERM_XTRA_DELAY, delay_factor);
+                term_request(TerminalRequest::DELAY, delay_factor);
             }
         }
 
@@ -329,7 +330,7 @@ ProjectResult project(CreatureEntity &creature, const MONSTER_IDX src_idx, POSIT
             const auto &grid = floor.get_grid(pos);
             if (positions.size() <= 1) {
                 const auto &monster = floor.get_monster(grid.m_idx);
-                auto &monrace = monster.get_monrace();
+                const auto &monrace = monster.get_monrace();
                 if ((flag & PROJECT_REFLECTABLE) && grid.m_idx && (monrace.misc_flags.has(MonsterMiscType::REFLECTING) || monster.has_race_granted_reflection()) && (!monster.is_riding() || !(flag & PROJECT_PLAYER)) && (!src_idx || path_n > 1) && !one_in_(10)) {
 
                     Pos2D pos_reflection(0, 0);
@@ -356,7 +357,8 @@ ProjectResult project(CreatureEntity &creature, const MONSTER_IDX src_idx, POSIT
                     }
 
                     if (is_original_ap_and_seen(creature, monster)) {
-                        monrace.get_known_other_traits().set(MonsterMiscType::REFLECTING);
+                        // 思い出 (既知の特性) への記録は定義の改変なので、可変の定義を取り直す
+                        MonraceList::get_instance().get_monrace(monster.get_r_idx()).get_known_other_traits().set(MonsterMiscType::REFLECTING);
                     }
 
                     if (creature.is_located_at(pos) || one_in_(2)) {
@@ -428,9 +430,12 @@ ProjectResult project(CreatureEntity &creature, const MONSTER_IDX src_idx, POSIT
                 }
             }
 
-            if (affect_monster(creature, src_idx, effective_dist, pos.y, pos.x, dam, typ, flag, see_s_msg, cap_mon_ptr, &fall_off_horse_effect)) {
+            const auto monster_result = affect_monster(creature, src_idx, effective_dist, pos.y, pos.x, dam, typ, flag, see_s_msg, cap_mon_ptr, &fall_off_horse_effect);
+            if (monster_result.obvious) {
                 res.notice = true;
             }
+
+            res.monster_lost_hp += monster_result.lost_hp;
         }
         /* Player affected one monster (without "jumping") */
         if (!src_idx && (project_m_n == 1) && none_bits(flag, PROJECT_JUMP)) {

@@ -25,8 +25,10 @@
 #include "system/monrace/monrace-configs.h"
 #include "system/monrace/monrace-definition.h"
 #include "system/monrace/monrace-list.h"
+#include "system/terrain/terrain-configs.h"
 #include "system/terrain/terrain-definition.h"
 #include "system/terrain/terrain-list.h"
+#include "system/terrain/terrain-service.h"
 #include "term/screen-processor.h"
 #include "term/term-color-types.h"
 #include "util/angband-files.h"
@@ -212,9 +214,10 @@ void do_cmd_visuals(CreatureEntity &creature)
                     }
 
                     writer.print("# {}\n", terrain.name);
-                    const auto &symbol_standard = terrain.symbol_configs.at(F_LIT_STANDARD);
-                    const auto &symbol_lite = terrain.symbol_configs.at(F_LIT_LITE);
-                    const auto &symbol_dark = terrain.symbol_configs.at(F_LIT_DARK);
+                    const auto &config_symbols = TerrainConfigs::get_instance().get_symbols(terrain.idx);
+                    const auto &symbol_standard = config_symbols.at(F_LIT_STANDARD);
+                    const auto &symbol_lite = config_symbols.at(F_LIT_LITE);
+                    const auto &symbol_dark = config_symbols.at(F_LIT_DARK);
                     writer.print("F:{}:0x{:02X}/0x{:02X}:0x{:02X}/0x{:02X}:0x{:02X}/0x{:02X}\n\n", terrain.idx, symbol_standard.color, static_cast<uint8_t>(symbol_standard.character), symbol_lite.color, static_cast<uint8_t>(symbol_lite.character), symbol_dark.color, static_cast<uint8_t>(symbol_dark.character));
                 }
             });
@@ -395,9 +398,10 @@ void do_cmd_visuals(CreatureEntity &creature)
             auto &terrains = TerrainList::get_instance();
             while (true) {
                 auto &terrain = terrains.get_terrain(terrain_id);
+                auto &config_symbols = TerrainConfigs::get_instance().get_symbols(terrain_id);
                 int c;
                 const auto &symbol_definition = terrain.symbol_definitions[lighting_level];
-                const auto &symbol_config = terrain.symbol_configs[lighting_level];
+                const auto &symbol_config = config_symbols[lighting_level];
                 prt("", 17, 5);
                 term_putstr(5, 17, -1, TERM_WHITE,
                     fmt::format(_("地形 = {}, 名前 = {}, 明度 = {}", "Terrain = {}, Name = {}, Lighting = {}"), terrain_id, terrain.name, lighting_level_str[lighting_level]));
@@ -444,7 +448,7 @@ void do_cmd_visuals(CreatureEntity &creature)
                     break;
                 }
                 case 'a': {
-                    auto &color_config = terrain.symbol_configs[lighting_level].color;
+                    auto &color_config = config_symbols[lighting_level].color;
                     const auto visual_id = input_new_visual_id(ch, color_config, 256);
                     if (!visual_id) {
                         break;
@@ -455,7 +459,7 @@ void do_cmd_visuals(CreatureEntity &creature)
                     break;
                 }
                 case 'c': {
-                    auto &character_config = terrain.symbol_configs[lighting_level].character;
+                    auto &character_config = config_symbols[lighting_level].character;
                     const auto visual_id = input_new_visual_character(ch, character_config);
                     if (!visual_id) {
                         break;
@@ -475,7 +479,7 @@ void do_cmd_visuals(CreatureEntity &creature)
                     break;
                 }
                 case 'd':
-                    terrain.reset_lighting();
+                    TerrainService::apply_configured_lighting(terrain_id);
                     need_redraw = true;
                     break;
                 case 'v':

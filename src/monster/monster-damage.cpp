@@ -1,5 +1,6 @@
-/*
- * @brief モンスターがダメージを受けた時の処理と経験値の加算処理
+/*!
+ * @file monster-damage.cpp
+ * @brief モンスターがダメージを受けた時の処理と経験値の加算処理の実装
  */
 
 #include "monster/monster-damage.h"
@@ -44,6 +45,7 @@
 #include "system/floor/floor-info.h"
 #include "system/monrace/monrace-definition.h"
 #include "system/monrace/monrace-list.h"
+#include "system/monrace/monrace-populations.h"
 #include "system/monrace/monrace-records.h"
 #include "system/player-type-definition.h"
 #include "tracking/health-bar-tracker.h"
@@ -51,6 +53,7 @@
 #include "util/string-processor.h"
 #include "view/display-messages.h"
 #include "world/world.h"
+#include <algorithm>
 #include <fmt/format.h>
 #include <optional>
 #include <sstream>
@@ -94,20 +97,37 @@ MonsterDamageProcessor::MonsterDamageProcessor(CreatureEntity &creature, MONSTER
 }
 
 /*!
- * @brief モンスターのHPをダメージに応じて減算する
- * @return モンスターが生きていればfalse、死んだらtrue
- * @details exp_mon をコピーしているのは、撃破時の経験値を算出する頃にはmonsterが無効モンスターになっているため.
+ * @brief ダメージを受けるモンスターが失うHPを求める
+ * @param hp ダメージを受ける前のHP
+ * @param dam ダメージ量
+ * @return 失うHP。倒れるモンスターは、残っていたHPの分だけを数える
+ * @details 倒すのに余ったダメージは数えない。ダメージが負のときは0を返す
  */
-bool MonsterDamageProcessor::mon_take_hit(std::string_view note)
+int MonsterHpLoss::calc(int hp, int dam)
+{
+    return std::clamp(dam, 0, std::max(hp, 0));
+}
+
+/*!
+ * @brief モンスターのHPをダメージに応じて減算し、失わせたHPも返す
+ * @param note モンスターが倒された際の特別なメッセージ述語
+ * @return モンスターが死んだかと、このダメージでモンスターが失ったHP
+ * @details
+ * exp_mon をコピーしているのは、撃破時の経験値を算出する頃にはmonsterが無効モンスターになっているため.
+ * 失ったHPは、HPを減らす直前に求める。経験値によるレベルアップの報酬は、対象を消したり、
+ * 倒した対象の番号へ別のモンスターを召喚したりするので、後からHPを見比べても求められない。
+ */
+MonsterHitResult MonsterDamageProcessor::mon_take_hit_with_result(std::string_view note)
 {
     auto &monster = this->creature.get_floor()->m_list[this->m_idx];
     const auto exp_mon = monster.clone();
     auto exp_dam = (monster.hp > this->dam) ? this->dam : monster.hp;
     this->get_exp_from_mon(exp_mon, exp_dam);
     if (this->genocide_patron()) {
-        return true;
+        return { true, 0 };
     }
 
+    const auto lost_hp = MonsterHpLoss::calc(monster.hp, this->dam);
     this->process_masochist_reaction();
     monster.apply_raw_damage(this->dam);
 
@@ -116,16 +136,26 @@ bool MonsterDamageProcessor::mon_take_hit(std::string_view note)
     }
 
     if (this->process_dead_exp_virtue(note, exp_mon)) {
-        return true;
+        return { true, lost_hp };
     }
 
     // HP変身チェック
     if (this->check_and_process_hp_transform()) {
-        return false;
+        return { false, lost_hp };
     }
 
     this->add_monster_fear();
-    return false;
+    return { false, lost_hp };
+}
+
+/*!
+ * @brief モンスターのHPをダメージに応じて減算する
+ * @param note モンスターが倒された際の特別なメッセージ述語
+ * @return モンスターが生きていればfalse、死んだらtrue
+ */
+bool MonsterDamageProcessor::mon_take_hit(std::string_view note)
+{
+    return this->mon_take_hit_with_result(note).is_dead;
 }
 
 bool MonsterDamageProcessor::genocide_patron()
@@ -219,7 +249,8 @@ void MonsterDamageProcessor::death_special_flag_monster()
 void MonsterDamageProcessor::increase_kill_numbers()
 {
     auto &monster = creature.get_floor()->get_monster(this->m_idx);
-    auto &monrace = monster.get_real_monrace();
+    // 撃破数・思い出カウンタの更新は定義の改変なので可変の定義を取り直す
+    auto &monrace = MonraceList::get_instance().get_monrace(monster.get_real_monrace_id());
     monrace.increment_kills_this_game();
     creature.plus_incident_tree("KILL", 1);
 
@@ -606,9 +637,9 @@ bool MonsterDamageProcessor::check_and_process_hp_transform()
     const auto old_name = monster_desc(creature, monster, MD_INDEF_VISIBLE);
 
     // 種族カウンターの更新
-    monster.get_real_monrace().decrement_current_numbers();
+    MonracePopulations::get_instance().get_population(monster.get_real_monrace_id()).decrement_current_numbers();
     monster.set_r_idx(new_r_idx);
-    new_monrace.increment_current_numbers();
+    MonracePopulations::get_instance().get_population(new_r_idx).increment_current_numbers();
     monster.set_ap_r_idx(new_r_idx);
 
     // 新しいHPの計算

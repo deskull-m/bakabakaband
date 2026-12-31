@@ -241,6 +241,7 @@ static bool deal_effect_damage_from_monster(CreatureEntity &creature, EffectMons
     HealthBarTracker::get_instance().set_flags_if_shown(em_ptr->g_ptr->m_idx, *em_ptr->m_ptr);
 
     (void)set_monster_csleep(*creature.get_floor(), em_ptr->g_ptr->m_idx, 0);
+    em_ptr->lost_hp = MonsterHpLoss::calc(em_ptr->m_ptr->hp, em_ptr->dam);
     em_ptr->m_ptr->hp -= em_ptr->dam;
     if (em_ptr->m_ptr->hp < 0) {
         effect_damage_killed_pet(creature, em_ptr);
@@ -289,7 +290,9 @@ static bool deal_effect_damage_from_player(CreatureEntity &creature, EffectMonst
 {
     bool fear = false;
     MonsterDamageProcessor mdp(creature, em_ptr->g_ptr->m_idx, em_ptr->dam, &fear, em_ptr->attribute);
-    if (mdp.mon_take_hit(em_ptr->note_dies)) {
+    const auto hit = mdp.mon_take_hit_with_result(em_ptr->note_dies);
+    em_ptr->lost_hp = hit.lost_hp;
+    if (hit.is_dead) {
         return true;
     }
 
@@ -726,14 +729,14 @@ static void exe_affect_monster_postprocess(CreatureEntity &creature, EffectMonst
  * @param attribute 効果属性 / Type of damage to apply to monsters (and objects)
  * @param flag 効果フラグ
  * @param see_s_msg TRUEならばメッセージを表示する
- * @return 何か一つでも効力があればTRUEを返す / TRUE if any "effects" of the projection were observed, else FALSE
+ * @return 何か一つでも効力があったかと、効果のダメージでモンスターが失ったHP
  * @details
  * 以下の処理を行う。
  * 1.魔法効果による効果に対する耐性による軽減計算及び効果の発動
  * 2.魔法効果によるダメージの処理とダメージによる効果の発動
  * 3.ペット及び撮影による事後効果
  */
-bool affect_monster(
+MonsterEffectResult affect_monster(
     CreatureEntity &creature, MONSTER_IDX src_idx, POSITION r, POSITION y, POSITION x, int dam, AttributeType attribute, BIT_FLAGS flag, bool see_s_msg,
     tl::optional<CapturedMonsterType *> cap_mon_ptr, FallOffHorseEffect *fall_off_horse_effect)
 {
@@ -748,11 +751,11 @@ bool affect_monster(
 
     ProcessResult result = exe_affect_monster_by_effect(creature, em_ptr, cap_mon_ptr);
     if (result != ProcessResult::PROCESS_CONTINUE) {
-        return result == ProcessResult::PROCESS_TRUE;
+        return { result == ProcessResult::PROCESS_TRUE, 0 };
     }
 
     if (em_ptr->skipped) {
-        return false;
+        return {};
     }
 
     exe_affect_monster_by_damage(creature, em_ptr);
@@ -765,5 +768,5 @@ bool affect_monster(
 
     lite_spot(creature, em_ptr->get_position());
     exe_affect_monster_postprocess(creature, em_ptr, fall_off_horse_effect);
-    return em_ptr->obvious;
+    return { em_ptr->obvious, em_ptr->lost_hp };
 }

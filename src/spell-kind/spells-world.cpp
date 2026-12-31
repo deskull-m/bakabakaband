@@ -36,10 +36,10 @@
 #include "system/grid-type-definition.h"
 #include "system/monrace/monrace-definition.h"
 #include "system/services/dungeon-service.h"
-#include "target/projection-path-calculator.h"
 #include "target/target-checker.h"
 #include "target/target-setter.h"
 #include "target/target-types.h"
+#include "target/targetable-monster-finder.h"
 #include "term/screen-processor.h"
 #include "util/enum-converter.h"
 #include "util/int-char-converter.h"
@@ -222,18 +222,12 @@ bool teleport_level_other(CreatureEntity &creature)
     }
 
     const auto &floor = *creature.get_floor();
-    const auto &grid = floor.get_grid(*pos);
-    const auto target_m_idx = grid.m_idx;
-    if ((target_m_idx == 0) || !grid.has_los()) {
+    const auto m_idx = TargetableMonsterFinder::find(floor, creature.get_position(), *pos);
+    if (!m_idx) {
         return true;
     }
 
-    const auto p_pos = creature.get_position();
-    if (!projectable(floor, p_pos, *pos)) {
-        return true;
-    }
-
-    const auto &monster = floor.get_monster(target_m_idx);
+    const auto &monster = floor.get_monster(*m_idx);
     const auto &monrace = monster.get_monrace();
     const auto m_name = monster_desc(creature, monster, 0);
     msg_print(_("{}の足を指さした。", "You gesture at {} feet."), _(m_name, monster_desc(creature, monster, MD_POSSESSIVE)));
@@ -248,7 +242,7 @@ bool teleport_level_other(CreatureEntity &creature)
     if (is_unaffected) {
         msg_print(_("しかし効果がなかった！", "{} is unaffected!"), str_upcase_first(m_name));
     } else {
-        teleport_level(creature, target_m_idx);
+        teleport_level(creature, *m_idx);
     }
 
     return true;

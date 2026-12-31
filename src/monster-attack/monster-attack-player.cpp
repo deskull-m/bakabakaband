@@ -57,6 +57,7 @@
 #include "system/grid-type-definition.h"
 #include "system/item-entity.h"
 #include "system/monrace/monrace-definition.h"
+#include "system/monrace/monrace-list.h"
 #include "system/monrace/monrace-record.h"
 #include "timed-effect/player-cut.h"
 #include "timed-effect/player-stun.h"
@@ -409,7 +410,7 @@ bool MonsterAttackPlayer::process_monster_attack_hit()
 bool MonsterAttackPlayer::effect_protecion_from_evil()
 {
     auto &creature = *this->creature_ptr;
-    auto &monrace = this->m_ptr->get_monrace();
+    auto &monrace = MonraceList::get_instance().get_monrace(this->m_ptr->get_r_idx());
     auto is_protected = creature.is_protected_from_evil();
     is_protected &= monrace.kind_flags.has(MonsterKindType::EVIL);
     is_protected &= (randint0(100) + creature.get_level() - this->rlev) > 50;
@@ -526,6 +527,12 @@ void MonsterAttackPlayer::process_player_stun()
 
     auto total = this->damage_dice.maxroll();
     auto accumulation_rank = PlayerStun::get_accumulation_rank(total, this->damage);
+    const auto is_firecracker = this->method == RaceBlowMethodType::FIRECRACKER;
+    if (is_firecracker) {
+        // 爆竹は朦朧を主目的とする攻撃種別。ダメージが小さくても確実に朦朧させるため下限を設ける。
+        accumulation_rank = calc_firecracker_stun_rank(accumulation_rank);
+    }
+
     if (accumulation_rank == 0) {
         return;
     }
@@ -544,6 +551,11 @@ void MonsterAttackPlayer::process_player_stun()
     auto is_powerful_body = str + dex + con > 80;
     if (is_powerful_body) {
         accumulation_rank--;
+    }
+
+    if (is_firecracker) {
+        // 痛恨の一撃や偶発の加算で往年の変愚のような permanent-stun にならないよう頭打ちにする。
+        accumulation_rank = std::min(accumulation_rank, FIRECRACKER_STUN_RANK_CAP);
     }
 
     auto stun_plus = PlayerStun::get_accumulation(accumulation_rank);
@@ -678,7 +690,7 @@ void MonsterAttackPlayer::increase_blow_type_seen(const int ap_cnt)
         return;
     }
 
-    auto &monrace = this->m_ptr->get_monrace();
+    auto &monrace = MonraceList::get_instance().get_monrace(this->m_ptr->get_r_idx());
     if (ap_cnt >= static_cast<int>(monrace.get_seen_blows().size())) {
         monrace.get_seen_blows().resize(ap_cnt + 1, 0);
     }

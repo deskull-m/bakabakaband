@@ -39,6 +39,7 @@
 #include "system/enums/dungeon/dungeon-id.h"
 #include "system/floor/floor-info.h"
 #include "system/monrace/monrace-definition.h"
+#include "system/monrace/monrace-service.h"
 #include "target/target-checker.h"
 #include "term/screen-processor.h"
 #include "util/bit-flags-calculator.h"
@@ -192,7 +193,7 @@ void process_dungeon(CreatureEntity &creature, bool load_game)
     const auto &dungeon = floor.get_dungeon_definition();
     if (dungeon.has_guardian() && (floor.dun_level == dungeon.maxdepth)) {
         const auto &monrace = dungeon.get_guardian();
-        if (!monrace.is_dead_unique()) {
+        if (!MonraceService::is_dead_unique(dungeon.final_guardian)) {
 #ifdef JP
             msg_print("この階には{}の主である{}が棲んでいる。", dungeon.name, monrace.name);
 #else

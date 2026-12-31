@@ -22,6 +22,7 @@
 #include "system/dungeon/quest-definition.h"
 #include "system/floor/floor-info.h"
 #include "system/monrace/monrace-definition.h"
+#include "system/monrace/monrace-list.h"
 #include "util/string-processor.h"
 #include "view/display-messages.h"
 
@@ -30,18 +31,19 @@
  */
 static bool monster_has_chaos_resist(CreatureEntity &creature, const CreatureEntity &monster)
 {
-    auto &monrace = monster.get_monrace();
+    const auto &monrace = monster.get_monrace();
     if (monrace.resistance_flags.has(MonsterResistanceType::RESIST_CHAOS)) {
         if (creature.is_player()) {
             if (is_original_ap_and_seen(creature, monster)) {
-                monrace.get_known_resistances().set(MonsterResistanceType::RESIST_CHAOS);
+                // 思い出 (既知の耐性) への記録は定義の改変なので可変の定義を取り直す
+                MonraceList::get_instance().get_monrace(monster.get_r_idx()).get_known_resistances().set(MonsterResistanceType::RESIST_CHAOS);
             }
         }
         return true;
     } else if (monrace.kind_flags.has(MonsterKindType::DEMON) && one_in_(3)) {
         if (creature.is_player()) {
             if (is_original_ap_and_seen(creature, monster)) {
-                monrace.get_known_creature_kinds().set(MonsterKindType::DEMON);
+                MonraceList::get_instance().get_monrace(monster.get_r_idx()).get_known_creature_kinds().set(MonsterKindType::DEMON);
             }
         }
         return true;
@@ -206,6 +208,11 @@ void describe_melee_method(mam_type *mam_ptr)
     case RaceBlowMethodType::CHOKE: {
         mam_ptr->act = MonsterBlowFormat(_("{}の絞めた。", "chokes {}."));
         mam_ptr->touched = true;
+        break;
+    }
+    case RaceBlowMethodType::FIRECRACKER: {
+        mam_ptr->act = MonsterBlowFormat(_("{}に爆竹を鳴らした。", "sets off firecrackers at {}."));
+        mam_ptr->touched = false;
         break;
     }
     case RaceBlowMethodType::NONE:

@@ -357,7 +357,7 @@ static void on_defeat_last_boss(CreatureEntity &creature)
     world.total_winner = true;
     InnerGameData::get_instance().add_winner_class(creature.pclass);
     DeferredUpdateRequests::get_instance().set_flag(MainWindowRedrawingFlag::TITLE);
-    play_music(TERM_XTRA_MUSIC_BASIC, MUSIC_BASIC_FINAL_QUEST_CLEAR);
+    play_music(TerminalRequest::MUSIC_BASIC, MUSIC_BASIC_FINAL_QUEST_CLEAR);
     exe_write_diary(*creature.get_floor(), DiaryKind::DESCRIPTION, 0, _("見事に馬鹿馬鹿蛮怒の勝利者となった！", "finally became *WINNER* of Bakabakaband!"));
     patron_list[creature.get_patron()].admire(creature);
     msg_print(_("*** おめでとう ***", "*** CONGRATULATIONS ***"));

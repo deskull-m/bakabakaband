@@ -378,6 +378,9 @@ ParseErrorType MagicReader::set_realm_data(player_magic &magics_info, PlayerClas
 
     RealmListedFlags realm_listed{};
     RealmListedFlags has_second{};
+    // 読み直したときに、定義から消えた領域の段階が残らないようにする
+    magics_info.aptitude.fill(tl::nullopt);
+    magics_info.aptitude_second.fill(tl::nullopt);
     for (const auto &realm : realms_data) {
         if (!realm.is_object()) {
             return realm.is_null() ? ParseErrorType::TOO_FEW_ARGUMENTS : ParseErrorType::INVALID_TYPE;
@@ -411,6 +414,7 @@ ParseErrorType MagicReader::set_realm_data(player_magic &magics_info, PlayerClas
  * @param has_second aptitude_as_second が書かれていれば true にする
  * @return エラーコード
  * @details 第一領域用の表は aptitude、第二領域用の表は aptitude_as_second (省略時は aptitude) の段階で求める。
+ * 領域の段階そのものも、呪文の効果が参照できるよう保存する。
  * 魔法ごとの上書きは両方の表に効く。習得できる巻数より後ろの巻の魔法と unlearnable の魔法は習得できない。
  */
 ParseErrorType MagicReader::set_realm_spells(const nlohmann::json &realm_data, player_magic &magics_info, RealmType realm, bool &has_second) const
@@ -441,6 +445,8 @@ ParseErrorType MagicReader::set_realm_spells(const nlohmann::json &realm_data, p
         }
         has_second = true;
     }
+    magics_info.aptitude[enum2i(realm)] = aptitude;
+    magics_info.aptitude_second[enum2i(realm)] = aptitude_as_second;
 
     SpellListedFlags listed{};
     SpellListedFlags unlearnable{};

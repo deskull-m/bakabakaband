@@ -1,3 +1,8 @@
+/*!
+ * @file realm-hissatsu.cpp
+ * @brief 剣術の処理
+ */
+
 #include "realm/realm-hissatsu.h"
 #include "artifact/fixed-art-types.h"
 #include "cmd-action/cmd-attack.h"
@@ -16,6 +21,7 @@
 #include "io/input-context.h"
 #include "io/input-key-requester.h"
 #include "mind/mind-ninja.h"
+#include "monster-floor/monster-knockback.h"
 #include "monster-race/monster-race-hook.h"
 #include "monster/monster-describer.h"
 #include "monster/monster-info.h"
@@ -248,26 +254,7 @@ tl::optional<std::string> do_hissatsu_spell(CreatureEntity &creature, SPELL_IDX 
                 return "";
             }
             if (grid.has_monster()) {
-                auto pos_target = pos;
-                auto pos_origin = pos;
-                const auto m_idx = grid.m_idx;
-                auto &monster = floor.get_monster(m_idx);
-                const auto m_name = monster_desc(creature, monster, 0);
-                const auto p_pos = creature.get_position();
-                auto pos_neighbor = pos;
-                for (auto i = 0; i < 5; i++) {
-                    pos_neighbor += dir.vec();
-                    if (floor.is_empty_at(pos_neighbor) && (pos != p_pos)) {
-                        pos_target = pos_neighbor;
-                    } else {
-                        break;
-                    }
-                }
-                if (pos_target != pos_origin) {
-                    msg_print(_("{}を吹き飛ばした！", "You blow {} away!"), m_name);
-                    monster.set_target(creature.get_position());
-                    move_monster_to(creature, monster, pos_target);
-                }
+                MonsterKnockback::push(creature, floor.get_monster(grid.m_idx), dir.vec());
             }
         }
         break;

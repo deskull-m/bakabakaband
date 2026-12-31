@@ -5,6 +5,7 @@
 #include "system/monrace/monrace-definition.h"
 #include "system/monrace/monrace-list.h"
 #include "system/monrace/monrace-records.h"
+#include "system/monrace/monrace-service.h"
 #include "term/term-color-types.h"
 #include "util/string-processor.h"
 #include <fmt/format.h>
@@ -186,7 +187,7 @@ tl::optional<std::vector<lore_msg>> lore_type::build_kill_unique_description() c
     }
 
     std::vector<lore_msg> texts;
-    const auto is_dead = this->monrace->is_dead_unique();
+    const auto is_dead = MonraceService::is_dead_unique(this->monrace_id);
     if (this->monrace->get_killed_player_count() > 0) {
         constexpr auto fmt = _("{}はあなたの先祖を {} 人葬っている", "{} has slain {} of your ancestors");
         texts.emplace_back(fmt::format(fmt, str_upcase_first(Who::who(this->msex)), this->monrace->get_killed_player_count()));

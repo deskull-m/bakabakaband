@@ -17,6 +17,7 @@
 #include "util/enum-converter.h"
 #include "world/world.h"
 #include <array>
+#include <ranges>
 
 /*!
  * @brief セーブデータに店舗情報を書き込む
@@ -189,7 +190,7 @@ void save_quick_start(void)
         wr_s16b(previous_char.stat_max_max[i]);
     }
 
-    for (int i = 0; i < PY_MAX_LEVEL; i++) {
+    for (const auto i : std::views::iota(0, PY_MAX_LEVEL)) {
         wr_s16b((int16_t)previous_char.hp_table[i]);
     }
 

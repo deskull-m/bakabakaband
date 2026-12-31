@@ -1,4 +1,5 @@
 /*!
+ * @file effect-monster-switcher.cpp
  * 本ファイル内の行数はまともなレベルに落ち着いているので、一旦ここに留め置くこととする
  * @brief 魔法種別による各種処理切り替え
  * @todo どうしても「その他」に分類せざるを得ない魔法種別が残った
@@ -8,6 +9,7 @@
 #include "avatar/avatar.h"
 #include "cmd-action/cmd-attack.h"
 #include "effect/attribute-types.h"
+#include "effect/death-ray-resistance.h"
 #include "effect/effect-monster-charm.h"
 #include "effect/effect-monster-curse.h"
 #include "effect/effect-monster-evil.h"
@@ -65,6 +67,11 @@ ProcessResult effect_monster_hypodynamia(CreatureEntity &creature, EffectMonster
 }
 
 /*!
+ * @brief 死の光線がモンスターに及んだ時の処理
+ * @param creature クリーチャーへの参照
+ * @param em_ptr モンスター効果構造体への参照ポインタ
+ * @return 処理を続けるので、常にPROCESS_CONTINUEを返す
+ * @details 生命のないモンスターには効かない。それ以外は、抵抗されなければ効力がそのままダメージになる
  * @todo リファクタリング前のコード時点で、単に耐性があるだけでもダメージ0だった.
  */
 ProcessResult effect_monster_death_ray(CreatureEntity &creature, EffectMonster *em_ptr)
@@ -92,12 +99,10 @@ ProcessResult effect_monster_death_ray(CreatureEntity &creature, EffectMonster *
         return ProcessResult::PROCESS_CONTINUE;
     }
 
-    bool has_resistance = (em_ptr->monrace->kind_flags.has(MonsterKindType::UNIQUE) && (randint1(888) != 666));
-    const auto resistance_power = em_ptr->monrace->level + randint1(20);
-    const auto caster_power = randint1((em_ptr->caster_lev / 2) + randint1(10));
-    has_resistance |= ((resistance_power > caster_power) && randint1(100) != 66);
-
-    if (has_resistance) {
+    // プレイヤーの caster_lev はレベルの 2 倍なので、半分にしてレベルで勝負する
+    const auto is_unique = em_ptr->monrace->kind_flags.has(MonsterKindType::UNIQUE);
+    const DeathRayResistance resistance(em_ptr->monrace->level, em_ptr->caster_lev / 2, is_unique);
+    if (resistance.roll()) {
         em_ptr->note = _("には耐性がある！", " resists!");
         em_ptr->obvious = false;
         em_ptr->dam = 0;
@@ -193,8 +198,7 @@ ProcessResult effect_monster_engetsu(CreatureEntity &creature, EffectMonster *em
             continue;
         }
 
-        int power = 10 + randint1((em_ptr->dam - 10) < 1 ? 1 : (em_ptr->dam - 10));
-        if (em_ptr->monrace->level > power) {
+        if (em_ptr->monrace->try_saving_throw(em_ptr->dam)) {
             continue;
         }
 

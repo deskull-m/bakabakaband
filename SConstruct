@@ -36,16 +36,9 @@ def collect_hengband_sources():
         "main.cpp",      # Unix エントリポイント (WinMain の代わりに main-godot を使用)
         "main-win.cpp",  # Windows ネイティブバックエンド (GDExtension では不要)
     }
-    # autotools の src/Makefile.am に含まれない孤立 (死に) ソース。
-    # ヘッダ欠落や未定義シンボル (ROOT_VARIANT_NAME 等) を含み、呼出箇所も無い。
-    # glob ビルドから path 指定で除外し、autotools の扱いと揃える。
+    # Godot 版では使わず、ビルドに含めると読込に失敗するソース。
     # ※ 同名の生存ファイルを巻き込まないよう basename ではなく相対 path で判定する。
     exclude_paths = {
-        "src/lore/lore-store.cpp",
-        "src/market/arena-info-table.cpp",
-        "src/monster-race/monster-era-type-name.cpp",
-        "src/store/owner-insults.cpp",
-        "src/window/display-sub-window-spells.cpp",
         # BGM 設定 (music.cfg) の読み込み。端末版の音楽バックエンド専用で、Godot 版は
         # main-godot/godot-audio-manager が独自に音楽を扱うため参照しない。
         # read_music_cfg() が CfgReader::read_sections() の 1 引数版 (値取得が環境依存で

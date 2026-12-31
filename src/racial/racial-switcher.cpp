@@ -295,7 +295,7 @@ bool switch_mimic_racial_execution(CreatureEntity &creature)
         return demonic_breath(creature);
     }
     case MimicKindType::VAMPIRE:
-        vampirism(creature);
+        (void)VampiricDrain::bite(creature, false);
         return true;
     default:
         return true;
@@ -373,6 +373,7 @@ bool switch_race_racial_execution(CreatureEntity &creature, const int32_t comman
         return true;
     }
     case PlayerRaceType::BARBARIAN:
+    case PlayerRaceType::SAIYAN:
         msg_print(_("うぉぉおお！", "Raaagh!"));
         (void)berserk(creature, 10 + randint1(creature.get_level()));
         return true;
@@ -494,7 +495,7 @@ bool switch_race_racial_execution(CreatureEntity &creature, const int32_t comman
         (void)restore_level(creature);
         return true;
     case PlayerRaceType::VAMPIRE:
-        (void)vampirism(creature);
+        (void)VampiricDrain::bite(creature, false);
         return true;
     case PlayerRaceType::SPECTRE: {
         const auto dir = get_aim_dir(creature);

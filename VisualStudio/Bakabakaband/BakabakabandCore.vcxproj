@@ -188,7 +188,6 @@
     <ClCompile Include="..\..\src\load\creature-common-loader.cpp" />
     <ClCompile Include="..\..\src\monster-floor\monster-movement-direction-list.cpp" />
     <ClCompile Include="..\..\src\monster-floor\party-generator.cpp" />
-    <ClCompile Include="..\..\src\monster-race\monster-era-type-name.cpp" />
     <ClCompile Include="..\..\src\mutation\mutation-data.cpp" />
     <ClCompile Include="..\..\src\save\alliance-writer.cpp" />
     <ClCompile Include="..\..\src\system\creature-entity.cpp" />
@@ -258,6 +257,8 @@
     <ClCompile Include="..\..\src\system\floor\town-records.cpp" />
     <ClCompile Include="..\..\src\system\inner-game-data.cpp" />
     <ClCompile Include="..\..\src\system\monrace\monrace-list.cpp" />
+    <ClCompile Include="..\..\src\system\monrace\monrace-population.cpp" />
+    <ClCompile Include="..\..\src\system\monrace\monrace-populations.cpp" />
     <ClCompile Include="..\..\src\system\deferred-update-requests.cpp" />
     <ClCompile Include="..\..\src\system\floor\floor-info.cpp" />
     <ClCompile Include="..\..\src\system\grid-type-definition.cpp" />
@@ -265,6 +266,7 @@
     <ClCompile Include="..\..\src\main-win\graphics-win.cpp" />
     <ClCompile Include="..\..\src\main-win\main-win-term.cpp" />
     <ClCompile Include="..\..\src\main-win\main-win-term-window.cpp" />
+    <ClCompile Include="..\..\src\main-win\main-win-terminal-operations.cpp" />
     <ClCompile Include="..\..\src\main-win\stack-trace-win.cpp" />
     <ClCompile Include="..\..\src\monster\monster-damage.cpp" />
     <ClCompile Include="..\..\src\object-enchant\others\apply-magic-amulet.cpp" />
@@ -505,6 +507,7 @@
     <ClCompile Include="..\..\src\object-hook\hook-armor.cpp" />
     <ClCompile Include="..\..\src\object-use\quaff\quaff-execution.cpp" />
     <ClCompile Include="..\..\src\load\birth-loader.cpp" />
+    <ClCompile Include="..\..\src\load\death-spell-relocator.cpp" />
     <ClCompile Include="..\..\src\load\dummy-loader.cpp" />
     <ClCompile Include="..\..\src\load\floor-loader.cpp" />
     <ClCompile Include="..\..\src\load\dungeon-loader.cpp" />
@@ -553,6 +556,7 @@
     <ClCompile Include="..\..\src\spell-kind\spells-world.cpp" />
     <ClCompile Include="..\..\src\spell-realm\spells-arcane.cpp" />
     <ClCompile Include="..\..\src\spell-realm\spells-craft.cpp" />
+    <ClCompile Include="..\..\src\spell-realm\death-spell-backlash.cpp" />
     <ClCompile Include="..\..\src\spell-realm\spells-death.cpp" />
     <ClCompile Include="..\..\src\spell-realm\spells-demon.cpp" />
     <ClCompile Include="..\..\src\spell-realm\spells-nature.cpp" />
@@ -570,6 +574,7 @@
     <ClCompile Include="..\..\src\spell\magic-type.cpp" />
     <ClCompile Include="..\..\src\spell\spell-info.cpp" />
     <ClCompile Include="..\..\src\status\element-resistance.cpp" />
+    <ClCompile Include="..\..\src\status\poison-resistance-checker.cpp" />
     <ClCompile Include="..\..\src\status\shape-changer.cpp" />
     <ClCompile Include="..\..\src\status\sight-setter.cpp" />
     <ClCompile Include="..\..\src\status\status-change-notice.cpp" />
@@ -599,6 +604,9 @@
     <ClCompile Include="..\..\src\system\player-type-definition.cpp" />
     <ClCompile Include="..\..\src\system\services\baseitem-monrace-service.cpp" />
     <ClCompile Include="..\..\src\system\terrain\terrain-definition.cpp" />
+    <ClCompile Include="..\..\src\system\terrain\terrain-config.cpp" />
+    <ClCompile Include="..\..\src\system\terrain\terrain-configs.cpp" />
+    <ClCompile Include="..\..\src\system\terrain\terrain-service.cpp" />
     <ClCompile Include="..\..\src\system\terrain\terrain-list.cpp" />
     <ClCompile Include="..\..\src\target\grid-selector.cpp" />
     <ClCompile Include="..\..\src\target\projection-path-calculator.cpp" />
@@ -607,6 +615,7 @@
     <ClCompile Include="..\..\src\target\target-preparation.cpp" />
     <ClCompile Include="..\..\src\target\target-setter.cpp" />
     <ClCompile Include="..\..\src\target\target.cpp" />
+    <ClCompile Include="..\..\src\target\targetable-monster-finder.cpp" />
     <ClCompile Include="..\..\src\terrain\terrain-processor.cpp" />
     <ClCompile Include="..\..\src\timed-effect\player-cut.cpp" />
     <ClCompile Include="..\..\src\timed-effect\player-stun.cpp" />
@@ -654,6 +663,7 @@
     <ClCompile Include="..\..\src\lore\monster-lore.cpp" />
     <ClCompile Include="..\..\src\monster\monster-describer.cpp" />
     <ClCompile Include="..\..\src\monster-floor\monster-generator.cpp" />
+    <ClCompile Include="..\..\src\monster-floor\monster-knockback.cpp" />
     <ClCompile Include="..\..\src\monster-floor\monster-remover.cpp" />
     <ClCompile Include="..\..\src\monster\monster-util.cpp" />
     <ClCompile Include="..\..\src\mspell\summon-checker.cpp" />
@@ -786,6 +796,7 @@
     <ClCompile Include="..\..\src\effect\effect-monster-spirit.cpp" />
     <ClCompile Include="..\..\src\effect\effect-monster-switcher.cpp" />
     <ClCompile Include="..\..\src\effect\effect-monster-util.cpp" />
+    <ClCompile Include="..\..\src\effect\death-ray-resistance.cpp" />
     <ClCompile Include="..\..\src\effect\effect-monster.cpp" />
     <ClCompile Include="..\..\src\effect\effect-player-curse.cpp" />
     <ClCompile Include="..\..\src\effect\effect-player-oldies.cpp" />
@@ -1086,7 +1097,6 @@
     <ClInclude Include="..\..\src\load\creature-common-loader.h" />
     <ClInclude Include="..\..\src\monster-floor\monster-movement-direction-list.h" />
     <ClInclude Include="..\..\src\monster-floor\party-generator.h" />
-    <ClInclude Include="..\..\src\monster-race\monster-era-type-name.h" />
     <ClInclude Include="..\..\src\monster-race\race-era-flags.h" />
     <ClInclude Include="..\..\src\mutation\mutation-data.h" />
     <ClInclude Include="..\..\src\save\alliance-writer.h" />
@@ -1227,6 +1237,7 @@
     <ClInclude Include="..\..\src\main-win\graphics-win.h" />
     <ClInclude Include="..\..\src\main-win\main-win-term.h" />
     <ClInclude Include="..\..\src\main-win\main-win-term-window.h" />
+    <ClInclude Include="..\..\src\main-win\main-win-terminal-operations.h" />
     <ClInclude Include="..\..\src\monster\monster-damage.h" />
     <ClInclude Include="..\..\src\object-enchant\others\apply-magic-amulet.h" />
     <ClInclude Include="..\..\src\object-enchant\protector\abstract-protector-enchanter.h" />
@@ -1515,6 +1526,7 @@
     <ClInclude Include="..\..\src\object-use\quaff\quaff-execution.h" />
     <ClInclude Include="..\..\src\player\attack-defense-types.h" />
     <ClInclude Include="..\..\src\load\birth-loader.h" />
+    <ClInclude Include="..\..\src\load\death-spell-relocator.h" />
     <ClInclude Include="..\..\src\load\dummy-loader.h" />
     <ClInclude Include="..\..\src\load\floor-loader.h" />
     <ClInclude Include="..\..\src\load\dungeon-loader.h" />
@@ -1566,6 +1578,7 @@
     <ClInclude Include="..\..\src\spell-kind\spells-world.h" />
     <ClInclude Include="..\..\src\spell-realm\spells-arcane.h" />
     <ClInclude Include="..\..\src\spell-realm\spells-craft.h" />
+    <ClInclude Include="..\..\src\spell-realm\death-spell-backlash.h" />
     <ClInclude Include="..\..\src\spell-realm\spells-death.h" />
     <ClInclude Include="..\..\src\spell-realm\spells-demon.h" />
     <ClInclude Include="..\..\src\spell-realm\spells-nature.h" />
@@ -1583,6 +1596,7 @@
     <ClInclude Include="..\..\src\spell-realm\spells-chaos.h" />
     <ClInclude Include="..\..\src\spell\spell-info.h" />
     <ClInclude Include="..\..\src\status\element-resistance.h" />
+    <ClInclude Include="..\..\src\status\poison-resistance-checker.h" />
     <ClInclude Include="..\..\src\status\shape-changer.h" />
     <ClInclude Include="..\..\src\status\sight-setter.h" />
     <ClInclude Include="..\..\src\status\status-change-notice.h" />
@@ -1609,6 +1623,8 @@
     <ClInclude Include="..\..\src\system\enums\grid-flow.h" />
     <ClInclude Include="..\..\src\system\inner-game-data.h" />
     <ClInclude Include="..\..\src\system\monrace\monrace-list.h" />
+    <ClInclude Include="..\..\src\system\monrace\monrace-population.h" />
+    <ClInclude Include="..\..\src\system\monrace\monrace-populations.h" />
     <ClInclude Include="..\..\src\system\deferred-update-requests.h" />
     <ClInclude Include="..\..\src\system\dungeon\dungeon-data-definition.h" />
     <ClInclude Include="..\..\src\system\floor\floor-info.h" />
@@ -1616,6 +1632,9 @@
     <ClInclude Include="..\..\src\system\player-type-definition.h" />
     <ClInclude Include="..\..\src\system\services\baseitem-monrace-service.h" />
     <ClInclude Include="..\..\src\system\terrain\terrain-definition.h" />
+    <ClInclude Include="..\..\src\system\terrain\terrain-config.h" />
+    <ClInclude Include="..\..\src\system\terrain\terrain-configs.h" />
+    <ClInclude Include="..\..\src\system\terrain\terrain-service.h" />
     <ClInclude Include="..\..\src\system\enums\terrain\terrain-tag.h" />
     <ClInclude Include="..\..\src\system\terrain\terrain-list.h" />
     <ClInclude Include="..\..\src\target\grid-selector.h" />
@@ -1626,6 +1645,7 @@
     <ClInclude Include="..\..\src\target\target-setter.h" />
     <ClInclude Include="..\..\src\target\target-types.h" />
     <ClInclude Include="..\..\src\target\target.h" />
+    <ClInclude Include="..\..\src\target\targetable-monster-finder.h" />
     <ClInclude Include="..\..\src\term\screen-processor.h" />
     <ClInclude Include="..\..\src\terrain\terrain-processor.h" />
     <ClInclude Include="..\..\src\timed-effect\player-cut.h" />
@@ -1671,6 +1691,7 @@
     <ClInclude Include="..\..\src\monster\monster-description-types.h" />
     <ClInclude Include="..\..\src\monster\monster-flag-types.h" />
     <ClInclude Include="..\..\src\monster-floor\monster-generator.h" />
+    <ClInclude Include="..\..\src\monster-floor\monster-knockback.h" />
     <ClInclude Include="..\..\src\monster-floor\monster-remover.h" />
     <ClInclude Include="..\..\src\monster\monster-timed-effects.h" />
     <ClInclude Include="..\..\src\monster\monster-util.h" />
@@ -1892,6 +1913,7 @@
     <ClInclude Include="..\..\src\effect\effect-monster-spirit.h" />
     <ClInclude Include="..\..\src\effect\effect-monster-switcher.h" />
     <ClInclude Include="..\..\src\effect\effect-monster-util.h" />
+    <ClInclude Include="..\..\src\effect\death-ray-resistance.h" />
     <ClInclude Include="..\..\src\effect\effect-monster.h" />
     <ClInclude Include="..\..\src\effect\effect-player-curse.h" />
     <ClInclude Include="..\..\src\effect\effect-player-oldies.h" />
@@ -2035,6 +2057,7 @@
     <ClCompile Include="..\..\src\world\world-movement-processor.cpp" />
     <ClCompile Include="..\..\src\world\world-turn-processor.cpp" />
     <ClCompile Include="..\..\src\term\z-rand.cpp" />
+    <ClCompile Include="..\..\src\term\terminal-frontend-operations-base.cpp" />
     <ClCompile Include="..\..\src\term\z-term.cpp" />
     <ClCompile Include="..\..\src\term\z-util.cpp" />
     <ClInclude Include="..\..\src\object-activation\activation-switcher.h" />
@@ -2328,7 +2351,9 @@
     <ClInclude Include="..\..\src\object\warning.h" />
     <ClInclude Include="..\..\src\floor\wild.h" />
     <ClInclude Include="..\..\src\world\world.h" />
+    <ClInclude Include="..\..\src\term\terminal-request.h" />
     <ClInclude Include="..\..\src\term\z-rand.h" />
+    <ClInclude Include="..\..\src\term\terminal-frontend-operations-base.h" />
     <ClInclude Include="..\..\src\term\z-term.h" />
     <ClInclude Include="..\..\src\term\z-util.h" />
   </ItemGroup>

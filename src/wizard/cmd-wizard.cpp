@@ -50,7 +50,7 @@
  * @details
  * 空き: h,l,n,q,s,A,B,H,K,N,Q,S,T,U,W
  */
-constexpr std::array debug_menu_table = {
+constexpr auto debug_menu_table = std::to_array({
     std::make_tuple('a', _("全状態回復", "Restore all status")),
     std::make_tuple('b', _("現在のターゲットを引き寄せる", "Teleport target back")),
     std::make_tuple('c', _("オブジェクト生成", "Create object")),
@@ -91,7 +91,7 @@ constexpr std::array debug_menu_table = {
     std::make_tuple('@', _("特殊スペルの発動", "Activate specified spells")),
     std::make_tuple('"', _("スポイラーのダンプ", "Dump spoiler")),
     std::make_tuple('?', _("ヘルプ表示", "Help")),
-};
+});
 
 /*!
  * @brief デバグコマンドの一覧を表示する

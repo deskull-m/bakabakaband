@@ -12,6 +12,7 @@
 #include "player-info/monk-data-type.h"
 #include "player-info/samurai-data-type.h"
 #include "player/player-damage.h"
+#include "player/player-status-flags.h"
 #include "player/special-defense-types.h"
 #include "status/bad-status-setter.h"
 #include "system/angband-system.h"
@@ -19,6 +20,7 @@
 #include "system/deferred-update-requests.h"
 #include "view/display-messages.h"
 #include "world/world.h"
+#include <algorithm>
 
 /*!
  * @brief 10ゲームターンが進行するごとにプレイヤーの腹を減らす
@@ -118,6 +120,12 @@ bool set_food(CreatureEntity &creature, TIME_EFFECT v)
     bool notice = false;
     v = (v > 20000) ? 20000 : (v < 0) ? 0
                                       : v;
+
+    // 全てのアイテムを捕食できる種族は、何をどれだけ摂っても食べ過ぎにはならない
+    if (can_eat_all_items_as_player(creature)) {
+        v = std::min<TIME_EFFECT>(v, PY_FOOD_MAX - 1);
+    }
+
     if (creature.get_food() < PY_FOOD_FAINT) {
         old_aux = 0;
     } else if (creature.get_food() < PY_FOOD_WEAK) {

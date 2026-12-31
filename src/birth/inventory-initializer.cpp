@@ -318,7 +318,7 @@ void player_outfit(CreatureEntity &creature)
             }
 
             tval = realm.get_book();
-        } else if (tval == ItemKindType::RING && sval == SV_RING_RES_FEAR && pr.equals(PlayerRaceType::BARBARIAN)) {
+        } else if (tval == ItemKindType::RING && sval == SV_RING_RES_FEAR && (pr.equals(PlayerRaceType::BARBARIAN) || pr.equals(PlayerRaceType::SAIYAN))) {
             sval = SV_RING_SUSTAIN_STR;
         } else if (tval == ItemKindType::RING && sval == SV_RING_SUSTAIN_INT && pr.equals(PlayerRaceType::MIND_FLAYER)) {
             tval = ItemKindType::POTION;

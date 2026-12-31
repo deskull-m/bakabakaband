@@ -4,6 +4,7 @@
 #include "system/grid-type-definition.h"
 #include "system/item-entity.h"
 #include "system/player-type-definition.h"
+#include "system/terrain/terrain-configs.h"
 #include "system/terrain/terrain-definition.h"
 #include "system/terrain/terrain-list.h"
 #include "term/term-color-types.h"
@@ -65,7 +66,7 @@ TEST_CASE("ShrunkOverviewMap rebuilds only the cells around changed grids")
         terrain.flags.clear();
         terrain.flags.set(characteristic).set(TerrainCharacteristics::REMEMBER);
         for (auto lighting = F_LIT_STANDARD; lighting < F_LIT_MAX; ++lighting) {
-            terrain.symbol_configs[lighting] = { TERM_WHITE, character };
+            TerrainConfigs::get_instance().get_symbols(terrain.idx)[lighting] = { TERM_WHITE, character };
         }
     };
     define_terrain(floor_id, TerrainCharacteristics::LOS, '.', 1);
@@ -152,7 +153,7 @@ TEST_CASE("ShrunkOverviewMap rebuilds only the cells around changed grids")
         ShrunkOverviewMap uneven_map(floor.height, floor.width, uneven_hgt, uneven_wid);
         uneven_map.update(cache);
         REQUIRE(uneven_map.get_xrat() == 5);
-        const std::array<short, 3> feats{ floor_id, wall_id, rubble_id };
+        const auto feats = std::to_array({ floor_id, wall_id, rubble_id });
         for (auto i = 0; i < 200; i++) {
             const Pos2D pos((i * 5) % floor.height, (i * 7) % floor.width);
             change_grid(pos, feats[(i * 11) % feats.size()]);

@@ -8,6 +8,7 @@
 #include "system/floor/floor-info.h"
 #include "system/grid-type-definition.h"
 #include "system/monrace/monrace-definition.h"
+#include "system/monrace/monrace-populations.h"
 #include "system/terrain/terrain-definition.h"
 #include "util/bit-flags-calculator.h"
 
@@ -32,9 +33,10 @@ bool place_quest_monsters(CreatureEntity &creature)
         }
 
         const auto &monrace = quest.get_bounty();
+        const auto &population = MonracePopulations::get_instance().get_population(quest.r_idx);
         // 生成可能な残り数は mob_num が持つ (セーブされる)。max_num はセーブされずロード時に定義の値へ戻るため、
         // mob を指定しないユニークではロード後に 0 になり、討伐対象が配置されなくなる。
-        if (monrace.kind_flags.has(MonsterKindType::UNIQUE) && (monrace.cur_num >= monrace.mob_num)) {
+        if (monrace.kind_flags.has(MonsterKindType::UNIQUE) && (population.get_current_number() >= monrace.mob_num)) {
             continue;
         }
 

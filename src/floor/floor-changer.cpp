@@ -49,6 +49,7 @@
 #include "system/item-entity.h"
 #include "system/monrace/monrace-definition.h"
 #include "system/monrace/monrace-list.h"
+#include "system/monrace/monrace-populations.h"
 #include "system/terrain/terrain-definition.h"
 #include "system/terrain/terrain-list.h"
 #include "target/target.h"
@@ -124,7 +125,7 @@ static std::pair<short, Pos2D> decide_pet_index(CreatureEntity &creature, const 
     return { m_idx, pos };
 }
 
-static MonraceDefinition &set_pet_params(CreatureEntity &creature, const int current_monster, MONSTER_IDX m_idx, const POSITION cy, const POSITION cx)
+static const MonraceDefinition &set_pet_params(CreatureEntity &creature, const int current_monster, MONSTER_IDX m_idx, const POSITION cy, const POSITION cx)
 {
 
     creature.get_floor()->grid_array[cy][cx].m_idx = m_idx;
@@ -136,7 +137,7 @@ static MonraceDefinition &set_pet_params(CreatureEntity &creature, const int cur
     monster.set_visible_on_map(true);
     monster.set_timed_effect(CreatureTimedEffect::SLEEP_OR_PARALYSIS, 0);
     monster.reset_target();
-    auto &r_ref = monster.get_real_monrace();
+    const auto &r_ref = monster.get_real_monrace();
     if (!ironman_nightmare) {
         monster.set_temporary_flag(MonsterTemporaryFlagType::PREVENT_MAGIC);
     }
@@ -168,7 +169,6 @@ static void place_pet(CreatureEntity &creature)
             }
         } else {
             const auto &monster = party_monsters[current_monster];
-            auto &monrace = monster.get_real_monrace();
             msg_print(_("{}とはぐれてしまった。", "You have lost sight of {}."), monster_desc(creature, monster, 0));
             if (record_named_pet && monster.is_named()) {
                 exe_write_diary(floor, DiaryKind::NAMED_PET, RECORD_NAMED_PET_LOST_SIGHT, monster_desc(creature, monster, MD_INDEF_VISIBLE));
@@ -178,8 +178,9 @@ static void place_pet(CreatureEntity &creature)
                 release_held_fixed_artifacts(monster);
             }
 
-            if (monrace.has_entity()) {
-                monrace.decrement_current_numbers();
+            auto &population = MonracePopulations::get_instance().get_population(monster.get_real_monrace_id());
+            if (population.has_entity()) {
+                population.decrement_current_numbers();
             }
         }
     }
@@ -204,9 +205,9 @@ static void update_unique_artifact(const FloorType &floor, int16_t cur_floor_id)
             continue;
         }
 
-        auto &r_ref = m_ref.get_real_monrace();
+        const auto &r_ref = m_ref.get_real_monrace();
         if (r_ref.kind_flags.has(MonsterKindType::UNIQUE) || (r_ref.population_flags.has(MonsterPopulationType::NAZGUL))) {
-            r_ref.floor_id = cur_floor_id;
+            MonracePopulations::get_instance().get_population(m_ref.get_real_monrace_id()).set_floor_id(cur_floor_id);
         }
     }
 
@@ -281,7 +282,7 @@ static void reset_unique_by_floor_change(CreatureEntity &creature)
             continue;
         }
 
-        if (monrace.floor_id != new_floor_id) {
+        if (MonracePopulations::get_instance().get_population(monster.get_real_monrace_id()).get_floor_id() != new_floor_id) {
             // 所持品の生成済みフラグはこの階を離れたときに処理済み。
             // 離れている間に別の場所で生成し直された品を未生成に戻さないよう、ここでは触らない
             delete_monster_idx(creature, i, MonsterBelongings::KEPT);

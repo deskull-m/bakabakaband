@@ -10,6 +10,8 @@
 #include "system/angband-system.h"
 #include "system/creature-entity.h"
 #include "system/floor/floor-info.h"
+#include "term/terminal-request.h"
+#include "util/enum-converter.h"
 #include "world/world.h"
 
 using scene_feel_func = bool (*)(CreatureEntity &creature, scene_type *value);
@@ -17,25 +19,25 @@ using scene_feel_func = bool (*)(CreatureEntity &creature, scene_type *value);
 static bool scene_basic(CreatureEntity &creature, scene_type *value)
 {
     if (creature.get_ambush_flag()) {
-        value->type = TERM_XTRA_MUSIC_BASIC;
+        value->type = enum2i(TerminalRequest::MUSIC_BASIC);
         value->val = MUSIC_BASIC_AMBUSH;
         return true;
     }
 
     if (AngbandWorld::get_instance().is_wild_mode()) {
-        value->type = TERM_XTRA_MUSIC_BASIC;
+        value->type = enum2i(TerminalRequest::MUSIC_BASIC);
         value->val = MUSIC_BASIC_WILD;
         return true;
     }
 
     if (creature.get_floor()->inside_arena) {
-        value->type = TERM_XTRA_MUSIC_BASIC;
+        value->type = enum2i(TerminalRequest::MUSIC_BASIC);
         value->val = MUSIC_BASIC_ARENA;
         return true;
     }
 
     if (AngbandSystem::get_instance().is_phase_out()) {
-        value->type = TERM_XTRA_MUSIC_BASIC;
+        value->type = enum2i(TerminalRequest::MUSIC_BASIC);
         value->val = MUSIC_BASIC_BATTLE;
         return true;
     }
@@ -49,7 +51,7 @@ static bool scene_quest(CreatureEntity &creature, scene_type *value)
     const auto quest_id = floor.get_quest_id();
     const bool enable = (inside_quest(quest_id));
     if (enable) {
-        value->type = TERM_XTRA_MUSIC_QUEST;
+        value->type = enum2i(TerminalRequest::MUSIC_QUEST);
         value->val = enum2i(quest_id);
     }
 
@@ -62,7 +64,7 @@ static bool scene_quest_basic(CreatureEntity &creature, scene_type *value)
     const auto quest_id = floor.get_quest_id();
     const bool enable = (inside_quest(quest_id));
     if (enable) {
-        value->type = TERM_XTRA_MUSIC_BASIC;
+        value->type = enum2i(TerminalRequest::MUSIC_BASIC);
         value->val = MUSIC_BASIC_QUEST;
     }
 
@@ -73,7 +75,7 @@ static bool scene_town(CreatureEntity &creature, scene_type *value)
 {
     const auto enable = !creature.get_floor()->is_underground() && (creature.get_town_num() > 0);
     if (enable) {
-        value->type = TERM_XTRA_MUSIC_TOWN;
+        value->type = enum2i(TerminalRequest::MUSIC_TOWN);
         value->val = creature.get_town_num();
     }
     return enable;
@@ -83,7 +85,7 @@ static bool scene_town_basic(CreatureEntity &creature, scene_type *value)
 {
     const auto enable = !creature.get_floor()->is_underground() && (creature.get_town_num() > 0);
     if (enable) {
-        value->type = TERM_XTRA_MUSIC_BASIC;
+        value->type = enum2i(TerminalRequest::MUSIC_BASIC);
         value->val = MUSIC_BASIC_TOWN;
     }
     return enable;
@@ -93,7 +95,7 @@ static bool scene_field(CreatureEntity &creature, scene_type *value)
 {
     const auto enable = !creature.get_floor()->is_underground();
     if (enable) {
-        value->type = TERM_XTRA_MUSIC_BASIC;
+        value->type = enum2i(TerminalRequest::MUSIC_BASIC);
 
         if (creature.get_level() >= 45) {
             value->val = MUSIC_BASIC_FIELD3;
@@ -114,7 +116,7 @@ static bool scene_dungeon_feeling(CreatureEntity & /*creature*/, scene_type *val
         return enable;
     }
 
-    value->type = TERM_XTRA_MUSIC_BASIC;
+    value->type = enum2i(TerminalRequest::MUSIC_BASIC);
     if (feeling == 2) {
         value->val = MUSIC_BASIC_DUN_FEEL2;
     } else {
@@ -129,7 +131,7 @@ static bool scene_dungeon(CreatureEntity &creature, scene_type *value)
     const auto &floor = *creature.get_floor();
     const auto enable = floor.is_underground();
     if (enable) {
-        value->type = TERM_XTRA_MUSIC_DUNGEON;
+        value->type = enum2i(TerminalRequest::MUSIC_DUNGEON);
         value->val = enum2i(floor.dungeon_id);
     }
     return enable;
@@ -139,7 +141,7 @@ static bool scene_dungeon_basic(CreatureEntity &creature, scene_type *value)
 {
     const auto enable = creature.get_floor()->is_underground();
     if (enable) {
-        value->type = TERM_XTRA_MUSIC_BASIC;
+        value->type = enum2i(TerminalRequest::MUSIC_BASIC);
 
         const auto dun_level = creature.get_floor()->dun_level;
         if (dun_level >= 80) {
@@ -155,7 +157,7 @@ static bool scene_dungeon_basic(CreatureEntity &creature, scene_type *value)
 
 static bool scene_mute(CreatureEntity & /*creature*/, scene_type *value)
 {
-    value->type = TERM_XTRA_MUSIC_MUTE;
+    value->type = enum2i(TerminalRequest::MUSIC_MUTE);
     value->val = 0;
     return true;
 }

@@ -103,6 +103,7 @@
  *
  */
 
+#include "main-x11.h"
 #include "cmd-io/macro-util.h"
 #include "cmd-visual/cmd-draw.h"
 #include "core/special-internal-keys.h"
@@ -121,6 +122,7 @@
 #include "main-unix/x11-settings-menu.h"
 #include "main-unix/x11-settings.h"
 #include "main-unix/x11-type-string.h"
+#include "main-unix/x11/x11-terminal-operations.h"
 #include "main/sound-definitions-table.h"
 #include "main/sound-of-music.h"
 #include "system/angband-system.h"
@@ -755,7 +757,7 @@ static errr Infowin_prepare(Window xid)
     iwin->win = xid;
     XGetGeometry(Metadpy->dpy, xid, &tmp_win, &x, &y, &w, &h, &b, &d);
 
-    // 書き換えの途中が見えないよう、オフスクリーンに描いてから TERM_XTRA_FRESH などでウィンドウへ写す
+    // 書き換えの途中が見えないよう、オフスクリーンに描いてから TerminalRequest::FRESH などでウィンドウへ写す
     iwin->drawable = None;
     Infowin_create_buffer(w, h);
 
@@ -1231,40 +1233,27 @@ static void fill_text_background(int x, int y, int width)
 /*
  * Standard Text
  */
-static errr Infofnt_text_std(int x, int y, concptr str, int len)
+static errr Infofnt_text_std(int x, int y, std::string_view str, int len)
 {
-    if (!str || !*str) {
+    if (str.empty()) {
         return -1;
     }
 
     if (len < 0) {
-        len = strlen(str);
+        len = static_cast<int>(str.size());
     }
 
-#ifdef JP
-    // len はバイト数。全角文字は UTF-8 では3バイトでも画面上は2桁なので、背景やダーティ矩形の幅には
-    // バイト数ではなく表示桁数を使う (さもないと全角文字の次のマスまで背景で塗り潰す。#9713 CodeRabbit)。
-    // EUC/SJIS では全角=2バイト=2桁で桁数とバイト数が一致するため従来と変わらない。
-    auto cols = 0;
-    for (size_t i = 0; i < static_cast<size_t>(len);) {
-        const auto char_length = mb_char_length_at(std::string_view(str, len), i);
-        cols += (char_length >= 2) ? 2 : 1;
-        i += char_length;
-    }
-#else
-    const auto cols = len;
-#endif
-
+    // len はマス数 (全角文字は 2 マス) なので、背景やダーティ矩形の幅にはそのまま使える。
+    // 描画する文字列の長さはバイト数 (utf8_len / str.size()) を渡す。
     /* If using bitmap/fontset at runtime, convert cell coords to pixels */
     if (!use_xft_runtime) {
         y = (y * Infofnt->hgt) + Infofnt->asc + Infowin->oy;
         x = (x * Infofnt->wid) + Infowin->ox;
-        Infowin_mark_dirty(x - Infofnt->ink_left, y - Infofnt->asc, cols * Infofnt->wid + Infofnt->ink_left + Infofnt->ink_right, Infofnt->hgt);
+        Infowin_mark_dirty(x - Infofnt->ink_left, y - Infofnt->asc, len * Infofnt->wid + Infofnt->ink_left + Infofnt->ink_right, Infofnt->hgt);
     }
 
 #ifdef JP
-    // str は画面バッファへのポインタで NUL 終端ではないため、マス数 len (バイト) で区切って変換する
-    const auto utf8 = sys_to_utf8(std::string_view(str, len));
+    const auto utf8 = sys_to_utf8(str);
     if (!utf8) {
         return -1;
     }
@@ -1275,14 +1264,13 @@ static errr Infofnt_text_std(int x, int y, concptr str, int len)
 
     if (use_xft_runtime) {
 #ifdef USE_XFT
-        // 背景矩形の幅は桁数 (cols)、描画する文字列の長さはバイト数 (utf8_len / len) を渡す
-        Infofnt_text_std_xft(x, y, cols, Infoclr->fg.xft, Infoclr->bg.xft, _(utf8_buf, str), _(utf8_len, len));
+        Infofnt_text_std_xft(x, y, len, Infoclr->fg.xft, Infoclr->bg.xft, _(utf8_buf, str.data()), _(utf8_len, static_cast<int>(str.size())));
 #else
         /* unreachable when XFT not compiled */
 #endif
     } else {
-        fill_text_background(x, y - Infofnt->asc, cols * Infofnt->wid);
-        XmbDrawString(Metadpy->dpy, Infowin->drawable, Infofnt->fontset_info, Infoclr->gc, x, y, _(utf8_buf, str), _(utf8_len, len));
+        fill_text_background(x, y - Infofnt->asc, len * Infofnt->wid);
+        XmbDrawString(Metadpy->dpy, Infowin->drawable, Infofnt->fontset_info, Infoclr->gc, x, y, _(utf8_buf, str.data()), _(utf8_len, static_cast<int>(str.size())));
     }
 
     return 0;
@@ -1719,7 +1707,7 @@ static void mark_selection(void)
         mark_selection_mark(min.x, min.y, max.x, max.y);
     }
 
-    // 枠を描いた分は TERM_XTRA_FRESH を経ないので、ここでウィンドウへ写す
+    // 枠を描いた分は TerminalRequest::FRESH を経ないので、ここでウィンドウへ写す
     Infowin_present();
 
     if (s_ptr->t != old) {
@@ -2455,7 +2443,7 @@ static void init_sound()
 /*
  * Hack -- make a sound
  */
-static errr game_term_xtra_x11_sound(int v)
+static errr game_term_request_x11_sound(int v)
 {
     if (!use_sound) {
         return 1;
@@ -2486,11 +2474,11 @@ static void init_music()
 
 /*!
  * @brief BGM を再生する
- * @param n BGM の種類 (TERM_XTRA_MUSIC_*)
+ * @param n BGM の種類。TerminalRequest の音楽の番号
  * @param v 種類ごとの BGM の番号
  * @return BGM を使う設定で、unix_music::play_music() が成功を返したなら true
  */
-static bool game_term_xtra_x11_music(int n, int v)
+static bool game_term_request_x11_music(int n, int v)
 {
     if (!use_music) {
         return false;
@@ -2505,7 +2493,7 @@ static bool game_term_xtra_x11_music(int n, int v)
  * @param v 曲を選ぶ場面の表の番号 (get_scene_type_list() に渡す)
  * @return BGM を使う設定なら true
  */
-static bool game_term_xtra_x11_scene(int v)
+static bool game_term_request_x11_scene(int v)
 {
     if (!use_music) {
         return false;
@@ -2519,7 +2507,7 @@ static bool game_term_xtra_x11_scene(int v)
 /*
  * Handle "activation" of a term
  */
-static errr game_term_xtra_x11_level(int v)
+static errr game_term_request_x11_level(int v)
 {
     term_data *td = (term_data *)(game_term->data);
     if (v) {
@@ -2533,7 +2521,7 @@ static errr game_term_xtra_x11_level(int v)
 /*
  * React to changes
  */
-static errr game_term_xtra_x11_react(void)
+static errr game_term_request_x11_react(void)
 {
     int i;
 
@@ -2571,57 +2559,62 @@ static errr game_term_xtra_x11_react(void)
 /*
  * Handle a "special request"
  */
-static errr game_term_xtra_x11(int n, int v)
+errr game_term_request_x11(TerminalRequest tr, int value)
 {
-    switch (n) {
-    case TERM_XTRA_NOISE:
+    switch (tr) {
+    case TerminalRequest::NOISE:
         Metadpy_do_beep();
         return 0;
-    case TERM_XTRA_SOUND:
-        return game_term_xtra_x11_sound(v);
+    case TerminalRequest::SOUND:
+        return game_term_request_x11_sound(value);
 
         // music volume is not implemented for now
-    case TERM_XTRA_MUSIC_BASIC:
-    case TERM_XTRA_MUSIC_DUNGEON:
-    case TERM_XTRA_MUSIC_QUEST:
-    case TERM_XTRA_MUSIC_TOWN:
-    case TERM_XTRA_MUSIC_MONSTER: {
-        return game_term_xtra_x11_music(n, v) ? 0 : 1;
+    case TerminalRequest::MUSIC_BASIC:
+    case TerminalRequest::MUSIC_DUNGEON:
+    case TerminalRequest::MUSIC_QUEST:
+    case TerminalRequest::MUSIC_TOWN:
+    case TerminalRequest::MUSIC_MONSTER: {
+        return game_term_request_x11_music(enum2i(tr), value) ? 0 : 1;
     }
-    case TERM_XTRA_MUSIC_MUTE:
+    case TerminalRequest::MUSIC_MUTE:
         unix_music::stop_music();
         return 0;
-    case TERM_XTRA_SCENE: {
-        return game_term_xtra_x11_scene(v) ? 0 : 1;
+    case TerminalRequest::SCENE: {
+        return game_term_request_x11_scene(value) ? 0 : 1;
     }
-    case TERM_XTRA_FRESH:
+    case TerminalRequest::FRESH:
         // オフスクリーンの書き換えた範囲をウィンドウへ写す
         Infowin_present();
         // TrueType フォントで描くときだけ X サーバとの同期を待ち、ビットマップフォントなら送るだけにする
         Metadpy_update(1, use_xft_runtime, 0);
         return 0;
-    case TERM_XTRA_BORED:
+    case TerminalRequest::BORED:
         return CheckEvent(0);
-    case TERM_XTRA_EVENT:
-        return CheckEvent(v);
-    case TERM_XTRA_FLUSH:
+    case TerminalRequest::EVENT:
+        return CheckEvent(value);
+    case TerminalRequest::FLUSH:
         while (!CheckEvent(false)) {
             ;
         }
         return 0;
-    case TERM_XTRA_LEVEL:
-        return game_term_xtra_x11_level(v);
-    case TERM_XTRA_CLEAR:
+    case TerminalRequest::LEVEL:
+        return game_term_request_x11_level(value);
+    case TerminalRequest::CLEAR:
         Infowin_wipe();
         s_ptr->drawn = false;
         return 0;
-    case TERM_XTRA_DELAY:
-        if (v > 0) {
-            usleep(1000 * v);
+    case TerminalRequest::DELAY:
+        if (value > 0) {
+            usleep(1000 * value);
         }
         return 0;
-    case TERM_XTRA_REACT:
-        return game_term_xtra_x11_react();
+    case TerminalRequest::REACT:
+        return game_term_request_x11_react();
+    // このフロントエンドでは扱わない。未対応は 1 を返す。
+    case TerminalRequest::SHAPE:
+    case TerminalRequest::FROSH:
+    case TerminalRequest::ALIVE:
+        return 1;
     }
 
     return 1;
@@ -2649,7 +2642,7 @@ static void draw_tile_cursor(int x, int y, int width, int height)
  *
  * Consider a rectangular outline like "main-mac.c".  XXX XXX
  */
-static errr game_term_curs_x11(int x, int y)
+errr game_term_curs_x11(int x, int y)
 {
     if (use_graphics) {
         draw_tile_cursor(x, y, Infofnt->wid, Infofnt->hgt);
@@ -2664,7 +2657,7 @@ static errr game_term_curs_x11(int x, int y)
 /*
  * Draw the double width cursor
  */
-static errr game_term_bigcurs_x11(int x, int y)
+errr game_term_bigcurs_x11(int x, int y)
 {
     if (use_graphics) {
         // 地図を拡大したタイル (4 セル × 2 行) の中なら、そのブロック全体を囲む (Windows 版と同じ)
@@ -2690,7 +2683,7 @@ static errr game_term_bigcurs_x11(int x, int y)
 /*
  * Erase some characters.
  */
-static errr game_term_wipe_x11(int x, int y, int n)
+errr game_term_wipe_x11(int x, int y, int n)
 {
     Infoclr_set(clr[TERM_DARK].get());
     Infofnt_text_non(x, y, "", n);
@@ -2701,10 +2694,10 @@ static errr game_term_wipe_x11(int x, int y, int n)
 /*
  * Draw some textual characters.
  */
-static errr game_term_text_x11(TERM_LEN x, TERM_LEN y, int n, TERM_COLOR a, concptr s)
+errr game_term_text_x11(TERM_LEN x, TERM_LEN y, int n, TERM_COLOR a, std::string_view text)
 {
     Infoclr_set(clr[a].get());
-    Infofnt_text_std(x, y, s, n);
+    Infofnt_text_std(x, y, text, n);
     s_ptr->drawn = false;
     return 0;
 }
@@ -2712,7 +2705,7 @@ static errr game_term_text_x11(TERM_LEN x, TERM_LEN y, int n, TERM_COLOR a, conc
 /*
  * Draw some graphical characters.
  */
-static errr game_term_pict_x11(TERM_LEN x, TERM_LEN y, const std::vector<uint8_t> &foreground_attributes, std::string_view cp, const std::vector<uint8_t> &background_attributes, std::string_view tcp)
+errr game_term_pict_x11(TERM_LEN x, TERM_LEN y, const std::vector<uint8_t> &foreground_attributes, std::string_view cp, const std::vector<uint8_t> &background_attributes, std::string_view tcp)
 {
     const auto n = static_cast<int>(foreground_attributes.size());
     int i, x1, y1;
@@ -2964,7 +2957,7 @@ void draw_original32_glyph(const term_data &td, int x, int y, int width, int hei
  * @brief Original32 のタイルを描く
  * @details Windows 版の term_pict_win() の Original32 の描画と同じ順で、地形の上にアクターやアイテムを重ねる。
  */
-static errr game_term_pict_original32_x11(TERM_LEN x, TERM_LEN y, const std::vector<uint8_t> &foreground_attributes, std::string_view cp, const std::vector<uint8_t> &background_attributes, std::string_view tcp)
+errr game_term_pict_original32_x11(TERM_LEN x, TERM_LEN y, const std::vector<uint8_t> &foreground_attributes, std::string_view cp, const std::vector<uint8_t> &background_attributes, std::string_view tcp)
 {
     const auto n = static_cast<int>(foreground_attributes.size());
     auto *td = static_cast<term_data *>(game_term->data);
@@ -3336,13 +3329,13 @@ bool has_temporary_geometry(Window win)
         return false;
     }
 
-    const std::array<Atom, 5> temporary_states{
+    const auto temporary_states = std::to_array({
         XInternAtom(DPY, "_NET_WM_STATE_MAXIMIZED_VERT", True),
         XInternAtom(DPY, "_NET_WM_STATE_MAXIMIZED_HORZ", True),
         XInternAtom(DPY, "_NET_WM_STATE_FULLSCREEN", True),
         XInternAtom(DPY, "_NET_WM_STATE_HIDDEN", True),
         XInternAtom(DPY, "_NET_WM_STATE_SHADED", True),
-    };
+    });
     return std::ranges::any_of(*states, [&temporary_states](int64_t state) {
         return (static_cast<Atom>(state) != None) && std::ranges::contains(temporary_states, static_cast<Atom>(state));
     });
@@ -4812,7 +4805,7 @@ void draw_settings_menu()
         }
 
         Infoclr_set(line.selected ? menu_window.selected_clr.get() : clr[TERM_WHITE].get());
-        Infofnt_text_std(0, y, text.data(), static_cast<int>(str_display_width(text)));
+        Infofnt_text_std(0, y, text, static_cast<int>(str_display_width(text)));
     }
 
     Infowin_present();
@@ -5564,22 +5557,8 @@ void install_tiles(term_data &td, const ResizedTiles &resized, X11Graphics graph
         td.TmpImage = XCreateImage(dpy, visual, depth, ZPixmap, 0, tmp_data, td.fnt->twid, td.fnt->hgt, 8, 0);
     }
 
-    auto &t = td.t;
-    t.higher_pict = graphics != X11Graphics::NONE;
-    switch (graphics) {
-    case X11Graphics::NONE:
-        t.pict_hook = nullptr;
-        break;
-    case X11Graphics::ORIGINAL:
-    case X11Graphics::ADAM_BOLT:
-        t.pict_hook = game_term_pict_x11;
-        break;
-    case X11Graphics::ORIGINAL_TERRAIN:
-#ifdef HAVE_LIBPNG
-        t.pict_hook = game_term_pict_original32_x11;
-#endif
-        break;
-    }
+    td.t.higher_pict = graphics != X11Graphics::NONE;
+    x11_terminal_set_graphics(static_cast<int>(&td - data), graphics);
 }
 
 /*!
@@ -6144,7 +6123,7 @@ static char force_lower(char a)
  * @brief ターミナルを閉じるときに、ウィンドウの設定を保存してすべてのウィンドウと X の資源を解放する
  * @details quit() から呼ばれる。どのターミナルから呼ばれても、すべてのターミナルを一度に片付ける
  */
-static void game_term_nuke_x11(term_type *)
+void game_term_nuke_x11(term_type *)
 {
     // ウィンドウの位置を X サーバに問い合わせるので、ウィンドウを消す前に書き戻す
     save_settings();
@@ -6282,12 +6261,7 @@ static errr term_data_init(term_data &td, int i, std::string_view font, const X1
     t->soft_cursor = true;
     t->attr_blank = TERM_WHITE;
     t->char_blank = ' ';
-    t->xtra_hook = game_term_xtra_x11;
-    t->curs_hook = game_term_curs_x11;
-    t->bigcurs_hook = game_term_bigcurs_x11;
-    t->wipe_hook = game_term_wipe_x11;
-    t->text_hook = game_term_text_x11;
-    t->nuke_hook = game_term_nuke_x11;
+    t->frontend = x11_terminal_operations(i);
     t->data = &td;
     term_activate(t);
 
@@ -6328,7 +6302,7 @@ bool has_fonts_of_family(const FcChar8 *family)
  */
 bool is_generic_family(const FcChar8 *name)
 {
-    constexpr std::array<std::string_view, 8> generic_families{ "monospace", "mono", "sans-serif", "sans", "serif", "system-ui", "cursive", "fantasy" };
+    constexpr auto generic_families = std::to_array({ "monospace", "mono", "sans-serif", "sans", "serif", "system-ui", "cursive", "fantasy" });
     return std::ranges::any_of(generic_families, [name](std::string_view generic) {
         return FcStrCmpIgnoreCase(name, reinterpret_cast<const FcChar8 *>(generic.data())) == 0;
     });
@@ -6572,25 +6546,26 @@ void forget_offscreen_positions(X11Settings &settings)
 
 /*!
  * @brief X11 版のフロントエンドを初期化する
- * @param argc 引数の数
- * @param argv 引数 ("--" より後ろの、X11 版のオプション)
- * @return X に接続できなければ -1、それ以外は 0
+ * @param arguments "--" より後ろの、X11 版のオプション
+ * @return X に接続できなければ false、できれば true
  * @details ウィンドウの設定は、設定ファイル (x11.json) < 環境変数 < コマンドライン の順に重ねて決める。
  * タイル・効果音・BGM は、設定ファイルと、本体と X11 版のコマンドラインで決める
  */
-errr init_x11(int argc, char *argv[])
+bool init_x11(const std::vector<std::string> &arguments)
 {
     int i;
+    std::string display_name;
     concptr dpy_name = "";
     X11Settings command_line_settings;
 
-    for (i = 1; i < argc; i++) {
-        if (prefix(argv[i], "-d")) {
-            dpy_name = &argv[i][2];
+    for (const auto &argument : arguments) {
+        if (prefix(argument, "-d")) {
+            display_name = argument.substr(2);
+            dpy_name = display_name.data();
             continue;
         }
 
-        if (streq(argv[i], "-ft")) {
+        if (argument == "-ft") {
 #ifdef USE_XFT
             command_line_settings.use_truetype = true;
 #else
@@ -6599,51 +6574,51 @@ errr init_x11(int argc, char *argv[])
             continue;
         }
 
-        if (streq(argv[i], "-fb")) {
+        if (argument == "-fb") {
             command_line_settings.use_truetype = false;
             continue;
         }
 
-        if (prefix(argv[i], "-s")) {
+        if (prefix(argument, "-s")) {
             smoothRescaling = false;
             continue;
         }
 
-        if (prefix(argv[i], "-a")) {
+        if (prefix(argument, "-a")) {
             command_line_settings.graphics = X11Graphics::ADAM_BOLT;
             continue;
         }
 
-        if (prefix(argv[i], "-o")) {
+        if (prefix(argument, "-o")) {
             command_line_settings.graphics = X11Graphics::ORIGINAL;
             continue;
         }
 
-        if (prefix(argv[i], "-t")) {
+        if (prefix(argument, "-t")) {
             command_line_settings.graphics = X11Graphics::ORIGINAL_TERRAIN;
             continue;
         }
 
-        if (prefix(argv[i], "-z")) {
+        if (prefix(argument, "-z")) {
             command_line_settings.double_map_size = true;
             continue;
         }
 
-        if (prefix(argv[i], "-b")) {
+        if (prefix(argument, "-b")) {
             command_line_settings.bigtile = true;
             continue;
         }
 
-        if (prefix(argv[i], "-n")) {
-            command_line_settings.term_count = std::clamp(atoi(&argv[i][2]), 1, MAX_TERM_DATA);
+        if (prefix(argument, "-n")) {
+            command_line_settings.term_count = std::clamp(atoi(argument.substr(2).data()), 1, MAX_TERM_DATA);
             continue;
         }
 
-        if (prefix(argv[i], "--")) {
+        if (prefix(argument, "--")) {
             continue;
         }
 
-        plog(fmt::format("Ignoring option: {}", argv[i]));
+        plog(fmt::format("Ignoring option: {}", argument));
     }
 
 #ifdef USE_LOCALE
@@ -6673,7 +6648,7 @@ errr init_x11(int argc, char *argv[])
 #endif /* USE_LOCALE */
 
     if (Metadpy_init_name(dpy_name)) {
-        return -1;
+        return false;
     }
 
     // 設定は 設定ファイル < 環境変数 < コマンドライン の順に重ねる
@@ -6773,7 +6748,7 @@ errr init_x11(int argc, char *argv[])
         }
     }
 
-    return 0;
+    return true;
 }
 
 #endif /* USE_X11 */

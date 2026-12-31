@@ -47,6 +47,7 @@
 #include "system/grid-type-definition.h"
 #include "system/monrace/monrace-definition.h"
 #include "system/monrace/monrace-list.h"
+#include "system/monrace/monrace-populations.h"
 #include "util/bit-flags-calculator.h"
 #include "view/display-messages.h"
 #include "wizard/wizard-messages.h"
@@ -197,14 +198,15 @@ static bool check_unique_placeable(const FloorType &floor, MonraceId r_idx, BIT_
     }
 
     auto *r_ptr = &MonraceList::get_instance().get_monrace(r_idx);
+    const auto &population = MonracePopulations::get_instance().get_population(r_idx);
     auto is_unique = r_ptr->kind_flags.has(MonsterKindType::UNIQUE) || r_ptr->population_flags.has(MonsterPopulationType::NAZGUL);
-    is_unique &= r_ptr->cur_num > 0;
+    is_unique &= population.get_current_number() > 0;
     is_unique &= r_ptr->mob_num <= 0;
     if (is_unique) {
         return false;
     }
 
-    if (r_ptr->population_flags.has(MonsterPopulationType::ONLY_ONE) && r_ptr->has_entity()) {
+    if (r_ptr->population_flags.has(MonsterPopulationType::ONLY_ONE) && population.has_entity()) {
         return false;
     }
 
@@ -694,7 +696,7 @@ tl::optional<MONSTER_IDX> place_monster_one(CreatureEntity &player, POSITION y, 
         m_ptr->max_maxhp *= (randint1(3) + 5) / 8;
         m_ptr->max_maxhp = std::max(1, m_ptr->max_maxhp);
         // ゾンビ化したモンスターにUNDEADフラグを付与
-        m_ptr->get_monrace().kind_flags.set(MonsterKindType::UNDEAD);
+        MonraceList::get_instance().get_monrace(m_ptr->get_r_idx()).kind_flags.set(MonsterKindType::UNDEAD);
     }
     if (m_ptr->is_illegal_modified()) {
         m_ptr->max_maxhp *= (randint1(3) + 10) / 8; // 1.5倍～1.75倍のHPボーナス
@@ -707,12 +709,12 @@ tl::optional<MONSTER_IDX> place_monster_one(CreatureEntity &player, POSITION y, 
 
     // Set MALE kind flag based on monster's sex
     if (m_ptr->is_male()) {
-        m_ptr->get_monrace().kind_flags.set(MonsterKindType::MALE);
+        MonraceList::get_instance().get_monrace(m_ptr->get_r_idx()).kind_flags.set(MonsterKindType::MALE);
     }
 
     // Set FEMALE kind flag based on monster's sex
     if (m_ptr->is_female()) {
-        m_ptr->get_monrace().kind_flags.set(MonsterKindType::FEMALE);
+        MonraceList::get_instance().get_monrace(m_ptr->get_r_idx()).kind_flags.set(MonsterKindType::FEMALE);
     }
 
     if (ironman_nightmare) {
@@ -817,28 +819,31 @@ tl::optional<MONSTER_IDX> place_monster_one(CreatureEntity &player, POSITION y, 
     }
 
     update_monster(const_cast<CreatureEntity &>(player), g_ptr->m_idx, true);
-    m_ptr->get_real_monrace().increment_current_numbers();
+    MonracePopulations::get_instance().get_population(m_ptr->get_real_monrace_id()).increment_current_numbers();
 
     // 生成時装備指定 (equip_kinds / equip_tvals) のアイテムを持たせる。種族固有の
     // 「らしさ」を最優先するため、役割装備・武装度充填より先にスロットを確保させる。
     equip_monster_fixed_items(player, *m_ptr);
 
-    // SOLDIER / WARRIOR 持ちのモンスターに初期装備の近接武器を持たせる。
-    // 一般ドロップより先に呼び、利き手を初期武器が確保できるようにする。
-    equip_armed_monster_initial_weapon(*m_ptr);
+    // 固定装備だけを装備する種族には、役割装備も武装度による装備も持たせない。
+    if (!m_ptr->get_monrace().equips_only_fixed_items) {
+        // SOLDIER / WARRIOR 持ちのモンスターに初期装備の近接武器を持たせる。
+        // 一般ドロップより先に呼び、利き手を初期武器が確保できるようにする。
+        equip_armed_monster_initial_weapon(*m_ptr);
 
-    // ARCHER / RANGER 持ちのモンスターに初期装備の弓を持たせる。
-    equip_ranged_monster_initial_bow(*m_ptr);
+        // ARCHER / RANGER 持ちのモンスターに初期装備の弓を持たせる。
+        equip_ranged_monster_initial_bow(*m_ptr);
 
-    // MAGE 持ちのモンスターに初期装備の軽装を着せる。
-    equip_spellcaster_monster_initial_robe(*m_ptr);
+        // MAGE 持ちのモンスターに初期装備の軽装を着せる。
+        equip_spellcaster_monster_initial_robe(*m_ptr);
 
-    // KARATEKA 持ちのモンスターに道着を着せる。
-    equip_karateka_monster_keikogi(*m_ptr);
+        // KARATEKA 持ちのモンスターに道着を着せる。
+        equip_karateka_monster_keikogi(*m_ptr);
 
-    // 種族の武装度を予算として、残る装備スロットを埋める。
-    // 役割装備の価値は予算から差し引かれるため、必ず上記 4 関数の後に呼ぶ。
-    equip_monster_by_armament_budget(*m_ptr);
+        // 種族の武装度を予算として、残る装備スロットを埋める。
+        // 役割装備の価値は予算から差し引かれるため、必ず上記 4 関数の後に呼ぶ。
+        equip_monster_by_armament_budget(*m_ptr);
+    }
 
     // [ドロップ品移行] 一般ドロップ品を生成時に所持品として前生成する。
     // 死亡時は drop_all_inventory() でまとめて床へ放出される。
@@ -856,7 +861,7 @@ tl::optional<MONSTER_IDX> place_monster_one(CreatureEntity &player, POSITION y, 
      * A unique monster move from old saved floor.
      */
     if (world.character_dungeon && (new_monrace.kind_flags.has(MonsterKindType::UNIQUE) || new_monrace.population_flags.has(MonsterPopulationType::NAZGUL))) {
-        m_ptr->get_real_monrace().floor_id = player.floor_id;
+        MonracePopulations::get_instance().get_population(m_ptr->get_real_monrace_id()).set_floor_id(player.floor_id);
     }
 
     if (new_monrace.misc_flags.has(MonsterMiscType::MULTIPLY)) {

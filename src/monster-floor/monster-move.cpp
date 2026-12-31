@@ -32,6 +32,7 @@
 #include "system/floor/floor-info.h"
 #include "system/grid-type-definition.h"
 #include "system/monrace/monrace-definition.h"
+#include "system/monrace/monrace-list.h"
 #include "system/terrain/terrain-definition.h"
 #include "target/projection-path-calculator.h"
 #include "util/bit-flags-calculator.h"
@@ -184,7 +185,7 @@ static void bash_glass_door(CreatureEntity &creature, turn_flags *turn_flags_ptr
  */
 static bool process_door(CreatureEntity &creature, turn_flags *turn_flags_ptr, const CreatureEntity &monster, const Pos2D &pos)
 {
-    auto &monrace = monster.get_monrace();
+    auto &monrace = MonraceList::get_instance().get_monrace(monster.get_r_idx());
     const auto &floor = *creature.get_floor();
     if (!floor.has_closed_door_at(pos)) {
         return true;
@@ -305,7 +306,7 @@ static bool process_explosive_rune(CreatureEntity &creature, turn_flags *turn_fl
  */
 static bool process_post_dig_wall(CreatureEntity &creature, turn_flags *turn_flags_ptr, const CreatureEntity &monster, const Pos2D &pos)
 {
-    auto &monrace = monster.get_monrace();
+    auto &monrace = MonraceList::get_instance().get_monrace(monster.get_r_idx());
     const auto &grid = creature.get_floor()->get_grid(pos);
     const auto &terrain = grid.get_terrain();
     if (!turn_flags_ptr->did_kill_wall || !turn_flags_ptr->do_move) {
@@ -400,7 +401,7 @@ bool process_monster_movement(CreatureEntity &creature, turn_flags *turn_flags_p
 
         auto &grid = floor.get_grid(pos_neighbor);
         auto &monster = floor.get_monster(m_idx);
-        auto &monrace = monster.get_monrace();
+        auto &monrace = MonraceList::get_instance().get_monrace(monster.get_r_idx());
         auto can_cross = monster_can_cross_terrain(creature, grid.feat, monrace, turn_flags_ptr->is_riding_mon ? CEM_RIDING : 0);
         if (!process_wall(creature, turn_flags_ptr, monster, pos_neighbor, can_cross)) {
             if (!process_door(creature, turn_flags_ptr, monster, pos_neighbor)) {

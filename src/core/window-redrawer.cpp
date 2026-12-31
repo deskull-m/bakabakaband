@@ -28,6 +28,7 @@
 #include "window/overview-map-cache.h"
 #include "world/world-turn-processor.h"
 #include "world/world.h"
+#include <ranges>
 
 /*!
  * @brief コンソールを再描画する /
@@ -320,6 +321,24 @@ static void request_overhead_redrawing_if_changed(CreatureEntity &creature)
 }
 
 /*!
+ * @brief 表示しているサブウィンドウの種類を得る
+ * @return 使っている端末に割り当てたサブウィンドウの種類
+ */
+static EnumClassFlagGroup<SubWindowRedrawingFlag> get_shown_sub_window_flags()
+{
+    EnumClassFlagGroup<SubWindowRedrawingFlag> shown_flags{};
+    for (const auto &[index, term] : std::views::zip(std::views::iota(0), angband_terms)) {
+        if ((term == nullptr) || term->never_fresh) {
+            continue;
+        }
+
+        shown_flags.set(g_window_flags[static_cast<size_t>(index)]);
+    }
+
+    return shown_flags;
+}
+
+/*!
  * @brief メッセージのサブウィンドウの描き直しを、ターンの区切りか入力待ちまで遅らせてよいか
  * @return 遅らせてよいか
  * @details
@@ -337,24 +356,6 @@ static bool can_defer_message_window()
     }
 
     return !fresh_message && !fresh_after;
-}
-
-/*!
- * @brief 表示しているサブウィンドウの種類を得る
- * @return 使っている端末に割り当てたサブウィンドウの種類
- */
-static EnumClassFlagGroup<SubWindowRedrawingFlag> get_shown_sub_window_flags()
-{
-    EnumClassFlagGroup<SubWindowRedrawingFlag> shown_flags{};
-    for (auto i = 0U; i < angband_terms.size(); ++i) {
-        if ((angband_terms[i] == nullptr) || angband_terms[i]->never_fresh) {
-            continue;
-        }
-
-        shown_flags.set(g_window_flags[i]);
-    }
-
-    return shown_flags;
 }
 
 /*!

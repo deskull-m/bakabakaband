@@ -226,6 +226,17 @@ bool has_monster_fixed_hp_as_player(const CreatureEntity &creature)
 }
 
 /*!
+ * @brief モンスターとしてゲームを始めたプレイヤーが、全てのアイテムを捕食できる種族 (ALL_EAT) か
+ * @details この種族は食べ過ぎにもならない (set_food())
+ * @param creature クリーチャーへの参照
+ * @return 捕食できるなら true。通常のプレイヤーと敵モンスターは常に false
+ */
+bool can_eat_all_items_as_player(const CreatureEntity &creature)
+{
+    return is_playing_as_monster(creature) && creature.get_monrace().misc_flags.has(MonsterMiscType::ALL_EAT);
+}
+
+/*!
  * @brief モンスターとしてゲームを始めたプレイヤーが、その種族が本来持つ耐性・弱点として持つ特性フラグを全て返す
  * @param creature クリーチャーへの参照
  * @return 特性フラグの集合。通常のプレイヤーと敵モンスターは空

@@ -5,9 +5,12 @@
 #include "game-option/cheat-options.h"
 #include "game-option/text-display-options.h"
 #include "lore/monster-lore-snapshot.h"
+#include "system/monrace/monrace-list.h"
+#include "system/monrace/monrace-populations.h"
 #include "system/monrace/monrace-records.h"
 #include "system/player-type-definition.h"
 #include "test/scoped-restore.h"
+#include "test/system/monrace-list-test-access.h"
 #include "test/system/monrace-records-test-access.h"
 #include "world/world.h"
 #include <doctest/doctest.h>
@@ -20,14 +23,17 @@
 TEST_CASE("MonsterLoreSnapshot compares the values shown in the monster recall")
 {
     test::MonraceRecordsTestAccess records;
+    test::MonraceListTestAccess monraces_access;
+    auto &monraces = MonraceList::get_instance();
+    monraces.emplace(static_cast<MonraceId>(1)).idx = static_cast<MonraceId>(1);
+    monraces.emplace(static_cast<MonraceId>(2)).idx = static_cast<MonraceId>(2);
     const auto restore_options = test::scoped_restore(cheat_know);
     cheat_know = false;
     auto player_ptr = std::make_unique<PlayerType>();
     auto &player = *player_ptr;
     player.set_level(10);
     player.hp = 100;
-    MonraceDefinition monrace;
-    monrace.idx = static_cast<MonraceId>(1);
+    auto &monrace = monraces.get_monrace(static_cast<MonraceId>(1));
     const MonsterLoreSnapshot snapshot(player, monrace);
     CHECK(snapshot == MonsterLoreSnapshot(player, monrace));
 
@@ -54,7 +60,6 @@ TEST_CASE("MonsterLoreSnapshot compares the values shown in the monster recall")
             { "r_feature_flags", [](auto &r) { r.get_known_movements().set(MonsterFeatureType::CAN_FLY); } },
             { "r_special_flags", [](auto &r) { r.get_known_special_traits().set(MonsterSpecialType::DIMINISH_MAX_DAMAGE); } },
             { "r_misc_flags", [](auto &r) { r.get_known_other_traits().set(MonsterMiscType::HAS_FRIENDS); } },
-            { "max_num", [](auto &r) { r.max_num++; } },
         };
         MonraceDefinition other_race;
         other_race.idx = static_cast<MonraceId>(2);
@@ -70,6 +75,15 @@ TEST_CASE("MonsterLoreSnapshot compares the values shown in the monster recall")
             changed.idx = monrace.idx;
             change(changed);
             CHECK(snapshot != MonsterLoreSnapshot(player, changed));
+        }
+
+        // max_num は存在数 (MonracePopulation) 側へ移ったので、そちらを一時的に変えて比べる
+        {
+            auto &population = MonracePopulations::get_instance().get_population(monrace.idx);
+            const auto old_max_num = population.get_max_number();
+            population.set_max_number(old_max_num + 1);
+            CHECK(snapshot != MonsterLoreSnapshot(player, monrace));
+            population.set_max_number(old_max_num);
         }
     }
 

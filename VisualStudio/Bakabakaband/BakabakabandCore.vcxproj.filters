@@ -265,6 +265,9 @@
     <ClCompile Include="..\..\src\effect\effect-player.cpp">
       <Filter>effect</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\src\effect\death-ray-resistance.cpp">
+      <Filter>effect</Filter>
+    </ClCompile>
     <ClCompile Include="..\..\src\effect\effect-monster.cpp">
       <Filter>effect</Filter>
     </ClCompile>
@@ -485,6 +488,9 @@
       <Filter>term</Filter>
     </ClCompile>
     <ClCompile Include="..\..\src\term\z-rand.cpp">
+      <Filter>term</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\term\terminal-frontend-operations-base.cpp">
       <Filter>term</Filter>
     </ClCompile>
     <ClCompile Include="..\..\src\term\z-term.cpp">
@@ -949,6 +955,9 @@
     <ClCompile Include="..\..\src\spell-realm\spells-crusade.cpp">
       <Filter>spell-realm</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\src\spell-realm\death-spell-backlash.cpp">
+      <Filter>spell-realm</Filter>
+    </ClCompile>
     <ClCompile Include="..\..\src\spell-realm\spells-death.cpp">
       <Filter>spell-realm</Filter>
     </ClCompile>
@@ -1207,6 +1216,9 @@
     <ClCompile Include="..\..\src\monster-floor\monster-generator.cpp">
       <Filter>monster-floor</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\src\monster-floor\monster-knockback.cpp">
+      <Filter>monster-floor</Filter>
+    </ClCompile>
     <ClCompile Include="..\..\src\monster-floor\monster-move.cpp">
       <Filter>monster-floor</Filter>
     </ClCompile>
@@ -1459,6 +1471,9 @@
     <ClCompile Include="..\..\src\status\element-resistance.cpp">
       <Filter>status</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\src\status\poison-resistance-checker.cpp">
+      <Filter>status</Filter>
+    </ClCompile>
     <ClCompile Include="..\..\src\status\temporary-resistance.cpp">
       <Filter>status</Filter>
     </ClCompile>
@@ -1553,6 +1568,9 @@
       <Filter>load</Filter>
     </ClCompile>
     <ClCompile Include="..\..\src\load\birth-loader.cpp">
+      <Filter>load</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\load\death-spell-relocator.cpp">
       <Filter>load</Filter>
     </ClCompile>
     <ClCompile Include="..\..\src\load\extra-loader.cpp">
@@ -2417,6 +2435,9 @@
     <ClCompile Include="..\..\src\main-win\main-win-term-window.cpp">
       <Filter>main-win</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\src\main-win\main-win-terminal-operations.cpp">
+      <Filter>main-win</Filter>
+    </ClCompile>
     <ClCompile Include="..\..\src\main-win\stack-trace-win.cpp">
       <Filter>main-win</Filter>
     </ClCompile>
@@ -2770,6 +2791,12 @@
     <ClCompile Include="..\..\src\system\monrace\monrace-list.cpp">
       <Filter>system\monrace</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\src\system\monrace\monrace-population.cpp">
+      <Filter>system\monrace</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\system\monrace\monrace-populations.cpp">
+      <Filter>system\monrace</Filter>
+    </ClCompile>
     <ClCompile Include="..\..\src\system\monrace\monrace-config.cpp">
       <Filter>system\monrace</Filter>
     </ClCompile>
@@ -2812,6 +2839,15 @@
     <ClCompile Include="..\..\src\system\terrain\terrain-definition.cpp">
       <Filter>system\terrain</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\src\system\terrain\terrain-config.cpp">
+      <Filter>system\terrain</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\system\terrain\terrain-configs.cpp">
+      <Filter>system\terrain</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\system\terrain\terrain-service.cpp">
+      <Filter>system\terrain</Filter>
+    </ClCompile>
     <ClCompile Include="..\..\src\system\terrain\terrain-list.cpp">
       <Filter>system\terrain</Filter>
     </ClCompile>
@@ -2837,6 +2873,9 @@
       <Filter>monster-floor</Filter>
     </ClCompile>
     <ClCompile Include="..\..\src\target\target.cpp">
+      <Filter>target</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\target\targetable-monster-finder.cpp">
       <Filter>target</Filter>
     </ClCompile>
     <ClCompile Include="..\..\src\io\macro-configurations-store.cpp">
@@ -3074,9 +3113,6 @@
     </ClCompile>
     <ClCompile Include="..\..\src\world\world-alliance-processor.cpp">
       <Filter>world</Filter>
-    </ClCompile>
-    <ClCompile Include="..\..\src\monster-race\monster-era-type-name.cpp">
-      <Filter>monster-race</Filter>
     </ClCompile>
     <ClCompile Include="..\..\src\wizard\wizard-mutation.cpp">
       <Filter>wizard</Filter>
@@ -3369,6 +3405,9 @@
     <ClInclude Include="..\..\src\effect\effect-player.h">
       <Filter>effect</Filter>
     </ClInclude>
+    <ClInclude Include="..\..\src\effect\death-ray-resistance.h">
+      <Filter>effect</Filter>
+    </ClInclude>
     <ClInclude Include="..\..\src\effect\effect-monster.h">
       <Filter>effect</Filter>
     </ClInclude>
@@ -3592,6 +3631,12 @@
       <Filter>term</Filter>
     </ClInclude>
     <ClInclude Include="..\..\src\term\z-rand.h">
+      <Filter>term</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\term\terminal-request.h">
+      <Filter>term</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\term\terminal-frontend-operations-base.h">
       <Filter>term</Filter>
     </ClInclude>
     <ClInclude Include="..\..\src\term\z-term.h">
@@ -4161,6 +4206,9 @@
     <ClInclude Include="..\..\src\spell-realm\spells-crusade.h">
       <Filter>spell-realm</Filter>
     </ClInclude>
+    <ClInclude Include="..\..\src\spell-realm\death-spell-backlash.h">
+      <Filter>spell-realm</Filter>
+    </ClInclude>
     <ClInclude Include="..\..\src\spell-realm\spells-death.h">
       <Filter>spell-realm</Filter>
     </ClInclude>
@@ -4468,6 +4516,9 @@
       <Filter>monster-floor</Filter>
     </ClInclude>
     <ClInclude Include="..\..\src\monster-floor\monster-generator.h">
+      <Filter>monster-floor</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\monster-floor\monster-knockback.h">
       <Filter>monster-floor</Filter>
     </ClInclude>
     <ClInclude Include="..\..\src\monster-floor\monster-move.h">
@@ -4806,6 +4857,9 @@
     <ClInclude Include="..\..\src\status\element-resistance.h">
       <Filter>status</Filter>
     </ClInclude>
+    <ClInclude Include="..\..\src\status\poison-resistance-checker.h">
+      <Filter>status</Filter>
+    </ClInclude>
     <ClInclude Include="..\..\src\status\temporary-resistance.h">
       <Filter>status</Filter>
     </ClInclude>
@@ -4909,6 +4963,9 @@
       <Filter>load</Filter>
     </ClInclude>
     <ClInclude Include="..\..\src\load\birth-loader.h">
+      <Filter>load</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\load\death-spell-relocator.h">
       <Filter>load</Filter>
     </ClInclude>
     <ClInclude Include="..\..\src\load\extra-loader.h">
@@ -5833,6 +5890,9 @@
     <ClInclude Include="..\..\src\main-win\main-win-term-window.h">
       <Filter>main-win</Filter>
     </ClInclude>
+    <ClInclude Include="..\..\src\main-win\main-win-terminal-operations.h">
+      <Filter>main-win</Filter>
+    </ClInclude>
     <ClInclude Include="..\..\src\system\grid-type-definition.h">
       <Filter>system</Filter>
     </ClInclude>
@@ -6333,6 +6393,12 @@
     <ClInclude Include="..\..\src\system\monrace\monrace-list.h">
       <Filter>system\monrace</Filter>
     </ClInclude>
+    <ClInclude Include="..\..\src\system\monrace\monrace-population.h">
+      <Filter>system\monrace</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\system\monrace\monrace-populations.h">
+      <Filter>system\monrace</Filter>
+    </ClInclude>
     <ClInclude Include="..\..\src\system\monrace\monrace-config.h">
       <Filter>system\monrace</Filter>
     </ClInclude>
@@ -6381,6 +6447,15 @@
     <ClInclude Include="..\..\src\system\terrain\terrain-definition.h">
       <Filter>system\terrain</Filter>
     </ClInclude>
+    <ClInclude Include="..\..\src\system\terrain\terrain-config.h">
+      <Filter>system\terrain</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\system\terrain\terrain-configs.h">
+      <Filter>system\terrain</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\system\terrain\terrain-service.h">
+      <Filter>system\terrain</Filter>
+    </ClInclude>
     <ClInclude Include="..\..\src\system\terrain\terrain-list.h">
       <Filter>system\terrain</Filter>
     </ClInclude>
@@ -6427,6 +6502,9 @@
       <Filter>monster-floor</Filter>
     </ClInclude>
     <ClInclude Include="..\..\src\target\target.h">
+      <Filter>target</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\target\targetable-monster-finder.h">
       <Filter>target</Filter>
     </ClInclude>
     <ClInclude Include="..\..\src\io\macro-configurations-store.h">
@@ -6668,9 +6746,6 @@
       <Filter>system</Filter>
     </ClInclude>
     <ClInclude Include="..\..\src\monster-race\race-era-flags.h">
-      <Filter>monster-race</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\src\monster-race\monster-era-type-name.h">
       <Filter>monster-race</Filter>
     </ClInclude>
     <ClInclude Include="..\..\src\wizard\wizard-mutation.h">

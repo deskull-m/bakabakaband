@@ -24,6 +24,7 @@
 #include "system/grid-type-definition.h"
 #include "system/item-entity.h"
 #include "system/monrace/monrace-definition.h"
+#include "system/monrace/monrace-list.h"
 #include "system/player-type-definition.h"
 #include "target/grid-selector.h"
 #include "target/target-checker.h"
@@ -58,14 +59,15 @@ bool teleport_swap(CreatureEntity &creature, const Direction &dir)
     }
 
     const auto &monster = creature.get_floor()->get_monster(grid.m_idx);
-    auto &monrace = monster.get_monrace();
+    const auto &monrace = monster.get_monrace();
 
     (void)set_monster_csleep(*creature.get_floor(), grid.m_idx, 0);
 
     if (monrace.resistance_flags.has(MonsterResistanceType::RESIST_TELEPORT)) {
         msg_print(_("テレポートを邪魔された！", "Your teleportation is blocked!"));
         if (is_original_ap_and_seen(creature, monster)) {
-            monrace.get_known_resistances().set(MonsterResistanceType::RESIST_TELEPORT);
+            // 思い出 (既知の耐性) への記録は定義の改変なので可変の定義を取り直す
+            MonraceList::get_instance().get_monrace(monster.get_r_idx()).get_known_resistances().set(MonsterResistanceType::RESIST_TELEPORT);
         }
         return false;
     }

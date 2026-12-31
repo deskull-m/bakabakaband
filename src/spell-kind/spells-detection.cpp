@@ -19,6 +19,7 @@
 #include "system/grid-type-definition.h"
 #include "system/item-entity.h"
 #include "system/monrace/monrace-definition.h"
+#include "system/monrace/monrace-list.h"
 #include "system/terrain/terrain-definition.h"
 #include "util/string-processor.h"
 #include "view/display-messages.h"
@@ -442,13 +443,14 @@ bool detect_monsters_invis(CreatureEntity &creature, POSITION range, DetectionNo
 bool detect_monsters_evil(CreatureEntity &creature, POSITION range, DetectionNotice notice)
 {
     const auto result = detect_monsters_if(creature, range, [](const CreatureEntity &monster) {
-        auto &monrace = monster.get_monrace();
+        const auto &monrace = monster.get_monrace();
         if (monrace.kind_flags.has_not(MonsterKindType::EVIL)) {
             return false;
         }
 
         if (monster.is_original_ap()) {
-            monrace.get_known_creature_kinds().set(MonsterKindType::EVIL);
+            // 思い出 (既知の種族特性) への記録は定義の改変なので可変の定義を取り直す
+            MonraceList::get_instance().get_monrace(monster.get_r_idx()).get_known_creature_kinds().set(MonsterKindType::EVIL);
         }
 
         return true;

@@ -16,6 +16,7 @@
 #include "system/floor/floor-info.h"
 #include "system/monrace/monrace-definition.h"
 #include "system/monrace/monrace-list.h"
+#include "system/monrace/monrace-populations.h"
 #include "system/system-variables.h"
 #include "term/screen-processor.h"
 #include "util/bit-flags-calculator.h"
@@ -36,14 +37,14 @@ void wiz_restore_monster_max_num(MonraceId r_idx);
 /*!
  * @brief ゲーム設定コマンド一覧表
  */
-constexpr std::array wizard_game_modifier_menu_table = {
+constexpr auto wizard_game_modifier_menu_table = std::to_array({
     std::make_tuple('t', _("プレイ時間変更", "Modify played time")),
     std::make_tuple('q', _("現在のクエストを完了", "Complete current quest")),
     std::make_tuple('Q', _("クエストに突入", "Enter quest")),
     std::make_tuple('A', _("アライアンス討伐クエスト生成", "Create alliance subjugation quest")),
     std::make_tuple('u', _("ユニーク/ナズグルの生存数を復元", "Restore living info of unique/nazgul")),
     std::make_tuple('g', _("モンスター闘技場出場者更新", "Update gambling monster")),
-};
+});
 
 /*!
  * @brief ゲーム設定コマンドの一覧を表示する
@@ -218,13 +219,14 @@ void wiz_restore_monster_max_num(MonraceId monrace_id)
         max_num = MAX_NAZGUL_NUM;
     }
 
-    if (monrace.max_num == 0) {
+    auto &population = MonracePopulations::get_instance().get_population(monrace_id);
+    if (population.get_max_number() == 0) {
         msg_print(_("出現数に制限がないモンスターです。", "This monster can appear any time."));
         msg_erase();
         return;
     }
 
-    monrace.mob_num = monrace.max_num;
+    monrace.mob_num = population.get_max_number();
 
     std::stringstream ss;
     ss << monrace.name << _("の出現数を復元しました。", " can appear again now.");

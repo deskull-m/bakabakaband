@@ -440,8 +440,9 @@ public:
     /*!
      * @brief クリーチャーの実種族定義を取得する
      * @return 実種族定義への参照（r_idx が MonraceId::PLAYER の場合はプレイヤー種族エントリを返す）
+     * @details 読み取り用の const 参照。JSONC 定義を公開・改変する箇所は MonraceList::get_monrace() を直接使うこと
      */
-    MonraceDefinition &get_monrace() const;
+    const MonraceDefinition &get_monrace() const;
 
     /*!
      * @brief クリーチャーの実種族定義を shared_ptr で取得する
@@ -454,7 +455,7 @@ public:
      * @brief クリーチャーの外見種族定義を取得する
      * @return 外見種族定義への参照（通常は get_monrace() と同じ、変身・誤認時は異なる）
      */
-    MonraceDefinition &get_apparent_monrace() const;
+    const MonraceDefinition &get_apparent_monrace() const;
     std::shared_ptr<MonraceDefinition> get_apparent_monrace_shared();
     std::shared_ptr<const MonraceDefinition> get_apparent_monrace_shared() const;
 
@@ -475,7 +476,7 @@ public:
      * @brief クリーチャーの真の種族定義を取得する（カメレオン変身考慮）
      * @return 真の種族定義への参照
      */
-    MonraceDefinition &get_real_monrace() const;
+    const MonraceDefinition &get_real_monrace() const;
 
     /*!
      * @brief クリーチャーの性別表記情報を取得する
@@ -2910,9 +2911,9 @@ private:
     // 自己検証型の遅延キャッシュ。r_idx 変化 (変身・カメレオン・付替え) は id 不一致で自動失効。
     mutable uint32_t display_id{}; //!< 表示用の識別番号 (get_display_id() が遅延して払い出す。0 は未払い出し)
 
-    mutable MonraceDefinition *cached_monrace{};
+    mutable const MonraceDefinition *cached_monrace{};
     mutable MonraceId cached_monrace_id{};
-    mutable MonraceDefinition *cached_apparent_monrace{};
+    mutable const MonraceDefinition *cached_apparent_monrace{};
     mutable MonraceId cached_apparent_monrace_id{};
 
 public:

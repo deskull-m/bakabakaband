@@ -27,6 +27,7 @@
 #include "system/deferred-update-requests.h"
 #include "system/item-entity.h"
 #include "system/monrace/monrace-definition.h"
+#include "system/monrace/monrace-list.h"
 #include "term/screen-processor.h"
 #include "term/term-color-types.h"
 #include "util/int-char-converter.h"
@@ -408,7 +409,8 @@ static int get_snipe_power(CreatureEntity &creature, COMMAND_CODE *sn, bool only
  */
 MULTIPLY calc_snipe_damage_with_slay(CreatureEntity &creature, MULTIPLY mult, const CreatureEntity &target, SPELL_IDX snipe_type)
 {
-    auto &monrace = target.get_monrace();
+    // スナイパーのスレイは思い出 (既知の耐性・種族特性) を記録するため、可変の定義を取り直す
+    auto &monrace = MonraceList::get_instance().get_monrace(target.get_r_idx());
     bool seen = is_seen(creature, target);
 
     auto sniper_data = CreatureClass(creature).get_specific_data<SniperData>();

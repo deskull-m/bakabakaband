@@ -234,15 +234,16 @@ bool MonraceDefinition::is_angel_superficially() const
 }
 
 /*!
- * @brief 状態異常の魔法などへのセーヴィングスローを行う
- * @param caster_level 唱えたモンスター (またはプレイヤー) のレベル
+ * @brief 魔法などの効果へのセーヴィングスローを行う
+ * @param power 効果の強さ (唱えた者のレベル、または効果の威力)
  * @return 抵抗したら true
- * @details 能力値・突然変異によるセーヴ補正を加味する版は monster_saves_status_by_level()
+ * @details 種族のレベルが 11 以下なら必ず失敗し、12 以上で power より高ければ必ず成功する。
+ * 能力値・突然変異によるセーヴ補正を加味する版は monster_saves_status_by_level()
  * (effect-monster-util) を使う。本メソッドは補正を加味しない素のレベル判定。
  */
-bool MonraceDefinition::try_saving_throw(int caster_level) const
+bool MonraceDefinition::try_saving_throw(int power) const
 {
-    return this->level > randint1(std::max(1, caster_level - 10)) + 10;
+    return this->level > randint1(std::max(1, power - 10)) + 10;
 }
 
 /*!
@@ -491,14 +492,6 @@ const std::vector<DropArtifact> &MonraceDefinition::get_drop_artifacts() const
 const std::vector<Reinforce> &MonraceDefinition::get_reinforces() const
 {
     return this->reinforces;
-}
-
-bool MonraceDefinition::can_generate() const
-{
-    auto can_generate = this->kind_flags.has_not(MonsterKindType::UNIQUE) && this->population_flags.has_not(MonsterPopulationType::NAZGUL);
-    can_generate |= this->cur_num < this->mob_num;
-    can_generate |= this->cur_num < this->max_num;
-    return can_generate;
 }
 
 GridFlow MonraceDefinition::get_grid_flow_type() const
@@ -996,39 +989,6 @@ void MonraceDefinition::emplace_reinforce(MonraceId monrace_id, const Dice &dice
 }
 
 /*!
- * @brief 該当モンスター種族が1体以上実体化されているかを返す
- * @return 実体の有無
- */
-bool MonraceDefinition::has_entity() const
-{
-    return this->cur_num > 0;
-}
-
-/*!
- * @brief モンスターリストを走査し、生きているか死んでいるユニークだけを抽出する
- * @param is_alive 生きているユニークのリストならばTRUE、撃破したユニークのリストならばFALSE
- * @return is_aliveの条件に見合うユニークがいたらTRUE、それ以外はFALSE
- * @details 闘技場のモンスターとは再戦できないので、生きているなら表示から外す.
- */
-bool MonraceDefinition::should_display(bool is_alive) const
-{
-    if (this->kind_flags.has_not(MonsterKindType::UNIQUE)) {
-        return false;
-    }
-
-    const auto is_except_arena = is_alive ? (this->rarity > 100) && (this->misc_flags.has_not(MonsterMiscType::QUESTOR)) : false;
-    if (is_except_arena) {
-        return false;
-    }
-
-    if (is_alive) {
-        return this->max_num > 0;
-    }
-
-    return this->max_num == 0;
-}
-
-/*!
  * @brief 詳細情報(HP,AC,スキルダメージの量)を得ることができるかを返す
  * @return モンスターの詳細情報を得る条件が満たされているか否か
  * @details 高レベルモンスターほど撃破数は少なくても詳細を知ることができる
@@ -1073,15 +1033,6 @@ bool MonraceDefinition::is_blow_damage_known(int num_blow) const
     }
 
     return (4 + this->level) * (2 * r_blow) > 80 * max_damage;
-}
-
-/*!
- * @brief ユニークモンスターの撃破状態を更新する
- * @todo 状態変更はモンスター「定義」ではないので将来的に別クラスへ分離する
- */
-void MonraceDefinition::kill_unique()
-{
-    this->max_num = 0;
 }
 
 /*!
@@ -1349,49 +1300,6 @@ EnumClassFlagGroup<MonsterMiscType> &MonraceDefinition::get_known_other_traits()
     }
 
     return MonraceRecords::get_instance().get_record(this->idx)->get_known_other_traits();
-}
-
-bool MonraceDefinition::is_dead_unique() const
-{
-    return this->kind_flags.has(MonsterKindType::UNIQUE) && (this->mob_num == 0);
-}
-
-void MonraceDefinition::reset_current_numbers()
-{
-    this->cur_num = 0;
-}
-
-void MonraceDefinition::increment_current_numbers()
-{
-    this->cur_num++;
-}
-
-void MonraceDefinition::decrement_current_numbers()
-{
-    this->cur_num--;
-}
-
-void MonraceDefinition::reset_max_number()
-{
-    if (this->kind_flags.has(MonsterKindType::UNIQUE) || this->population_flags.has(MonsterPopulationType::ONLY_ONE)) {
-        this->max_num = MAX_UNIQUE_NUM;
-        this->mob_num = MAX_UNIQUE_NUM;
-        return;
-    }
-
-    if (this->population_flags.has(MonsterPopulationType::NAZGUL)) {
-        this->max_num = MAX_NAZGUL_NUM;
-        this->mob_num = MAX_NAZGUL_NUM;
-        return;
-    }
-
-    if (this->population_flags.has(MonsterPopulationType::BUNBUN_STRIKER)) {
-        this->max_num = MAX_BUNBUN_NUM;
-        this->mob_num = MAX_BUNBUN_NUM;
-        return;
-    }
-
-    this->max_num = this->mob_num;
 }
 
 int MonraceDefinition::get_killed_player_count() const

@@ -50,6 +50,7 @@
 #include "system/item-entity.h"
 #include "system/monrace/monrace-definition.h"
 #include "system/monrace/monrace-list.h"
+#include "system/monrace/monrace-populations.h"
 #include "system/terrain/terrain-definition.h"
 #include "system/terrain/terrain-list.h"
 #include "term/z-rand.h"
@@ -467,7 +468,7 @@ void clear_cave(CreatureEntity &creature)
     floor.corpses.clear();
     floor.corpses.push_back(nullptr); // 0番にダミーを用意
 
-    MonraceList::get_instance().reset_current_numbers();
+    MonracePopulations::get_instance().reset_current_numbers();
     for (auto &monster : floor.m_list) {
         monster.wipe();
     }
@@ -556,6 +557,10 @@ static void floor_is_connected_dfs(const FloorType &floor, const IsWallFunc is_w
 // 現在のフロアが連結かどうかを返す。
 // 各セルの8近傍は互いに移動可能とし、is_wall が真を返すセルのみを壁とみなす。
 //
+// 連結成分は、歩ける地形 (MOVE) を含むものだけを数える。
+// 永久地形が岩盤に混ざるダンジョン (モリアの山脈の壁等) では、掘れる岩が永久地形に
+// 囲まれて孤立しうるが、部屋が孤立しているわけではないので問題にしない。
+//
 // 連結成分数が 0 の場合、偽を返す。
 static bool floor_is_connected(const FloorType &floor, const IsWallFunc is_wall)
 {
@@ -577,9 +582,12 @@ static bool floor_is_connected(const FloorType &floor, const IsWallFunc is_wall)
             if (is_wall(floor, y, x)) {
                 continue;
             }
+            if (floor.get_grid({ y, x }).get_terrain().flags.has_not(TerrainCharacteristics::MOVE)) {
+                continue;
+            }
 
             if (++n_component >= 2) {
-                break;
+                return false;
             }
             floor_is_connected_dfs(floor, is_wall, y, x, visited.data());
         }

@@ -18,6 +18,7 @@
 #include "system/deferred-update-requests.h"
 #include "term/screen-processor.h"
 #include "util/enum-converter.h"
+#include <ranges>
 
 /*
  * The last character rolled,
@@ -107,7 +108,7 @@ void save_prev_data(CreatureEntity &creature, birther *birther_ptr)
         birther_ptr->stat_max_max[i] = creature.get_stat_max_max(i);
     }
 
-    for (int i = 0; i < PY_MAX_LEVEL; i++) {
+    for (const auto i : std::views::iota(0, PY_MAX_LEVEL)) {
         birther_ptr->hp_table[i] = creature.get_hp_table(i);
     }
 
@@ -158,7 +159,7 @@ void load_prev_data(CreatureEntity &creature, bool swap)
         creature.set_stat_max_max(i, previous_char.stat_max_max[i]);
     }
 
-    for (int i = 0; i < PY_MAX_LEVEL; i++) {
+    for (const auto i : std::views::iota(0, PY_MAX_LEVEL)) {
         creature.set_hp_table(i, previous_char.hp_table[i]);
     }
 

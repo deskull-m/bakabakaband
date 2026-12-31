@@ -2045,6 +2045,10 @@ ParseErrorType RaceReader::read()
         msg_print(_("モンスター三種の神器ドロップフラグ読込失敗。ID: '{}'。", "Failed to load monster drops_sacred_treasures. ID: '{}'."), monrace_id_int);
         return result.error();
     }
+    if (const auto result = info_set_bool(mon_data["equips_only_fixed_items"], monrace.equips_only_fixed_items, false); !result) {
+        msg_print(_("モンスター固定装備限定フラグ読込失敗。ID: '{}'。", "Failed to load monster equips_only_fixed_items. ID: '{}'."), monrace_id_int);
+        return result.error();
+    }
     err = set_mon_mutations(mon_data["mutations"], monrace);
     if (err != ParseErrorType::NONE) {
         msg_print(_("モンスター突然変異読込失敗。ID: '{}'。", "Failed to load monster mutations. ID: '{}'."), monrace_id_int);
@@ -2148,8 +2152,6 @@ ParseErrorType RaceReader::read()
     if (const auto result = info_set_integer(mon_data["mob"], monrace.mob_num, false, Range(0, 9999999)); !result) {
         msg_print(_("モンスター基本モブ数読込失敗。ID: '{}'。", "Failed to load monster base mob number. ID: '{}'."), monrace_id_int);
         return result.error();
-    } else {
-        monrace.max_num = monrace.mob_num;
     }
     err = set_mon_artifacts(mon_data["artifacts"], monrace);
     if (err != ParseErrorType::NONE) {

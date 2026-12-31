@@ -284,6 +284,13 @@ void describe_monster_attack_method(MonsterAttackPlayer *monap_ptr)
         sound(SoundKind::HIT);
         break;
     }
+    case RaceBlowMethodType::FIRECRACKER: {
+        monap_ptr->act = _("爆竹を鳴らされた。", "sets off firecrackers at you.");
+        monap_ptr->touched = false;
+        monap_ptr->do_stun = true;
+        sound(SoundKind::EXPLODE);
+        break;
+    }
 
     case RaceBlowMethodType::NONE:
     case RaceBlowMethodType::MAX:

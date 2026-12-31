@@ -25,6 +25,7 @@
 #include "system/monrace/monrace-definition.h"
 #include "system/monrace/monrace-list.h"
 #include "system/monrace/monrace-records.h"
+#include "system/monrace/monrace-service.h"
 #include "system/player-type-definition.h"
 #include "term/gameterm.h"
 #include "term/screen-processor.h"
@@ -257,7 +258,7 @@ void do_cmd_knowledge_kill_count(CreatureEntity &creature)
     for (const auto monrace_id : monrace_ids) {
         const auto &monrace = monraces.get_monrace(monrace_id);
         if (monrace.kind_flags.has(MonsterKindType::UNIQUE)) {
-            if (monrace.is_dead_unique()) {
+            if (MonraceService::is_dead_unique(monrace_id)) {
                 std::string details;
                 if (monrace.get_defeat_level() && monrace.get_defeat_time()) {
                     details = fmt::format(_(" - レベル{:2} - {}:{:02}:{:02}", " - level {:2} - {}:{:02}:{:02}"), monrace.get_defeat_level(), monrace.get_defeat_time() / (60 * 60), (monrace.get_defeat_time() / 60) % 60, monrace.get_defeat_time() % 60);

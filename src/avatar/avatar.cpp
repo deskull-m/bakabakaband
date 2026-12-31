@@ -315,6 +315,7 @@ void initialize_virtues(CreatureEntity &creature)
     case PlayerRaceType::ANDROID:
         add_virtue(Virtue::DILIGENCE);
         break;
+    case PlayerRaceType::STARFOLK:
     case PlayerRaceType::GNOME:
     case PlayerRaceType::CYCLOPS:
         add_virtue(Virtue::KNOWLEDGE);
@@ -326,6 +327,7 @@ void initialize_virtues(CreatureEntity &creature)
         break;
     case PlayerRaceType::HALF_TROLL:
     case PlayerRaceType::BARBARIAN:
+    case PlayerRaceType::SAIYAN:
         add_virtue(Virtue::VALOUR);
         break;
     case PlayerRaceType::HIGH_ELF:

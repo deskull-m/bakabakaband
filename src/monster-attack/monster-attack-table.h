@@ -44,6 +44,7 @@ enum class RaceBlowMethodType {
     FECES = 30, /*!< モンスターの攻撃種別:糞を塗りたくる */
     PUTAWAY = 31, /*!< モンスターの攻撃種別:しまっちゃう */
     CHOKE = 32, /*!< モンスターの攻撃種別:絞める */
+    FIRECRACKER = 33, /*!< モンスターの攻撃種別:爆竹を鳴らす(朦朧、高め) */
 
     MAX, /*!< enum バリアント数 */
 };
@@ -61,3 +62,19 @@ std::string get_blow_method_tag(RaceBlowMethodType method);
 std::string get_blow_effect_name(RaceBlowEffectType effect);
 std::string get_blow_effect_tag(RaceBlowEffectType effect);
 bool is_blow_reduced_only_by_high_ac(RaceBlowEffectType effect);
+
+/*!
+ * @brief 爆竹(FIRECRACKER)の攻撃種別による朦朧蓄積ランクの調整値
+ * @details SEKIRO ネタの搦め手。ダメージが小さくても確実に朦朧させるため下限を設け、
+ * かつ往年の変愚のような permanent-stun にならないよう上限で頭打ちにする。
+ */
+constexpr int FIRECRACKER_STUN_RANK_MIN = 3;
+constexpr int FIRECRACKER_STUN_RANK_BONUS = 2;
+constexpr int FIRECRACKER_STUN_RANK_CAP = 5;
+
+/*!
+ * @brief 爆竹の攻撃種別による朦朧蓄積ランクを、素のランクから算出する
+ * @param base_rank ダメージ量から決まる素の朦朧蓄積ランク
+ * @return 下限 FIRECRACKER_STUN_RANK_MIN・上限 FIRECRACKER_STUN_RANK_CAP に収めたランク
+ */
+int calc_firecracker_stun_rank(int base_rank);

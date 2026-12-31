@@ -30,6 +30,7 @@
 #include "status/buff-setter.h"
 #include "status/element-resistance.h"
 #include "status/experience.h"
+#include "status/poison-resistance-checker.h"
 #include "status/shape-changer.h"
 #include "status/sight-setter.h"
 #include "sv-definition/sv-potion-types.h"
@@ -272,7 +273,7 @@ bool QuaffEffects::salt_water()
  */
 bool QuaffEffects::poison()
 {
-    if (this->creature.has_resist_pois() || is_oppose_pois(this->creature)) {
+    if (PoisonResistanceChecker::has_resistance(this->creature)) {
         return false;
     }
 
