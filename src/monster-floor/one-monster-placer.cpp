@@ -48,6 +48,7 @@
 #include "system/monrace/monrace-definition.h"
 #include "system/monrace/monrace-list.h"
 #include "system/monrace/monrace-populations.h"
+#include "system/monrace/monrace-service.h"
 #include "util/bit-flags-calculator.h"
 #include "view/display-messages.h"
 #include "wizard/wizard-messages.h"
@@ -195,6 +196,11 @@ static bool check_unique_placeable(const FloorType &floor, MonraceId r_idx, BIT_
 
     if (any_bits(mode, PM_CLONE)) {
         return true;
+    }
+
+    // 同じ階に同じユニークは2体並べない。分裂・増殖するユニークやクローン (PM_MULTIPLY) は例外
+    if (none_bits(mode, PM_MULTIPLY) && MonraceService::is_unique_on_floor(r_idx)) {
+        return false;
     }
 
     auto *r_ptr = &MonraceList::get_instance().get_monrace(r_idx);

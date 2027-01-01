@@ -3,6 +3,7 @@
  * @brief 種族定義と、プレイ中の存在数を組み合わせる処理のテスト
  *
  * 残せる数の初期値 (reset_max_number) とロード後の復元 (restore_max_numbers)、ユニークの撃破判定 (is_dead_unique)、
+ * ユニークの在階判定 (is_unique_on_floor)、
  * 撃破状態の表示 (should_display)、生成可否 (can_generate) を検証する。
  * 馬鹿馬鹿独自の動員可能数 (mob_num) との組み合わせを含む。
  */
@@ -110,6 +111,23 @@ TEST_CASE("MonraceService::is_dead_unique() needs a unique with no deployable co
 
     monrace.mob_num = 0;
     CHECK_UNARY(MonraceService::is_dead_unique(service_monrace_id));
+}
+
+TEST_CASE("MonraceService::is_unique_on_floor() needs a unique that exists on the floor")
+{
+    test::MonraceListTestAccess monraces;
+    auto &monrace = MonraceList::get_instance().emplace(service_monrace_id);
+    auto &population = MonracePopulations::get_instance().get_population(service_monrace_id);
+
+    // 通常種族は何体いても対象外。
+    population.set_current_number(2);
+    CHECK_UNARY_FALSE(MonraceService::is_unique_on_floor(service_monrace_id));
+
+    monrace.kind_flags.set(MonsterKindType::UNIQUE);
+    CHECK_UNARY(MonraceService::is_unique_on_floor(service_monrace_id));
+
+    population.reset_current_numbers();
+    CHECK_UNARY_FALSE(MonraceService::is_unique_on_floor(service_monrace_id));
 }
 
 TEST_CASE("MonraceService::should_display() keeps the right uniques")
