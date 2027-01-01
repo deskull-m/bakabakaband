@@ -2,11 +2,12 @@
  * @file test-monrace-service.cpp
  * @brief 種族定義と、プレイ中の存在数を組み合わせる処理のテスト
  *
- * 残せる数の初期値 (reset_max_number)、ユニークの撃破判定 (is_dead_unique)、
+ * 残せる数の初期値 (reset_max_number) とロード後の復元 (restore_max_numbers)、ユニークの撃破判定 (is_dead_unique)、
  * 撃破状態の表示 (should_display)、生成可否 (can_generate) を検証する。
  * 馬鹿馬鹿独自の動員可能数 (mob_num) との組み合わせを含む。
  */
 
+#include "system/enums/monrace/monrace-id.h"
 #include "system/monrace/monrace-definition.h"
 #include "system/monrace/monrace-list.h"
 #include "system/monrace/monrace-population.h"
@@ -49,6 +50,51 @@ TEST_CASE("MonraceService::reset_max_number() seeds from the deployable count an
     MonraceService::reset_max_number(service_monrace_id);
     CHECK_EQ(population.get_max_number(), MAX_BUNBUN_NUM);
     CHECK_EQ(monrace.mob_num, MAX_BUNBUN_NUM);
+}
+
+TEST_CASE("MonraceService::restore_max_numbers() follows the loaded deployable counts")
+{
+    test::MonraceListTestAccess monraces;
+    auto &list = MonraceList::get_instance();
+    const auto &populations = MonracePopulations::get_instance();
+    constexpr auto living_id = static_cast<MonraceId>(1);
+    constexpr auto dead_id = static_cast<MonraceId>(2);
+    constexpr auto nazgul_id = static_cast<MonraceId>(3);
+    constexpr auto normal_id = static_cast<MonraceId>(4);
+    for (const auto monrace_id : { living_id, dead_id, MonraceId::BANORLUPART, MonraceId::BANOR, MonraceId::LUPART }) {
+        auto &monrace = list.emplace(monrace_id);
+        monrace.kind_flags.set(MonsterKindType::UNIQUE);
+        monrace.mob_num = 1;
+    }
+
+    list.get_monrace(dead_id).mob_num = 0;
+    auto &nazgul = list.emplace(nazgul_id);
+    nazgul.population_flags.set(MonsterPopulationType::NAZGUL);
+    nazgul.mob_num = 3;
+    list.emplace(normal_id).mob_num = 7;
+    MonracePopulations::get_instance().get_population(normal_id).set_max_number(9);
+
+    MonraceService::restore_max_numbers();
+    CHECK_EQ(populations.get_population(living_id).get_max_number(), 1);
+    CHECK_EQ(populations.get_population(dead_id).get_max_number(), 0);
+    CHECK_EQ(populations.get_population(nazgul_id).get_max_number(), 3);
+    CHECK_EQ(populations.get_population(normal_id).get_max_number(), 9);
+    CHECK_EQ(populations.get_population(MonraceId::BANORLUPART).get_max_number(), 1);
+
+    // 分離した片方を倒すと、合体した方も撃破済みになる。もう片方は生きている。
+    list.get_monrace(MonraceId::BANOR).mob_num = 0;
+    MonraceService::restore_max_numbers();
+    CHECK_EQ(populations.get_population(MonraceId::BANOR).get_max_number(), 0);
+    CHECK_EQ(populations.get_population(MonraceId::BANORLUPART).get_max_number(), 0);
+    CHECK_EQ(populations.get_population(MonraceId::LUPART).get_max_number(), 1);
+
+    // 合体した方を倒すと、分離した方も全て撃破済みになる。
+    list.get_monrace(MonraceId::BANOR).mob_num = 1;
+    list.get_monrace(MonraceId::BANORLUPART).mob_num = 0;
+    MonraceService::restore_max_numbers();
+    CHECK_EQ(populations.get_population(MonraceId::BANORLUPART).get_max_number(), 0);
+    CHECK_EQ(populations.get_population(MonraceId::BANOR).get_max_number(), 0);
+    CHECK_EQ(populations.get_population(MonraceId::LUPART).get_max_number(), 0);
 }
 
 TEST_CASE("MonraceService::is_dead_unique() needs a unique with no deployable count")
