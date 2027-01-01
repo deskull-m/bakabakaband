@@ -5668,7 +5668,8 @@ bool shatter_magic_device(CreatureEntity &creature, const ItemEntity &item, int 
   (以前は `MALE` と `p` `h` `H` `g` があり、狙いの種族は実測で約 1 割だった。現在は 7〜8 割)。
 - 女性で `HOMO_SEXUAL` の種族は全て `NASTY` も持つので、「男性かつ同性愛」の複合条件は要らない。
 - 詰所 (pit) の種類 `GAY` / `LES` は `pit` に書ける。`LES` は現状、入る種族が無いので部屋は作られない。
-- 百合天国☆ (22) は同じ広い条件のまま。
+- 百合天国☆ (22) は `FEMALE` だけに絞る (重みは同じ 2%)。`NASTY` / `HOMO_SEXUAL` は大半が男性の種族なので足さないこと
+  (女性の同性愛者は 11 種族だけで、いずれも `FEMALE` で拾える)。
 
 ### 砂漠・雪原の出現条件 (`monster_flags`)
 
