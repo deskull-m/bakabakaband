@@ -1,0 +1,64 @@
+<h2>(2027/01/01)<br>
+    0.0.4.3-Alphaリリースのお知らせ</h2>
+
+<p>
+    0.0.4.2 でモンスターの思い出の日本語が表示されなくなっていた不具合の修正版です。0.0.4.2 のあとに develop へ入った新要素とバランスの変更も含みます。
+</p>
+<p>
+    <img src="document/img/20270101-Alpha0043.jpg" alt="馬鹿馬鹿蛮怒 0.0.4.3-Alpha">
+</p>
+
+<h3>更新前にお読みください</h3>
+<ul>
+    <li>0.0.4.2 までのセーブデータはそのまま読めます。0.0.4.3 で保存したセーブデータは、以前の版では読めません。</li>
+    <li><strong>暗黒領域の呪文を大きく入れ替えました。</strong> 習得済みの呪文は、最初に読み込んだときに新しい並びへ置き換わります。無くなった 13 の呪文は、代わりの呪文を習得し直してください。</li>
+</ul>
+
+<h3>不具合修正 (馬鹿馬鹿蛮怒独自)</h3>
+<ul>
+    <li>モンスターの思い出の日本語が画面に表示されない (<a href="https://github.com/deskull-m/bakabakaband/pull/10104">#10104</a>)</li>
+    <li>部屋の無いフロアを生成するとき、まれに固まる (<a href="https://github.com/deskull-m/bakabakaband/pull/10075">#10075</a>)</li>
+    <li>装備品とインベントリの画面で品名が途中で切れる (<a href="https://github.com/deskull-m/bakabakaband/pull/10080">#10080</a>)、突然変異の一覧 (デバッグ) で名前が途中で切れる (<a href="https://github.com/deskull-m/bakabakaband/pull/10084">#10084</a>)</li>
+    <li>倒すと別のモンスターが現れる種族で、何も現れない (16 種族) (<a href="https://github.com/deskull-m/bakabakaband/pull/10102">#10102</a>)</li>
+    <li>モリアでフロアの生成やり直しが頻発する (#3773) (<a href="https://github.com/deskull-m/bakabakaband/pull/10101">#10101</a>)</li>
+    <li>ミミック(ミミック(箱)の像)の進化先が箱のミミックになっていない (<a href="https://github.com/deskull-m/bakabakaband/pull/10103">#10103</a>)</li>
+    <li>『らいおんはーと』の闘技場の報酬が無い。トラップ感知のロッドにする (<a href="https://github.com/deskull-m/bakabakaband/pull/10088">#10088</a>)</li>
+</ul>
+
+<h3>新要素</h3>
+<ul>
+    <li>全てのアイテムを捕食できる種族フラグを追加。はぐれメタル・ショゴスなど 5 種族で始めると、何でも食べて栄養と経験値にできる (#10093) (<a href="https://github.com/deskull-m/bakabakaband/pull/10094">#10094</a>)</li>
+    <li>モンスターの攻撃「爆竹」を追加。ダメージは小さいが確実に朦朧させる (#1771) (<a href="https://github.com/deskull-m/bakabakaband/pull/10099">#10099</a>)</li>
+    <li>NPC 専用の種族を追加: サイヤ人 (<a href="https://github.com/deskull-m/bakabakaband/pull/10091">#10091</a>)、スターフォーク (<a href="https://github.com/deskull-m/bakabakaband/pull/10098">#10098</a>)、マイア (#8698) (<a href="https://github.com/deskull-m/bakabakaband/pull/10100">#10100</a>)、ティーフリング (#8699) (<a href="https://github.com/deskull-m/bakabakaband/pull/10105">#10105</a>)</li>
+</ul>
+
+<h3>モンスターの装備</h3>
+<ul>
+    <li>武装する敵の装備が、武装度に応じて上質・高級品になる。床に出にくい品は敵もまれにしか持たない (<a href="https://github.com/deskull-m/bakabakaband/pull/10074">#10074</a>)</li>
+    <li>メガデス戦闘員がメガデス戦闘服だけを着る。ネタ装備を全体に出にくくする (<a href="https://github.com/deskull-m/bakabakaband/pull/10072">#10072</a>)</li>
+    <li>しっと団団員がマスクと黒パンツだけを身に着ける。首領の『しっとマスク』に固定アーティファクト「★アベックの禍しっとマスク」を持たせる (<a href="https://github.com/deskull-m/bakabakaband/pull/10079">#10079</a>)</li>
+    <li>鉄の甲羅の価格を性能に見合う 1200G に上げる (<a href="https://github.com/deskull-m/bakabakaband/pull/10077">#10077</a>)</li>
+</ul>
+
+<h3>暗黒領域の作り直し (変愚蛮怒からの取り込み)</h3>
+<ul>
+    <li>13 の呪文を入れ替え、全体を並べ直す (変愚蛮怒 <a href="https://github.com/hengband/hengband/pull/6395">hengband#6395</a>) (<a href="https://github.com/deskull-m/bakabakaband/pull/10068">#10068</a>)</li>
+    <li>残した呪文の効果と威力を変える (変愚蛮怒 <a href="https://github.com/hengband/hengband/pull/6393">hengband#6393</a>) (<a href="https://github.com/deskull-m/bakabakaband/pull/10066">#10066</a>)</li>
+    <li>呪文に失敗したときの害が、巻が進むほど重くなる (変愚蛮怒 <a href="https://github.com/hengband/hengband/pull/6396">hengband#6396</a>) (<a href="https://github.com/deskull-m/bakabakaband/pull/10069">#10069</a>)</li>
+    <li>死の光線が、レベルの高い敵にも効く見込みを持つ (変愚蛮怒 <a href="https://github.com/hengband/hengband/pull/6398">hengband#6398</a>) (<a href="https://github.com/deskull-m/bakabakaband/pull/10070">#10070</a>)</li>
+    <li>モンスター消滅・抹殺・周辺抹殺の威力が、暗黒領域の得意な職業で 2 倍になる (変愚蛮怒 <a href="https://github.com/hengband/hengband/pull/6399">hengband#6399</a>) (<a href="https://github.com/deskull-m/bakabakaband/pull/10071">#10071</a>)</li>
+</ul>
+
+<h3>変愚蛮怒からの取り込み: 不具合修正</h3>
+<ul>
+    <li>修行僧の衝波で離れたマスを狙うと、隣の敵を吹き飛ばせない (変愚蛮怒 <a href="https://github.com/hengband/hengband/pull/6380">hengband#6380</a>) (<a href="https://github.com/deskull-m/bakabakaband/pull/10078">#10078</a>)</li>
+    <li>裂風剣で吹き飛ばしたモンスターが、プレイヤーの手前で止まらないことがある (変愚蛮怒 <a href="https://github.com/hengband/hengband/pull/6403">hengband#6403</a>) (<a href="https://github.com/deskull-m/bakabakaband/pull/10089">#10089</a>)</li>
+</ul>
+
+<p>
+    ほかに、動作の変わらない内部の整理を多数取り込んでいます。
+</p>
+
+<p>
+    <a href="https://github.com/deskull-m/bakabakaband/releases/tag/0.0.4.3" style="z-index:100;">GitHub</a>
+</p>
