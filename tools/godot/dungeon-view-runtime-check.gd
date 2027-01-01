@@ -108,6 +108,21 @@ func _process(_delta: float) -> bool:
 				var want := expected_counts()
 				check("instances match the snapshot", got["boxes"] == want["boxes"] and got["planes"] == want["planes"] and got["forms"] == want["forms"] and got["creatures"] == want["creatures"] and got["items"] == want["items"] and got["terrain_glyphs"] == want["terrain_glyphs"], "got=%s want=%s" % [got, want])
 				print("full build %.1f ms" % view.last_full_build_ms)
+				# 雰囲気 (#10051 段階 5): いまの場面と昼夜から決めたものが当たっていて、パーティクルは設定で切れる
+				var snapshot: Dictionary = game.get_world_snapshot()
+				check("snapshot has is_daytime", snapshot.has("is_daytime"))
+				const AtmosphereScript = preload("res://scripts/atmosphere.gd")
+				var want_atmo := AtmosphereScript.resolve(view.catalog.definitions, view.catalog.current_scene(), view.catalog.scene_traits(), bool(snapshot.get("is_daytime", true)))
+				var atmo: Dictionary = view.current_atmosphere()
+				check("atmosphere matches the scene", atmo == want_atmo, "scene=%s got=%s want=%s" % [view.catalog.scene_name(), atmo, want_atmo])
+				check("fog follows the atmosphere", is_equal_approx(got["fog"], float(want_atmo["fog_density"])), "fog=%s" % got["fog"])
+				var want_particles := str(want_atmo["particles"]) != ""
+				check("particles follow the atmosphere", (got["particles"] > 0) == want_particles, "particles=%s" % got["particles"])
+				view.set_particles_enabled(false)
+				check("particles can be turned off", view.count_instances()["particles"] == 0)
+				view.set_particles_enabled(true)
+				check("particles come back", (view.count_instances()["particles"] > 0) == want_particles)
+				print("atmosphere scene=%s fog=%.3f particles=%d daytime=%s" % [view.catalog.scene_name(), got["fog"], got["particles"], snapshot.get("is_daytime")])
 				# マウスでの選択: 板の面 (液体は sink だけ下げてある) の中心を指すと、そのグリッドが選ばれる
 				var picked := 0
 				var sunk := 0

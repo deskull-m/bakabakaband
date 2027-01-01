@@ -654,6 +654,7 @@ godot::Dictionary make_world_snapshot_dict(const GodotWorldSnapshot &snapshot, c
     d["dungeon_id"] = world.dungeon_id;
     d["dun_level"] = world.dun_level;
     d["is_wild_mode"] = world.is_wild_mode;
+    d["is_daytime"] = world.is_daytime;
     const auto floor_kind = describe_observed_floor_kind(world.floor_kind);
     d["floor_kind"] = godot::String::utf8(floor_kind.data(), static_cast<int>(floor_kind.size()));
     d["player_x"] = world.player_pos.x;

@@ -7228,6 +7228,8 @@ godot --path godot_project
   `texture` の名前は `assets/textures/terrain/<名前>/albedo.*` (CC0 の PBR の組) → `<名前>.png` (生成テクスチャ) →
   `materials[名前].fallback` の順に探す。**`godot_project/assets/` に素材を足したら `godot_project/assets/CREDITS.md` に出典を書くこと**
   (載っていないと CI の `tools/godot/check-asset-credits.py` が落ちる。CC0 と生成したもの以外は入れない)。
+  ダンジョンの雰囲気 (霧・環境光・空・パーティクル) は `godot_project/scripts/atmosphere.gd` と `visuals.jsonc` の `"atmosphere"` 節
+  (#10051 段階 5)。見え方の判定はゲームの値のまま変えず、色合いと見通しだけを変える。昼夜はスナップショットの `is_daytime`。
   `main.gd` はシグナルをつなぎ終えてから `start_game()` でゲームのスレッドを動かす。`_ready()` の途中で動かすと、
   つなぐ前の処理が遅いとき (材質の読込など) に画面の更新を取りこぼし、空の画面のまま止まる。
 

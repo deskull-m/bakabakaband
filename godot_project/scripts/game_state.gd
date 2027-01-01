@@ -37,6 +37,8 @@ var status_panel_visible: bool = true
 var use_map_view: bool = false
 ## 3D の地図ビューを一人称の視点 (FPS モード) で見せるか (#8805)
 var use_first_person: bool = false
+## 3D の地図ビューで雰囲気のパーティクル (火山の灰・雪原の雪など、#10051) を出すか
+var use_atmosphere_particles: bool = true
 
 ## メッセージ・持ち物・装備のウィンドウの表示状態と位置。
 ## キーはウィンドウの種類 (item_window.gd の Kind)、値は {"visible": bool, "x": int, "y": int} (x<0 は未保存)
@@ -76,6 +78,7 @@ func save_config() -> void:
 	cfg.set_value("status_panel", "visible", status_panel_visible)
 	cfg.set_value("display", "use_map_view", use_map_view)
 	cfg.set_value("display", "use_first_person", use_first_person)
+	cfg.set_value("display", "use_atmosphere_particles", use_atmosphere_particles)
 	cfg.set_value("item_windows", "state", item_windows)
 	cfg.save(config_path)
 
@@ -101,4 +104,5 @@ func load_config() -> void:
 	status_panel_visible = cfg.get_value("status_panel", "visible", true)
 	use_map_view = cfg.get_value("display", "use_map_view", false)
 	use_first_person = cfg.get_value("display", "use_first_person", false)
+	use_atmosphere_particles = cfg.get_value("display", "use_atmosphere_particles", true)
 	item_windows = cfg.get_value("item_windows", "state", {})

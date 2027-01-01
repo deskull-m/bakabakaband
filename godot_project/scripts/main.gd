@@ -122,6 +122,7 @@ func _ready() -> void:
 	dungeon_view.visible = false
 	view_layer.add_child(dungeon_view)
 	dungeon_view.setup(game)
+	dungeon_view.set_particles_enabled(GameState.use_atmosphere_particles)
 	view_switcher.map_view = dungeon_view
 	_apply_map_view_setting(game)
 	_setup_status_sidebar()
@@ -315,6 +316,10 @@ func _setup_config_ui() -> void:
 	var bigtile_check: CheckBox = $ConfigLayer/ConfigPanel/PanelVBox/BigtileRow/BigtileCheck
 	bigtile_check.button_pressed = GameState.use_bigtile
 
+	var particles_check: CheckBox = $ConfigLayer/ConfigPanel/PanelVBox/ParticlesRow/ParticlesCheck
+	particles_check.button_pressed = GameState.use_atmosphere_particles
+	particles_check.toggled.connect(_on_particles_check_toggled)
+
 	# 現在のフォント名にマッチするプリセットを選択（なければ "カスタム"）
 	var idx := FONT_PRESETS.find(GameState.font_name)
 	if idx < 0:
@@ -381,6 +386,13 @@ func _on_bigtile_check_toggled(toggled: bool) -> void:
 	$HengbandGame.set_bigtile_enabled(toggled)
 	if $HengbandGame.is_game_started():
 		$HengbandGame/InputHandler.inject_key(0x12)  # Ctrl+R: 再描画で bigtile 反映
+
+## 3D の地図ビューの雰囲気のパーティクルを切り替える (すぐ反映して保存する)
+func _on_particles_check_toggled(toggled: bool) -> void:
+	GameState.use_atmosphere_particles = toggled
+	if dungeon_view:
+		dungeon_view.set_particles_enabled(toggled)
+	GameState.save_config()
 
 ## UI の現在値を選択ペインに反映してフォントを即時適用する（保存はしない）
 func _apply_config_live() -> void:

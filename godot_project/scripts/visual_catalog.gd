@@ -182,6 +182,21 @@ func is_artificial_floor() -> bool:
 	return false
 
 
+## いまの場面 ([節の名前, キー])
+func current_scene() -> Array:
+	return _scene.duplicate()
+
+
+## いまの場面のダンジョンのフラグの名前 (ダンジョンの階でなければ空)。雰囲気 (atmosphere.gd) に使う
+func scene_traits() -> Array:
+	if _scene[0] != "by_dungeon":
+		return []
+	for entry: Dictionary in _dungeons.values():
+		if entry.get("tag", "") == _scene[1]:
+			return Array(entry.get("traits", PackedStringArray()))
+	return []
+
+
 ## いまの場面の名前 (確認・表示用)。場面が無ければ ""
 func scene_name() -> String:
 	return "" if _scene[0] == "" else "%s.%s" % [_scene[0], _scene[1]]
