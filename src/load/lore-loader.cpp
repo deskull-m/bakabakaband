@@ -443,5 +443,7 @@ void load_lore()
         MonraceService::reset_max_number(monrace_id);
     }
 
+    MonraceService::restore_max_numbers();
+
     load_note(_("モンスターの思い出をロードしました", "Loaded Monster Memory"));
 }

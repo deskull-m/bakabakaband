@@ -122,6 +122,47 @@ void MonraceService::reset_max_number(MonraceId monrace_id)
 }
 
 /*!
+ * @brief セーブデータから読んだ動員可能数 (mob_num) に合わせて、全種族の残せる数を入れ直す
+ * @details 残せる数はセーブされず、ユニークやナズグルの種族定義にも動員可能数が無い。
+ * 入れ直さないと 0 のままになり、生きているユニークが撃破済みとして扱われる.
+ */
+void MonraceService::restore_max_numbers()
+{
+    auto &monraces = MonraceList::get_instance();
+    std::vector<MonraceId> dead_uniques;
+    for (const auto &[monrace_id, monrace] : monraces) {
+        auto &population = population_of(monrace_id);
+        if (monrace->kind_flags.has(MonsterKindType::UNIQUE)) {
+            population.set_max_number(MAX_UNIQUE_NUM);
+            if (monrace->mob_num <= 0) {
+                dead_uniques.push_back(monrace_id);
+            }
+
+            continue;
+        }
+
+        if (monrace->population_flags.has(MonsterPopulationType::ONLY_ONE)) {
+            population.set_max_number(MAX_UNIQUE_NUM);
+            continue;
+        }
+
+        if (monrace->population_flags.has(MonsterPopulationType::NAZGUL)) {
+            population.set_max_number(monrace->mob_num);
+            continue;
+        }
+
+        if (monrace->population_flags.has(MonsterPopulationType::BUNBUN_STRIKER)) {
+            population.set_max_number(MAX_BUNBUN_NUM);
+        }
+    }
+
+    // 合体・分離するユニークは片方を倒すともう片方も撃破済みになるので、全種族を入れ直した後でまとめて処理する
+    for (const auto monrace_id : dead_uniques) {
+        monraces.kill_unique_monster(monrace_id);
+    }
+}
+
+/*!
  * @brief ユニークが撃破済みかを返す
  * @param monrace_id 種別を持つ種族
  * @return ユニークかつ動員可能数が 0 ならば true
