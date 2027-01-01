@@ -173,6 +173,16 @@ bool MonraceService::is_dead_unique(MonraceId monrace_id)
 }
 
 /*!
+ * @brief ユニークが今の階に既にいるかを返す
+ * @param monrace_id 種別を持つ種族
+ * @return ユニークで、今の階に1体以上いるならば true
+ */
+bool MonraceService::is_unique_on_floor(MonraceId monrace_id)
+{
+    return definition_of(monrace_id).kind_flags.has(MonsterKindType::UNIQUE) && population_of(monrace_id).has_entity();
+}
+
+/*!
  * @brief 生きているか死んでいるユニークだけを、表示対象として残す
  * @param monrace_id 表示する種族
  * @param is_alive 生きているユニークのリストならば true、撃破したユニークのリストならば false

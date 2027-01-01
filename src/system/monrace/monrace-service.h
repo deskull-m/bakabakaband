@@ -20,6 +20,7 @@ public:
     static void reset_max_number(MonraceId monrace_id);
     static void restore_max_numbers();
     static bool is_dead_unique(MonraceId monrace_id);
+    static bool is_unique_on_floor(MonraceId monrace_id);
     static bool should_display(MonraceId monrace_id, bool is_alive);
     static bool can_generate(MonraceId monrace_id);
 };
