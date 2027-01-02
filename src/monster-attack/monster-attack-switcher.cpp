@@ -73,7 +73,7 @@ static void calc_blow_disenchant(CreatureEntity &creature, MonsterAttackPlayer *
     }
 
     if (creature.has_resist_disen()) {
-        monap_ptr->damage = monap_ptr->damage * (randint1(4) + 4) / 9;
+        monap_ptr->reduce_damage();
     }
 
     monap_ptr->total_damage += take_hit(creature, DAMAGE_ATTACK, monap_ptr->damage, monap_ptr->ddesc, monap_ptr->m_ptr->get_r_idx());
@@ -249,7 +249,7 @@ static void calc_blow_time(CreatureEntity &creature, MonsterAttackPlayer *monap_
 
     process_monster_attack_time(creature);
     if (creature.has_resist_time()) {
-        monap_ptr->damage = monap_ptr->damage * (randint1(4) + 4) / 9;
+        monap_ptr->reduce_damage();
     }
 
     monap_ptr->total_damage += take_hit(creature, DAMAGE_ATTACK, monap_ptr->damage, monap_ptr->ddesc, monap_ptr->m_ptr->get_r_idx());
@@ -311,7 +311,7 @@ static void calc_blow_drain_mana(CreatureEntity &creature, MonsterAttackPlayer *
 static void calc_blow_inertia(CreatureEntity &creature, MonsterAttackPlayer *monap_ptr)
 {
     if (creature.is_accelerated() || (creature.get_speed() >= 130)) {
-        monap_ptr->damage = monap_ptr->damage * (randint1(4) + 4) / 9;
+        monap_ptr->reduce_damage();
     }
 
     monap_ptr->total_damage += take_hit(creature, DAMAGE_ATTACK, monap_ptr->damage, monap_ptr->ddesc, monap_ptr->m_ptr->get_r_idx());
