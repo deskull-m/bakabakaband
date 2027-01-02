@@ -7230,6 +7230,9 @@ godot --path godot_project
   (載っていないと CI の `tools/godot/check-asset-credits.py` が落ちる。CC0 と生成したもの以外は入れない)。
   ダンジョンの雰囲気 (霧・環境光・空・パーティクル) は `godot_project/scripts/atmosphere.gd` と `visuals.jsonc` の `"atmosphere"` 節
   (#10051 段階 5)。見え方の判定はゲームの値のまま変えず、色合いと見通しだけを変える。昼夜はスナップショットの `is_daytime`。
+  3D の地形は地図を 16 グリッド四方の範囲に分けて `MultiMesh` を持つ (#10051 段階 6。範囲の節は範囲の中心に置き、
+  インスタンスの位置は相対。`MultiMesh.custom_aabb` で範囲の外は描かない)。範囲のインスタンスを読むときは
+  `_chunk_of()` / `_slot_in_chunk()` を使い、形の部品の層は `layer_id(キー, 範囲)` で引く。性能は `tools/godot/perf-check.gd` で測る。
   `main.gd` はシグナルをつなぎ終えてから `start_game()` でゲームのスレッドを動かす。`_ready()` の途中で動かすと、
   つなぐ前の処理が遅いとき (材質の読込など) に画面の更新を取りこぼし、空の画面のまま止まる。
 

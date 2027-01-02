@@ -10,6 +10,7 @@ extends SceneTree
 ## 全体の作り直しと差分の反映にかかった時間も表示する。
 
 const VisualCatalog = preload("res://scripts/visual_catalog.gd")
+const InputIntents = preload("res://scripts/input_intents.gd")
 
 var resized_from := Vector2i.ZERO
 var inventory_first_line := ""
@@ -109,6 +110,35 @@ func _process(_delta: float) -> bool:
 				var want := expected_counts()
 				check("instances match the snapshot", got["boxes"] == want["boxes"] and got["planes"] == want["planes"] and got["forms"] == want["forms"] and got["creatures"] == want["creatures"] and got["items"] == want["items"] and got["terrain_glyphs"] == want["terrain_glyphs"], "got=%s want=%s" % [got, want])
 				print("full build %.1f ms" % view.last_full_build_ms)
+				# 範囲の分割 (#10051 段階 6): 範囲は地図を覆い、どのグリッドのインスタンスも元の場所に置かれる
+				var chunk_size: int = view.CHUNK_SIZE
+				var want_chunks := ceili(float(view._width) / chunk_size) * ceili(float(view._height) / chunk_size)
+				check("chunks cover the map", view._box_chunks.size() == want_chunks and view._plane_chunks.size() == want_chunks, "chunks=%d want=%d" % [view._box_chunks.size(), want_chunks])
+				# headless では MultiMesh のインスタンスの変換を読み戻せないので、グリッド → 範囲・置き場所の対応を確かめる
+				# (どのグリッドも自分の範囲の中にあり、範囲の中の置き場所は重ならない)
+				var placement_misses: Array = []
+				var used_slots := {}
+				var half := chunk_size * 0.5
+				# 全グリッドを見ると街 (242 四方) で長いフレームになり、後の確認の時間がずれるので 5 つおきに見る
+				for i in range(0, view._grid_kind.size(), 5):
+					var chunk: int = view._chunk_of(i)
+					var key: int = chunk * chunk_size * chunk_size + view._slot_in_chunk(i)
+					var center := Vector3(i % view._width + 0.5, 0.0, i / view._width + 0.5)
+					var local: Vector3 = center - view._chunk_origins[chunk]
+					if used_slots.has(key) or absf(local.x) > half or absf(local.z) > half:
+						placement_misses.append(i)
+					used_slots[key] = true
+				check("grids have their own slot inside their chunk", placement_misses.is_empty(), "checked=%d misses=%s" % [used_slots.size(), placement_misses.slice(0, 5)])
+				var detail_layers := 0
+				var lod_ok := true
+				for id: String in view._form_layers:
+					var layer = view._form_layers[id]
+					var detail: bool = view.is_detail_mesh(id.get_slice("|", 0))
+					if detail:
+						detail_layers += 1
+					if (layer.node.visibility_range_end > 0.0) != detail:
+						lod_ok = false
+				check("only small details fade out in the distance", lod_ok, "detail layers=%d" % detail_layers)
 				# 雰囲気 (#10051 段階 5): いまの場面と昼夜から決めたものが当たっていて、パーティクルは設定で切れる
 				var snapshot: Dictionary = game.get_world_snapshot()
 				check("snapshot has is_daytime", snapshot.has("is_daytime"))
@@ -245,16 +275,33 @@ func _process(_delta: float) -> bool:
 		check("instances still match after moving", got["boxes"] == want["boxes"] and got["planes"] == want["planes"] and got["forms"] == want["forms"] and got["creatures"] == want["creatures"], "got=%s want=%s" % [got, want])
 		var label_pos: Vector3 = view._player_token.position
 		check("player token follows", Vector2i(int(floor(label_pos.x)), int(floor(label_pos.z))) == want["player"], "label=%s player=%s start=%s" % [label_pos, want["player"], start_player])
-		# クリーチャーとプレイヤーは立体の文字 (影を落とす) と足元の円で描く
+		# クリーチャーとプレイヤーは立体の文字と足元の円で描く。影を落とすのはプレイヤーと、
+		# 視界内でプレイヤーに近いクリーチャーだけ (#10051 段階 6)
 		var tokens: Array = [view._player_token]
 		tokens.append_array(view._creature_tokens.values())
 		var tokens_ok := true
+		var casters := 0
+		var shadow_misses: Array = []
 		for token: Node3D in tokens:
 			var glyph: MeshInstance3D = token.get_node("Glyph")
 			var disc: MeshInstance3D = token.get_node("Disc")
-			if not (glyph.mesh is TextMesh and (glyph.mesh as TextMesh).text != "" and glyph.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_ON and disc.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF and (glyph.material_override as StandardMaterial3D).next_pass != null):
+			if not (glyph.mesh is TextMesh and (glyph.mesh as TextMesh).text != "" and disc.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF and (glyph.material_override as StandardMaterial3D).next_pass != null):
 				tokens_ok = false
+			var grid: Vector2i = InputIntents.world_to_floor(token.position)
+			var near: bool = maxi(absi(grid.x - view._player.x), absi(grid.y - view._player.y)) <= view.SHADOW_CASTER_RADIUS
+			var want_shadow: bool = token == view._player_token or (near and bool(token.get_meta("in_view", false)))
+			var casts := glyph.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+			if casts:
+				casters += 1
+			if casts != want_shadow:
+				shadow_misses.append(grid)
 		check("creature tokens are outlined extruded text with a ground disc", tokens_ok, "tokens=%d" % tokens.size())
+		check("only the player and nearby creatures in view cast shadows", shadow_misses.is_empty() and view._player_token.get_node("Glyph").cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_ON, "casters=%d/%d misses=%s" % [casters, tokens.size(), shadow_misses.slice(0, 5)])
+		var item_shadows := 0
+		for token: Node3D in view._item_labels.values():
+			if (token.get_node("Glyph") as GeometryInstance3D).cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF:
+				item_shadows += 1
+		check("floor items cast no shadows", item_shadows == 0, "items=%d casting=%d" % [view._item_labels.size(), item_shadows])
 		# 床アイテムは床に寝かせた立体の文字 (表が上を向く)
 		var items_ok := true
 		for token: Node3D in view._item_labels.values():

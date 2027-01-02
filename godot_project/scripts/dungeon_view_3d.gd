@@ -8,6 +8,8 @@ extends SubViewportContainer
 ##
 ## - 地形はグリッドごとに MultiMesh のインスタンスを 1 つ割り当てる (箱用と板用の 2 つ)。
 ##   差分では変わったグリッドのインスタンスだけを書き換える
+## - MultiMesh は地図を CHUNK_SIZE 四方の範囲に分けて持つ (#10051 段階 6)。範囲ごとに AABB を決めておくので、
+##   カメラに入らない範囲は描かれない。範囲の節は範囲の中心に置き、インスタンスの位置は中心からの相対にする
 ## - 形 (#10051 段階 3、terrain_forms.gd) で描く地形は、足元の床を板用の MultiMesh に、形の部品を
 ##   メッシュと材質の組ごとの MultiMesh (FormLayer) に置く。壁のつながり・扉の向き・床の境目は隣の
 ##   グリッドで決まるので、差分では変わったグリッドの隣も描き直す。光る地形 (溶岩など) にはプレイヤーに
@@ -51,6 +53,26 @@ const CREATURE_IN_VIEW := 1 << 0
 
 ## 置かないインスタンスの変換 (大きさ 0)
 var HIDDEN := Transform3D(Basis().scaled(Vector3.ZERO), Vector3.ZERO)
+## MultiMesh を分ける範囲の一辺のグリッド数 (ダンジョンは最大 132 四方 = 9×9 範囲、街・荒野は 242 四方 = 16×16 範囲)
+const CHUNK_SIZE := 16
+## 範囲の AABB の高さと、はみ出す分の余白 (木の樹冠・液体の沈み・回した部品が範囲の外へ出ても欠けないように)
+const CHUNK_Y_LOW := -2.0
+const CHUNK_Y_HIGH := 6.0
+const CHUNK_MARGIN := 1.0
+## 草・花・茨・小さな瓦礫は、カメラからこの距離より遠い範囲では描かない (遠いマスの LOD)
+const DETAIL_LOD_DISTANCE := 42.0
+const DETAIL_LOD_MARGIN := 4.0
+const DETAIL_MESHES := ["grass", "thorn", "flower_stems", "flower_heads", "rubble_small"]
+## 影を落とすクリーチャーはプレイヤーから この距離 (グリッド、チェビシェフ距離) 以内で視界内のものだけ
+const SHADOW_CASTER_RADIUS := 12
+## 平行光の影を描く距離: 見下ろしはカメラの距離に比例させ、FPS は近くだけ
+const SHADOW_DISTANCE_PER_CAMERA_DISTANCE := 1.4
+const SHADOW_DISTANCE_BASE := 6.0
+const FIRST_PERSON_SHADOW_DISTANCE := 24.0
+## カメラの描く距離 (奥の面)。FPS は地平線まで見えると街・荒野で範囲を大量に描くので、ここまでにする
+const FIRST_PERSON_FAR := 60.0
+const OVERHEAD_FAR_PER_CAMERA_DISTANCE := 4.0
+const OVERHEAD_FAR_MIN := 100.0
 const MOVE_TWEEN_SEC := 0.12
 
 var game: Node = null
@@ -59,8 +81,14 @@ var catalog := VisualCatalog.new()
 var _viewport: SubViewport
 var _world: Node3D
 var _camera: Camera3D
-var _box_mm: MultiMesh
-var _plane_mm: MultiMesh
+var _box_mesh: Mesh
+var _plane_mesh: Mesh
+var _box_chunks: Array[MultiMesh] = [] ## 範囲ごとの箱の MultiMesh (範囲の中のグリッドごとに 1 インスタンス)
+var _plane_chunks: Array[MultiMesh] = [] ## 範囲ごとの板の MultiMesh
+var _chunk_nodes: Array[Node] = [] ## 箱・板の範囲の節 (地図の大きさが変わったら作り直す)
+var _chunk_origins := PackedVector3Array() ## 範囲ごとの節の位置 (範囲の中心)
+var _chunks_x := 0
+var _chunks_y := 0
 var _creature_root: Node3D
 var _item_root: Node3D
 var _player_token: Node3D
@@ -112,7 +140,7 @@ var _texture_layers := {}
 var _terrain_material: ShaderMaterial
 var _floor_material: ShaderMaterial ## 床の板 (凹凸と境目のなじませ方を付ける)
 var _form_materials := {} ## 材質のキー → ShaderMaterial (壁の作りごと・液体・その他の形)
-var _form_layers := {} ## 層のキー (メッシュのキー | 材質のキー) → FormLayer
+var _form_layers := {} ## 層の登録名 (メッシュのキー | 材質のキー @ 範囲、layer_id()) → FormLayer
 var _grid_parts := [] ## グリッドごとに、形の部品を置いている層のキーの配列
 var _dungeon_id := 0
 var _artificial := false ## いまのフロアが人工物か (壁の作り "auto" を決める)
@@ -182,7 +210,7 @@ func _ready() -> void:
 	_world.add_child(env)
 	_environment = env.environment
 	# 箱の面を見分けるための弱い平行光。明るさの段階はグリッドの色で表し、光源は OmniLight3D で添える
-	# クリーチャーの立体の文字の影を床に落とす (地形は影を落とさない。_make_multimesh)
+	# クリーチャーの立体の文字の影を床に落とす (地形は影を落とさない。_make_chunk_multimesh)
 	var sun := DirectionalLight3D.new()
 	sun.light_energy = SUN_ENERGY
 	sun.rotation_degrees = Vector3(-60, 30, 0)
@@ -202,8 +230,10 @@ func _ready() -> void:
 	_floor_material = ShaderMaterial.new()
 	_floor_material.shader = TerrainShader
 	_floor_material.set_shader_parameter("is_floor", true)
-	_box_mm = _make_multimesh(BoxMesh.new(), _terrain_material)
-	_plane_mm = _make_multimesh(_make_plane_mesh(), _floor_material)
+	_box_mesh = BoxMesh.new()
+	_box_mesh.surface_set_material(0, _terrain_material)
+	_plane_mesh = _make_plane_mesh()
+	_plane_mesh.surface_set_material(0, _floor_material)
 	_creature_root = Node3D.new()
 	_world.add_child(_creature_root)
 	_item_root = Node3D.new()
@@ -240,19 +270,83 @@ func _make_plane_mesh() -> Mesh:
 	return plane
 
 
-func _make_multimesh(mesh: Mesh, material: Material) -> MultiMesh:
+## 範囲 1 つ分の箱・板の MultiMesh (範囲の中のグリッドごとに 1 インスタンス)
+func _make_chunk_multimesh(mesh: Mesh, chunk: int) -> MultiMesh:
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.use_colors = true
 	mm.use_custom_data = true
 	mm.mesh = mesh
-	mesh.surface_set_material(0, material)
+	mm.instance_count = CHUNK_SIZE * CHUNK_SIZE
+	mm.custom_aabb = chunk_aabb()
 	var instance := MultiMeshInstance3D.new()
 	instance.multimesh = mm
+	instance.position = _chunk_origins[chunk]
 	# 壁が床に影を落とすと明るさの段階 (grid_color) が読みにくくなるので、影は受けるだけにする
 	instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_world.add_child(instance)
+	_chunk_nodes.append(instance)
 	return mm
+
+
+## 範囲の AABB (節の位置 = 範囲の中心からの相対)。custom_aabb にすると、インスタンスを書き換えても
+## AABB を計算し直さず、隠したインスタンス (大きさ 0) で AABB が原点まで広がることもない
+static func chunk_aabb() -> AABB:
+	var half := CHUNK_SIZE * 0.5 + CHUNK_MARGIN
+	return AABB(Vector3(-half, CHUNK_Y_LOW, -half), Vector3(half * 2.0, CHUNK_Y_HIGH - CHUNK_Y_LOW, half * 2.0))
+
+
+## 地図の大きさに合わせて範囲を作る (大きさが変わらなければ何もしない)
+func _ensure_chunks() -> void:
+	var cx := ceili(float(_width) / CHUNK_SIZE)
+	var cy := ceili(float(_height) / CHUNK_SIZE)
+	if cx == _chunks_x and cy == _chunks_y and not _box_chunks.is_empty():
+		return
+	for node in _chunk_nodes:
+		node.queue_free()
+	_chunk_nodes.clear()
+	for layer: FormLayer in _form_layers.values():
+		layer.node.queue_free()
+	_form_layers.clear()
+	_box_chunks.clear()
+	_plane_chunks.clear()
+	_chunks_x = cx
+	_chunks_y = cy
+	_chunk_origins.resize(cx * cy)
+	for c in cx * cy:
+		_chunk_origins[c] = Vector3((c % cx + 0.5) * CHUNK_SIZE, 0.0, (c / cx + 0.5) * CHUNK_SIZE)
+	for c in cx * cy:
+		_box_chunks.append(_make_chunk_multimesh(_box_mesh, c))
+		_plane_chunks.append(_make_chunk_multimesh(_plane_mesh, c))
+
+
+## グリッドの添字 → 範囲の番号
+func _chunk_of(i: int) -> int:
+	return (i / _width / CHUNK_SIZE) * _chunks_x + (i % _width) / CHUNK_SIZE
+
+
+## グリッドの添字 → 範囲の中のインスタンスの番号
+func _slot_in_chunk(i: int) -> int:
+	return ((i / _width) % CHUNK_SIZE) * CHUNK_SIZE + (i % _width) % CHUNK_SIZE
+
+
+## ワールドの変換を範囲の節からの相対にする
+func _to_chunk(xform: Transform3D, chunk: int) -> Transform3D:
+	return Transform3D(xform.basis, xform.origin - _chunk_origins[chunk])
+
+
+## 形の部品の層の登録名 (メッシュのキー | 材質のキー @ 範囲)
+static func layer_id(key: String, chunk: int) -> String:
+	return "%s@%d" % [key, chunk]
+
+
+## 遠くでは描かない細かいメッシュか (草・花・茨・小さな瓦礫。末尾の "_<変化の番号>" は除いて見る)
+static func is_detail_mesh(mesh_key: String) -> bool:
+	var base := mesh_key
+	var tail := mesh_key.get_slice("_", mesh_key.get_slice_count("_") - 1)
+	if mesh_key.contains("_") and tail.is_valid_int():
+		base = mesh_key.trim_suffix("_" + tail)
+	return DETAIL_MESHES.has(base)
 
 
 ## 見た目の定義で使われている材質を読み、アルベド・法線・ORM の Texture2DArray にまとめてシェーダに渡す
@@ -553,7 +647,8 @@ func _make_item_token(text: String, color: Color) -> Node3D:
 	_draw_after_markers(material)
 	material.next_pass = _token_outline_material
 	glyph.material_override = material
-	glyph.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+	# 床に寝かせた薄い文字の影はほとんど見えないので落とさない (影を落とすものの絞り込み、#10051 段階 6)
+	glyph.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	token.add_child(glyph)
 	_set_token(token, text, color, ITEM_TOKEN_SCALE)
 	_lay_item_token(token)
@@ -608,7 +703,8 @@ func _set_token_tile(token: Node3D, tile: int, tint: Color, size: float) -> void
 		standee.name = "Standee"
 		standee.mesh = QuadMesh.new()
 		standee.material_override = _tile_material
-		standee.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+		# 床に寝かせる板 (床アイテム) は影を落とさない。立てる板はその節の影の設定に従う
+		standee.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if lying else glyph.cast_shadow
 		token.add_child(standee)
 		standee.rotation = glyph.rotation
 	var quad: QuadMesh = standee.mesh
@@ -619,6 +715,23 @@ func _set_token_tile(token: Node3D, tile: int, tint: Color, size: float) -> void
 	standee.set_instance_shader_parameter("tile_index", tile)
 	standee.set_instance_shader_parameter("tint", tint)
 	standee.visible = true
+
+
+## 影を落とすクリーチャーを、視界内でプレイヤーに近いもの (SHADOW_CASTER_RADIUS) に絞る
+func _update_shadow_casters() -> void:
+	for token: Node3D in _creature_tokens.values():
+		var grid := InputIntents.world_to_floor(token.position)
+		var near := maxi(absi(grid.x - _player.x), absi(grid.y - _player.y)) <= SHADOW_CASTER_RADIUS
+		set_token_shadow(token, near and bool(token.get_meta("in_view", false)))
+
+
+## 節の立体の文字・立像の板が影を落とすか
+static func set_token_shadow(token: Node3D, on: bool) -> void:
+	var setting := GeometryInstance3D.SHADOW_CASTING_SETTING_ON if on else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	for part_name in ["Glyph", "Standee"]:
+		var part := token.get_node_or_null(part_name) as GeometryInstance3D
+		if part != null:
+			part.cast_shadow = setting
 
 
 func _face_tokens_to_camera() -> void:
@@ -687,6 +800,7 @@ func _pull() -> void:
 	_set_token_tile(_player_token, int(changes.get("player_tile", -1)), Color.WHITE, 1.0)
 	_player = Vector2i(changes["player_x"], changes["player_y"])
 	_player_token.position = InputIntents.floor_to_world(_player)
+	_update_shadow_casters()
 	# 雰囲気はプレイヤーの位置が決まってから当てる (パーティクルの先行生成をプレイヤーの周りで行うため)
 	_sync_atmosphere(bool(changes.get("is_daytime", true)))
 	_place_particles()
@@ -703,6 +817,7 @@ func _rebuild(full: Dictionary) -> void:
 		_solid_lut = PackedByteArray()
 	_width = full["width"]
 	_height = full["height"]
+	_ensure_chunks()
 	_terrain = full["terrain"]
 	_flags = full["flags"]
 	_tvals = full["object_tvals"]
@@ -724,10 +839,12 @@ func _rebuild(full: Dictionary) -> void:
 	_terrain_labels.clear()
 
 	# 全体はインスタンスを 1 つずつ設定せず、バッファ (変換 12 + 色 4 + カスタムデータ 4 の float) をまとめて渡す
+	# 並びは範囲ごと (範囲 c のインスタンス s は c * CHUNK_SIZE^2 + s 番目)。最後に範囲ごとに切り出して渡す
+	var per_chunk := CHUNK_SIZE * CHUNK_SIZE
 	var box_buffer := PackedFloat32Array()
 	var plane_buffer := PackedFloat32Array()
-	box_buffer.resize(count * INSTANCE_STRIDE)
-	plane_buffer.resize(count * INSTANCE_STRIDE)
+	box_buffer.resize(_box_chunks.size() * per_chunk * INSTANCE_STRIDE)
+	plane_buffer.resize(_box_chunks.size() * per_chunk * INSTANCE_STRIDE)
 	for layer: FormLayer in _form_layers.values():
 		layer.bulk_begin()
 	for i in count:
@@ -741,24 +858,26 @@ func _rebuild(full: Dictionary) -> void:
 			buckets[near].append(i)
 		_grid_kind[i] = placed[0]
 		var target := box_buffer if placed[0] == KIND_BOX else plane_buffer
+		var chunk := _chunk_of(i)
+		var slot := chunk * per_chunk + _slot_in_chunk(i)
 		if placed[0] == KIND_BOX or placed[0] == KIND_PLANE or placed[0] == KIND_FORM:
-			_write_instance(target, i, placed[1], placed[2], placed[9])
+			_write_instance(target, slot, _to_chunk(placed[1], chunk), placed[2], placed[9])
 		else:
 			# 置かないインスタンスは大きさ 0 にする (バッファの既定の 0 は変換も 0 だが、明示しておく)
-			_write_instance(target, i, HIDDEN, Color.BLACK, Color())
+			_write_instance(target, slot, HIDDEN, Color.BLACK, Color())
 		var keys: Array = []
 		for part: Array in placed[8]:
 			keys.append(part[0])
-			var layer := _form_layer(part[0], true)
+			var layer := _form_layer(part[0], chunk, true)
 			if layer != null:
 				layer.bulk_add(i, part[1], part[2], part[3])
 		_grid_parts[i] = keys
 		_update_terrain_label(i, placed)
 		_update_item(i)
-	_box_mm.instance_count = count
-	_plane_mm.instance_count = count
-	_box_mm.buffer = box_buffer
-	_plane_mm.buffer = plane_buffer
+	var stride := per_chunk * INSTANCE_STRIDE
+	for c in _box_chunks.size():
+		_box_chunks[c].buffer = box_buffer.slice(c * stride, (c + 1) * stride)
+		_plane_chunks[c].buffer = plane_buffer.slice(c * stride, (c + 1) * stride)
 	for layer: FormLayer in _form_layers.values():
 		layer.bulk_end()
 	_pending_forms = PackedInt32Array()
@@ -810,6 +929,7 @@ static func _box_plane_custom(layer: int, tile: int, relief: float, seam: int) -
 class FormLayer:
 	var mm: MultiMesh
 	var node: MultiMeshInstance3D
+	var origin := Vector3.ZERO ## 節の位置 (範囲の中心)。インスタンスの位置はここからの相対
 	var slot_of := {} ## グリッド → 置き場所 (全体を作り直した後は、差分が来たときに grid_of から作る)
 	var grid_of := PackedInt32Array()
 	var count := 0
@@ -817,16 +937,22 @@ class FormLayer:
 	var _bulk := PackedFloat32Array()
 	var _bulk_active := false
 
-	func _init(mesh: Mesh, material: Material, parent: Node3D) -> void:
+	func _init(mesh: Mesh, material: Material, parent: Node3D, at: Vector3, aabb: AABB, lod_distance: float) -> void:
+		origin = at
 		mm = MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D
 		mm.use_colors = true
 		mm.use_custom_data = true
 		mm.mesh = mesh
+		mm.custom_aabb = aabb
 		node = MultiMeshInstance3D.new()
 		node.multimesh = mm
 		node.material_override = material
 		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		node.position = at
+		if lod_distance > 0.0:
+			node.visibility_range_end = lod_distance
+			node.visibility_range_end_margin = DETAIL_LOD_MARGIN
 		parent.add_child(node)
 
 	func _ensure_index() -> void:
@@ -858,7 +984,7 @@ class FormLayer:
 			slot_of[grid] = slot
 			grid_of[slot] = grid
 			mm.visible_instance_count = count
-		mm.set_instance_transform(slot, xform)
+		mm.set_instance_transform(slot, Transform3D(xform.basis, xform.origin - origin))
 		mm.set_instance_color(slot, color)
 		mm.set_instance_custom_data(slot, custom)
 
@@ -895,18 +1021,19 @@ class FormLayer:
 			grid_of.resize(grid_of.size() * 2)
 		var o := count * INSTANCE_STRIDE
 		var b := xform.basis
+		var p := xform.origin - origin
 		_bulk[o] = b.x.x
 		_bulk[o + 1] = b.y.x
 		_bulk[o + 2] = b.z.x
-		_bulk[o + 3] = xform.origin.x
+		_bulk[o + 3] = p.x
 		_bulk[o + 4] = b.x.y
 		_bulk[o + 5] = b.y.y
 		_bulk[o + 6] = b.z.y
-		_bulk[o + 7] = xform.origin.y
+		_bulk[o + 7] = p.y
 		_bulk[o + 8] = b.x.z
 		_bulk[o + 9] = b.y.z
 		_bulk[o + 10] = b.z.z
-		_bulk[o + 11] = xform.origin.z
+		_bulk[o + 11] = p.z
 		_bulk[o + 12] = color.r
 		_bulk[o + 13] = color.g
 		_bulk[o + 14] = color.b
@@ -929,17 +1056,18 @@ class FormLayer:
 		_indexed = false
 
 
-## 層のキー (メッシュのキー | 材質のキー) から層を返す (無ければ作る)。メッシュを作れなければ null
-func _form_layer(key: String, bulk: bool = false) -> FormLayer:
-	if _form_layers.has(key):
-		return _form_layers[key]
+## 層のキー (メッシュのキー | 材質のキー) と範囲から層を返す (無ければ作る)。メッシュを作れなければ null
+func _form_layer(key: String, chunk: int, bulk: bool = false) -> FormLayer:
+	var id := layer_id(key, chunk)
+	if _form_layers.has(id):
+		return _form_layers[id]
 	var mesh_key := key.get_slice("|", 0)
 	var mesh := TerrainForms.get_mesh(mesh_key)
 	if mesh == null:
 		push_warning("unknown terrain form mesh: " + mesh_key)
 		return null
-	var layer := FormLayer.new(mesh, _form_material(key.get_slice("|", 1)), _world)
-	_form_layers[key] = layer
+	var layer := FormLayer.new(mesh, _form_material(key.get_slice("|", 1)), _world, _chunk_origins[chunk], chunk_aabb(), DETAIL_LOD_DISTANCE if is_detail_mesh(mesh_key) else 0.0)
+	_form_layers[id] = layer
 	if bulk:
 		layer.bulk_begin()
 	return layer
@@ -1270,29 +1398,34 @@ func _update_grid(i: int, use_forms: bool = true) -> void:
 	var placed := _compute_grid(i, use_forms)
 	_grid_kind[i] = placed[0]
 	var custom: Color = placed[9]
+	var chunk := _chunk_of(i)
+	var slot := _slot_in_chunk(i)
+	var box_mm := _box_chunks[chunk]
+	var plane_mm := _plane_chunks[chunk]
 	if placed[0] == KIND_BOX:
-		_box_mm.set_instance_transform(i, placed[1])
-		_box_mm.set_instance_color(i, placed[2])
-		_box_mm.set_instance_custom_data(i, custom)
-		_plane_mm.set_instance_transform(i, HIDDEN)
+		box_mm.set_instance_transform(slot, _to_chunk(placed[1], chunk))
+		box_mm.set_instance_color(slot, placed[2])
+		box_mm.set_instance_custom_data(slot, custom)
+		plane_mm.set_instance_transform(slot, HIDDEN)
 	elif placed[0] == KIND_PLANE or placed[0] == KIND_FORM:
-		_plane_mm.set_instance_transform(i, placed[1])
-		_plane_mm.set_instance_color(i, placed[2])
-		_plane_mm.set_instance_custom_data(i, custom)
-		_box_mm.set_instance_transform(i, HIDDEN)
+		plane_mm.set_instance_transform(slot, _to_chunk(placed[1], chunk))
+		plane_mm.set_instance_color(slot, placed[2])
+		plane_mm.set_instance_custom_data(slot, custom)
+		box_mm.set_instance_transform(slot, HIDDEN)
 	else:
-		_box_mm.set_instance_transform(i, HIDDEN)
-		_plane_mm.set_instance_transform(i, HIDDEN)
+		box_mm.set_instance_transform(slot, HIDDEN)
+		plane_mm.set_instance_transform(slot, HIDDEN)
 	var keys: Array = []
 	for part: Array in placed[8]:
 		keys.append(part[0])
-		var layer := _form_layer(part[0])
+		var layer := _form_layer(part[0], chunk)
 		if layer != null:
 			layer.put(i, part[1], part[2], part[3])
 	var previous: Array = _grid_parts[i] if i < _grid_parts.size() and _grid_parts[i] is Array else []
 	for key in previous:
-		if not keys.has(key) and _form_layers.has(key):
-			_form_layers[key].remove(i)
+		var id := layer_id(key, chunk)
+		if not keys.has(key) and _form_layers.has(id):
+			_form_layers[id].remove(i)
 	_grid_parts[i] = keys
 	_update_terrain_label(i, placed)
 	_update_item(i)
@@ -1406,6 +1539,7 @@ func _sync_creatures(creatures: Array) -> void:
 			else:
 				label.position = target
 		_set_token_tile(label, int(c.get("tile", -1)), tint, float(visual["scale"]))
+		label.set_meta("in_view", (int(c["flags"]) & CREATURE_IN_VIEW) != 0)
 	for id in _creature_tokens.keys():
 		if not seen.has(id):
 			var tween: Tween = _creature_tweens.get(id)
@@ -1451,6 +1585,8 @@ func _update_camera() -> void:
 	var first_person := _is_first_person_view()
 	_player_token.visible = not first_person
 	if first_person:
+		_sun.directional_shadow_max_distance = FIRST_PERSON_SHADOW_DISTANCE
+		_camera.far = FIRST_PERSON_FAR
 		_place_first_person_camera()
 		return
 	_camera.fov = OVERHEAD_FOV
@@ -1462,11 +1598,19 @@ func _update_camera() -> void:
 	var distance := _camera_distance
 	if _cursor_shown and size.y > 0.0:
 		distance = targeting_camera_distance(_camera_distance, player, cursor, _camera_yaw, _camera.fov, size.x / size.y)
+	# 平行光の影は画面に入る範囲だけ描く (影の地図の解像度を近くに集める)
+	_sun.directional_shadow_max_distance = shadow_distance(distance)
+	_camera.far = maxf(OVERHEAD_FAR_MIN, distance * OVERHEAD_FAR_PER_CAMERA_DISTANCE)
 	var offset := Vector3(0, distance * CAMERA_OFFSET_DIR.x, distance * CAMERA_OFFSET_DIR.y).rotated(Vector3.UP, -_camera_yaw)
 	_camera.position = focus + offset
 	_camera.look_at(focus, Vector3.UP)
 	_face_tokens_to_camera()
 
+
+
+## 見下ろしの視点でカメラの距離から決める、平行光の影を描く距離
+static func shadow_distance(camera_distance: float) -> float:
+	return camera_distance * SHADOW_DISTANCE_PER_CAMERA_DISTANCE + SHADOW_DISTANCE_BASE
 
 
 func _gui_input(event: InputEvent) -> void:
@@ -1574,18 +1718,88 @@ func count_instances() -> Dictionary:
 		elif kind == KIND_FORM:
 			forms += 1
 	var form_parts := 0
-	for layer: FormLayer in _form_layers.values():
+	var layer_keys := {}
+	for id: String in _form_layers:
+		var layer: FormLayer = _form_layers[id]
 		form_parts += layer.count
+		layer_keys[id.get_slice("@", 0)] = true
 	var glow_lights := 0
 	for light in _glow_lights:
 		if light.visible:
 			glow_lights += 1
 	return {
-		"boxes": boxes, "planes": planes, "forms": forms, "form_parts": form_parts, "form_layers": _form_layers.size(), "glow_lights": glow_lights, "creatures": _creature_tokens.size(), "items": _item_labels.size(), "terrain_glyphs": _terrain_labels.size(),
+		"boxes": boxes, "planes": planes, "forms": forms, "form_parts": form_parts, "form_layers": layer_keys.size(), "chunks": _box_chunks.size(), "glow_lights": glow_lights, "creatures": _creature_tokens.size(), "items": _item_labels.size(), "terrain_glyphs": _terrain_labels.size(),
 		"player_light": _player_light.omni_range if _player_light.visible else 0.0, "creature_lights": _creature_lights.size(),
 		"particles": _particles.amount if _particles != null and _particles.visible else 0,
 		"fog": _environment.fog_density if _environment.fog_enabled else 0.0,
 	}
+
+
+# ---- 性能の確認 (#10051 の段階 6、tools/godot/perf-check.gd) ----
+
+## 地形の範囲 (MultiMesh の節) の数・カメラに入る数・インスタンスの数・影を落とすものの数。
+## カメラに入るかは節の AABB と視錐台で決めるので、描画しない headless でも測れる
+func perf_stats() -> Dictionary:
+	var planes := _camera.get_frustum()
+	var chunks := 0
+	var in_frustum := 0
+	var instances := 0
+	var instances_in_frustum := 0
+	var form_layer_nodes := 0
+	for child in _world.get_children():
+		var node := child as MultiMeshInstance3D
+		if node == null or node.multimesh == null or node == _path_mm_node():
+			continue
+		chunks += 1
+		var mm := node.multimesh
+		var used := mm.visible_instance_count if mm.visible_instance_count >= 0 else mm.instance_count
+		instances += used
+		if node.material_override != null:
+			form_layer_nodes += 1
+		# 描画しない headless では MultiMesh の AABB が空になるので、範囲の AABB (custom_aabb) が無ければ地図全体とみなす
+		var box := mm.custom_aabb if mm.custom_aabb.has_volume() else node.get_aabb()
+		if not box.has_volume():
+			box = AABB(Vector3(0, -2, 0), Vector3(_width, 8, _height))
+		else:
+			box = node.global_transform * box
+		if node.visible and used > 0 and aabb_in_frustum(box, planes):
+			in_frustum += 1
+			instances_in_frustum += used
+	var shadow_casters := 0
+	for token: Node3D in _creature_tokens.values() + _item_labels.values():
+		for part in token.get_children():
+			var geometry := part as GeometryInstance3D
+			if geometry != null and geometry.visible and geometry.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF:
+				shadow_casters += 1
+	return {
+		"width": _width, "height": _height, "chunks": chunks, "chunks_in_frustum": in_frustum,
+		"instances": instances, "instances_in_frustum": instances_in_frustum, "form_layer_nodes": form_layer_nodes,
+		"shadow_casters": shadow_casters,
+	}
+
+
+func _path_mm_node() -> Node:
+	return null if _path_mm == null else _find_mm_node(_path_mm)
+
+
+func _find_mm_node(mm: MultiMesh) -> Node:
+	for child in _world.get_children():
+		if child is MultiMeshInstance3D and child.multimesh == mm:
+			return child
+	return null
+
+
+## AABB が視錐台 (Camera3D.get_frustum() の面。外側が正) に掛かるか
+static func aabb_in_frustum(box: AABB, planes: Array) -> bool:
+	for plane: Plane in planes:
+		var outside := true
+		for k in 8:
+			if plane.distance_to(box.get_endpoint(k)) <= 0.0:
+				outside = false
+				break
+		if outside:
+			return false
+	return true
 
 
 # ---- ダンジョンの雰囲気 (#10051 の段階 5) ----

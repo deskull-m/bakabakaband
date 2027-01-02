@@ -369,6 +369,21 @@ func _initialize() -> void:
 	] }, white)
 	cases.append([equip.split("\n").size(), 3])
 	cases.append([equip.contains("(なし: Shooting)") and equip.contains("装備できない部位: Tail"), true])
+	# 性能 (#10051 段階 6): 範囲の AABB・遠くで消す細かいメッシュ・視錐台の判定・影の距離
+	var chunk_box := DungeonView.chunk_aabb()
+	var half_chunk := DungeonView.CHUNK_SIZE * 0.5
+	cases.append([chunk_box.has_point(Vector3(half_chunk - 0.01, 0.0, -half_chunk + 0.01)) and chunk_box.has_point(Vector3(0, 2.5, 0)) and chunk_box.has_point(Vector3(0, -1.0, 0)), true])
+	cases.append([chunk_box.has_point(Vector3(half_chunk + DungeonView.CHUNK_MARGIN + 0.5, 0.0, 0.0)), false])
+	cases.append([[DungeonView.is_detail_mesh("grass_3"), DungeonView.is_detail_mesh("flower_heads_0"), DungeonView.is_detail_mesh("rubble_small_2"), DungeonView.is_detail_mesh("thorn")], [true, true, true, true]])
+	cases.append([[DungeonView.is_detail_mesh("rubble_1"), DungeonView.is_detail_mesh("wall_rock_5"), DungeonView.is_detail_mesh("canopy_round_2"), DungeonView.is_detail_mesh("liquid_plane")], [false, false, false, false]])
+	cases.append([DungeonView.layer_id("grass_1|form", 7), "grass_1|form@7"])
+	# 外向きの法線を持つ 6 面 (-5 <= x, z <= 5、0 <= y <= 10 の箱) で視錐台の判定を確かめる
+	# (Camera3D.get_frustum() はワールドの中でしか使えず、Projection の面の取り出しは GDScript に無い)
+	var frustum_planes := [Plane(Vector3.RIGHT, 5), Plane(Vector3.LEFT, 5), Plane(Vector3.UP, 10), Plane(Vector3.DOWN, 0), Plane(Vector3.BACK, 5), Plane(Vector3.FORWARD, 5)]
+	cases.append([DungeonView.aabb_in_frustum(AABB(Vector3(4, -1, -1), Vector3(2, 2, 2)), frustum_planes), true])
+	cases.append([DungeonView.aabb_in_frustum(AABB(Vector3(500, -1, 500), Vector3(2, 2, 2)), frustum_planes), false])
+	cases.append([DungeonView.aabb_in_frustum(AABB(Vector3(-1, 20, -1), Vector3(2, 2, 2)), frustum_planes), false])
+	cases.append([DungeonView.shadow_distance(40.0) > DungeonView.shadow_distance(22.0) and DungeonView.shadow_distance(22.0) > 22.0, true])
 	for c in cases:
 		if c[0] != c[1]:
 			ok = false
