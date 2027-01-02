@@ -31,6 +31,7 @@ func _initialize() -> void:
 	gs.config_path = "user://runtime-check-config.cfg"
 	gs.layout_data = {}
 	gs.use_map_view = true
+	gs.use_atmosphere_particles = true  # 保存された設定に依らず、パーティクルの確認を出る状態から始める
 	root.size = Vector2i(1280, 800)
 	change_scene_to_file("res://scenes/main.tscn")
 

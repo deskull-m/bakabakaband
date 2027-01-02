@@ -668,7 +668,6 @@ func _pull() -> void:
 			changes = game.get_world_snapshot_changes(0)
 			if changes.is_empty():
 				return
-	_sync_atmosphere(bool(changes.get("is_daytime", true)))
 	var start := Time.get_ticks_usec()
 	var blind: bool = changes.get("player_blind", false)
 	var blind_changed := blind != _blind
@@ -688,6 +687,8 @@ func _pull() -> void:
 	_set_token_tile(_player_token, int(changes.get("player_tile", -1)), Color.WHITE, 1.0)
 	_player = Vector2i(changes["player_x"], changes["player_y"])
 	_player_token.position = InputIntents.floor_to_world(_player)
+	# 雰囲気はプレイヤーの位置が決まってから当てる (パーティクルの先行生成をプレイヤーの周りで行うため)
+	_sync_atmosphere(bool(changes.get("is_daytime", true)))
 	_place_particles()
 	_place_light(_player_light, _player, int(changes.get("player_light_radius", 0)) if not _blind else 0)
 	_sync_glow_lights()
@@ -1614,8 +1615,9 @@ func _sync_particles() -> void:
 	if def.is_empty():
 		return
 	_particles = Atmosphere.make_particles(def)
-	_world.add_child(_particles)
+	# 木に入れた時点で先行生成 (preprocess) が走るので、先に出どころをプレイヤーの上に置く
 	_place_particles()
+	_world.add_child(_particles)
 
 
 ## パーティクルの出どころをプレイヤーの上に置く (出たものはワールドに残るので、歩いても流れない)
