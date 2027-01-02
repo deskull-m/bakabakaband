@@ -50,11 +50,14 @@ bool send_world_score(CreatureEntity &creature, bool do_send)
         return true;
     }
 
-    // 送信内容は公開ランキングに掲載される。何が公開されるかを尋ねる前に示す
-    prt(_("キャラクター名・遺言・キャラクターダンプ・画面はスコアサーバで公開されます。", "Your character name, last words, character dump and screen will be published."), 1, 0);
+    // 送信内容は誰でも見られる公開ランキングに掲載される。何が公開されるかを尋ねる前に示す。
+    // 掲載される項目はスコアサーバ側の説明 (bakabakaband-score の公開ページ) と揃えておく
+    prt(_("送信した記録は誰でも見られる公開ランキングに掲載されます。", "Your record will be published on a public leaderboard anyone can view."), 1, 0);
+    prt(_("名前・遺言・生い立ち・装備と持ち物・出来事の記録・ダンプ・画面が含まれます。", "It includes name, last words, history, items, incidents, dump and screen."), 2, 0);
     auto is_registration = input_check_strict(
         creature, _("スコアをスコア・サーバに登録しますか? ", "Do you send score to the world score server? "), { UserCheck::NO_ESCAPE, UserCheck::NO_HISTORY });
     prt("", 1, 0);
+    prt("", 2, 0);
     if (!is_registration) {
         return true;
     }
