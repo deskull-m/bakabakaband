@@ -753,6 +753,26 @@ Original32 を選んでいる間は、3D の地図ビュー (`dungeon_view_3d.gd
 - テクスチャは `Image.load_*_from_buffer()` で直接読む (インポートを通さない)。
   書き出し (export) するときは `assets/textures/*` をリソース以外のファイルとして含めること。
 
+### ダンジョンの雰囲気 (#10051 の段階 5)
+
+霧・環境光・平行光・空・パーティクルを、フロアに合わせて `data/visuals.jsonc` の `"atmosphere"` 節で変える
+(`scripts/atmosphere.gd`)。
+
+- **重ね方**: 既定値 → `atmosphere.default` → `atmosphere.by_trait[ダンジョンのフラグ]` (ダンジョンの階だけ。
+  フラグは `get_dungeon_catalog()` の traits の順) → `atmosphere.by_dungeon[タグ]` / `atmosphere.by_floor_kind[種類]`。
+  どの段も `"day"` / `"night"` を持てば、昼夜 (スナップショットの `is_daytime`、ゲームの `AngbandWorld::is_daytime()`) に合わせて重ねる。
+- **項目**: `background` / `sky` (空を描く) / `sky_top` / `sky_horizon` / `ambient` / `ambient_color` / `sun` / `sun_color` /
+  `fog_density` (指数の霧、0 で無し) / `fog_color` / `particles` (`particle_types` の名前)。
+- **見え方は変えない**: 視界・明るさの段階 (#9299) はゲームの値のまま。雰囲気が変えるのは色合いと見通しだけ。
+  環境光は色で与える (空から取ると、街の昼に明るさの段階が空の色に引きずられるため)。
+- **いまの定義**: 常に明るいダンジョン (`ALWAYS_LIGHT`) は環境光と平行光を強め、暗闇のダンジョン (`DARKNESS`) は
+  弱めて黒い霧を掛ける。火山 = 赤い霧と灰、地獄 = 赤黒い霧と火の粉、森 = 緑の霧と胞子、雪原 = 白い霧と雪、
+  砂漠・ガラスの城・天界・ルルイエ・墓地は霧と光の色だけ。街・荒野は昼に空を描き、夜は暗く青くする。
+- **パーティクル**: `CPUParticles3D` をプレイヤーの上の箱 (横 28×28 グリッド) から出し、出たものはワールドに残す
+  (歩いても一緒に流れない)。種類ごとに色・数・寿命・大きさ・向き (`down` / `up` / `float`)・速さ・発光を決める。
+  設定 (⚙) の「3D の雰囲気」で切れる (`GameState.use_atmosphere_particles`、保存される)。
+- 当て直すのは、場面 (ダンジョン・フロアの種類) か昼夜が変わったときだけ。
+
 ### 視界・光源・記憶の表現 (#9299)
 
 **見え方の判定はすべてゲーム側の値 (スナップショット) に従う**。3D の光の届き方で見えるかどうかを

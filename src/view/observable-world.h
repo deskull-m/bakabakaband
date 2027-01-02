@@ -148,6 +148,7 @@ struct ObservableWorld {
     short dungeon_id = 0;
     short dun_level = 0;
     bool is_wild_mode = false; //!< 広域マップ表示中
+    bool is_daytime = false; //!< 昼間か (街・荒野の空の明るさ)
     ObservedFloorKind floor_kind = ObservedFloorKind::UNKNOWN;
     Pos2D player_pos{ 0, 0 };
     int player_light_radius = 0; //!< プレイヤーの光源の半径 (get_cur_lite())

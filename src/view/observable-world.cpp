@@ -473,6 +473,7 @@ ObservableWorld build_observable_world_header(CreatureEntity &player)
     world.dungeon_id = static_cast<short>(enum2i(floor.dungeon_id));
     world.dun_level = static_cast<short>(floor.dun_level);
     world.is_wild_mode = AngbandWorld::get_instance().is_wild_mode();
+    world.is_daytime = AngbandWorld::get_instance().is_daytime();
     world.floor_kind = decide_observed_floor_kind(player, floor, world.is_wild_mode);
     world.player_pos = player.get_position();
     world.player_light_radius = player.get_cur_lite();

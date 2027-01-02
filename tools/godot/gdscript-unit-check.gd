@@ -9,6 +9,7 @@ const DungeonView = preload("res://scripts/dungeon_view_3d.gd")
 const SheetView = preload("res://scripts/character_sheet_view.gd")
 const Forms = preload("res://scripts/terrain_forms.gd")
 const Materials = preload("res://scripts/terrain_materials.gd")
+const Atmo = preload("res://scripts/atmosphere.gd")
 func _initialize() -> void:
 	var ok := true
 	var cases := [
@@ -177,6 +178,43 @@ func _initialize() -> void:
 	cases.append([[ramp_n.r8 < 120, ramp_n.g8 in [127, 128]], [true, true]])
 	cases.append([Materials.tint_color(Color(1, 0, 0), 0.5), Color(1, 0.5, 0.5)])
 	cases.append([Materials.tint_color(Color(0.2, 0.4, 0.6), 1.0).is_equal_approx(Color(0.2, 0.4, 0.6)), true])
+	# 雰囲気 (#10051 段階 5): 既定 → default → by_trait → 場面の順に重ね、day / night で昼夜を分ける
+	var atmo_defs := { "atmosphere": {
+		"default": { "ambient": 0.4 },
+		"by_trait": { "DARKNESS": { "ambient": 0.2, "fog_density": 0.05 }, "ALWAYS_LIGHT": { "ambient": 0.6 } },
+		"by_dungeon": { "ZZ": { "fog_color": "#102030", "particles": "ash" } },
+		"by_floor_kind": { "TOWN": { "ambient": 0.45, "day": { "sky": true }, "night": { "ambient": 0.2 } } },
+		"particle_types": { "ash": { "amount": 50 } },
+	} }
+	var atmo := Atmo.resolve(atmo_defs, ["by_dungeon", "ZZ"], ["DARKNESS"], true)
+	cases.append([[atmo["ambient"], atmo["fog_density"], atmo["fog_color"], atmo["particles"], atmo["sun"]], [0.2, 0.05, "#102030", "ash", 0.7]])
+	# フラグは場面の前に重ねる。フラグの順に後のものが勝つ
+	cases.append([Atmo.resolve(atmo_defs, ["by_dungeon", "ZZ"], ["DARKNESS", "ALWAYS_LIGHT"], true)["ambient"], 0.6])
+	# ダンジョンの階でなければフラグを使わない
+	cases.append([Atmo.resolve(atmo_defs, ["by_floor_kind", "TOWN"], ["DARKNESS"], true)["ambient"], 0.45])
+	cases.append([[Atmo.resolve(atmo_defs, ["by_floor_kind", "TOWN"], [], true)["sky"], Atmo.resolve(atmo_defs, ["by_floor_kind", "TOWN"], [], false)["sky"]], [true, false]])
+	cases.append([Atmo.resolve(atmo_defs, ["by_floor_kind", "TOWN"], [], false)["ambient"], 0.2])
+	cases.append([Atmo.resolve({}, ["", ""], [], true), Atmo.DEFAULTS])
+	cases.append([[Atmo.resolve_particles(atmo_defs, "ash")["amount"], Atmo.resolve_particles(atmo_defs, "ash")["direction"], Atmo.resolve_particles(atmo_defs, "").is_empty()], [50, "down", true]])
+	var atmo_env := Environment.new()
+	var atmo_sun := DirectionalLight3D.new()
+	Atmo.apply(atmo_env, atmo_sun, Atmo.resolve(atmo_defs, ["by_floor_kind", "TOWN"], [], true))
+	cases.append([[atmo_env.background_mode, atmo_env.fog_enabled, is_equal_approx(atmo_env.ambient_light_color.r, 0.45)], [Environment.BG_SKY, false, true]])
+	Atmo.apply(atmo_env, atmo_sun, atmo)
+	cases.append([[atmo_env.background_mode, atmo_env.fog_enabled, atmo_env.fog_light_color.to_html(false)], [Environment.BG_COLOR, true, "102030"]])
+	atmo_sun.free()
+	var atmo_particles := Atmo.make_particles(Atmo.resolve_particles(atmo_defs, "ash"))
+	cases.append([[atmo_particles.amount, atmo_particles.local_coords, atmo_particles.direction], [50, false, Vector3.DOWN]])
+	atmo_particles.free()
+	# 同梱の定義: 試験のダンジョンの雰囲気と、使っているパーティクルの種類がすべてあること
+	var shipped_atmo: Dictionary = vc.definitions.get("atmosphere", {})
+	for tag in ["VOLCANO", "FOREST", "SNOW_FIELD", "GLASS_CASTLE", "HELL"]:
+		cases.append([[tag, shipped_atmo.get("by_dungeon", {}).has(tag)], [tag, true]])
+	for scene_key in ["by_dungeon", "by_floor_kind"]:
+		for scene_name in shipped_atmo.get(scene_key, {}):
+			var shipped := Atmo.resolve(vc.definitions, [scene_key, scene_name], [], true)
+			var pname := str(shipped.get("particles", ""))
+			cases.append([[scene_name, pname == "" or not Atmo.resolve_particles(vc.definitions, pname).is_empty()], [scene_name, true]])
 	# 場面 (ダンジョン・フロアの種類) と地形フラグによる解決 (#10051)
 	var scene_vc := VisualCatalog.new()
 	scene_vc.definitions = VisualCatalog.parse_jsonc("""{ "terrain": {

@@ -42,6 +42,11 @@
 //             3. materials[名前].fallback の材質
 //             生成テクスチャには端末の地形の色をそのまま掛け、写真の素材は色合いの補正に留める (materials の tint)
 // "materials": 材質ごとの項目 ("fallback" / "tint" / "normal_strength" / "roughness"。terrain_materials.gd の先頭を参照)
+// "atmosphere": ダンジョンの雰囲気 (#10051 段階 5、scripts/atmosphere.gd)。default → by_trait[ダンジョンのフラグ]
+//             → by_dungeon[タグ] / by_floor_kind[種類] の順に重ね、どの段も "day" / "night" で昼夜を分けられる。
+//             項目は "background" / "sky" / "sky_top" / "sky_horizon" / "ambient" / "ambient_color" / "sun" /
+//             "sun_color" / "fog_density" / "fog_color" / "particles" (particle_types の名前)。
+//             見え方の判定 (視界・明るさの段階) はゲームの値のまま変えず、色合いと見通しだけを変える
 {
   "version": 1,
   // 材質。CC0 の素材 (assets/textures/terrain/<名前>/) を入れると、生成テクスチャ・fallback より先に使う。
@@ -168,6 +173,44 @@
     },
     // ダンジョン以外のフロアの種類 (TOWN / WILDERNESS / WILDERNESS_MAP / QUEST / ARENA) ごとの上書き
     "by_floor_kind": {}
+  },
+  "atmosphere": {
+    "default": { "background": "#000000", "ambient": 0.38, "sun": 0.7 },
+    // 常に明るいダンジョンは明るく、暗闇のダンジョンは暗く見通しを悪くする
+    "by_trait": {
+      "ALWAYS_LIGHT": { "ambient": 0.5, "sun": 0.85 },
+      "DARKNESS": { "ambient": 0.22, "sun": 0.35, "fog_density": 0.05, "fog_color": "#000000" }
+    },
+    "by_dungeon": {
+      "VOLCANO": { "ambient_color": "#ffc8a8", "sun_color": "#ffb488", "fog_density": 0.018, "fog_color": "#3a1a10", "particles": "ash" },
+      "HELL": { "ambient_color": "#ffa088", "sun_color": "#ff9070", "fog_density": 0.03, "fog_color": "#400a06", "particles": "embers" },
+      "PUYOPUYO_HELL": { "ambient_color": "#ffa088", "sun_color": "#ff9070", "fog_density": 0.03, "fog_color": "#400a06", "particles": "embers" },
+      "FOREST": { "ambient_color": "#c8e8b4", "sun_color": "#e8ffd0", "fog_density": 0.02, "fog_color": "#18261a", "particles": "spores" },
+      "SNOW_FIELD": { "ambient_color": "#dce8ff", "sun": 0.9, "sun_color": "#eef4ff", "fog_density": 0.018, "fog_color": "#a8b8c8", "particles": "snow" },
+      "DESERT": { "ambient_color": "#fff0d8", "sun": 0.95, "sun_color": "#fff0c8", "fog_density": 0.012, "fog_color": "#b89a6a" },
+      "GLASS_CASTLE": { "ambient_color": "#d8ecff", "sun": 0.85, "sun_color": "#e8f4ff" },
+      "HEAVEN": { "ambient": 0.55, "ambient_color": "#fff6e0", "sun": 0.9, "sun_color": "#fff8e8", "fog_density": 0.012, "fog_color": "#e8e0c8" },
+      "RLYEH": { "ambient_color": "#a8d0d0", "sun_color": "#a0c8c8", "fog_density": 0.035, "fog_color": "#0a2024" },
+      "GRAVEYARD": { "ambient_color": "#c0c8d8", "sun_color": "#b8c4d8", "fog_density": 0.03, "fog_color": "#1c2026" }
+    },
+    // 街・荒野は空を描き、昼と夜で明るさを変える
+    "by_floor_kind": {
+      "TOWN": {
+        "day": { "sky": true, "sky_top": "#3a64b0", "sky_horizon": "#a0bcd8", "ambient": 0.5, "sun": 0.9, "sun_color": "#fff4e0" },
+        "night": { "background": "#04060e", "ambient": 0.25, "ambient_color": "#8898c8", "sun": 0.25, "sun_color": "#8090c0" }
+      },
+      "WILDERNESS": {
+        "day": { "sky": true, "sky_top": "#3a64b0", "sky_horizon": "#a0bcd8", "ambient": 0.5, "sun": 0.9, "sun_color": "#fff4e0", "fog_density": 0.008, "fog_color": "#a0bcd8" },
+        "night": { "background": "#04060e", "ambient": 0.25, "ambient_color": "#8898c8", "sun": 0.25, "sun_color": "#8090c0", "fog_density": 0.015, "fog_color": "#04060e" }
+      }
+    },
+    // パーティクル (設定の「3D の雰囲気」で切れる)。direction: down (降る) / up (昇る) / float (漂う)
+    "particle_types": {
+      "ash": { "color": "#b8b0aa", "amount": 260, "lifetime": 7.0, "size": 0.08, "direction": "down", "speed": 0.35, "spread": 0.5 },
+      "snow": { "color": "#ffffff", "amount": 320, "lifetime": 7.0, "size": 0.07, "direction": "down", "speed": 0.9, "spread": 0.2 },
+      "spores": { "color": "#d8f0a0", "amount": 90, "lifetime": 8.0, "size": 0.05, "direction": "float", "speed": 0.15, "emission": 0.6, "additive": true },
+      "embers": { "color": "#ff7a30", "amount": 140, "lifetime": 4.0, "size": 0.05, "direction": "up", "speed": 0.9, "spread": 0.25, "emission": 2.5, "additive": true }
+    }
   },
   "monsters": {
     // 表示の文字ごとの既定 (例: 竜は大きく)

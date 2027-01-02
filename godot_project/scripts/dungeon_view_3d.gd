@@ -38,6 +38,7 @@ const TerrainGlassShader = preload("res://shaders/terrain_glass.gdshader")
 const TerrainLiquidShader = preload("res://shaders/terrain_liquid.gdshader")
 const TerrainForms = preload("res://scripts/terrain_forms.gd")
 const TerrainMaterials = preload("res://scripts/terrain_materials.gd")
+const Atmosphere = preload("res://scripts/atmosphere.gd")
 const TileStandeeShader = preload("res://shaders/tile_standee.gdshader")
 const InputIntents = preload("res://scripts/input_intents.gd")
 
@@ -146,6 +147,15 @@ const ITEM_TILE_SIZE := 0.7
 ## 感知しただけで直接見えていないクリーチャーの立像の明るさ
 const UNSEEN_STANDEE_TINT := Color(0.6, 0.6, 0.6)
 
+## ダンジョンの雰囲気 (#10051 の段階 5、atmosphere.gd)
+var _environment: Environment
+var _sun: DirectionalLight3D
+var _atmosphere := {}
+var _atmosphere_key := [] ## [場面, 昼か] (変わったときだけ当て直す)
+var _particles: CPUParticles3D = null
+var _particles_name := ""
+var _particles_enabled := true
+
 ## 計測 (ミリ秒)
 var last_full_build_ms := 0.0
 var last_update_ms := 0.0
@@ -170,6 +180,7 @@ func _ready() -> void:
 	env.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.environment.ambient_light_color = Color(AMBIENT_LEVEL, AMBIENT_LEVEL, AMBIENT_LEVEL)
 	_world.add_child(env)
+	_environment = env.environment
 	# 箱の面を見分けるための弱い平行光。明るさの段階はグリッドの色で表し、光源は OmniLight3D で添える
 	# クリーチャーの立体の文字の影を床に落とす (地形は影を落とさない。_make_multimesh)
 	var sun := DirectionalLight3D.new()
@@ -180,6 +191,7 @@ func _ready() -> void:
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
 	sun.directional_shadow_max_distance = 60.0
 	_world.add_child(sun)
+	_sun = sun
 
 	_camera = Camera3D.new()
 	_camera.fov = OVERHEAD_FOV
@@ -675,6 +687,9 @@ func _pull() -> void:
 	_set_token_tile(_player_token, int(changes.get("player_tile", -1)), Color.WHITE, 1.0)
 	_player = Vector2i(changes["player_x"], changes["player_y"])
 	_player_token.position = InputIntents.floor_to_world(_player)
+	# 雰囲気はプレイヤーの位置が決まってから当てる (パーティクルの先行生成をプレイヤーの周りで行うため)
+	_sync_atmosphere(bool(changes.get("is_daytime", true)))
+	_place_particles()
 	_place_light(_player_light, _player, int(changes.get("player_light_radius", 0)) if not _blind else 0)
 	_sync_glow_lights()
 	_version = changes["version"]
@@ -1568,7 +1583,58 @@ func count_instances() -> Dictionary:
 	return {
 		"boxes": boxes, "planes": planes, "forms": forms, "form_parts": form_parts, "form_layers": _form_layers.size(), "glow_lights": glow_lights, "creatures": _creature_tokens.size(), "items": _item_labels.size(), "terrain_glyphs": _terrain_labels.size(),
 		"player_light": _player_light.omni_range if _player_light.visible else 0.0, "creature_lights": _creature_lights.size(),
+		"particles": _particles.amount if _particles != null and _particles.visible else 0,
+		"fog": _environment.fog_density if _environment.fog_enabled else 0.0,
 	}
+
+
+# ---- ダンジョンの雰囲気 (#10051 の段階 5) ----
+
+## いまのフロアと昼夜に合わせて、霧・環境光・平行光・空・パーティクルを当てる (変わったときだけ)
+func _sync_atmosphere(daytime: bool) -> void:
+	var scene := catalog.current_scene()
+	var key := [scene, daytime]
+	if key == _atmosphere_key:
+		return
+	_atmosphere_key = key
+	_atmosphere = Atmosphere.resolve(catalog.definitions, scene, catalog.scene_traits(), daytime)
+	Atmosphere.apply(_environment, _sun, _atmosphere)
+	_sync_particles()
+
+
+## パーティクルを作り直す (種類が変わった・切り替えたとき)
+func _sync_particles() -> void:
+	var name := str(_atmosphere.get("particles", "")) if _particles_enabled else ""
+	if name == _particles_name and (_particles != null) == (name != ""):
+		return
+	_particles_name = name
+	if _particles != null:
+		_particles.queue_free()
+		_particles = null
+	var def := Atmosphere.resolve_particles(catalog.definitions, name)
+	if def.is_empty():
+		return
+	_particles = Atmosphere.make_particles(def)
+	# 木に入れた時点で先行生成 (preprocess) が走るので、先に出どころをプレイヤーの上に置く
+	_place_particles()
+	_world.add_child(_particles)
+
+
+## パーティクルの出どころをプレイヤーの上に置く (出たものはワールドに残るので、歩いても流れない)
+func _place_particles() -> void:
+	if _particles != null:
+		_particles.position = InputIntents.floor_to_world(_player) + Vector3(0, Atmosphere.PARTICLE_HEIGHT, 0)
+
+
+## パーティクルを出すか (設定の「雰囲気のパーティクル」)
+func set_particles_enabled(on: bool) -> void:
+	_particles_enabled = on
+	_sync_particles()
+
+
+## いまの雰囲気 (確認用)
+func current_atmosphere() -> Dictionary:
+	return _atmosphere.duplicate()
 
 
 # ---- ターゲットの選択・場所の指定のカーソルと射線 ----
