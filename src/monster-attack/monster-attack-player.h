@@ -46,6 +46,7 @@ public:
     bool do_quake = false; //!< [B-2b5] 地震武器による地震を全打撃終了後に起こすか
 
     void make_attack_normal();
+    void reduce_damage();
 
 private:
     CreatureEntity *creature_ptr;
